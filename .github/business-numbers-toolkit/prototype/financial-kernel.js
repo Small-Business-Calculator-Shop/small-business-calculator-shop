@@ -1,0 +1,34 @@
+/* Isolated financial kernel prototype. Exact rational arithmetic; no UI integration. */
+(function(root){
+"use strict";
+const gcd=(a,b)=>{a=a<0n?-a:a;while(b){let t=a%b;a=b;b=t;}return a||1n;};
+class Q{
+ constructor(n,d=1n){if(!d)throw RangeError("zero denominator");if(d<0n){n=-n;d=-d;}const g=gcd(n,d);this.n=n/g;this.d=d/g;Object.freeze(this);}
+ static parse(s){if(typeof s!=="string"||s.length>100||!/^[-+]?\d+(\.\d+)?$/.test(s))throw TypeError("decimal string required");let neg=s[0]==="-";s=s.replace(/^[-+]/,"");let [a,b=""]=s.split(".");return new Q(BigInt(a+b)*(neg?-1n:1n),10n**BigInt(b.length));}
+ add(b){return new Q(this.n*b.d+b.n*this.d,this.d*b.d);}
+ sub(b){return this.add(new Q(-b.n,b.d));}
+ mul(b){return new Q(this.n*b.n,this.d*b.d);}
+ div(b){return new Q(this.n*b.d,this.d*b.n);}
+ exact(){return {numerator:String(this.n),denominator:String(this.d)};}
+}
+const zero=Q.parse("0"),one=Q.parse("1");
+function evaluate(inputs,formula,{omitMissing=[]}={}){
+ const missing=[],estimated=[],values={};
+ for(const [id,x] of Object.entries(inputs)){
+ if(!x||!["actual","estimated","missing","notApplicable"].includes(x.status))throw TypeError("invalid status: "+id);
+ if(x.status==="missing"){if(x.value!==null)throw TypeError("missing must be null");missing.push(id);if(omitMissing.includes(id))values[id]=zero;}
+ else if(x.status==="notApplicable"){if(x.value!==null||!omitMissing.includes(id))throw TypeError("invalid not applicable: "+id);values[id]=zero;}
+ else{values[id]=Q.parse(x.value);if(x.status==="estimated")estimated.push(id);}
+ }
+ const meta={missing,estimated};
+ if(missing.some(id=>!omitMissing.includes(id)))return {...meta,status:"notCalculable",value:null};
+ try{const result=formula(values);return {...meta,status:missing.length?(estimated.length?"incompleteAndEstimated":"incomplete"):(estimated.length?"estimated":"complete"),value:result.exact()};}
+ catch(e){if(e instanceof RangeError)return {...meta,status:"notCalculable",value:null,warning:e.message};throw e;}
+}
+function positive(x){if(x.n<=0n)throw RangeError("positive denominator required");return x;}
+function nonnegative(x){if(x.n<0n)throw RangeError("nonnegative input required");return x;}
+function cost(inputs){return evaluate(inputs,v=>Object.values(v).reduce((a,b)=>a.add(nonnegative(b)),zero),{omitMissing:Object.keys(inputs)});}
+function margin(inputs){return evaluate(inputs,v=>positive(v.revenue).sub(nonnegative(v.cost)).div(v.revenue));}
+function targetPrice(inputs){return evaluate(inputs,v=>{nonnegative(v.margin);nonnegative(v.feeRate);return nonnegative(v.cost).add(nonnegative(v.fixedFee)).div(positive(one.sub(v.margin).sub(v.feeRate)));});}
+const api={Q,evaluate,cost,margin,targetPrice};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
+})(typeof globalThis!=="undefined"?globalThis:this);
