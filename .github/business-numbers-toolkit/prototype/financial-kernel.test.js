@@ -1,0 +1,13 @@
+const test=require("node:test"),assert=require("node:assert/strict"),k=require("./financial-kernel.js");
+const a=value=>({status:"actual",value}),m={status:"missing",value:null},e=value=>({status:"estimated",value});
+test("exact decimal arithmetic",()=>assert.deepEqual(k.Q.parse("0.1").add(k.Q.parse("0.2")).exact(),{numerator:"3",denominator:"10"}));
+test("missing cost provisional",()=>{let x=k.cost({materials:a("6"),overhead:m});assert.equal(x.status,"incomplete");assert.deepEqual(x.value,{numerator:"6",denominator:"1"});});
+test("explicit zero complete",()=>assert.equal(k.cost({materials:a("6"),overhead:a("0")}).status,"complete"));
+test("estimated and missing",()=>assert.equal(k.cost({materials:e("6"),overhead:m}).status,"incompleteAndEstimated"));
+test("margin exact",()=>assert.deepEqual(k.margin({revenue:a("12"),cost:a("9.10")}).value,{numerator:"29",denominator:"120"}));
+test("missing denominator",()=>assert.equal(k.margin({revenue:m,cost:a("6")}).status,"notCalculable"));
+test("zero denominator",()=>assert.equal(k.margin({revenue:a("0"),cost:a("6")}).status,"notCalculable"));
+test("precise target",()=>assert.deepEqual(k.targetPrice({cost:a("6"),fixedFee:a("0"),margin:a("0.6735"),feeRate:a("0")}).value,{numerator:"12000",denominator:"653"}));
+test("fee aware",()=>assert.deepEqual(k.targetPrice({cost:a("6"),fixedFee:a("0.30"),margin:a("0.5"),feeRate:a("0.03")}).value,{numerator:"630",denominator:"47"}));
+test("impossible target",()=>assert.equal(k.targetPrice({cost:a("6"),fixedFee:a("0"),margin:a("0.99"),feeRate:a("0.03")}).status,"notCalculable"));
+test("invalid input rejected",()=>assert.throws(()=>k.cost({materials:a("NaN")})));
