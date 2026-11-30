@@ -49,3 +49,9 @@ const {availableLots}=require("./inventory-valuation.js");
 test("lot reservations aggregate across orders",()=>assert.deepEqual(availableLots([lot("a","20","2")],[{id:"r1",orderId:"A",lotId:"a",quantity:"5"},{id:"r2",orderId:"B",lotId:"a",quantity:"7"}])[0].available,q(8)));
 test("lot overreservation rejected",()=>assert.throws(()=>availableLots([lot("a","20","2")],[{id:"r1",orderId:"A",lotId:"a",quantity:"21"}])));
 test("unknown reservation lot rejected",()=>assert.throws(()=>availableLots([lot("a","20","2")],[{id:"r1",orderId:"A",lotId:"b",quantity:"1"}])));
+
+const {reservedFIFO}=require("./inventory-valuation.js");
+const attributed=[{id:"r1",orderId:"O",lotId:"a",quantity:"10"}];
+test("FIFO excludes reserved lot quantity",()=>{const x=reservedFIFO(guardedLots,guardedReq,guardedBalances,attributed);assert.deepEqual(x.totalCost,q(10));assert.deepEqual(x.allocations[0].remainingQuantity,q(15));});
+test("FIFO rejects mismatched reservation attribution",()=>assert.throws(()=>reservedFIFO(guardedLots,guardedReq,guardedBalances,[])));
+test("FIFO rejects consumption above unreserved quantity",()=>assert.throws(()=>reservedFIFO(guardedLots,{...guardedReq,quantity:"11"},guardedBalances,attributed)));
