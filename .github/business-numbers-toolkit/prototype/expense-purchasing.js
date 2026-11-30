@@ -3,13 +3,15 @@ const {Q}=require("./financial-kernel.js");
 const zero=Q.parse("0");
 const categories=Object.freeze("materials packaging freight duties laborOwner laborEmployee laborContract employerTaxes benefits facilities utilities equipment maintenance waste marketing commissions distribution administration technology professional regulatory insurance interest bankFees nonrecoverableTaxes depreciation returns warranty custom".split(" "));
 const treatments=["operating","capital","financingPrincipal","ownerWithdrawal","refundableDeposit","staffTip","recoverableTax"];
-function classify(items,currency){
+function classify(items,currency,expectedIds=[]){
+ if(!Array.isArray(expectedIds)||expectedIds.some(id=>typeof id!=="string"||!id))throw TypeError("invalid expected expense IDs");
  const seen=new Set(), totals=Object.fromEntries(treatments.map(k=>[k,zero])),missing=[],estimated=[];
  for(const x of items){if(!x.id||seen.has(x.id))throw Error("duplicate or missing cost ID");seen.add(x.id);
  if(!categories.includes(x.category)||!treatments.includes(x.treatment)||!["fixed","variable","mixed"].includes(x.behavior)||x.currency!==currency)throw Error("invalid classification or currency");
  if(!["actual","estimated","missing","notApplicable"].includes(x.status))throw Error("invalid status");
  if(x.status==="missing"||x.status==="notApplicable"){if(x.value!==null)throw Error("expected null");if(x.status==="missing")missing.push(x.id);continue;}
  const v=Q.parse(x.value);if(v.n<0n)throw Error("negative expense requires explicit reversal");if(x.status==="estimated")estimated.push(x.id);totals[x.treatment]=totals[x.treatment].add(v);}
+ for(const id of new Set(expectedIds))if(!seen.has(id))missing.push(id);
  return {totals:Object.fromEntries(Object.entries(totals).map(([k,v])=>[k,v.exact()])),missing,estimated,status:missing.length?(estimated.length?"incompleteAndEstimated":"incomplete"):(estimated.length?"estimated":"complete")};
 }
 function shopping(requirements,stock){
