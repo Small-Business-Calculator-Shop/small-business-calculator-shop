@@ -66,3 +66,7 @@ const fulfillmentReq={...guardedReq,orderId:"O",effectiveAt:"2026-01-15T00:00:00
 test("fulfillment costs only own reservation",()=>{const x=fulfillmentCost(guardedLots,fulfillmentReq,guardedBalances,attributed,policies);assert.deepEqual(x.totalCost,q(10));assert.equal(x.allocations[0].reservationId,"r1");});
 test("fulfillment rejects other order reservation",()=>assert.throws(()=>fulfillmentCost(guardedLots,{...fulfillmentReq,orderId:"other"},guardedBalances,attributed,policies)));
 test("fulfillment rejects excess demand",()=>assert.throws(()=>fulfillmentCost(guardedLots,{...fulfillmentReq,quantity:"11"},guardedBalances,attributed,policies)));
+
+test("weighted fulfillment uses pooled cost not reserved lot cost",()=>{const ls=[dated("a","10","2","2026-01-01"),dated("b","10","4","2026-02-01")];const x=fulfillmentCost(ls,{...guardedReq,orderId:"O"},guardedBalances,attributed,policies);assert.deepEqual(x.totalCost,q(15));assert.equal(x.policy,"weightedAverage");assert.equal(x.allocations[0].lotId,"a");});
+test("weighted fulfillment rejects another order",()=>assert.throws(()=>fulfillmentCost(guardedLots,{...guardedReq,orderId:"other"},guardedBalances,attributed,policies)));
+test("weighted fulfillment rejects excess reserved demand",()=>assert.throws(()=>fulfillmentCost(guardedLots,{...guardedReq,orderId:"O",quantity:"11"},guardedBalances,attributed,policies)));
