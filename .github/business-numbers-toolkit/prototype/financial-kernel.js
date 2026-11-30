@@ -25,10 +25,11 @@ function evaluate(inputs,formula,{omitMissing=[]}={}){
  try{const result=formula(values);return {...meta,status:missing.length?(estimated.length?"incompleteAndEstimated":"incomplete"):(estimated.length?"estimated":"complete"),value:result.exact()};}
  catch(e){if(e instanceof RangeError)return {...meta,status:"notCalculable",value:null,warning:e.message};throw e;}
 }
+function required(i,keys){if(!i||typeof i!=="object"||Array.isArray(i))throw TypeError("input object required");return Object.fromEntries(keys.map(k=>[k,Object.hasOwn(i,k)?i[k]:{status:"missing",value:null}]));}
 function positive(x){if(x.n<=0n)throw RangeError("positive denominator required");return x;}
 function nonnegative(x){if(x.n<0n)throw RangeError("nonnegative input required");return x;}
 function cost(inputs){return evaluate(inputs,v=>Object.values(v).reduce((a,b)=>a.add(nonnegative(b)),zero),{omitMissing:Object.keys(inputs)});}
-function margin(inputs){return evaluate(inputs,v=>positive(v.revenue).sub(nonnegative(v.cost)).div(v.revenue));}
-function targetPrice(inputs){return evaluate(inputs,v=>{nonnegative(v.margin);nonnegative(v.feeRate);return nonnegative(v.cost).add(nonnegative(v.fixedFee)).div(positive(one.sub(v.margin).sub(v.feeRate)));});}
+function margin(inputs){return evaluate(required(inputs,["revenue","cost"]),v=>positive(v.revenue).sub(nonnegative(v.cost)).div(v.revenue));}
+function targetPrice(inputs){return evaluate(required(inputs,["cost","fixedFee","margin","feeRate"]),v=>{nonnegative(v.margin);nonnegative(v.feeRate);return nonnegative(v.cost).add(nonnegative(v.fixedFee)).div(positive(one.sub(v.margin).sub(v.feeRate)));});}
 const api={Q,evaluate,cost,margin,targetPrice};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
