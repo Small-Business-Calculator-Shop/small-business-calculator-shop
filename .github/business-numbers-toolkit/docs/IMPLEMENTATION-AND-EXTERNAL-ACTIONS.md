@@ -1,16 +1,17 @@
-# Implementation status and external release dependencies
+# Implementation and external actions
 
-## Implemented in this candidate
-- IndexedDB `active/current` is the authoritative record copy on startup, with migration from the previous localStorage key and a compatibility mirror for synchronous form handlers. Writes are queued, and 12 recovery snapshots are retained. Browser crash, quota, corruption, and device-loss handling still need platform testing.
-- Service worker pre-caches the app shell, scripts, font, manifest, and installation icons for offline use.
-- Transfer import validation, formula evaluation, and calculation engine are included.
-- PDF output embeds a licensed font subset and creates selectable/searchable text for supported characters; unsupported characters are rejected explicitly.
-- Browser smoke harness is included but has not been executed in a certified browser environment.
+## Completed in this staging build
+- Restored Contacts and mini-CRM UI, including search, relationship type/status filters, offers, notes, follow-up dates, and backup/transfer support. Older contact data using `name` and `followUp` is accepted.
+- Reconnected the standalone CSV importer to the app. Users can download a real CSV template, map columns, preview valid/invalid/duplicate rows, and import validated records without replacing saved records.
+- IndexedDB is the authoritative active store. Writes update the active record and recovery snapshot in one transaction, cap recovery history at 12, preserve legacy localStorage migration, and verify backup/restore and recovery payloads before use.
+- Updated the service-worker version and precache list to include the importer, PDF font/map, installation icons, and complete app shell; obsolete Toolkit caches are removed during activation.
+- Expanded PDF glyph coverage by embedding the full licensed DejaVu Sans font and using CID assignments with UTF-16 ToUnicode entries. This fixes non-BMP encoding and avoids direct-Unicode-CID limitations.
+- Added automated coverage for calculations, safe formulas, CSV parser/import validation, contacts/transfer compatibility, storage payload validation, cache asset/version behavior, and Unicode PDF creation.
 
-## External dependencies and acceptance work
-1. **Payhip licensing:** requires merchant setup, secure verification, refund/revocation rules, and purchase lifecycle testing. A client-side key check is not secure. Do not distribute as paid protected software before entitlement enforcement is implemented.
-2. **FyscalOS receiving importer:** requires the separate application's code/schema and integration tests. Toolkit-side transfer support is not proof of receiving-app support.
-3. **PDF:** mapped multilingual text and extraction have automated checks; full Unicode coverage, layout QA, and real-browser/device download verification remain open.
-4. **CSV:** the archive app does not currently expose the repository's retained CSV importer.
-5. **Cross-platform:** real-device iOS/iPadOS Safari, Android Chrome, Windows browsers, and macOS browsers have not been certified.
-6. **Commercial QA:** payment fulfillment, licensing, offline updates, data loss drills, accessibility, and report verification remain unpassed.
+## Cannot be completed from the included app alone
+- **Payhip licensing:** needs merchant account/API credentials, a trusted server-side entitlement issuer/verifier, refund/revocation handling, and a Founder-approved offline policy. Do not add a client-side “license key” check and call it secure.
+- **FyscalOS receive path:** no verified adapter/schema exists in the receiving application. Toolkit transfer format retains provenance notes that costing figures are estimates, and it does not present them as actual income, expenses, bank or tax facts. End-to-end acceptance needs the receiver code and integration contract.
+- **Cloudflare preview:** the repository’s GitHub/Cloudflare connection and project URL are not exposed to this staging build. A Pages preview URL and deploy result must be confirmed by the connected Cloudflare project after the branch update.
+- **Real browser and device QA:** local browser integration could not be run in this environment. Node cache simulation is not a substitute for service worker/browser installation and IndexedDB transaction tests.
+
+No production deployment is intended.

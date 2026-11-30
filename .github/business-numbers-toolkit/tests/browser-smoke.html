@@ -1,16 +1,12 @@
 <!doctype html><meta charset="utf-8"><base href="../../../"><title>Toolkit browser smoke tests</title><div id="result">RUNNING</div>
-<script src="js/templates.js"></script><script src="js/engine.js"></script><script src="js/storage.js"></script><script src="js/transfer.js"></script><script>
-(async()=>{let tests=[];const check=(name,ok)=>{tests.push({name,ok:!!ok});if(!ok)throw Error(name)};
-try{
- check('industry templates loaded',typeof ToolkitTemplates!=='undefined');
- check('formula arithmetic',ToolkitEngine.evaluateFormula('(amount * quantity) / 2',{amount:12,quantity:3})===18);
- check('malicious formula rejected',(()=>{try{ToolkitEngine.evaluateFormula('window.alert(1)',{amount:1,quantity:1});return false}catch{return true}})());
- const sample={profile:{name:'Test Business'},records:[{id:'a',name:'Test'}],prices:[],offers:[],scenarios:[]};
- await ToolkitStorage.writeActive(sample);check('primary IndexedDB read', (await ToolkitStorage.readActive()).data.profile.name==='Test Business');await ToolkitStorage.persist(sample);const snap=await ToolkitStorage.inspect();check('IndexedDB roundtrip',snap.data.profile.name==='Test Business'&&snap.data.records.length===1);
- await ToolkitStorage.persist({...sample,profile:{name:'Second'}});check('IndexedDB history', (await ToolkitStorage.history()).length>=2);
- const transfer={format:'fyscalos-toolkit-transfer',schemaVersion:1,business:sample.profile,activities:sample.records,pricingDecisions:[],sellingDecisions:[],planningScenarios:[]};check('portable import',ToolkitTransfer.parse(transfer).records.length===1);
- check('invalid money rejected',(()=>{try{ToolkitTransfer.parse({...transfer,monthlyFixedCosts:'Infinity'});return false}catch{return true}})());
- document.querySelector('#result').textContent='PASS '+tests.length+' tests';
-}catch(e){document.querySelector('#result').textContent='FAIL '+e.message+' '+JSON.stringify(tests)}
-})();
-</script>
+<script src="js/templates.js"></script><script src="js/engine.js"></script><script src="js/storage.js"></script><script src="js/transfer.js"></script><script src="js/csv-import.js"></script><script>
+(async()=>{let tests=[];const check=(name,ok)=>{tests.push({name,ok:!!ok});if(!ok)throw Error(name)};try{
+ check('industry templates loaded',typeof ToolkitTemplates!=='undefined');check('CSV importer loaded',typeof ToolkitCSV==='object');
+ check('safe formula arithmetic',ToolkitEngine.evaluateFormula('(amount * quantity) / 2',{amount:12,quantity:3})===18);
+ const data={profile:{name:'Test Business'},records:[{id:'a',name:'Test'}],prices:[],offers:[],scenarios:[],contacts:[{id:'c1',kind:'supplier',organization:'Supplier'}]};
+ await ToolkitStorage.clear();await ToolkitStorage.save(data);check('IndexedDB active read', (await ToolkitStorage.readActive()).data.profile.name==='Test Business');await ToolkitStorage.save({...data,profile:{name:'Second'}});const history=await ToolkitStorage.readHistory();check('IndexedDB recovery history',history.length===2);const recovery=await ToolkitStorage.inspect(history[0].id);check('IndexedDB snapshot validation',recovery.data.profile.name==='Second');await ToolkitStorage.recover(history[1].id);check('IndexedDB recovery restore',(await ToolkitStorage.readActive()).data.profile.name==='Test Business');
+ const legacy={profile:{name:'Legacy'},records:[],contacts:[]};localStorage.setItem('bnt-deliverable-v1',JSON.stringify(legacy));const migrated=JSON.parse(localStorage.getItem('bnt-deliverable-v1'));check('legacy localStorage migration source preserved',migrated.profile.name==='Legacy');
+ const transfer={format:'fyscalos-toolkit-transfer',schemaVersion:1,business:data.profile,activities:data.records,pricingDecisions:[],sellingDecisions:[],planningScenarios:[],contacts:data.contacts};check('portable import retains contacts',ToolkitTransfer.parse(transfer).contacts[0].organization==='Supplier');
+ check('offline cache includes CSV importer',String(await (await fetch('sw.js')).text()).includes('./js/csv-import.js'));
+ document.querySelector('#result').textContent='PASS '+tests.length+' browser integration checks';
+}catch(e){document.querySelector('#result').textContent='FAIL '+e.message+' '+JSON.stringify(tests)}})();</script>

@@ -1,24 +1,29 @@
 # Staging candidate — verification and limitations
 
-## Present in this archive
-- Offline PWA shell with `index.html`, manifest, service worker, and 192/512 installation icons.
-- IndexedDB active record storage, migration from the previous localStorage key, localStorage compatibility mirror, and up to 12 recoverable snapshots.
-- Validated portable transfer-file handling and Toolkit-side JSON import/export.
-- Selectable text PDF generation with an embedded licensed DejaVu Sans font, Unicode extraction mapping for supported characters, and explicit rejection of unsupported characters.
-- Node automated tests for calculations, formulas, and PDF generation.
+## Present in this build
+- Offline PWA shell with application assets, manifest, service worker, and 192/512 installation icons.
+- IndexedDB as primary storage, legacy localStorage migration, compatibility mirror, queued writes, complete JSON backup/restore, and up to 12 validated recovery snapshots.
+- Offline Contacts/mini-CRM with search, type/status filters, organization/person, offerings, contact details, notes, status and follow-up dates. Prior `followUp` and organization/name contact fields remain import-compatible.
+- CSV activity import with UTF-8/RFC-style parsing, column mapping, validation preview, default duplicate skipping, optional duplicate inclusion, and no replacement of existing records.
+- Versioned Toolkit transfer import/export with contacts and validation.
+- PDF generation embeds the licensed full DejaVu Sans font, maps supported BMP and non-BMP characters to compact CIDs, and preserves selectable/searchable PDF text. Unsupported glyphs fail explicitly.
 
-## Verification performed
-- `node --test tests/*.test.js`: 3 test files passed.
-- Generated a multi-page sample PDF; `pdftotext` extracted accented Latin, Greek, Cyrillic, currency symbols, and punctuation.
-- Browser smoke test and real-device/platform tests were not run or certified.
+## Automated verification
+- `node --test tests/*.test.js`: 7 files passed (engine, formulas, CSV, storage payload/migration/backup wiring, service-worker cache behavior, transfer and PDF).
+- `pdftotext` extracted accented Latin, Greek, Cyrillic, currency symbols, punctuation, and the tested non-BMP emoji from the generated multi-page PDF.
+- Service-worker test verified that all declared precache assets exist, old app caches are evicted, the CSV importer is cached, and a cached request is served while offline.
+- `node --check` passed for application scripts.
 
-## Open requirements
-1. **PDF coverage and layout:** the embedded subset does not cover all Unicode characters/emoji; report styling is simpler than the on-screen layout. Browser/device PDF verification remains open.
-2. **Storage recovery:** IndexedDB is the active primary copy, with localStorage migration/mirror. Blocked, quota, corruption, site-data clearing, and device-loss recovery cases still need browser testing.
-3. **Payhip licensing:** no secure entitlement system is included. Merchant configuration, trusted verification/issuance, refund revocation, and an offline grace policy remain external requirements. Do not sell this candidate as protected software.
-4. **FyscalOS receiving importer:** the separate FyscalOS code/schema is not included; end-to-end import has not been verified.
-5. **CSV import:** the supplied app entry point does not wire in the repository CSV importer. Spreadsheet import is not available in this archive's UI.
-6. **Cross-platform and commercial acceptance:** iOS/iPadOS Safari, Android Chrome, Windows, macOS, accessibility, payment lifecycle, offline updates, and data-loss drills remain unverified.
+## Not verified in this environment
+- Real-browser IndexedDB transactions, migration from actual existing browser state, quota/blocked/corruption recovery, browser installation, and offline reload. A browser runtime was unavailable to the local execution environment; the remote browser cannot reach its local test server.
+- iOS/iPadOS Safari, Android Chrome, desktop platform matrix, accessibility acceptance, payment lifecycle, and real-device PDF download/layout.
+- Cloudflare deployment and branch preview URL. No deployment URL has been confirmed.
+
+## Remaining external requirements
+1. **Payhip licensing:** requires merchant credentials/configuration, a trusted issuance/verification and refund revocation service, and an approved offline grace/activation policy. Client-only checks cannot securely enforce paid access.
+2. **FyscalOS receiving importer:** the separate app has no verified Toolkit import adapter. Toolkit exports preserve validated records and contacts but cannot complete end-to-end receipt without that adapter and schema integration.
+3. **PDF coverage:** DejaVu Sans broadens coverage substantially and supports mapped non-BMP characters, but does not provide every Unicode glyph or complex script shaping. CJK and full export layout acceptance remain open.
+4. **Commercial/platform acceptance:** end-to-end browser storage and cross-platform tests listed above remain open.
 
 ## Deployment safety
-This is a development/QA candidate for `toolkit-consolidated-staging`. Do not overwrite `main` or `v1-development`, merge for production, or describe it as commercially accepted until the open requirements are resolved.
+This build targets `toolkit-consolidated-staging` only. Do not modify `main` or `v1-development`, merge for production, or describe it as commercially accepted until the open requirements are resolved.

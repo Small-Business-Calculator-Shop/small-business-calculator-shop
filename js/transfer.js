@@ -1,14 +1,30 @@
 'use strict';
-// Portable exchange format. This parser does not claim to import into a separate FyscalOS application.
-window.ToolkitTransfer={
- parse(input){
-  if(!input||typeof input!=='object'||Array.isArray(input)||input.format!=='fyscalos-toolkit-transfer'||input.schemaVersion!==1)throw Error('Unsupported transfer format or version.');
-  const obj=(v,name)=>{if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Invalid '+name);return v};
-  const array=(value,name)=>{if(!Array.isArray(value)||value.length>100000)throw Error('Invalid '+name+' records.');value.forEach((v,i)=>{if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Invalid '+name+' record '+(i+1))});return value};
-  const money=(v,name)=>{const n=Number(v??0);if(!Number.isFinite(n)||n<0||n>1e12)throw Error('Invalid '+name);return n};
+window.ToolkitTransfer=(()=>{
+ const contactKinds=['supplier','customer','prospect','retailer','service provider','business partner'];
+ const statuses=['active','prospect','inactive','do not contact'];
+ const obj=(v,name)=>{if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Invalid '+name+'.');return v};
+ const array=(v,name)=>{if(!Array.isArray(v)||v.length>100000)throw Error('Invalid '+name+' records.');v.forEach((x,i)=>{if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Invalid '+name+' record '+(i+1)+'.')});return v};
+ const text=(v,name,max=500)=>{if(v===undefined||v===null)return '';if(typeof v!=='string'||v.length>max)throw Error('Invalid '+name+'.');return v.trim()};
+ const money=(v,name)=>{const n=Number(v??0);if(!Number.isFinite(n)||n<0||n>1e12)throw Error('Invalid '+name+'.');return n};
+ function contacts(input){
+  return array(input??[],'contacts').map((raw,i)=>{
+   const c=obj(raw,'contact '+(i+1)),kind=text(c.kind,'contact type',40).toLowerCase(),status=text(c.status||'active','contact status',40).toLowerCase();
+   if(!contactKinds.includes(kind))throw Error('Invalid contact type for contact '+(i+1)+'.');
+   if(!statuses.includes(status))throw Error('Invalid contact status for contact '+(i+1)+'.');
+   const organization=text(c.organization||c.company||c.name,'contact organization',200),person=text(c.person,'contact person',160),email=text(c.email,'contact email',254);
+   if(!organization&&!person)throw Error('Contact '+(i+1)+' needs an organization or person name.');
+   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error('Invalid email for contact '+(i+1)+'.');
+   const clean={...c,id:text(c.id,'contact id',120)||'contact-'+i,kind,organization,person,email};
+   for(const [key,label,max] of [['phone','contact phone',80],['website','contact website',500],['offers','contact offerings',500],['status','contact status',40],['followUpDate','contact follow-up date',30],['followUp','contact follow-up date',30],['notes','contact notes',5000],['createdAt','contact creation date',40],['updatedAt','contact update date',40]])if(Object.prototype.hasOwnProperty.call(c,key))clean[key]=key==='status'?status:text(c[key],label,max);
+   return clean;
+  });
+ }
+ function parse(input){
+  if(!input||typeof input!=='object'||Array.isArray(input)||input.format!=='fyscalos-toolkit-transfer'||![1,2].includes(input.schemaVersion))throw Error('Unsupported transfer format or version.');
   const profile=obj(input.business,'business profile');
-  const clean={profile,records:array(input.activities,'activities'),prices:array(input.pricingDecisions,'pricing'),offers:array(input.sellingDecisions,'selling'),scenarios:array(input.planningScenarios,'planning'),customCategories:array(input.customCostCategories||[],'custom categories'),monthlyFixedCosts:money(input.monthlyFixedCosts,'monthly fixed costs'),monthlyGoal:money(input.monthlyGoal,'monthly goal')};
+  const clean={profile,records:array(input.activities,'activities'),prices:array(input.pricingDecisions,'pricing'),offers:array(input.sellingDecisions,'selling'),scenarios:array(input.planningScenarios,'planning'),customCategories:array(input.customCostCategories||[],'custom categories'),monthlyFixedCosts:money(input.monthlyFixedCosts,'monthly fixed costs'),monthlyGoal:money(input.monthlyGoal,'monthly goal'),contacts:contacts(input.contacts)};
   if(JSON.stringify(clean).length>15e6)throw Error('Transfer file exceeds the safe import size.');
   return clean;
  }
-};
+ return {parse,contacts};
+})();

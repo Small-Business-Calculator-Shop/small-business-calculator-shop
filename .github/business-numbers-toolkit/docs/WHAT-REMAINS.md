@@ -1,12 +1,16 @@
-# Remaining external and acceptance requirements
+# Remaining requirements
 
-Completed in this update: replaced raster-only PDF output with an embedded-font selectable/searchable PDF engine; included a font license, offline cache assets, and explicit errors for unsupported characters. Automated PDF text extraction passed for accented Latin, Greek, Cyrillic, currency and punctuation. Calculation and formula tests passed.
+## Automated and implementation status
+- Contacts/mini-CRM and CSV activity import are restored and covered by automated validation tests.
+- IndexedDB active storage, ordered writes, legacy localStorage migration path, transactional snapshot retention, JSON backup/restore, and recovery are implemented. Automated checks cover schema validation and wiring; real browser transaction and data-loss drills are not certified here.
+- Service-worker offline cache assets and stale-cache eviction are covered by an automated cache simulation; offline browser installation and reload remain unverified.
+- PDF embeds the full licensed DejaVu Sans font, supports the tested non-BMP mapping, and preserves extractable text for tested accented Latin, Greek, Cyrillic, currency and punctuation. CJK, complex shaping, and full layout acceptance remain open.
 
-Not claimable as completed:
-- Payhip merchant licensing: needs merchant-approved account/API/webhook settings, an independently trusted entitlement service, a license issuance and revocation policy, and payment/refund end-to-end testing. A static/offline app cannot securely enforce a secret entitlement without an online activation step or accepting bypass risk.
-- FyscalOS receiving importer: requires the actual separate application code/schema; Toolkit export/import alone does not implement the receiver.
-- Real-device QA: must run on iOS/iPadOS Safari, Android Chrome, Windows, and macOS. This environment could not navigate a local web page in Chromium due to administrator blocking; do not claim browser certification.
-- PDF font subset does not support all Unicode characters/emoji. The generator rejects unsupported characters explicitly.
-- Commercial acceptance: remains unpassed, including payment lifecycle, installation, offline recovery, accessibility and financial regression.
+## External blockers
+- **Payhip:** needs merchant credentials, a trusted entitlement service, refund/revocation handling, and an approved offline policy. No secure commercial license enforcement is included.
+- **FyscalOS receiver:** the Toolkit transfer format is implemented and preserves estimation/provenance notes and contacts. End-to-end interoperability requires a receiving adapter and schema contract in the separate application.
+- **Deployment:** the Cloudflare Pages project and preview URL are not available in this environment. Confirm the branch deployment and exact preview URL from its connected project.
+- **Browser/device matrix:** real browser execution, iOS/iPadOS, Android, Windows and macOS installation, IndexedDB persistence, offline update and PDF download checks remain open.
+- **Commercial acceptance:** payment fulfillment, licensing, accessibility, privacy/support experience, and full business calculation acceptance remain open.
 
-The existing GitHub/Cloudflare deployment is not modified by this archive.
+Do not describe the staging candidate as license-protected or commercially accepted.

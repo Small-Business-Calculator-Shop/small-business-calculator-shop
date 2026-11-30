@@ -1,13 +1,6 @@
 'use strict';
-const assert=require('node:assert/strict');
-const fs=require('node:fs');
-const vm=require('node:vm');
-const context={window:{}};vm.createContext(context);
-vm.runInContext(fs.readFileSync('js/transfer.js','utf8'),context,{filename:'js/transfer.js'});
-const base={format:'fyscalos-toolkit-transfer',schemaVersion:1,business:{name:'Test'},activities:[],pricingDecisions:[],sellingDecisions:[],planningScenarios:[],customCostCategories:[],monthlyFixedCosts:0,monthlyGoal:0};
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync('js/transfer.js','utf8'),context);const t=context.window.ToolkitTransfer;
 const contact={id:'c1',kind:'supplier',organization:'Oil Supplier',person:'A. Person',email:'a@example.com'};
-const imported=context.window.ToolkitTransfer.parse({...base,contacts:[contact]});
-assert.equal(JSON.stringify(imported.contacts),JSON.stringify([contact]));
-assert.deepEqual(JSON.parse(JSON.stringify(context.window.ToolkitTransfer.parse(base).contacts)),[]);
-assert.throws(()=>context.window.ToolkitTransfer.parse({...base,contacts:'invalid'}),/Invalid contacts records/);
-process.stdout.write('PASS: transfer export/import preserves contact records and validates contact arrays\n');
+const payload={format:'fyscalos-toolkit-transfer',schemaVersion:1,business:{name:'Test'},activities:[{id:'a1',name:'soap'}],pricingDecisions:[],sellingDecisions:[],planningScenarios:[],contacts:[contact]};const imported=t.parse(payload);assert.deepEqual(JSON.parse(JSON.stringify(imported.contacts[0])),contact);assert.equal(imported.records.length,1);
+for(const bad of [{...payload,schemaVersion:99},{...payload,contacts:[{kind:'supplier'}]},{...payload,contacts:[{kind:'supplier',person:'X',email:'bad'}]},{...payload,monthlyGoal:'Infinity'}])assert.throws(()=>t.parse(bad));
+const enriched={...contact,offers:'Soap wholesale',followUp:'2026-12-05',notes:'Call next week',status:'active'};const cleaned=t.contacts([enriched])[0];assert.equal(cleaned.notes,enriched.notes);assert.equal(cleaned.offers,enriched.offers);assert.equal(cleaned.followUp,enriched.followUp);console.log('PASS: transfer versions, validation, and backward-compatible contact roundtrip');
