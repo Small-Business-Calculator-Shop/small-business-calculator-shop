@@ -2,7 +2,7 @@
 const {Q}=require("./financial-kernel.js");
 const zero=Q.parse("0");
 function replay(events){
- const seen=new Set(), stock=new Map(), reservations=new Map();
+ const seen=new Set(), stock=new Map(), reservations=new Map(), history=new Map(), reversed=new Set();
  for(const e of events){
  if(!e.id||seen.has(e.id)||!e.sku||!e.unit)throw Error("invalid or duplicate event");
  const q=Q.parse(e.quantity);if(q.n<=0n)throw Error("positive quantity required");
@@ -11,6 +11,17 @@ function replay(events){
  let on=s.onHand,res=s.reserved;
  const key=JSON.stringify([e.orderId,e.sku]), held=reservations.get(key)||zero;
  switch(e.type){
+ case "adjustIn":case "adjustOut":
+ if(typeof e.reason!=="string"||!e.reason.trim())throw Error("adjustment reason required");
+ on=e.type==="adjustIn"?on.add(q):on.sub(q);break;
+ case "reverse":{
+ const original=history.get(e.reverses);
+ if(!original||reversed.has(e.reverses)||original.type==="reverse"||original.sku!==e.sku||original.unit!==e.unit||original.quantity!==e.quantity||original.orderId!==e.orderId||typeof e.reason!=="string"||!e.reason.trim())throw Error("invalid reversal");
+ on=on.sub(original.onDelta);res=res.sub(original.resDelta);
+ const restored=held.sub(original.resDelta);if(restored.n<0n)throw Error("reservation reversal exceeds held stock");
+ if(original.resDelta.n!==0n)reservations.set(key,restored);
+ reversed.add(e.reverses);break;
+ }
  case "receive":case "produce":on=on.add(q);break;
  case "reserve":if(!e.orderId||on.sub(res).sub(q).n<0n)throw Error("insufficient available stock");res=res.add(q);reservations.set(key,held.add(q));break;
  case "release":case "fulfill":if(!e.orderId||held.sub(q).n<0n)throw Error("insufficient order reservation");res=res.sub(q);reservations.set(key,held.sub(q));if(e.type==="fulfill")on=on.sub(q);break;
@@ -18,7 +29,7 @@ function replay(events){
  default:throw Error("unsupported event");
  }
  if(on.n<0n||res.n<0n||on.sub(res).n<0n)throw Error("inventory invariant");
- stock.set(e.sku,{unit:e.unit,onHand:on,reserved:res});seen.add(e.id);
+ stock.set(e.sku,{unit:e.unit,onHand:on,reserved:res});seen.add(e.id);history.set(e.id,{...e,onDelta:on.sub(s.onHand),resDelta:res.sub(s.reserved)});
  }
  return [...stock].map(([sku,s])=>({sku,unit:s.unit,onHand:s.onHand.exact(),reserved:s.reserved.exact(),available:s.onHand.sub(s.reserved).exact()}));
 }
