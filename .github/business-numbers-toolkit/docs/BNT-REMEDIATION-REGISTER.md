@@ -27,3 +27,5 @@ Native validation evidence: founder screenshot shows BNT remediation validation 
 Remediation increment 99ba1fd: expected cost/expense IDs and exact settlement rounding implemented; compatibility tests 77/77 passed. REM-003/004 remain open: mandatory category policies, cash timeline, currency metadata, allocation and UI pending. REM-002 must be revalidated natively for changed revision. Gate HOLD.
 
 Increment d35ccb50: explicit industry dependencies and largest-remainder settlement reconciliation implemented. Compatibility harness 80/80 passed. Equal remainder ties resolved by input order; jurisdictional policy and stable allocation ordering at application boundary remain open. REM-001/004 remain open pending native regression and integration. Gate HOLD.
+
+Increment c2c2569: reason-required adjustments and compensating reversal events implemented; duplicate reversals and negative stock/reservations rejected. Compatibility harness 84/84 passed. REM-006 remains open: persistent atomic storage, location and valuation, authorization, causal reservation dependencies and native regression pending. Gate HOLD.
