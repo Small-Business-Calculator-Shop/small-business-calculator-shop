@@ -17,4 +17,13 @@ function valueStock(lots,currency){
  }
  return [...groups.values()].map(g=>({...g,quantity:g.quantity.exact(),knownValue:g.knownValue.exact(),weightedUnitCost:g.missing.length||g.quantity.n===0n?null:g.knownValue.div(g.quantity).exact(),currency,status:g.missing.length?(g.estimated.length?"incompleteAndEstimated":"incomplete"):(g.estimated.length?"estimated":"complete")}));
 }
-module.exports={valueStock};
+function reconcileStock(balances,lots,currency){
+ const valued=valueStock(lots,currency),key=x=>JSON.stringify([x.sku,x.location,x.unit]),seen=new Set(),map=new Map(valued.map(x=>[key(x),x])),issues=[];
+ for(const b of balances){const id=key(b);if(seen.has(id))throw Error("duplicate balance");seen.add(id);
+ const actual=new Q(BigInt(b.onHand.numerator),BigInt(b.onHand.denominator)),v=map.get(id),count=v?new Q(BigInt(v.quantity.numerator),BigInt(v.quantity.denominator)):z;
+ if(actual.sub(count).n!==0n)issues.push({sku:b.sku,location:b.location,unit:b.unit,ledger:actual.exact(),lots:count.exact()});
+ }
+ for(const v of valued)if(!seen.has(key(v))&&v.quantity.numerator!=="0")issues.push({sku:v.sku,location:v.location,unit:v.unit,ledger:z.exact(),lots:v.quantity});
+ return {status:issues.length?"unreconciled":valued.some(v=>v.status!=="complete")?"provisional":"reconciled",issues,valuation:valued};
+}
+module.exports={valueStock,reconcileStock};
