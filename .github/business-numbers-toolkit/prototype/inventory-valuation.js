@@ -116,4 +116,20 @@ function attributedHistoricalConsumption(lots,request,policies,balances,reservat
  }
  return guardedConsumption(lots,request,policies,balances);
 }
-module.exports={valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption,historicalConsumption,guardedConsumption,availableLots,reservedFIFO,attributedHistoricalConsumption};
+function fulfillmentCost(lots,request,balances,reservations,policies){
+ if(typeof request.orderId!=="string"||!request.orderId.trim())throw Error("order required");
+ const policy=historicalConsumption(lots,request,policies);
+ if(policy.policy!=="FIFO")throw Error("weighted fulfillment not implemented");
+ if(lots.some(l=>!validTimestamp(l.receivedAt)||l.receivedAt>request.effectiveAt))throw Error("invalid snapshot");
+ if(reconcileStock(balances,lots,request.currency).status==="unreconciled")throw Error("inventory mismatch");
+ availableLots(lots,reservations);
+ const read=x=>new Q(BigInt(x.numerator),BigInt(x.denominator)),key=x=>JSON.stringify([x.sku,x.location,x.unit]),byId=new Map(lots.map(l=>[l.id,l])),totals=new Map();
+ for(const r of reservations){const k=key(byId.get(r.lotId));totals.set(k,(totals.get(k)||z).add(Q.parse(r.quantity)));}
+ for(const b of balances)if(read(b.reserved).sub(totals.get(key(b))||z).n!==0n)throw Error("reservation mismatch");
+ let remaining=Q.parse(request.quantity),known=z;const allocations=[],missing=[],estimated=[];
+ const selected=reservations.filter(r=>r.orderId===request.orderId&&key(byId.get(r.lotId))===key(request)).sort((a,b)=>byId.get(a.lotId).receivedAt.localeCompare(byId.get(b.lotId).receivedAt)||a.id.localeCompare(b.id));
+ for(const r of selected){if(!remaining.n)break;const l=byId.get(r.lotId),held=Q.parse(r.quantity),take=held.sub(remaining).n<0n?held:remaining,cost=l.status==="missing"?null:take.mul(Q.parse(l.unitCost));if(cost===null)missing.push(l.id);else known=known.add(cost);if(l.status==="estimated")estimated.push(l.id);allocations.push({reservationId:r.id,lotId:l.id,quantity:take.exact(),cost:cost?.exact()??null});remaining=remaining.sub(take);}
+ if(remaining.n>0n)throw Error("insufficient order reservation");
+ return {orderId:request.orderId,policyId:policy.policyId,policy:"FIFO",currency:request.currency,effectiveAt:request.effectiveAt,allocations,knownCost:known.exact(),totalCost:missing.length?null:known.exact(),status:missing.length?(estimated.length?"incompleteAndEstimated":"incomplete"):estimated.length?"estimated":"complete"};
+}
+module.exports={fulfillmentCost,valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption,historicalConsumption,guardedConsumption,availableLots,reservedFIFO,attributedHistoricalConsumption};
