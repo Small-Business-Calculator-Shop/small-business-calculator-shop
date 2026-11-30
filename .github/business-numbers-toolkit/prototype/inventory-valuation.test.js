@@ -35,3 +35,12 @@ test("historical cutoff excludes future receipts",()=>{const x=historicalConsump
 test("effective policy change applies prospectively",()=>{const x=historicalConsumption(historicalLots,{...req,effectiveAt:"2026-03-15T00:00:00Z"},policies);assert.deepEqual(x.totalCost,q(45));assert.equal(x.policyId,"p2");});
 test("historical policy override rejected",()=>assert.throws(()=>historicalConsumption(historicalLots,{...req,policy:"weightedAverage",effectiveAt:"2026-01-15T00:00:00Z"},policies)));
 test("ambiguous effective policy rejected",()=>assert.throws(()=>historicalConsumption(historicalLots,{...req,effectiveAt:"2026-01-15T00:00:00Z"},[...policies,{...policies[0],id:"p3"}])));
+
+const {guardedConsumption}=require("./inventory-valuation.js");
+const guardedLots=[dated("a","20","2","2026-01-01")];
+const guardedBalances=replay([{id:"r",sku:"oil",location:"A",unit:"g",quantity:"20",type:"receive"},{id:"s",sku:"oil",location:"A",unit:"g",quantity:"10",type:"reserve",orderId:"O"}]);
+const guardedReq={...req,quantity:"5",effectiveAt:"2026-03-15T00:00:00Z"};
+test("weighted costing respects unreserved quantity",()=>assert.deepEqual(guardedConsumption(guardedLots,guardedReq,policies,guardedBalances).availableAfter,q(5)));
+test("reserved stock cannot be consumed",()=>assert.throws(()=>guardedConsumption(guardedLots,{...guardedReq,quantity:"11"},policies,guardedBalances)));
+test("FIFO fails closed without lot reservation attribution",()=>assert.throws(()=>guardedConsumption(guardedLots,{...guardedReq,effectiveAt:"2026-01-15T00:00:00Z"},policies,guardedBalances)));
+test("unreconciled valuation blocks consumption",()=>assert.throws(()=>guardedConsumption([dated("a","19","2","2026-01-01")],guardedReq,policies,guardedBalances)));
