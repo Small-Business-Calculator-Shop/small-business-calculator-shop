@@ -27,3 +27,11 @@ test("weighted average conserves inventory value",()=>{const x=costConsumption([
 test("weighted average missing cost suppresses total",()=>{const x=costConsumption([lot("a","10",null,"missing"),lot("b","20","4")],{...req,policy:"weightedAverage"});assert.equal(x.totalCost,null);assert.equal(x.remainingValue,null);});
 test("cost policy must be explicit",()=>assert.throws(()=>costConsumption([lot("a","20","2")],req)));
 test("weighted average insufficient stock rejected",()=>assert.throws(()=>costConsumption([lot("a","10","2")],{...req,policy:"weightedAverage"})));
+
+const {historicalConsumption}=require("./inventory-valuation.js");
+const policies=[{id:"p1",effectiveAt:"2026-01-01T00:00:00Z",policy:"FIFO"},{id:"p2",effectiveAt:"2026-03-01T00:00:00Z",policy:"weightedAverage"}];
+const historicalLots=[dated("a","20","2","2026-01-01"),dated("b","20","4","2026-02-01")];
+test("historical cutoff excludes future receipts",()=>{const x=historicalConsumption(historicalLots,{...req,effectiveAt:"2026-01-15T00:00:00Z"},policies);assert.deepEqual(x.totalCost,q(30));assert.equal(x.policyId,"p1");});
+test("effective policy change applies prospectively",()=>{const x=historicalConsumption(historicalLots,{...req,effectiveAt:"2026-03-15T00:00:00Z"},policies);assert.deepEqual(x.totalCost,q(45));assert.equal(x.policyId,"p2");});
+test("historical policy override rejected",()=>assert.throws(()=>historicalConsumption(historicalLots,{...req,policy:"weightedAverage",effectiveAt:"2026-01-15T00:00:00Z"},policies)));
+test("ambiguous effective policy rejected",()=>assert.throws(()=>historicalConsumption(historicalLots,{...req,effectiveAt:"2026-01-15T00:00:00Z"},[...policies,{...policies[0],id:"p3"}])));
