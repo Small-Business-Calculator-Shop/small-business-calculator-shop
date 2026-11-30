@@ -59,3 +59,5 @@ Increment 33bca55: FIFO fulfillment costing compatibility harness 129/129 passed
 Increment 2e5355f: weighted-average fulfillment compatibility harness 132/132 passed. Persistent pooled valuation, order-level ledger reconciliation, authorization, historical replay, PO capture and customer documents remain open. Native regression pending. Gate HOLD.
 
 Increment bd82d7b: order-level ledger reconciliation compatibility harness 135/135 passed. Persistent deductions, reservation releases, pooled valuation, authorization, historical replay, PO capture and customer documents remain open. Native regression pending. Gate HOLD.
+
+Increment 2e3a2d9: integrated FIFO state transition compatibility harness 139/139 passed. Persistent weighted valuation, authorization, historical replay, database persistence and application integration remain open. Native regression pending. Gate HOLD.
