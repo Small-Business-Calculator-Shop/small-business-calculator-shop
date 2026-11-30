@@ -23,3 +23,5 @@ This register groups known limitations; it does not supersede individual gap IDs
 Validation evidence: fetched all 13 prototype source/test files and executed all 72 synchronous test callbacks in V8 with a minimal CommonJS and assertion compatibility harness. 72 passed, 0 failed. This is not native node:test execution, browser validation or integration evidence. Gate remains HOLD.
 
 Native validation evidence: founder screenshot shows BNT remediation validation #1 successful (green check), commit 27c53a1, branch bnt-development-baseline, duration 9 seconds. Workflow runs node --test on prototype test files. Individual native test logs not inspected. REM-002 closed for tested revision only; rerun after corrections. All other groups remain open; gate HOLD.
+
+Remediation increment 99ba1fd: expected cost/expense IDs and exact settlement rounding implemented; compatibility tests 77/77 passed. REM-003/004 remain open: mandatory category policies, cash timeline, currency metadata, allocation and UI pending. REM-002 must be revalidated natively for changed revision. Gate HOLD.
