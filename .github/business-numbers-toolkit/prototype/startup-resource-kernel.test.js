@@ -1,0 +1,11 @@
+const test=require("node:test"),assert=require("node:assert/strict"),k=require("./startup-resource-kernel.js");
+const i=o=>Object.fromEntries(Object.entries(o).map(([key,value])=>[key,{status:"actual",value:String(value)}]));
+const check=(fn,o,n)=>assert.deepEqual(fn(i(o)).value,{numerator:String(n),denominator:"1"});
+test("startup capital",()=>check(k.startup,{preopening:500,capital:2500,stock:1500,workingCapital:3000,contingency:750},8250));
+test("incomplete startup",()=>assert.equal(k.startup(i({capital:2500})).status,"incomplete"));
+test("batch runs",()=>check(k.batchRuns,{demand:200,available:20,yield:60},3));
+test("tip allocation",()=>check(k.tipShare,{tips:100,weight:2,totalWeight:5},40));
+test("service charge retained after allocations",()=>check(k.serviceCharge,{charge:100,staff:70,admin:10},20));
+test("overallocated charge",()=>assert.equal(k.serviceCharge(i({charge:100,staff:90,admin:20})).status,"notCalculable"));
+test("runway",()=>assert.equal(k.cashTimeline("3000",Array(3).fill({receipts:"0",payments:"1000"}),"500").firstShortfall,3));
+test("payback",()=>assert.equal(k.cashTimeline("0",Array(3).fill({receipts:"1000",payments:"0"}),"0","3000").payback,3));
