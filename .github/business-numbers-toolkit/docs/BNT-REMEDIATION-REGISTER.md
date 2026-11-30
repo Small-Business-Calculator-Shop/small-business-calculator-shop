@@ -31,3 +31,5 @@ Increment d35ccb50: explicit industry dependencies and largest-remainder settlem
 Increment c2c2569: reason-required adjustments and compensating reversal events implemented; duplicate reversals and negative stock/reservations rejected. Compatibility harness 84/84 passed. REM-006 remains open: persistent atomic storage, location and valuation, authorization, causal reservation dependencies and native regression pending. Gate HOLD.
 
 Increment b97c1a74: location-scoped inventory and reservation balances and reversal validation. Compatibility harness 87/87 passed. Default location retained for legacy events; explicit transfer, SKU-wide unit consistency, valuation, persistence, authorization and native regression remain open. Gate HOLD.
+
+Increment e32837d: replay-level transfers and compensating transfer reversals, SKU-wide unit consistency, reservation protection. Compatibility harness 92/92 passed. Transfer is instantaneous between locations; in-transit stock not modeled. Units must match exactly, no implicit conversion. Persistent atomicity, valuation, authorization, causal dependency validation, integration and native regression remain open. Gate HOLD.
