@@ -1,0 +1,11 @@
+const test=require("node:test"),assert=require("node:assert/strict"),k=require("./inventory-ledger.js");
+const q=n=>({numerator:String(n),denominator:"1"});
+const e=(id,type,quantity,orderId)=>({id,type,quantity:String(quantity),sku:"oil",unit:"g",orderId});
+test("reserve and fulfill",()=>{const x=k.replay([e("1","receive",100),e("2","reserve",40,"A"),e("3","fulfill",20,"A")])[0];assert.deepEqual(x.onHand,q(80));assert.deepEqual(x.reserved,q(20));assert.deepEqual(x.available,q(60));});
+test("release",()=>assert.deepEqual(k.replay([e("1","receive",100),e("2","reserve",40,"A"),e("3","release",40,"A")])[0].available,q(100)));
+test("overreservation rejected",()=>assert.throws(()=>k.replay([e("1","receive",10),e("2","reserve",11,"A")])));
+test("wrong order rejected",()=>assert.throws(()=>k.replay([e("1","receive",100),e("2","reserve",40,"A"),e("3","fulfill",20,"B")])));
+test("duplicate event rejected",()=>assert.throws(()=>k.replay([e("1","receive",10),e("1","receive",10)])));
+test("unreserved consumption protected",()=>assert.throws(()=>k.replay([e("1","receive",100),e("2","reserve",90,"A"),e("3","consume",11)])));
+test("purchase budget",()=>assert.deepEqual(k.purchaseBudget([{id:"a",currency:"USD",packs:"2",price:"5"}],"USD").total,q(10)));
+test("missing price provisional",()=>assert.equal(k.purchaseBudget([{id:"a",currency:"USD",packs:"2",price:null}],"USD").status,"incomplete"));
