@@ -25,3 +25,5 @@ Validation evidence: fetched all 13 prototype source/test files and executed all
 Native validation evidence: founder screenshot shows BNT remediation validation #1 successful (green check), commit 27c53a1, branch bnt-development-baseline, duration 9 seconds. Workflow runs node --test on prototype test files. Individual native test logs not inspected. REM-002 closed for tested revision only; rerun after corrections. All other groups remain open; gate HOLD.
 
 Remediation increment 99ba1fd: expected cost/expense IDs and exact settlement rounding implemented; compatibility tests 77/77 passed. REM-003/004 remain open: mandatory category policies, cash timeline, currency metadata, allocation and UI pending. REM-002 must be revalidated natively for changed revision. Gate HOLD.
+
+Increment d35ccb50: explicit industry dependencies and largest-remainder settlement reconciliation implemented. Compatibility harness 80/80 passed. Equal remainder ties resolved by input order; jurisdictional policy and stable allocation ordering at application boundary remain open. REM-001/004 remain open pending native regression and integration. Gate HOLD.
