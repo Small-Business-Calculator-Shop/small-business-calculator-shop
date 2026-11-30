@@ -6,17 +6,18 @@ function replay(events){
  for(const e of events){
  if(!e.id||seen.has(e.id)||!e.sku||!e.unit)throw Error("invalid or duplicate event");
  const q=Q.parse(e.quantity);if(q.n<=0n)throw Error("positive quantity required");
- const s=stock.get(e.sku)||{unit:e.unit,onHand:zero,reserved:zero};
+ const location=e.location??"default";if(typeof location!=="string"||!location.trim())throw Error("invalid location");const stockKey=JSON.stringify([e.sku,location]);
+ const s=stock.get(stockKey)||{sku:e.sku,location,unit:e.unit,onHand:zero,reserved:zero};
  if(s.unit!==e.unit)throw Error("unit mismatch");
  let on=s.onHand,res=s.reserved;
- const key=JSON.stringify([e.orderId,e.sku]), held=reservations.get(key)||zero;
+ const key=JSON.stringify([e.orderId,e.sku,location]), held=reservations.get(key)||zero;
  switch(e.type){
  case "adjustIn":case "adjustOut":
  if(typeof e.reason!=="string"||!e.reason.trim())throw Error("adjustment reason required");
  on=e.type==="adjustIn"?on.add(q):on.sub(q);break;
  case "reverse":{
  const original=history.get(e.reverses);
- if(!original||reversed.has(e.reverses)||original.type==="reverse"||original.sku!==e.sku||original.unit!==e.unit||original.quantity!==e.quantity||original.orderId!==e.orderId||typeof e.reason!=="string"||!e.reason.trim())throw Error("invalid reversal");
+ if(!original||reversed.has(e.reverses)||original.type==="reverse"||original.location!==location||original.sku!==e.sku||original.unit!==e.unit||original.quantity!==e.quantity||original.orderId!==e.orderId||typeof e.reason!=="string"||!e.reason.trim())throw Error("invalid reversal");
  on=on.sub(original.onDelta);res=res.sub(original.resDelta);
  const restored=held.sub(original.resDelta);if(restored.n<0n)throw Error("reservation reversal exceeds held stock");
  if(original.resDelta.n!==0n)reservations.set(key,restored);
@@ -29,9 +30,9 @@ function replay(events){
  default:throw Error("unsupported event");
  }
  if(on.n<0n||res.n<0n||on.sub(res).n<0n)throw Error("inventory invariant");
- stock.set(e.sku,{unit:e.unit,onHand:on,reserved:res});seen.add(e.id);history.set(e.id,{...e,onDelta:on.sub(s.onHand),resDelta:res.sub(s.reserved)});
+ stock.set(stockKey,{sku:e.sku,location,unit:e.unit,onHand:on,reserved:res});seen.add(e.id);history.set(e.id,{...e,location,onDelta:on.sub(s.onHand),resDelta:res.sub(s.reserved)});
  }
- return [...stock].map(([sku,s])=>({sku,unit:s.unit,onHand:s.onHand.exact(),reserved:s.reserved.exact(),available:s.onHand.sub(s.reserved).exact()}));
+ return [...stock.values()].map(s=>({sku:s.sku,location:s.location,unit:s.unit,onHand:s.onHand.exact(),reserved:s.reserved.exact(),available:s.onHand.sub(s.reserved).exact()}));
 }
 function purchaseBudget(lines,currency){
  let total=zero;const missing=[],seen=new Set();
