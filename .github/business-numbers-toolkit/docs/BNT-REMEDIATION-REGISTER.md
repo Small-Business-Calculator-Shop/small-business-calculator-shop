@@ -35,3 +35,5 @@ Increment b97c1a74: location-scoped inventory and reservation balances and rever
 Increment e32837d: replay-level transfers and compensating transfer reversals, SKU-wide unit consistency, reservation protection. Compatibility harness 92/92 passed. Transfer is instantaneous between locations; in-transit stock not modeled. Units must match exactly, no implicit conversion. Persistent atomicity, valuation, authorization, causal dependency validation, integration and native regression remain open. Gate HOLD.
 
 Increment 1e31801: lot valuation with exact weighted unit cost, missing/estimated provenance and currency isolation. Compatibility harness 97/97 passed. Valuation is standalone snapshot only; lot consumption, cost flow policy, ledger reconciliation, persistence and native regression remain open. Gate HOLD.
+
+Increment 7002cf3: ledger-to-lot quantity reconciliation; compatibility harness 101/101 passed. Detection only; cost flow, persistence, authorization, integration and native regression remain open. Gate HOLD.
