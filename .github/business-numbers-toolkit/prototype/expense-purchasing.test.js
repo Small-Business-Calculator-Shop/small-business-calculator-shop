@@ -1,0 +1,10 @@
+const test=require("node:test"),assert=require("node:assert/strict"),k=require("./expense-purchasing.js");
+const item=(id,value,treatment="operating",status="actual")=>({id,value,treatment,status,category:"materials",behavior:"variable",currency:"USD"});
+const q=n=>({numerator:String(n),denominator:"1"});
+test("separate capital from operating",()=>{const x=k.classify([item("a","10"),item("b","100","capital")],"USD");assert.deepEqual(x.totals.operating,q(10));assert.deepEqual(x.totals.capital,q(100));});
+test("missing expense",()=>assert.equal(k.classify([item("a",null,"operating","missing")],"USD").status,"incomplete"));
+test("duplicate expense rejected",()=>assert.throws(()=>k.classify([item("a","10"),item("a","10")],"USD")));
+test("currency mismatch rejected",()=>assert.throws(()=>k.classify([item("a","10")],"JMD")));
+test("aggregate before pack rounding",()=>{const x=k.shopping([{sku:"oil",unit:"g",quantity:"60"},{sku:"oil",unit:"g",quantity:"50"}],[{sku:"oil",unit:"g",onHand:"30",reserved:"10",packSize:"50"}])[0];assert.deepEqual(x.need,q(90));assert.deepEqual(x.packs,q(2));assert.deepEqual(x.excessPurchase,q(10));});
+test("unknown stock not assumed zero",()=>assert.throws(()=>k.shopping([{sku:"oil",unit:"g",quantity:"60"}],[])));
+test("incompatible units rejected",()=>assert.throws(()=>k.shopping([{sku:"oil",unit:"g",quantity:"60"},{sku:"oil",unit:"ml",quantity:"50"}],[])));
