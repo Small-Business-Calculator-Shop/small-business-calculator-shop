@@ -9,3 +9,8 @@ test("duplicate event rejected",()=>assert.throws(()=>k.replay([e("1","receive",
 test("unreserved consumption protected",()=>assert.throws(()=>k.replay([e("1","receive",100),e("2","reserve",90,"A"),e("3","consume",11)])));
 test("purchase budget",()=>assert.deepEqual(k.purchaseBudget([{id:"a",currency:"USD",packs:"2",price:"5"}],"USD").total,q(10)));
 test("missing price provisional",()=>assert.equal(k.purchaseBudget([{id:"a",currency:"USD",packs:"2",price:null}],"USD").status,"incomplete"));
+
+test("adjustment requires reason",()=>assert.throws(()=>k.replay([e("1","adjustIn",10)])));
+test("adjustment protects reservations",()=>assert.throws(()=>k.replay([e("1","receive",100),e("2","reserve",90,"A"),{...e("3","adjustOut",11),reason:"count"}])));
+test("reverse fulfillment restores stock and reservation",()=>{const x=k.replay([e("1","receive",100),e("2","reserve",40,"A"),e("3","fulfill",20,"A"),{...e("4","reverse",20,"A"),reverses:"3",reason:"return"}])[0];assert.deepEqual(x.onHand,q(100));assert.deepEqual(x.reserved,q(40));});
+test("duplicate reversal rejected",()=>assert.throws(()=>k.replay([e("1","receive",100),{...e("2","reverse",100),reverses:"1",reason:"error"},{...e("3","reverse",100),reverses:"1",reason:"error"}])));
