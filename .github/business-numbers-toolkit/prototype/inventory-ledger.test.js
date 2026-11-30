@@ -18,3 +18,9 @@ test("duplicate reversal rejected",()=>assert.throws(()=>k.replay([e("1","receiv
 test("location balances isolated",()=>{const x=k.replay([{...e("1","receive",100),location:"A"},{...e("2","receive",20),location:"B"},{...e("3","reserve",10,"O"),location:"B"}]);assert.deepEqual(x[0].available,q(100));assert.deepEqual(x[1].available,q(10));});
 test("cannot reserve stock from another location",()=>assert.throws(()=>k.replay([{...e("1","receive",100),location:"A"},{...e("2","reserve",10,"O"),location:"B"}])));
 test("cannot reverse across locations",()=>assert.throws(()=>k.replay([{...e("1","receive",100),location:"A"},{...e("2","reverse",100),location:"B",reverses:"1",reason:"error"}])));
+
+test("transfer conserves stock",()=>{const x=k.replay([{...e("1","receive",100),location:"A"},{...e("2","transfer",30),location:"A",toLocation:"B"}]);assert.deepEqual(x.find(s=>s.location==="A").onHand,q(70));assert.deepEqual(x.find(s=>s.location==="B").onHand,q(30));});
+test("transfer protects reservations",()=>assert.throws(()=>k.replay([e("1","receive",100),e("2","reserve",90,"O"),{...e("3","transfer",11),toLocation:"B"}])));
+test("SKU unit consistent across locations",()=>assert.throws(()=>k.replay([e("1","receive",100),{...e("2","receive",10),location:"B",unit:"ml"}])));
+test("transfer reversal conserves stock",()=>{const x=k.replay([e("1","receive",100),{...e("2","transfer",30),toLocation:"B"},{...e("3","reverse",30),reverses:"2",reason:"error"}]);assert.deepEqual(x.find(s=>s.location==="default").onHand,q(100));assert.deepEqual(x.find(s=>s.location==="B").onHand,q(0));});
+test("transfer reversal protects destination reservation",()=>assert.throws(()=>k.replay([e("1","receive",100),{...e("2","transfer",30),toLocation:"B"},{...e("3","reserve",20,"O"),location:"B"},{...e("4","reverse",30),reverses:"2",reason:"error"}])));
