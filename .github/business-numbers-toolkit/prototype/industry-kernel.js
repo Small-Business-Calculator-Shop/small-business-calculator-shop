@@ -24,4 +24,5 @@ const formulas={
  royalty:v=>nn(v.eligibleSales).mul(fraction(v.rate)),
  fx:v=>v.amount.mul(pos(v.rate))
 };
-module.exports=Object.fromEntries(Object.entries(formulas).map(([id,fn])=>[id,i=>evaluate(i,fn)]));
+const dependencies=Object.fromEntries(Object.entries(formulas).map(([id,fn])=>[id,[...new Set([...fn.toString().matchAll(/\bv\.(\w+)/g)].map(m=>m[1]))]]));
+module.exports=Object.fromEntries(Object.entries(formulas).map(([id,fn])=>[id,i=>evaluate(Object.fromEntries(dependencies[id].map(k=>[k,Object.hasOwn(i,k)?i[k]:{status:"missing",value:null}])),fn)]));
