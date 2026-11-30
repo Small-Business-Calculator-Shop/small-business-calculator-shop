@@ -1,7 +1,7 @@
 "use strict";
 const {Q}=require("./financial-kernel.js");
 const zero=Q.parse("0");
-function replay(events){
+function replay(events, detailed=false){
  const seen=new Set(), stock=new Map(), reservations=new Map(), history=new Map(), reversed=new Set(), units=new Map();
  for(const e of events){
  if(!e.id||seen.has(e.id)||!e.sku||!e.unit)throw Error("invalid or duplicate event");
@@ -44,7 +44,9 @@ function replay(events){
  if(on.n<0n||res.n<0n||on.sub(res).n<0n)throw Error("inventory invariant");
  stock.set(stockKey,{sku:e.sku,location,unit:e.unit,onHand:on,reserved:res});seen.add(e.id);history.set(e.id,{...e,location,onDelta:on.sub(s.onHand),resDelta:res.sub(s.reserved)});
  }
- return [...stock.values()].map(s=>({sku:s.sku,location:s.location,unit:s.unit,onHand:s.onHand.exact(),reserved:s.reserved.exact(),available:s.onHand.sub(s.reserved).exact()}));
+ const balances=[...stock.values()].map(s=>({sku:s.sku,location:s.location,unit:s.unit,onHand:s.onHand.exact(),reserved:s.reserved.exact(),available:s.onHand.sub(s.reserved).exact()}));
+ if(!detailed)return balances;
+ return {balances,reservations:[...reservations.entries()].filter(([,q])=>q.n>0n).map(([k,q])=>{const [orderId,sku,location]=JSON.parse(k);return {orderId,sku,location,unit:units.get(sku),quantity:q.exact()};})};
 }
 function purchaseBudget(lines,currency){
  let total=zero;const missing=[],seen=new Set();
