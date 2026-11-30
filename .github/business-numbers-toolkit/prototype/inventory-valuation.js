@@ -133,4 +133,13 @@ function fulfillmentCost(lots,request,balances,reservations,policies){
  if(policy.policy==="weightedAverage")return {...policy,orderId:request.orderId,allocations:allocations.map(({cost,...a})=>a)};
  return {orderId:request.orderId,policyId:policy.policyId,policy:"FIFO",currency:request.currency,effectiveAt:request.effectiveAt,allocations,knownCost:known.exact(),totalCost:missing.length?null:known.exact(),status:missing.length?(estimated.length?"incompleteAndEstimated":"incomplete"):estimated.length?"estimated":"complete"};
 }
-module.exports={fulfillmentCost,valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption,historicalConsumption,guardedConsumption,availableLots,reservedFIFO,attributedHistoricalConsumption};
+function reconciledFulfillment(lots,request,events,reservations,policies){
+ const {balances,reservations:held}=require("./inventory-ledger.js").replay(events,true);
+ availableLots(lots,reservations);
+ const key=x=>JSON.stringify([x.orderId,x.sku,x.location,x.unit]),byId=new Map(lots.map(l=>[l.id,l])),totals=new Map();
+ for(const r of reservations){const k=key({...byId.get(r.lotId),orderId:r.orderId});totals.set(k,(totals.get(k)||z).add(Q.parse(r.quantity)));}
+ for(const h of held){const k=key(h),q=new Q(BigInt(h.quantity.numerator),BigInt(h.quantity.denominator));if(q.sub(totals.get(k)||z).n!==0n)throw Error("order reservation mismatch");totals.delete(k);}
+ if(totals.size)throw Error("unmatched order reservation");
+ return fulfillmentCost(lots,request,balances,reservations,policies);
+}
+module.exports={reconciledFulfillment,fulfillmentCost,valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption,historicalConsumption,guardedConsumption,availableLots,reservedFIFO,attributedHistoricalConsumption};
