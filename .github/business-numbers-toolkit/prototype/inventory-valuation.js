@@ -26,4 +26,20 @@ function reconcileStock(balances,lots,currency){
  for(const v of valued)if(!seen.has(key(v))&&v.quantity.numerator!=="0")issues.push({sku:v.sku,location:v.location,unit:v.unit,ledger:z.exact(),lots:v.quantity});
  return {status:issues.length?"unreconciled":valued.some(v=>v.status!=="complete")?"provisional":"reconciled",issues,valuation:valued};
 }
-module.exports={valueStock,reconcileStock};
+function consumeFIFO(lots,request){
+ valueStock(lots,request.currency);
+ const demand=Q.parse(request.quantity);if(demand.n<=0n)throw Error("positive demand required");
+ const selected=lots.filter(l=>l.sku===request.sku&&l.location===request.location&&l.unit===request.unit);
+ for(const l of selected)if(typeof l.receivedAt!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(l.receivedAt)||!Number.isFinite(Date.parse(l.receivedAt))||new Date(l.receivedAt).toISOString()!==l.receivedAt.replace("Z",".000Z"))throw Error("valid receipt timestamp required");
+ selected.sort((a,b)=>a.receivedAt<b.receivedAt?-1:a.receivedAt>b.receivedAt?1:a.id<b.id?-1:a.id>b.id?1:0);
+ let remaining=demand,known=z;const allocations=[],missing=[],estimated=[];
+ for(const l of selected){if(remaining.n===0n)break;const qty=Q.parse(l.quantity),take=qty.sub(remaining).n<0n?qty:remaining;if(take.n===0n)continue;
+ const cost=l.status==="missing"?null:take.mul(Q.parse(l.unitCost));
+ if(cost===null)missing.push(l.id);else known=known.add(cost);
+ if(l.status==="estimated")estimated.push(l.id);
+ allocations.push({lotId:l.id,quantity:take.exact(),remainingQuantity:qty.sub(take).exact(),cost:cost===null?null:cost.exact(),status:l.status});remaining=remaining.sub(take);
+ }
+ if(remaining.n>0n)throw Error("insufficient lot stock");
+ return {policy:"FIFO",currency:request.currency,allocations,knownCost:known.exact(),totalCost:missing.length?null:known.exact(),status:missing.length?(estimated.length?"incompleteAndEstimated":"incomplete"):estimated.length?"estimated":"complete",missing,estimated};
+}
+module.exports={valueStock,reconcileStock,consumeFIFO};
