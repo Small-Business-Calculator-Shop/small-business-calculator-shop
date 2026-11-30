@@ -1,0 +1,17 @@
+const test=require("node:test"),assert=require("node:assert/strict"),k=require("./planning-kernel.js");
+const a=value=>({status:"actual",value:String(value)}),m={status:"missing",value:null};
+const inputs=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,a(v)]));
+const check=(fn,o,n,d=1)=>assert.deepEqual(fn(inputs(o)).value,{numerator:String(n),denominator:String(d)});
+test("allocation",()=>{check(k.allocate,{pool:100,driver:60,totalDriver:100},60);check(k.allocate,{pool:100,driver:40,totalDriver:100},40);});
+test("break even rounds up",()=>check(k.breakEven,{fixed:301,contribution:6},51));
+test("nonpositive contribution",()=>assert.equal(k.breakEven(inputs({fixed:300,contribution:0})).status,"notCalculable"));
+test("earnings target",()=>check(k.targetUnits,{fixed:300,target:600,contribution:6},150));
+test("capacity surplus",()=>check(k.capacitySurplus,{capacity:100,contribution:6,fixed:300},300));
+test("capacity loss",()=>check(k.capacitySurplus,{capacity:10,contribution:6,fixed:300},-240));
+test("net requirement",()=>check(k.netRequirement,{onHand:100,reserved:20,demand:90},10));
+test("excess reservations",()=>assert.equal(k.netRequirement(inputs({onHand:10,reserved:20,demand:90})).status,"notCalculable"));
+test("pack rounding",()=>check(k.packs,{requirement:10,packSize:6},2));
+test("funding gap",()=>check(k.fundingGap,{required:8000,funding:6000},2000));
+test("no funding gap",()=>check(k.fundingGap,{required:8000,funding:9000},0));
+test("incremental surplus",()=>check(k.incrementalSurplus,{revenue:5000,cost:3500},1500));
+test("missing funding",()=>assert.equal(k.fundingGap({required:a(8000),funding:m}).status,"notCalculable"));
