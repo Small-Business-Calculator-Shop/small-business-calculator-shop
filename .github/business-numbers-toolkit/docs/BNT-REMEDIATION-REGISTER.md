@@ -47,3 +47,5 @@ Increment 4c9ecd3: effective-dated costing policy selection and receipt cutoff. 
 Increment 8d729bd: guarded consumption checks reconciliation and unreserved stock; FIFO fails closed when reservations lack lot attribution. Compatibility harness 117/117 passed. Caller must supply contemporaneous snapshots; lot attribution, order fulfillment costing, atomic persistence, authorization, integration and native regression remain open. Gate HOLD.
 
 Increment f1354a8: lot reservation attribution validation. Compatibility harness 120/120 passed. FIFO integration, order fulfillment, historical replay, persistence, authorization and native regression remain open. Gate HOLD.
+
+Increment a994676: attributed FIFO excludes reserved quantities and reconciles lot reservations to ledger. Compatibility harness 123/123 passed. Effective policy integration, fractional quantity boundary coverage, order fulfillment, historical replay, persistence, authorization and native regression remain open. Gate HOLD.
