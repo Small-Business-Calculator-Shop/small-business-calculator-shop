@@ -107,4 +107,13 @@ function reservedFIFO(lots,request,balances,reservations){
  const result=consumeFIFO(adjusted,request);
  return {...result,effectiveAt:request.effectiveAt,allocations:result.allocations.map(a=>({...a,remainingQuantity:read(a.remainingQuantity).add(read(byId.get(a.lotId).reserved)).exact()}))};
 }
-module.exports={valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption,historicalConsumption,guardedConsumption,availableLots,reservedFIFO};
+function attributedHistoricalConsumption(lots,request,policies,balances,reservations){
+ if(lots.some(l=>!validTimestamp(l.receivedAt)||l.receivedAt>request.effectiveAt))throw Error("invalid historical snapshot");
+ const policyResult=historicalConsumption(lots,request,policies);
+ if(policyResult.policy==="FIFO"){
+ const result=reservedFIFO(lots,request,balances,reservations);
+ return {...result,policyId:policyResult.policyId,policyEffectiveAt:policyResult.policyEffectiveAt};
+ }
+ return guardedConsumption(lots,request,policies,balances);
+}
+module.exports={valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption,historicalConsumption,guardedConsumption,availableLots,reservedFIFO,attributedHistoricalConsumption};
