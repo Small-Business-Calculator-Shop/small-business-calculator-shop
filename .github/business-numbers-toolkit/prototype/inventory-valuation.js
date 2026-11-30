@@ -84,4 +84,10 @@ function guardedConsumption(lots,request,policies,balances){
  if(reserved.n>0n&&result.policy==="FIFO")throw Error("lot reservation attribution required");
  return {...result,availableBefore:available.exact(),availableAfter:available.sub(demand).exact()};
 }
-module.exports={valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption,historicalConsumption,guardedConsumption};
+function availableLots(lots,reservations){
+ const byId=new Map(),held=new Map(),ids=new Set();
+ for(const l of lots){if(!l.id||byId.has(l.id))throw Error("duplicate lot");byId.set(l.id,l);}
+ for(const r of reservations){if(!r.id||ids.has(r.id)||!r.orderId||!byId.has(r.lotId))throw Error("invalid lot reservation");ids.add(r.id);const qty=Q.parse(r.quantity);if(qty.n<=0n)throw Error("positive reservation required");held.set(r.lotId,(held.get(r.lotId)||z).add(qty));}
+ return lots.map(l=>{const qty=Q.parse(l.quantity),reserved=held.get(l.id)||z,available=qty.sub(reserved);if(available.n<0n)throw Error("lot overreserved");return {lotId:l.id,quantity:qty.exact(),reserved:reserved.exact(),available:available.exact()};});
+}
+module.exports={valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption,historicalConsumption,guardedConsumption,availableLots};
