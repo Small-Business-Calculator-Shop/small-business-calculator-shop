@@ -3,7 +3,7 @@ Gate: HOLD. No next build until every outstanding limitation is resolved and ver
 | ID | Deficiency | Status | Closure evidence |
 |---|---|---|---|
 | REM-001 | Absent required inputs in four kernels | Corrective code committed, unverified | Execute missing-input and regression tests; explicit dependency declarations rather than source introspection |
-| REM-002 | Existing 68 tests plus 4 new tests | Partial: 72/72 passed in V8 compatibility harness; native Node pending | Actual Node test results on exact revision |
+| REM-002 | Existing 68 tests plus 4 new tests | Closed for tested revision 27c53a1: native workflow passed, user-provided screenshot | Actual Node test results on exact revision |
 | REM-003 | Progressive calculation gaps, absent expense categories, incomplete cash timelines, missing stock | Open | Required category and dependency policies; provisional results and warnings tested |
 | REM-004 | Settlement rounding and precision UI | Open | Currency-aware rounding, allocation reconciliation, exact typed/slider round trip |
 | REM-005 | Currency provenance and live/historical retrieval | Open | Dated verified rates, actual rate precedence, offline behavior and tests |
@@ -21,3 +21,5 @@ Gate: HOLD. No next build until every outstanding limitation is resolved and ver
 This register groups known limitations; it does not supersede individual gap IDs or imply completeness of audit. No item closed by code commit alone. No new build authorized while open. 
 
 Validation evidence: fetched all 13 prototype source/test files and executed all 72 synchronous test callbacks in V8 with a minimal CommonJS and assertion compatibility harness. 72 passed, 0 failed. This is not native node:test execution, browser validation or integration evidence. Gate remains HOLD.
+
+Native validation evidence: founder screenshot shows BNT remediation validation #1 successful (green check), commit 27c53a1, branch bnt-development-baseline, duration 9 seconds. Workflow runs node --test on prototype test files. Individual native test logs not inspected. REM-002 closed for tested revision only; rerun after corrections. All other groups remain open; gate HOLD.
