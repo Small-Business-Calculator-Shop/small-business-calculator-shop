@@ -60,3 +60,9 @@ const {attributedHistoricalConsumption}=require("./inventory-valuation.js");
 test("fractional FIFO reservation preserves exact quantity and cost",()=>{const ls=[dated("a","1.25","2.4","2026-01-01")],bs=replay([{id:"r",sku:"oil",location:"A",unit:"g",quantity:"1.25",type:"receive"},{id:"s",sku:"oil",location:"A",unit:"g",quantity:"0.35",type:"reserve",orderId:"O"}]);const x=attributedHistoricalConsumption(ls,{...req,quantity:"0.45",effectiveAt:"2026-01-15T00:00:00Z"},policies,bs,[{id:"r1",orderId:"O",lotId:"a",quantity:"0.35"}]);assert.deepEqual(x.totalCost,q(27,25));assert.deepEqual(x.allocations[0].remainingQuantity,q(4,5));assert.equal(x.policyId,"p1");});
 test("attributed costing rejects historical policy override",()=>assert.throws(()=>attributedHistoricalConsumption(guardedLots,{...guardedReq,effectiveAt:"2026-01-15T00:00:00Z",policy:"weightedAverage"},policies,guardedBalances,attributed)));
 test("attributed costing rejects future snapshot lots",()=>assert.throws(()=>attributedHistoricalConsumption([dated("a","20","2","2026-04-01")],guardedReq,policies,guardedBalances,attributed)));
+
+const {fulfillmentCost}=require("./inventory-valuation.js");
+const fulfillmentReq={...guardedReq,orderId:"O",effectiveAt:"2026-01-15T00:00:00Z"};
+test("fulfillment costs only own reservation",()=>{const x=fulfillmentCost(guardedLots,fulfillmentReq,guardedBalances,attributed,policies);assert.deepEqual(x.totalCost,q(10));assert.equal(x.allocations[0].reservationId,"r1");});
+test("fulfillment rejects other order reservation",()=>assert.throws(()=>fulfillmentCost(guardedLots,{...fulfillmentReq,orderId:"other"},guardedBalances,attributed,policies)));
+test("fulfillment rejects excess demand",()=>assert.throws(()=>fulfillmentCost(guardedLots,{...fulfillmentReq,quantity:"11"},guardedBalances,attributed,policies)));
