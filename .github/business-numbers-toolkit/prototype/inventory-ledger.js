@@ -1,0 +1,30 @@
+"use strict";
+const {Q}=require("./financial-kernel.js");
+const zero=Q.parse("0");
+function replay(events){
+ const seen=new Set(), stock=new Map(), reservations=new Map();
+ for(const e of events){
+ if(!e.id||seen.has(e.id)||!e.sku||!e.unit)throw Error("invalid or duplicate event");
+ const q=Q.parse(e.quantity);if(q.n<=0n)throw Error("positive quantity required");
+ const s=stock.get(e.sku)||{unit:e.unit,onHand:zero,reserved:zero};
+ if(s.unit!==e.unit)throw Error("unit mismatch");
+ let on=s.onHand,res=s.reserved;
+ const key=JSON.stringify([e.orderId,e.sku]), held=reservations.get(key)||zero;
+ switch(e.type){
+ case "receive":case "produce":on=on.add(q);break;
+ case "reserve":if(!e.orderId||on.sub(res).sub(q).n<0n)throw Error("insufficient available stock");res=res.add(q);reservations.set(key,held.add(q));break;
+ case "release":case "fulfill":if(!e.orderId||held.sub(q).n<0n)throw Error("insufficient order reservation");res=res.sub(q);reservations.set(key,held.sub(q));if(e.type==="fulfill")on=on.sub(q);break;
+ case "consume":if(on.sub(res).sub(q).n<0n)throw Error("insufficient unreserved stock");on=on.sub(q);break;
+ default:throw Error("unsupported event");
+ }
+ if(on.n<0n||res.n<0n||on.sub(res).n<0n)throw Error("inventory invariant");
+ stock.set(e.sku,{unit:e.unit,onHand:on,reserved:res});seen.add(e.id);
+ }
+ return [...stock].map(([sku,s])=>({sku,unit:s.unit,onHand:s.onHand.exact(),reserved:s.reserved.exact(),available:s.onHand.sub(s.reserved).exact()}));
+}
+function purchaseBudget(lines,currency){
+ let total=zero;const missing=[],seen=new Set();
+ for(const l of lines){if(!l.id||seen.has(l.id)||l.currency!==currency)throw Error("invalid line or currency");seen.add(l.id);const packs=Q.parse(l.packs);if(packs.n<0n||packs.d!==1n)throw Error("invalid packs");if(l.price===null){if(packs.n>0n)missing.push(l.id);continue;}const price=Q.parse(l.price);if(price.n<0n)throw Error("negative price");total=total.add(packs.mul(price));}
+ return {currency,total:total.exact(),missing,status:missing.length?"incomplete":"complete"};
+}
+module.exports={replay,purchaseBudget};
