@@ -90,4 +90,21 @@ function availableLots(lots,reservations){
  for(const r of reservations){if(!r.id||ids.has(r.id)||!r.orderId||!byId.has(r.lotId))throw Error("invalid lot reservation");ids.add(r.id);const qty=Q.parse(r.quantity);if(qty.n<=0n)throw Error("positive reservation required");held.set(r.lotId,(held.get(r.lotId)||z).add(qty));}
  return lots.map(l=>{const qty=Q.parse(l.quantity),reserved=held.get(l.id)||z,available=qty.sub(reserved);if(available.n<0n)throw Error("lot overreserved");return {lotId:l.id,quantity:qty.exact(),reserved:reserved.exact(),available:available.exact()};});
 }
-module.exports={valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption,historicalConsumption,guardedConsumption,availableLots};
+function reservedFIFO(lots,request,balances,reservations){
+ const reconciliation=reconcileStock(balances,lots,request.currency);
+ if(reconciliation.status==="unreconciled")throw Error("inventory valuation mismatch");
+ const read=x=>new Q(BigInt(x.numerator),BigInt(x.denominator));
+ const availability=availableLots(lots,reservations),byId=new Map(availability.map(a=>[a.lotId,a]));
+ const key=x=>JSON.stringify([x.sku,x.location,x.unit]),totals=new Map();
+ for(const l of lots){const k=key(l);totals.set(k,(totals.get(k)||z).add(read(byId.get(l.id).reserved)));}
+ for(const b of balances)if(read(b.reserved).sub(totals.get(key(b))||z).n!==0n)throw Error("reservation attribution mismatch");
+ if(!validTimestamp(request.effectiveAt))throw Error("valid transaction timestamp required");
+ const eligible=lots.filter(l=>l.sku===request.sku&&l.location===request.location&&l.unit===request.unit);
+ for(const l of eligible)if(!validTimestamp(l.receivedAt)||l.receivedAt>request.effectiveAt)throw Error("invalid historical snapshot");
+ // FIFO accepts decimal quantities; subtraction of finite decimals remains finite.
+ function decimal(x){let n=x.n,d=x.d,s=0;while(d!==1n){if(s++>200)throw Error("nonterminating quantity");n*=10n;const g=new Q(n,d);n=g.n;d=g.d;}const a=n.toString().padStart(s+1,"0");return s?a.slice(0,-s)+"."+a.slice(-s):a;}
+ const adjusted=eligible.map(l=>({...l,quantity:decimal(read(byId.get(l.id).available))}));
+ const result=consumeFIFO(adjusted,request);
+ return {...result,effectiveAt:request.effectiveAt,allocations:result.allocations.map(a=>({...a,remainingQuantity:read(a.remainingQuantity).add(read(byId.get(a.lotId).reserved)).exact()}))};
+}
+module.exports={valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption,historicalConsumption,guardedConsumption,availableLots,reservedFIFO};
