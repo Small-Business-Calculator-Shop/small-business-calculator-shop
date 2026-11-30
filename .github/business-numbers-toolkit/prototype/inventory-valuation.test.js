@@ -55,3 +55,8 @@ const attributed=[{id:"r1",orderId:"O",lotId:"a",quantity:"10"}];
 test("FIFO excludes reserved lot quantity",()=>{const x=reservedFIFO(guardedLots,guardedReq,guardedBalances,attributed);assert.deepEqual(x.totalCost,q(10));assert.deepEqual(x.allocations[0].remainingQuantity,q(15));});
 test("FIFO rejects mismatched reservation attribution",()=>assert.throws(()=>reservedFIFO(guardedLots,guardedReq,guardedBalances,[])));
 test("FIFO rejects consumption above unreserved quantity",()=>assert.throws(()=>reservedFIFO(guardedLots,{...guardedReq,quantity:"11"},guardedBalances,attributed)));
+
+const {attributedHistoricalConsumption}=require("./inventory-valuation.js");
+test("fractional FIFO reservation preserves exact quantity and cost",()=>{const ls=[dated("a","1.25","2.4","2026-01-01")],bs=replay([{id:"r",sku:"oil",location:"A",unit:"g",quantity:"1.25",type:"receive"},{id:"s",sku:"oil",location:"A",unit:"g",quantity:"0.35",type:"reserve",orderId:"O"}]);const x=attributedHistoricalConsumption(ls,{...req,quantity:"0.45",effectiveAt:"2026-01-15T00:00:00Z"},policies,bs,[{id:"r1",orderId:"O",lotId:"a",quantity:"0.35"}]);assert.deepEqual(x.totalCost,q(27,25));assert.deepEqual(x.allocations[0].remainingQuantity,q(4,5));assert.equal(x.policyId,"p1");});
+test("attributed costing rejects historical policy override",()=>assert.throws(()=>attributedHistoricalConsumption(guardedLots,{...guardedReq,effectiveAt:"2026-01-15T00:00:00Z",policy:"weightedAverage"},policies,guardedBalances,attributed)));
+test("attributed costing rejects future snapshot lots",()=>assert.throws(()=>attributedHistoricalConsumption([dated("a","20","2","2026-04-01")],guardedReq,policies,guardedBalances,attributed)));
