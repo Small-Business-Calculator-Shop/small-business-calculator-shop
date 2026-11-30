@@ -28,8 +28,9 @@ function evaluate(inputs,formula,{omitMissing=[]}={}){
 function required(i,keys){if(!i||typeof i!=="object"||Array.isArray(i))throw TypeError("input object required");return Object.fromEntries(keys.map(k=>[k,Object.hasOwn(i,k)?i[k]:{status:"missing",value:null}]));}
 function positive(x){if(x.n<=0n)throw RangeError("positive denominator required");return x;}
 function nonnegative(x){if(x.n<0n)throw RangeError("nonnegative input required");return x;}
-function cost(inputs){return evaluate(inputs,v=>Object.values(v).reduce((a,b)=>a.add(nonnegative(b)),zero),{omitMissing:Object.keys(inputs)});}
+function cost(inputs,expected=Object.keys(inputs)){const keys=[...new Set([...expected,...Object.keys(inputs)])];return evaluate(required(inputs,keys),v=>Object.values(v).reduce((a,b)=>a.add(nonnegative(b)),zero),{omitMissing:keys});}
+function settle(value,minorUnits,mode="halfEven"){if(!(value instanceof Q)||!Number.isInteger(minorUnits)||minorUnits<0||minorUnits>6||!["halfEven","halfAway"].includes(mode))throw TypeError("invalid settlement policy");const scale=10n**BigInt(minorUnits),n=value.n<0n?-value.n:value.n,scaled=n*scale;let q=scaled/value.d;const rem=scaled%value.d;if(rem*2n>value.d||(rem*2n===value.d&&(mode==="halfAway"||q%2n===1n)))q++;return new Q(value.n<0n?-q:q,scale);}
 function margin(inputs){return evaluate(required(inputs,["revenue","cost"]),v=>positive(v.revenue).sub(nonnegative(v.cost)).div(v.revenue));}
 function targetPrice(inputs){return evaluate(required(inputs,["cost","fixedFee","margin","feeRate"]),v=>{nonnegative(v.margin);nonnegative(v.feeRate);return nonnegative(v.cost).add(nonnegative(v.fixedFee)).div(positive(one.sub(v.margin).sub(v.feeRate)));});}
-const api={Q,evaluate,cost,margin,targetPrice};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
+const api={Q,evaluate,cost,margin,targetPrice,settle};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
