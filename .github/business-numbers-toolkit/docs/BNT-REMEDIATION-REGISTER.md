@@ -55,3 +55,5 @@ Increment 22fec61: fractional reservation precision and effective-dated FIFO int
 Scope addition: BNT-ORDER-PURCHASE-REQUIREMENTS.md defines customer-linked orders, invoices, packing slips, incoming customer PO capture and outgoing supplier PO capture/generation. Implementation, report registry reconciliation, integration and acceptance outstanding; release HOLD.
 
 Increment 33bca55: FIFO fulfillment costing compatibility harness 129/129 passed. Weighted-average fulfillment, order-level ledger reconciliation, persistent deduction, authorization, historical replay, PO capture and customer documents remain open. Native regression pending. Gate HOLD.
+
+Increment 2e5355f: weighted-average fulfillment compatibility harness 132/132 passed. Persistent pooled valuation, order-level ledger reconciliation, authorization, historical replay, PO capture and customer documents remain open. Native regression pending. Gate HOLD.
