@@ -6,3 +6,10 @@ test("missing cost suppresses weighted average",()=>{const x=valueStock([lot("a"
 test("estimated valuation disclosed",()=>assert.equal(valueStock([lot("a","10","2","estimated")],"USD")[0].status,"estimated"));
 test("mixed currencies rejected",()=>assert.throws(()=>valueStock([lot("a","10","2")],"JMD")));
 test("duplicate lot rejected",()=>assert.throws(()=>valueStock([lot("a","10","2"),lot("a","10","2")],"USD")));
+
+const {reconcileStock}=require("./inventory-valuation.js"),{replay}=require("./inventory-ledger.js");
+const balances=replay([{id:"r",sku:"oil",location:"A",unit:"g",quantity:"10",type:"receive"}]);
+test("valuation reconciles with ledger",()=>assert.equal(reconcileStock(balances,[lot("a","10","2")],"USD").status,"reconciled"));
+test("valuation quantity discrepancy detected",()=>assert.equal(reconcileStock(balances,[lot("a","9","2")],"USD").status,"unreconciled"));
+test("missing cost remains provisional",()=>assert.equal(reconcileStock(balances,[lot("a","10",null,"missing")],"USD").status,"provisional"));
+test("orphan valuation detected",()=>assert.equal(reconcileStock([],[lot("a","10","2")],"USD").status,"unreconciled"));
