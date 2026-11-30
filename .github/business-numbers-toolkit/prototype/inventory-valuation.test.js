@@ -44,3 +44,8 @@ test("weighted costing respects unreserved quantity",()=>assert.deepEqual(guarde
 test("reserved stock cannot be consumed",()=>assert.throws(()=>guardedConsumption(guardedLots,{...guardedReq,quantity:"11"},policies,guardedBalances)));
 test("FIFO fails closed without lot reservation attribution",()=>assert.throws(()=>guardedConsumption(guardedLots,{...guardedReq,effectiveAt:"2026-01-15T00:00:00Z"},policies,guardedBalances)));
 test("unreconciled valuation blocks consumption",()=>assert.throws(()=>guardedConsumption([dated("a","19","2","2026-01-01")],guardedReq,policies,guardedBalances)));
+
+const {availableLots}=require("./inventory-valuation.js");
+test("lot reservations aggregate across orders",()=>assert.deepEqual(availableLots([lot("a","20","2")],[{id:"r1",orderId:"A",lotId:"a",quantity:"5"},{id:"r2",orderId:"B",lotId:"a",quantity:"7"}])[0].available,q(8)));
+test("lot overreservation rejected",()=>assert.throws(()=>availableLots([lot("a","20","2")],[{id:"r1",orderId:"A",lotId:"a",quantity:"21"}])));
+test("unknown reservation lot rejected",()=>assert.throws(()=>availableLots([lot("a","20","2")],[{id:"r1",orderId:"A",lotId:"b",quantity:"1"}])));
