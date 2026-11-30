@@ -24,5 +24,5 @@ const formulas={
  royalty:v=>nn(v.eligibleSales).mul(fraction(v.rate)),
  fx:v=>v.amount.mul(pos(v.rate))
 };
-const dependencies=Object.fromEntries(Object.entries(formulas).map(([id,fn])=>[id,[...new Set([...fn.toString().matchAll(/\bv\.(\w+)/g)].map(m=>m[1]))]]));
+const dependencies={"netRevenue":["sales","discounts","refunds"],"contribution":["revenue","variableCost"],"labor":["hours","loadedRate","fixedLabor"],"landedCost":["purchase","freight","duty","nonrecoverableTax","fees","rebates"],"usageCost":["landedCost","usableQuantity","consumed"],"occupancy":["occupied","available"],"roomRevenue":["available","occupancy","rate"],"expectedRent":["scheduled","vacancy","collectionLoss"],"noi":["revenue","operatingExpenses"],"capRate":["annualNOI","propertyValue"],"dscr":["noi","debtService"],"cashOnCash":["annualCashFlow","investedCash"],"billableRate":["cost","target","hours"],"tripFuel":["distance","efficiency","fuelPrice"],"acquisitionCost":["spend","customers"],"turnover":["cogs","averageInventory"],"royalty":["eligibleSales","rate"],"fx":["amount","rate"]};
 module.exports=Object.fromEntries(Object.entries(formulas).map(([id,fn])=>[id,i=>evaluate(Object.fromEntries(dependencies[id].map(k=>[k,Object.hasOwn(i,k)?i[k]:{status:"missing",value:null}])),fn)]));
