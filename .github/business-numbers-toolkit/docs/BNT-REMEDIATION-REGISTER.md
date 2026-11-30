@@ -49,3 +49,5 @@ Increment 8d729bd: guarded consumption checks reconciliation and unreserved stoc
 Increment f1354a8: lot reservation attribution validation. Compatibility harness 120/120 passed. FIFO integration, order fulfillment, historical replay, persistence, authorization and native regression remain open. Gate HOLD.
 
 Increment a994676: attributed FIFO excludes reserved quantities and reconciles lot reservations to ledger. Compatibility harness 123/123 passed. Effective policy integration, fractional quantity boundary coverage, order fulfillment, historical replay, persistence, authorization and native regression remain open. Gate HOLD.
+
+Increment 22fec61: fractional reservation precision and effective-dated FIFO integration; compatibility harness 126/126 passed in prior execution. Native regression, fulfillment costing, historical replay, authorization, persistence and application integration remain open. Gate HOLD.
