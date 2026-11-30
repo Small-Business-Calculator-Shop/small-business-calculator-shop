@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync('js/engine.js','utf8'),context);const e=context.window.ToolkitEngine;
+const assert=require('node:assert/strict');global.window={};require('../js/engine.js');const e=window.ToolkitEngine;
 assert.equal(e.evaluateFormula('amount * quantity + 5',{amount:12,quantity:3}),41);
 assert.equal(e.evaluateFormula('(amount + 2) * quantity',{amount:8,quantity:2}),20);
 assert.equal(e.evaluateFormula('amount / quantity',{amount:10,quantity:2}),5);

@@ -10,7 +10,7 @@ window.ToolkitPDF = {
   const map=window.ToolkitFontMap;
   const codepoints=new Set();let missing=new Set();
   function normalize(s){return String(s??'').normalize('NFC').replace(/\r\n?/g,'\n')}
-  function safe(s){let out='';for(const ch of normalize(s)){const cp=ch.codePointAt(0);if(cp>65535||!map[cp]){missing.add(ch);out+='□'}else{out+=ch;codepoints.add(cp)}}return out}
+  function safe(s){let out='';for(const ch of normalize(s)){const cp=ch.codePointAt(0);if(ch==='\n'){out+=ch;continue}if(cp>65535||!map[cp]){missing.add(ch);out+='□'}else{out+=ch;codepoints.add(cp)}}return out}
   const heading=safe(title), paragraphs=lines.map(safe);
   safe('Business Numbers Toolkit • Page 0123456789');
   if(missing.size){const chars=[...missing].slice(0,12).join(' ');throw Error('This report includes characters not supported by the embedded PDF font: '+chars+'. Replace them or use the printable HTML report. No characters were silently changed.');}

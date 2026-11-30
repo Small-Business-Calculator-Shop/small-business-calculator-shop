@@ -1,22 +1,24 @@
-# Integrated release candidate — verification and limitations
+# Staging candidate — verification and limitations
 
-## Improvements in this consolidated package
-- IndexedDB is the authoritative active store and maintains a rolling history of 12 recoverable snapshots. Recovery remains user-confirmed and never silently replaces the active record set. LocalStorage remains a compatibility mirror for existing customer data.
-- Portable transfer-file validation now rejects invalid record types, non-finite financial goals, and oversized transfer data. Toolkit-to-Toolkit import is available; FyscalOS itself must implement its own importer.
-- The service worker cache version is updated for this package.
-- Spreadsheet CSV import maps columns to saved activities, previews rows, skips same-name duplicates by default, and adds data without replacing existing records. Direct `.xlsx` import is not included.
-- Added a lightweight offline Contacts register for suppliers, customers, prospects, retailers, service providers, and partners. Contact details, status, relationship notes, and follow-up dates are included in Toolkit backups and transfer exports.
-- Spreadsheet import remains limited to activity-level cost subtotals. Detailed cost lines, inventory, contacts, profile/settings, pricing, offers, scenarios, and marketing/sales data still need a comprehensive import path before the user’s broader data-import requirement is met.
-- Automated Node tests for calculations, formulas, CSV parsing, and PDF generation passed; JavaScript syntax checks passed.
-- A browser smoke-test harness is included under `.github/business-numbers-toolkit/tests/browser-smoke.html`, but browser execution was not certified in this environment.
+## Present in this archive
+- Offline PWA shell with `index.html`, manifest, service worker, and 192/512 installation icons.
+- IndexedDB active record storage, migration from the previous localStorage key, localStorage compatibility mirror, and up to 12 recoverable snapshots.
+- Validated portable transfer-file handling and Toolkit-side JSON import/export.
+- Selectable text PDF generation with an embedded licensed DejaVu Sans font, Unicode extraction mapping for supported characters, and explicit rejection of unsupported characters.
+- Node automated tests for calculations, formulas, and PDF generation.
 
-## Important release blockers — not complete
-1. **Professional selectable Unicode PDFs:** The PDF engine now embeds a licensed DejaVu Sans subset, produces text objects with Unicode extraction mappings, and fails explicitly on unsupported characters. It still requires browser/device verification and more sophisticated report layout; it does not cover every Unicode character.
-2. **IndexedDB primary storage and recovery:** Active records and recovery history use IndexedDB. Legacy localStorage migration/fallback, corruption handling, quota/blocked-database behavior, and device-loss backup testing still require acceptance testing.
-3. **Payhip licensing:** A secure paid entitlement system cannot be built entirely into a public offline static PWA. Requires merchant account credentials, webhook verification, a trusted licensing service, refund/revocation policy, and a defined offline grace policy. No secure entitlement system is included; do not sell as protected software.
-4. **FyscalOS receiving import:** The separate FyscalOS application and its schema are not present. Toolkit transfer exports are not proof of integration.
-5. **Cross-platform QA:** iOS Safari, Android Chrome, Windows, and macOS real-device test results have not been supplied or certified.
-6. **Commercial release acceptance:** Not passed. Includes browser verification of spreadsheet import, accessibility, real-browser PDF and offline QA, financial regression tests, payment-to-license delivery, refund revocation, and data-loss recovery drills.
+## Verification performed
+- `node --test tests/*.test.js`: 3 test files passed.
+- Generated a multi-page sample PDF; `pdftotext` extracted accented Latin, Greek, Cyrillic, currency symbols, and punctuation.
+- Browser smoke test and real-device/platform tests were not run or certified.
+
+## Open requirements
+1. **PDF coverage and layout:** the embedded subset does not cover all Unicode characters/emoji; report styling is simpler than the on-screen layout. Browser/device PDF verification remains open.
+2. **Storage recovery:** IndexedDB is the active primary copy, with localStorage migration/mirror. Blocked, quota, corruption, site-data clearing, and device-loss recovery cases still need browser testing.
+3. **Payhip licensing:** no secure entitlement system is included. Merchant configuration, trusted verification/issuance, refund revocation, and an offline grace policy remain external requirements. Do not sell this candidate as protected software.
+4. **FyscalOS receiving importer:** the separate FyscalOS code/schema is not included; end-to-end import has not been verified.
+5. **CSV import:** the supplied app entry point does not wire in the repository CSV importer. Spreadsheet import is not available in this archive's UI.
+6. **Cross-platform and commercial acceptance:** iOS/iPadOS Safari, Android Chrome, Windows, macOS, accessibility, payment lifecycle, offline updates, and data-loss drills remain unverified.
 
 ## Deployment safety
-Do not overwrite the working branch or production deployment until the full acceptance suite passes. This archive is a development/QA candidate, not a commercial release.
+This is a development/QA candidate for `toolkit-consolidated-staging`. Do not overwrite `main` or `v1-development`, merge for production, or describe it as commercially accepted until the open requirements are resolved.

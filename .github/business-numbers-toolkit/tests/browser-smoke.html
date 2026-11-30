@@ -1,5 +1,5 @@
-<!doctype html><meta charset="utf-8"><title>Toolkit browser smoke tests</title><div id="result">RUNNING</div>
-<script src="../../../js/templates.js"></script><script src="../../../js/engine.js"></script><script src="../../../js/storage.js"></script><script src="../../../js/transfer.js"></script><script>
+<!doctype html><meta charset="utf-8"><base href="../../../"><title>Toolkit browser smoke tests</title><div id="result">RUNNING</div>
+<script src="js/templates.js"></script><script src="js/engine.js"></script><script src="js/storage.js"></script><script src="js/transfer.js"></script><script>
 (async()=>{let tests=[];const check=(name,ok)=>{tests.push({name,ok:!!ok});if(!ok)throw Error(name)};
 try{
  check('industry templates loaded',typeof ToolkitTemplates!=='undefined');
