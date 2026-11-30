@@ -70,4 +70,18 @@ function historicalConsumption(lots,request,policies){
  const result=costConsumption(lots.filter(l=>l.receivedAt<=request.effectiveAt),{...request,policy:policy.policy});
  return {...result,effectiveAt:request.effectiveAt,policyId:policy.id,policyEffectiveAt:policy.effectiveAt};
 }
-module.exports={valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption,historicalConsumption};
+function guardedConsumption(lots,request,policies,balances){
+ const reconciliation=reconcileStock(balances,lots,request.currency);
+ if(reconciliation.status==="unreconciled")throw Error("inventory valuation mismatch");
+ const matches=balances.filter(b=>b.sku===request.sku&&b.location===request.location&&b.unit===request.unit);
+ if(matches.length!==1)throw Error("unique stock balance required");
+ const b=matches[0],read=x=>new Q(BigInt(x.numerator),BigInt(x.denominator));
+ const on=read(b.onHand),reserved=read(b.reserved),available=read(b.available),demand=Q.parse(request.quantity);
+ if(reserved.n<0n||available.n<0n||on.sub(reserved).sub(available).n!==0n)throw Error("invalid stock balance");
+ if(demand.n<=0n||available.sub(demand).n<0n)throw Error("insufficient unreserved stock");
+ if(reserved.n>0n&&request.policy==="FIFO")throw Error("lot reservation attribution required");
+ const result=historicalConsumption(lots,request,policies);
+ if(reserved.n>0n&&result.policy==="FIFO")throw Error("lot reservation attribution required");
+ return {...result,availableBefore:available.exact(),availableAfter:available.sub(demand).exact()};
+}
+module.exports={valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption,historicalConsumption,guardedConsumption};
