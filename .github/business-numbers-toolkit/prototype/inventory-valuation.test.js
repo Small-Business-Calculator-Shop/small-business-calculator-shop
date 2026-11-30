@@ -13,3 +13,11 @@ test("valuation reconciles with ledger",()=>assert.equal(reconcileStock(balances
 test("valuation quantity discrepancy detected",()=>assert.equal(reconcileStock(balances,[lot("a","9","2")],"USD").status,"unreconciled"));
 test("missing cost remains provisional",()=>assert.equal(reconcileStock(balances,[lot("a","10",null,"missing")],"USD").status,"provisional"));
 test("orphan valuation detected",()=>assert.equal(reconcileStock([],[lot("a","10","2")],"USD").status,"unreconciled"));
+
+const {consumeFIFO}=require("./inventory-valuation.js");
+const dated=(id,qty,cost,date,status="actual")=>({...lot(id,qty,cost,status),receivedAt:date+"T00:00:00Z"});
+const req={sku:"oil",location:"A",unit:"g",currency:"USD",quantity:"15"};
+test("FIFO consumes oldest first without mutating lots",()=>{const ls=[dated("b","20","4","2026-02-01"),dated("a","10","2","2026-01-01")],before=JSON.stringify(ls),x=consumeFIFO(ls,req);assert.deepEqual(x.totalCost,q(40));assert.equal(x.allocations[0].lotId,"a");assert.equal(JSON.stringify(ls),before);});
+test("FIFO missing cost remains unknown",()=>{const x=consumeFIFO([dated("a","10",null,"2026-01-01","missing"),dated("b","20","4","2026-02-01")],req);assert.equal(x.totalCost,null);assert.deepEqual(x.knownCost,q(20));});
+test("FIFO insufficient stock rejected",()=>assert.throws(()=>consumeFIFO([dated("a","10","2","2026-01-01")],req)));
+test("FIFO invalid receipt date rejected",()=>assert.throws(()=>consumeFIFO([dated("a","20","2","2026-02-30")],req)));
