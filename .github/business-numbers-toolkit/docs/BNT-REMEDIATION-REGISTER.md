@@ -39,3 +39,5 @@ Increment 1e31801: lot valuation with exact weighted unit cost, missing/estimate
 Increment 7002cf3: ledger-to-lot quantity reconciliation; compatibility harness 101/101 passed. Detection only; cost flow, persistence, authorization, integration and native regression remain open. Gate HOLD.
 
 Increment 9172649: standalone FIFO allocation, immutable source lots, exact historical costs, missing cost propagation, receipt timestamp validation. Compatibility harness 105/105 passed. FIFO is an implemented option, not a ratified default; weighted-average cost flow, reservation-aware allocation, effective transaction dates, persistent ledger integration and native regression remain open. Gate HOLD.
+
+Increment f0f7fd7: weighted-average snapshot cost flow and explicit policy dispatcher. Compatibility harness 109/109 passed. Missing cost known component is proportional only, not final cost. Effective dates, persisted policy history, moving-average ledger integration, reservation awareness, atomic persistence and native regression remain open. Gate HOLD.
