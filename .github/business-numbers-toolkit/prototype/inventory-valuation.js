@@ -42,4 +42,17 @@ function consumeFIFO(lots,request){
  if(remaining.n>0n)throw Error("insufficient lot stock");
  return {policy:"FIFO",currency:request.currency,allocations,knownCost:known.exact(),totalCost:missing.length?null:known.exact(),status:missing.length?(estimated.length?"incompleteAndEstimated":"incomplete"):estimated.length?"estimated":"complete",missing,estimated};
 }
-module.exports={valueStock,reconcileStock,consumeFIFO};
+function consumeWeightedAverage(lots,request){
+ const groups=valueStock(lots,request.currency),g=groups.find(x=>x.sku===request.sku&&x.location===request.location&&x.unit===request.unit);
+ const demand=Q.parse(request.quantity);if(demand.n<=0n)throw Error("positive demand required");
+ const read=x=>new Q(BigInt(x.numerator),BigInt(x.denominator));
+ if(!g||read(g.quantity).sub(demand).n<0n)throw Error("insufficient lot stock");
+ const qty=read(g.quantity),known=read(g.knownValue),fraction=demand.div(qty),knownCost=known.mul(fraction);
+ return {policy:"weightedAverage",currency:request.currency,status:g.status,quantity:demand.exact(),remainingQuantity:qty.sub(demand).exact(),knownCost:knownCost.exact(),totalCost:g.missing.length?null:knownCost.exact(),remainingValue:g.missing.length?null:known.sub(knownCost).exact(),weightedUnitCost:g.weightedUnitCost,missing:g.missing,estimated:g.estimated};
+}
+function costConsumption(lots,request){
+ if(request.policy==="FIFO")return consumeFIFO(lots,request);
+ if(request.policy==="weightedAverage")return consumeWeightedAverage(lots,request);
+ throw Error("explicit supported cost policy required");
+}
+module.exports={valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption};
