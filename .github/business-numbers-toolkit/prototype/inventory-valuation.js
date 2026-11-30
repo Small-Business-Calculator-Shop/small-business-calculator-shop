@@ -55,4 +55,19 @@ function costConsumption(lots,request){
  if(request.policy==="weightedAverage")return consumeWeightedAverage(lots,request);
  throw Error("explicit supported cost policy required");
 }
-module.exports={valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption};
+function validTimestamp(s){
+ return typeof s==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString()===s.replace("Z",".000Z");
+}
+function historicalConsumption(lots,request,policies){
+ if(!validTimestamp(request.effectiveAt))throw Error("valid transaction timestamp required");
+ if(!Array.isArray(policies)||!policies.length)throw Error("policy history required");
+ const ids=new Set(),dates=new Set();
+ for(const p of policies){if(!p.id||ids.has(p.id)||!validTimestamp(p.effectiveAt)||dates.has(p.effectiveAt)||!["FIFO","weightedAverage"].includes(p.policy))throw Error("invalid policy history");ids.add(p.id);dates.add(p.effectiveAt);}
+ const policy=policies.filter(p=>p.effectiveAt<=request.effectiveAt).sort((a,b)=>a.effectiveAt<b.effectiveAt?1:-1)[0];
+ if(!policy)throw Error("no effective costing policy");
+ if(request.policy&&request.policy!==policy.policy)throw Error("policy mismatch");
+ for(const l of lots)if(!validTimestamp(l.receivedAt))throw Error("valid receipt timestamp required");
+ const result=costConsumption(lots.filter(l=>l.receivedAt<=request.effectiveAt),{...request,policy:policy.policy});
+ return {...result,effectiveAt:request.effectiveAt,policyId:policy.id,policyEffectiveAt:policy.effectiveAt};
+}
+module.exports={valueStock,reconcileStock,consumeFIFO,consumeWeightedAverage,costConsumption,historicalConsumption};
