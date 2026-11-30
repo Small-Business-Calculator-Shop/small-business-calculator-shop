@@ -51,3 +51,5 @@ Increment f1354a8: lot reservation attribution validation. Compatibility harness
 Increment a994676: attributed FIFO excludes reserved quantities and reconciles lot reservations to ledger. Compatibility harness 123/123 passed. Effective policy integration, fractional quantity boundary coverage, order fulfillment, historical replay, persistence, authorization and native regression remain open. Gate HOLD.
 
 Increment 22fec61: fractional reservation precision and effective-dated FIFO integration; compatibility harness 126/126 passed in prior execution. Native regression, fulfillment costing, historical replay, authorization, persistence and application integration remain open. Gate HOLD.
+
+Scope addition: BNT-ORDER-PURCHASE-REQUIREMENTS.md defines customer-linked orders, invoices, packing slips, incoming customer PO capture and outgoing supplier PO capture/generation. Implementation, report registry reconciliation, integration and acceptance outstanding; release HOLD.
