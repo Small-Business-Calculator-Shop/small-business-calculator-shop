@@ -21,3 +21,9 @@ test("FIFO consumes oldest first without mutating lots",()=>{const ls=[dated("b"
 test("FIFO missing cost remains unknown",()=>{const x=consumeFIFO([dated("a","10",null,"2026-01-01","missing"),dated("b","20","4","2026-02-01")],req);assert.equal(x.totalCost,null);assert.deepEqual(x.knownCost,q(20));});
 test("FIFO insufficient stock rejected",()=>assert.throws(()=>consumeFIFO([dated("a","10","2","2026-01-01")],req)));
 test("FIFO invalid receipt date rejected",()=>assert.throws(()=>consumeFIFO([dated("a","20","2","2026-02-30")],req)));
+
+const {costConsumption}=require("./inventory-valuation.js");
+test("weighted average conserves inventory value",()=>{const x=costConsumption([lot("a","10","2"),lot("b","20","4")],{...req,policy:"weightedAverage"});assert.deepEqual(x.totalCost,q(50));assert.deepEqual(x.remainingValue,q(50));});
+test("weighted average missing cost suppresses total",()=>{const x=costConsumption([lot("a","10",null,"missing"),lot("b","20","4")],{...req,policy:"weightedAverage"});assert.equal(x.totalCost,null);assert.equal(x.remainingValue,null);});
+test("cost policy must be explicit",()=>assert.throws(()=>costConsumption([lot("a","20","2")],req)));
+test("weighted average insufficient stock rejected",()=>assert.throws(()=>costConsumption([lot("a","10","2")],{...req,policy:"weightedAverage"})));
