@@ -45,3 +45,5 @@ Increment f0f7fd7: weighted-average snapshot cost flow and explicit policy dispa
 Increment 4c9ecd3: effective-dated costing policy selection and receipt cutoff. Compatibility harness 113/113 passed. Requires caller-supplied historical remaining lot snapshot and policy history; not historical replay or immutable persistence. UTC second precision, duplicate effective times rejected. Reservation awareness, ledger integration, authorization, atomic persistence and native regression remain open. Gate HOLD.
 
 Increment 8d729bd: guarded consumption checks reconciliation and unreserved stock; FIFO fails closed when reservations lack lot attribution. Compatibility harness 117/117 passed. Caller must supply contemporaneous snapshots; lot attribution, order fulfillment costing, atomic persistence, authorization, integration and native regression remain open. Gate HOLD.
+
+Increment f1354a8: lot reservation attribution validation. Compatibility harness 120/120 passed. FIFO integration, order fulfillment, historical replay, persistence, authorization and native regression remain open. Gate HOLD.
