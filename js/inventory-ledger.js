@@ -3,9 +3,9 @@
 const node=typeof module!=="undefined"&&module.exports;
 const {Q}=node?require("./financial-kernel.js"):root.BNTFinancialKernel;
 const zero=Q.parse("0");
-function replay(events, detailed=false){
+function ledger(){
  const seen=new Set(), stock=new Map(), reservations=new Map(), history=new Map(), reversed=new Set(), units=new Map();
- for(const e of events){
+ function post(e){
  if(!e.id||seen.has(e.id)||!e.sku||!e.unit)throw Error("invalid or duplicate event");
  if(units.has(e.sku)&&units.get(e.sku)!==e.unit)throw Error("SKU unit mismatch");units.set(e.sku,e.unit);
  const q=Q.parse(e.quantity);if(q.n<=0n)throw Error("positive quantity required");
@@ -46,15 +46,23 @@ function replay(events, detailed=false){
  if(on.n<0n||res.n<0n||on.sub(res).n<0n)throw Error("inventory invariant");
  stock.set(stockKey,{sku:e.sku,location,unit:e.unit,onHand:on,reserved:res});seen.add(e.id);history.set(e.id,{...e,location,onDelta:on.sub(s.onHand),resDelta:res.sub(s.reserved)});
  }
+ function balancesAtEnd(detailed){
  const balances=[...stock.values()].map(s=>({sku:s.sku,location:s.location,unit:s.unit,onHand:s.onHand.exact(),reserved:s.reserved.exact(),available:s.onHand.sub(s.reserved).exact()}));
  if(!detailed)return balances;
  return {balances,reservations:[...reservations.entries()].filter(([,q])=>q.n>0n).map(([k,q])=>{const [orderId,sku,location]=JSON.parse(k);return {orderId,sku,location,unit:units.get(sku),quantity:q.exact()};})};
+}
+return {post, balances:balancesAtEnd};
+}
+function replay(events,detailed=false){
+ const state=ledger();
+ for(const event of events)state.post(event);
+ return state.balances(detailed);
 }
 function purchaseBudget(lines,currency){
  let total=zero;const missing=[],seen=new Set();
  for(const l of lines){if(!l.id||seen.has(l.id)||l.currency!==currency)throw Error("invalid line or currency");seen.add(l.id);const packs=Q.parse(l.packs);if(packs.n<0n||packs.d!==1n)throw Error("invalid packs");if(l.price===null){if(packs.n>0n)missing.push(l.id);continue;}const price=Q.parse(l.price);if(price.n<0n)throw Error("negative price");total=total.add(packs.mul(price));}
  return {currency,total:total.exact(),missing,status:missing.length?"incomplete":"complete"};
 }
-const api={replay,purchaseBudget};
+const api={ledger,replay,purchaseBudget};
 if(node)module.exports=api;else root.BNTInventoryLedger=api;
 })(globalThis);

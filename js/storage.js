@@ -10,7 +10,7 @@ window.ToolkitStorage=(()=>{
   if(!data.profile||typeof data.profile!=='object'||Array.isArray(data.profile))throw Error('Saved business profile is missing.');
   for(const key of ['records','prices','offers','scenarios','customCategories'])if(!Array.isArray(data[key]??[]))throw Error('Saved '+key+' list is invalid.');
   if(!Array.isArray(data.contacts??[]))throw Error('Saved contacts list is invalid.');
-  if(Object.hasOwn(data,'inventory')) window.ToolkitInventory.snapshot(data.inventory);
+  if(Object.hasOwn(data,'inventory')) window.ToolkitInventory.validate(data.inventory);
   return data;
  }
  function open(){

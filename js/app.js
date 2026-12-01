@@ -129,17 +129,20 @@ function showResult(html){$('#output').innerHTML=html}
 function saveDecisionButton(kind,payload){const el=$('#saveDecision');if(!el)return;el.onclick=async()=>{const ok=await saveItem(state[kind],{id:uid(),date:new Date().toLocaleDateString(),...payload});message('#decisionStatus',ok?'Decision saved and verified.':storageError,ok?'ok':'error');if(ok){el.disabled=true;el.textContent='Saved'}}}
 function sellFields(){const d=$('#decision').value;$('#sellFields').innerHTML=({discount:'<label>Discount percentage<input id="offer" type="number" value="10" step="any"></label>',wholesale:'<label>Wholesale price per unit<input id="offer" type="number" step="any"></label><label>Order quantity<input id="qty" type="number" min="1" value="12"></label>',budget:'<label>Customer budget per unit<input id="offer" type="number" step="any"></label>',shipping:'<label>Shipping cost absorbed per order<input id="offer" type="number" step="any"></label><label>Units in order<input id="qty" type="number" min="1" value="1"></label>',fee:'<label>Fee percentage<input id="offer" type="number" value="3" step="any"></label>',promotion:'<label>Special offer price per unit<input id="offer" type="number" step="any"></label>'})[d]}
 function wire(){
- ToolkitInventoryView.wire({
+ const inventoryOptions={
   ready:storageReady,
   inventory:state.inventory ?? {version:1,transactions:[]},
-  download:report=>downloadJson(report,'business-numbers-toolkit-inventory-report.json'),
+  downloadPDF:(...args)=>ToolkitPDF.download(...args),
+  download:(report,filename='business-numbers-toolkit-inventory-report.json')=>downloadJson(report,filename),
   async submit(command){
    const saved=await queueWrite(()=>ToolkitStorage.inventoryTransaction(command,revision));
    state.inventory=saved.data.inventory;
    try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}
-   if(page==='Inventory'){render();message('#inventory-status','Inventory transaction recorded.')}
+   if(page==='Inventory'){render();message('#inventory-status','Inventory transaction recorded.');const feedback=$('#commercial-status');if(feedback)feedback.textContent='Transaction recorded.'}
   }
- });
+ };
+ ToolkitInventoryView.wire(inventoryOptions);
+ ToolkitInventoryCommerceView.wire(inventoryOptions);
 
 $('#contactSearch')?.addEventListener('input',filterContacts);
 $('#contactKindFilter')?.addEventListener('change',filterContacts);$('#contactStatusFilter')?.addEventListener('change',filterContacts);

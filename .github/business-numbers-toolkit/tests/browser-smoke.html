@@ -6,7 +6,8 @@
 <script src="js/financial-kernel.js"></script>
 <script src="js/inventory-ledger.js"></script>
 <script src="js/inventory-valuation.js"></script>
-<script src="js/inventory.js"></script>
+<script src="js/inventory-commerce.js"></script>
+  <script src="js/inventory.js"></script>
 <script src="js/storage.js"></script>
 <script>
 (async () => {
@@ -102,6 +103,37 @@
     check('dated cost completion values remaining stock',
       doc.querySelector('#inventory-report').textContent.includes('Other1 / 0 / 1 unit on hand / reserved / availableUSD 2'));
 
+    async function commercial(type, values) {
+      const form = doc.querySelector('#inventory-commerce'), controls = form.elements;
+      controls.namedItem('type').value = type;
+      controls.namedItem('type').dispatchEvent(new Event('change', {bubbles:true}));
+      for (const [name,value] of Object.entries({actorId:'test operator', ...values})) {
+        controls.namedItem(name).value = value;
+        controls.namedItem(name).dispatchEvent(new Event('change', {bubbles:true}));
+      }
+      controls.namedItem('confirmed').checked = true;
+      form.requestSubmit();
+      await waitFor(() => !form.isConnected || !form.querySelector('button').disabled);
+      check('UI saves ' + type, !form.isConnected && doc.querySelector('#commercial-status').textContent.includes('recorded'));
+      return (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).id;
+    }
+    const terms = {issuedOn:'2026-01-01',expectedTotal:'4',lines:'A | Stock A | 2 | 2',currency:'USD'};
+    const supplier = await commercial('supplierPO',{...terms, party:'supplier-1',reference:'PO-TEST'});
+    await commercial('issueSupplierPO',{poId:supplier,documentNumber:'SUP-1',businessName:'Test Business'});
+    await commercial('receiveSupplierPO',{poId:supplier,lineId:'1',delivery:'delivery-1',quantity:'1',location:'Receiving'});
+    check('supplier receipt reaches inventory and leaves one outstanding',
+      doc.querySelector('#commercial-orders').textContent.includes('received 1 · outstanding 1') &&
+      doc.querySelector('#inventory-report').textContent.includes('Receiving1 / 0 / 1'));
+    const customer = await commercial('customerPO',{...terms,party:'customer-1',reference:'INCOMING-1'});
+    await commercial('convertCustomerPO',{poId:customer,salesRef:'SALES-1'});
+    await submit('reserve',{sku:'A',location:'Receiving',quantity:'1',order:'SALES-1',customer:'customer-1'});
+    await submit('fulfill',{sku:'A',location:'Receiving',quantity:'1',order:'SALES-1',customer:'customer-1'});
+    await commercial('issueCustomerDocument',{poId:customer,documentKind:'packing slip',
+      documentNumber:'PACK-1',businessName:'Test Business'});
+    const issued = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).issuedSnapshot;
+    check('packing slip snapshot saves fulfilled quantities without pricing',
+      issued.lines[0].quantity.numerator === '1' && !Object.hasOwn(issued.lines[0],'total'));
+
     const command = {id: 'storage-cut', type: 'consume', sku: 'A', location: 'Home', quantity: '0.25',
       confirmed: true, actorId: 'test operator'};
     const before = await ToolkitStorage.readActive();
@@ -156,6 +188,13 @@
         inventoryReport.format === 'business-numbers-toolkit-inventory-report' &&
         inventoryReport.lastTransactionId === restored.inventory.transactions.at(-1).id &&
         inventoryReport.balances.some(balance => balance.sku === 'B' && balance.value.numerator === '1'));
+
+      downloaded = undefined;
+      doc.querySelector('#commercial-paper').value = 'letter-landscape';
+      doc.querySelector('[data-commercial-doc="PACK-1"]').click();
+      const pdfBlob = await waitFor(() => downloaded);
+      check('issued packing slip generates a PDF in the selected format',
+        pdfBlob.type === 'application/pdf' && (await pdfBlob.text()).includes('/MediaBox [0 0 792 612]'));
 
       downloaded = undefined;
       doc.querySelector('[data-page="Settings"]').click();

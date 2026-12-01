@@ -21,3 +21,5 @@
 #inventory-command input[type="checkbox"]{width:auto}
 #inventory-command [data-field][hidden]{display:none}
 #inventory-report .saved-item{overflow-wrap:anywhere}
+#inventory-commerce input[type="checkbox"]{width:auto}
+#inventory-commerce [data-commercial][hidden]{display:none}

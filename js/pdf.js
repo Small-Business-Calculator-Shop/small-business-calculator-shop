@@ -1,7 +1,12 @@
 'use strict';
 /* Offline selectable-text PDF using an embedded DejaVu Sans font and explicit Unicode mapping. */
 window.ToolkitPDF = {
- async download(title, lines, filename) {
+ async download(title, lines, filename, paper = 'a4-portrait') {
+  const formats = new Map([['a4',[595,842]],['letter',[612,792]],['legal',[612,1008]]]);
+  const [size, orientation] = paper.split('-');
+  if (!formats.has(size) || !['portrait','landscape'].includes(orientation)) throw Error('Invalid paper configuration');
+  const [widthPoints,heightPoints] = formats.get(size);
+  const [PAGE_W,PAGE_H] = orientation === 'landscape' ? [heightPoints,widthPoints] : [widthPoints,heightPoints];
   if(!window.ToolkitFontMap)throw Error('The PDF font mapping is missing. Please reinstall the complete application.');
   const response=await fetch('./js/report-font.ttf');
   if(!response.ok)throw Error('The embedded PDF font is unavailable. Reopen the installed application and retry.');
@@ -14,7 +19,7 @@ window.ToolkitPDF = {
   const ordered=[...points].sort((a,b)=>a-b),cidByCp=new Map(ordered.map((cp,i)=>[cp,i+1]));
   const width=s=>Array.from(s).reduce((sum,ch)=>sum+(map[ch.codePointAt(0)]?.[1]||500),0);
   function wrap(str,maxUnits){const result=[];for(const p of str.split('\n')){let row='';for(const word of(p.match(/\S+\s*/gu)||[''])){if(row&&width(row+word)>maxUnits){result.push(row.trimEnd());row=''}for(const ch of word){if(row&&width(row+ch)>maxUnits){result.push(row.trimEnd());row=''}row+=ch}}result.push(row.trimEnd())}return result}
-  const PAGE_W=595,PAGE_H=842,M=54,BOTTOM=74,pages=[[]];let y=PAGE_H-72;
+  const M=54,BOTTOM=74,pages=[[]];let y=PAGE_H-72;
   function line(t,size,kind='body'){if(y<BOTTOM){pages.push([]);y=PAGE_H-64}pages.at(-1).push({t,y,size,kind});y-=size*1.52}
   for(const l of wrap(heading,(PAGE_W-2*M)/17*1000))line(l,17,'title');y-=20;
   for(const p of paragraphs){for(const l of wrap(p,(PAGE_W-2*M)/10.5*1000))line(l,10.5);y-=8}
@@ -32,7 +37,7 @@ window.ToolkitPDF = {
   cmap+='endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend';
   const cmapId=add({dict:'',bytes:encoder.encode(cmap)}),fontId=add(`<< /Type /Font /Subtype /Type0 /BaseFont /DejaVuSans /Encoding /Identity-H /DescendantFonts [${cidId} 0 R] /ToUnicode ${cmapId} 0 R >>`),pageTreeId=add(null),pageIds=[];
   const hex=t=>Array.from(t,ch=>cidByCp.get(ch.codePointAt(0)).toString(16).padStart(4,'0')).join('').toUpperCase();
-  for(let i=0;i<pages.length;i++){let commands=`0.12 0.27 0.23 rg\n54 797 487 2 re f\n`;for(const item of pages[i])commands+=`BT /F1 ${item.size} Tf 0.13 0.19 0.17 rg 1 0 0 1 ${M} ${item.y.toFixed(2)} Tm <${hex(item.t)}> Tj ET\n`;commands+=`BT /F1 8 Tf 0.4 0.45 0.43 rg 1 0 0 1 ${M} 39 Tm <${hex('Business Numbers Toolkit • Page '+(i+1))}> Tj ET\n`;const contentId=add({dict:'',bytes:encoder.encode(commands)}),pageId=add(`<< /Type /Page /Parent ${pageTreeId} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 ${fontId} 0 R >> >> /Contents ${contentId} 0 R >>`);pageIds.push(pageId)}
+  for(let i=0;i<pages.length;i++){let commands=`0.12 0.27 0.23 rg\n${M} ${PAGE_H-45} ${PAGE_W-2*M} 2 re f\n`;for(const item of pages[i])commands+=`BT /F1 ${item.size} Tf 0.13 0.19 0.17 rg 1 0 0 1 ${M} ${item.y.toFixed(2)} Tm <${hex(item.t)}> Tj ET\n`;commands+=`BT /F1 8 Tf 0.4 0.45 0.43 rg 1 0 0 1 ${M} 39 Tm <${hex('Business Numbers Toolkit • Page '+(i+1))}> Tj ET\n`;const contentId=add({dict:'',bytes:encoder.encode(commands)}),pageId=add(`<< /Type /Page /Parent ${pageTreeId} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 ${fontId} 0 R >> >> /Contents ${contentId} 0 R >>`);pageIds.push(pageId)}
   objects[pageTreeId]=`<< /Type /Pages /Kids [${pageIds.map(id=>id+' 0 R').join(' ')}] /Count ${pageIds.length} >>`;const catalogId=add(`<< /Type /Catalog /Pages ${pageTreeId} 0 R >>`);
   const parts=[],offsets=[0];let length=0;function append(data){const b=typeof data==='string'?encoder.encode(data):data;parts.push(b);length+=b.length}
   append('%PDF-1.7\n%\xE2\xE3\xCF\xD3\n');for(let i=1;i<objects.length;i++){offsets[i]=length;append(i+' 0 obj\n');const ob=objects[i];if(typeof ob==='string')append(ob);else{append(`<< ${ob.dict} /Length ${ob.bytes.length} >>\nstream\n`);append(ob.bytes);append('\nendstream')}append('\nendobj\n')}

@@ -71,7 +71,7 @@ test('rejects invalid date, identity, duplicate, negative stock and unauthorized
   assert.throws(() => add('consume', {quantity: '1', actorId: ''}), /actor/);
   assert.throws(() => add('consume', {quantity: '1', id: 'cmd-2'}), /duplicate/);
   assert.throws(() => add('consume', {quantity: '1', effectiveAt: '2026-02-30T00:00:00Z'}), /timestamp/);
-  assert.throws(() => add('consume', {quantity: '1', effectiveAt: '2025-01-01T00:00:00Z'}), /backdated/);
+  assert.throws(() => add('consume', {quantity: '1', effectiveAt: '2025-01-01T00:00:00Z'}), /backdated/i);
   assert.throws(() => add('adjustOut', {quantity: '1'}), /reason/);
   assert.throws(() => add('consume', {quantity: '2'}), /insufficient/);
   assert.deepEqual(view().balances[0].value, exact('2'));
@@ -176,4 +176,58 @@ test('a reversal preserves later activity on unrelated SKUs and rejects a depend
   const current = add('consume', {quantity: '1'}).transactions.at(-1);
   receive('1', '4');
   assert.throws(() => add('reverse', {reverses: current.id, reason: 'Dependent activity'}), /later activity/);
+});
+
+test('explicit cascading reversal unwinds fulfilled reservations before the original receipt', () => {
+  const {add, receive, view} = setup();
+  const receipt = receive('2', '5').transactions.at(-1);
+  const order = {customer:'A', order:'PO', orderedQuantity:'2', quantity:'1'};
+  const reserve = add('reserve', order).transactions.at(-1);
+  const fulfill = add('fulfill', order).transactions.at(-1);
+  assert.throws(() => add('reverse', {reverses:receipt.id, dependencies:[reserve.id], reason:'Wrong delivery'}), /later activity/);
+  add('reverse', {reverses:receipt.id, dependencies:[fulfill.id,reserve.id], reason:'Wrong delivery'});
+  assert.equal(view().balances.length, 0);
+  assert.equal(view().orders.length, 0);
+  assert.deepEqual(view(fulfill.effectiveAt).movements[0].totalCost, exact('5'));
+  assert.equal(view().movements.at(-1).reverses, fulfill.id);
+});
+
+test('controlled corrections provide effective and recorded views and protect prior movement costs', () => {
+  const {add, receive, view} = setup('weightedAverage');
+  receive('3', '4');
+  const original = add('consume', {quantity:'1'}).transactions.at(-1);
+  const correction = {historicalCorrection:true, evidenceRef:'count-1', reason:'Late receipt record',
+    effectiveAt:'2026-01-01T00:00:02Z', quantity:'1', status:'actual'};
+  assert.throws(() => add('receive', {...correction, unitCost:'5'}), /recorded movement costs/);
+  const current = add('receive', {...correction, unitCost:'4'});
+  assert.deepEqual(view(original.effectiveAt).balances[0].value, exact('12'));
+  assert.deepEqual(snapshot(current, original.effectiveAt, {recordedAsOf:original.recordedAt}).balances[0].value, exact('8'));
+  const tampered = structuredClone(current);
+  tampered.transactions.at(-1).unitCost = '5';
+  assert.throws(() => require('../../../js/inventory.js').validate(tampered), /recorded movement costs/);
+});
+
+for (const policy of ['FIFO','weightedAverage']) test(policy + ' actual cost revalues only remaining provisional stock', () => {
+  const {add, receive, view} = setup(policy);
+  const lot = receive('3','5','estimated').transactions.at(-1);
+  add('consume', {quantity:'1'});
+  add('actualCost', {lotId:lot.id, status:'actual', unitCost:'3', reason:'Supplier invoice'});
+  assert.deepEqual(view().movements[0].totalCost, exact('5'));
+  assert.deepEqual(view().movements[1].totalCost, exact('-4'));
+  assert.deepEqual(view().balances[0].value, exact('6'));
+  assert.equal(view().balances[0].estimated,false);
+});
+
+test('12,001 journal entries replay and reconcile without rereading the ledger on every movement', () => {
+  const stamp = '2026-01-01T00:00:00Z';
+  const common = {actorId:'operator', confirmed:true, sku:'parts', recordedAt:stamp, effectiveAt:stamp};
+  const transactions = [{...common,id:'item',type:'item',name:'Parts',unit:'each',currency:'USD',kind:'merchandise',policy:'FIFO'}];
+  for (let index = 0; index < 6000; index++) {
+    transactions.push({...common,id:'r'+index,type:'receive',location:'Main',quantity:'0.125',unitCost:'3.33',status:'actual'});
+    transactions.push({...common,id:'u'+index,type:'consume',location:'Main',quantity:'0.125'});
+  }
+  const result = snapshot({version:1,transactions});
+  assert.deepEqual(result.balances[0].onHand,exact('0'));
+  assert.deepEqual(result.balances[0].value,exact('0'));
+  assert.deepEqual(result.movements.at(-1).totalCost,exact('333','800'));
 });

@@ -1,17 +1,26 @@
 name: BNT remediation validation
 on:
-  push:
+  pull_request:
     branches: [bnt-development-baseline]
+    types: [synchronize, ready_for_review]
     paths:
+      - 'js/**'
+      - 'css/**'
+      - 'index.html'
+      - 'sw.js'
+      - '.github/business-numbers-toolkit/tests/**'
       - '.github/workflows/bnt-remediation-validation.yml'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: bnt-remediation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
-  native-tests:
-    if: github.ref == 'refs/heads/bnt-development-baseline' || startsWith(github.ref, 'refs/heads/bnt-inventory-')
+  consolidated:
+    if: github.head_ref == 'bnt-inventory-integration' || github.ref == 'refs/heads/bnt-development-baseline' || github.ref == 'refs/heads/bnt-inventory-integration'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,3 +28,15 @@ jobs:
           node-version: '22'
       - name: Execute consolidated native tests
         run: node --test .github/business-numbers-toolkit/prototype/*.test.js .github/business-numbers-toolkit/tests/*.test.js
+      - name: Execute isolated browser and accessibility tests
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bnt-browser" playwright@1.65.1 axe-core@4.14.1
+          "$RUNNER_TEMP/bnt-browser/node_modules/.bin/playwright" install --with-deps chromium firefox webkit
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then break; fi
+            sleep 0.2
+          done
+          NODE_PATH="$RUNNER_TEMP/bnt-browser/node_modules" node .github/business-numbers-toolkit/tests/browser-acceptance.cjs

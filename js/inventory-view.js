@@ -8,7 +8,7 @@ window.ToolkitInventoryView = (() => {
     consume: 'Consume stock', produce: 'Receive finished output without linked inputs', production: 'Produce from materials', transfer: 'Transfer stock',
     adjustIn: 'Increase stock', adjustOut: 'Decrease stock', order: 'Record stock order', reserve: 'Reserve for order',
     release: 'Release reservation', fulfill: 'Fulfill order', reverse: 'Reverse stock movement',
-    policy: 'Change valuation policy', target: 'Set stock target', completeCost: 'Complete missing valuation'
+    policy: 'Change valuation policy', target: 'Set stock target', completeCost: 'Complete missing valuation', actualCost: 'Replace estimate with actual cost'
   };
   function status(order) {
     if (!order.requested.sub(order.fulfilled).n) return 'Fulfilled';
@@ -22,6 +22,12 @@ window.ToolkitInventoryView = (() => {
   const field = (name, label, input) => '<label data-field="' + name + '">' + label + input + '</label>';
   const input = (name, extra = '') => '<input name="' + name + '" ' + extra + '>';
   const select = (name, list) => '<select name="' + name + '">' + options(list) + '</select>';
+
+  function shop(sku, shortage) {
+    if (sku.includes('|')) return '';
+    return '<button class="secondary" type="button" data-shop-sku="' + escape(sku)
+      + '" data-shop-quantity="' + ToolkitInventory.decimal(shortage) + '">Start supplier PO</button>';
+  }
 
   function report(stock) {
     const balances = stock.balances.map(b => {
@@ -44,7 +50,7 @@ window.ToolkitInventoryView = (() => {
       if (shortage.n <= 0n) return '';
       return '<article class="saved-item"><strong>' + escape(target.sku + ' · ' + target.location)
         + '</strong><span>Replenish ' + ToolkitInventory.decimal(shortage) + ' ' + escape(target.unit)
-        + ' to reach available stock target</span></article>';
+        + ' to reach available stock target</span>' + shop(target.sku, shortage) + '</article>';
     });
     const demand = stock.items.map(item => {
       const unmet = stock.orders.filter(order => order.sku === item.sku)
@@ -54,7 +60,7 @@ window.ToolkitInventoryView = (() => {
       if (net.n <= 0n) return '';
       return '<article class="saved-item"><strong>' + escape(item.name)
         + '</strong><span>Additional stock for unreserved orders '
-        + ToolkitInventory.decimal(net) + ' ' + escape(item.unit) + '</span></article>';
+        + ToolkitInventory.decimal(net) + ' ' + escape(item.unit) + '</span>' + shop(item.sku, net) + '</article>';
     });
     return '<h3>Stock by location and valuation</h3>' + (balances.join('') || '<p>No recorded stock.</p>')
       + '<h3>Order stock requirements</h3>' + (orders.join('') || '<p>No recorded orders.</p>')
@@ -67,14 +73,15 @@ window.ToolkitInventoryView = (() => {
     let stock;
     try { stock = ToolkitInventory.snapshot(inventory); }
     catch (error) { return '<section class="card"><h2>Inventory</h2><p role="alert">' + escape(error.message) + '</p></section>'; }
-    const reversed = new Set(inventory.transactions.filter(t => t.type === 'reverse').map(t => t.reverses));
+    const reversed = new Set(inventory.transactions.filter(t => t.type === 'reverse').flatMap(t => [...(t.dependencies ?? []), t.reverses]));
     const reversible = inventory.transactions.slice().reverse()
-      .filter(t => !['item','policy','target','completeCost','order','reverse'].includes(t.type) && !reversed.has(t.id));
+      .filter(t => (Object.hasOwn(actions, t.type) || t.type === 'receiveSupplierPO') && !['item','policy','target','completeCost','actualCost','order','reverse'].includes(t.type) && !reversed.has(t.id));
 
-    const history = inventory.transactions.slice().reverse().map(t => {
-      const movement = stock.movements.find(m => m.id === t.id || m.id === t.id + ':input:0');
-      const description = [actions[t.type], t.sku, t.location, t.quantity, t.actorId,
-        t.reason, t.type === 'reverse' ? 'Reverses ' + t.reverses : ''].filter(Boolean).join(' · ');
+    const costs = new Map(stock.movements.map(m => [m.id, m]));
+    const history = inventory.transactions.slice(-100).reverse().map(t => {
+      const movement = costs.get(t.id) ?? costs.get(t.id + ':input:0') ?? costs.get(t.id + ':0');
+      const description = [actions[t.type] || t.type, t.sku, t.location, t.quantity, t.actorId,
+        t.reason, t.evidenceRef, t.type === 'reverse' ? 'Reverses ' + [...(t.dependencies ?? []), t.reverses].join(', ') : ''].filter(Boolean).join(' · ');
       const cost = movement && t.type !== 'production' ? (movement.reverses ? ' · Reverses cost of ' : ' · ') + movement.currency + ' '
         + (movement.totalCost ? amount(movement.totalCost) : amount(movement.knownCost) + ' known, total incomplete')
         + (movement.estimated ? ' (estimated)' : '') : '';
@@ -93,11 +100,13 @@ window.ToolkitInventoryView = (() => {
       + field('policy', 'Valuation policy', select('policy', policies))
       + field('actorId', 'Recorded by', input('actorId', 'maxlength="160"'))
       + field('effectiveAt', 'Effective time in UTC (optional)', input('effectiveAt', 'type="datetime-local" step="1"'))
+      + field('historicalCorrection', 'Record a historical correction', '<input name="historicalCorrection" type="checkbox">')
+      + field('evidenceRef', 'Historical evidence reference', input('evidenceRef', 'maxlength="160"'))
       + field('location', 'Stock location', input('location', 'maxlength="160"'))
       + field('toLocation', 'Destination location', input('toLocation', 'maxlength="160"'))
       + field('quantity', 'Quantity', input('quantity', 'inputmode="decimal"'))
       + field('status', 'Cost status', select('status', [['actual','Actual'],['estimated','Estimated'],['missing','Missing']]))
-      + field('lotId', 'FIFO lot with missing cost', select('lotId', stock.lots.filter(l => l.status === 'missing' && l.quantity !== '0')
+      + field('lotId', 'FIFO lot with provisional cost', select('lotId', stock.lots.filter(l => l.status !== 'actual' && l.quantity !== '0')
         .map(l => [l.id, l.sku + ' · ' + l.location + ' · ' + l.quantity + ' ' + l.unit + ' · ' + l.id])))
       + field('unitCost', 'Cost per stock unit', input('unitCost', 'inputmode="decimal"'))
       + field('inputs', 'Materials used (one SKU, location, quantity per line)', '<textarea name="inputs" rows="4"></textarea>')
@@ -108,16 +117,19 @@ window.ToolkitInventoryView = (() => {
       + field('order', 'Order reference', input('order', 'maxlength="160"'))
       + field('orderedQuantity', 'Ordered quantity (new order)', input('orderedQuantity', 'inputmode="decimal"'))
       + field('reverses', 'Stock movement to reverse', select('reverses', reversible
-        .map(t => [t.id, [actions[t.type], t.sku, t.location, t.effectiveAt, t.id].join(' · ')])))
+        .map(t => [t.id, [actions[t.type] || t.type, t.sku, t.location, t.effectiveAt, t.id].join(' · ')])))
+      + field('dependencies', 'Dependent movement IDs, newest first (optional)', '<textarea name="dependencies" rows="3"></textarea>')
       + '</div>'
       + '<label><input type="checkbox" name="confirmed" required> Confirm this inventory transaction</label>'
       + '<button class="primary" type="submit">Record transaction</button></form>'
       + '<p id="inventory-status" role="status"></p></section>'
       + '<section class="card"><h2>Inventory report</h2>'
       + '<label>As of (UTC)<input id="inventory-as-of" type="datetime-local" step="1"></label>'
+      + '<label>Known by (recorded UTC)<input id="inventory-known-by" type="datetime-local" step="1"></label>'
       + '<button class="secondary" id="inventory-download" type="button">Download inventory snapshot</button>'
       + '<div id="inventory-report">' + report(stock) + '</div></section>'
-      + '<section class="card"><h2>Transaction history</h2>' + (history.join('') || '<p>No transactions recorded.</p>') + '</section>';
+      + ToolkitInventoryCommerceView.render(state, stock)
+      + '<section class="card"><h2>Transaction history</h2>' + (history.join('') || '<p>No transactions recorded.</p>') + (inventory.transactions.length > 100 ? '<p>Showing the last 100 transactions.</p><button type="button" class="secondary" id="inventory-audit-download">Download full inventory journal</button>' : '') + '</section>';
   }
 
   function wire({ready, submit, inventory, download}) {
@@ -133,8 +145,9 @@ window.ToolkitInventoryView = (() => {
       if (current === 'item') ['newSku','name','kind','unit','currency','policy'].forEach(x => names.add(x));
       else if (current === 'order') ['sku','orderedQuantity'].forEach(x => names.add(x));
       else if (current === 'policy') ['sku','policy'].forEach(x => names.add(x));
-      else if (current === 'completeCost') {
-        ['sku','location','status','unitCost'].forEach(x => names.add(x));
+      else if (['completeCost','actualCost'].includes(current)) {
+        ['sku','location','unitCost'].forEach(x => names.add(x));
+        if (current === 'completeCost') names.add('status');
         const sku = form.elements.namedItem('sku').value;
         if (items.find(item => item.sku === sku)?.policy === 'FIFO') names.add('lotId');
       }
@@ -145,18 +158,22 @@ window.ToolkitInventoryView = (() => {
       }
       if (order.includes(current)) ['customer','order'].forEach(x => names.add(x));
       if (current === 'reserve') names.add('orderedQuantity');
-      if (current === 'reverse') names.add('reverses');
+      if (current === 'reverse') ['reverses','dependencies'].forEach(x => names.add(x));
+      if ([...costed,'consume','adjustOut','fulfill','transfer','actualCost','completeCost'].includes(current)) {
+        names.add('historicalCorrection');
+        if (form.elements.namedItem('historicalCorrection').checked) ['evidenceRef','reason'].forEach(x => names.add(x));
+      }
       if (current === 'production') names.add('inputs');
       if (current === 'transfer') names.add('toLocation');
       const missingOption = form.elements.namedItem('status').querySelector('[value="missing"]');
       missingOption.disabled = current === 'completeCost';
       if (current === 'completeCost' && missingOption.selected) form.elements.namedItem('status').value = 'actual';
-      if (['adjustIn','adjustOut','reverse','completeCost'].includes(current)) names.add('reason');
+      if (['adjustIn','adjustOut','reverse','completeCost','actualCost'].includes(current)) names.add('reason');
       for (const group of form.querySelectorAll('[data-field]')) {
         group.hidden = !names.has(group.dataset.field);
         const control = group.querySelector('input, select, textarea');
         control.disabled = group.hidden;
-        control.required = !group.hidden && group.dataset.field !== 'effectiveAt'
+        control.required = !group.hidden && !['effectiveAt','historicalCorrection','dependencies'].includes(group.dataset.field)
           && (group.dataset.field !== 'orderedQuantity' || current === 'order');
       }
     }
@@ -167,6 +184,10 @@ window.ToolkitInventoryView = (() => {
       event.preventDefault();
       if (button.disabled) return;
       const command = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+      if (command.type === 'actualCost') command.status = 'actual';
+      command.historicalCorrection = command.historicalCorrection === 'on';
+      if (command.dependencies) command.dependencies = command.dependencies.split(/[\s,]+/).filter(Boolean);
+      else delete command.dependencies;
       command.confirmed = command.confirmed === 'on';
       if (command.effectiveAt) command.effectiveAt += command.effectiveAt.length === 16 ? ':00Z' : 'Z';
       command.id = crypto.randomUUID();
@@ -184,20 +205,25 @@ window.ToolkitInventoryView = (() => {
       finally { button.disabled = !ready; }
     });
     const cutoff = document.querySelector('#inventory-as-of');
-    const asOf = () => cutoff.value ? cutoff.value + (cutoff.value.length === 16 ? ':00Z' : 'Z') : undefined;
-    cutoff.addEventListener('change', () => {
+    const knownBy = document.querySelector('#inventory-known-by');
+    const utc = control => control.value ? control.value + (control.value.length === 16 ? ':00Z' : 'Z') : undefined;
+    const asOf = () => utc(cutoff);
+    document.querySelector('#inventory-audit-download')?.addEventListener('click', () => download(inventory, 'business-numbers-toolkit-inventory-journal.json'));
+    function refreshReport() {
       const date = asOf();
       const output = document.querySelector('#inventory-report');
-      try { output.innerHTML = report(ToolkitInventory.snapshot(inventory, date)); }
+      try { output.innerHTML = report(ToolkitInventory.snapshot(inventory, date, {recordedAsOf: utc(knownBy)})); }
       catch (error) { output.textContent = error.message; }
-    });
+    }
+    cutoff.addEventListener('change', refreshReport);
+    knownBy.addEventListener('change', refreshReport);
     document.querySelector('#inventory-download').addEventListener('click', () => {
       try {
-        const date = asOf(), stock = ToolkitInventory.snapshot(inventory, date);
+        const date = asOf(), recordedAsOf = utc(knownBy), stock = ToolkitInventory.snapshot(inventory, date, {recordedAsOf});
         const report = {
           format: 'business-numbers-toolkit-inventory-report', schemaVersion: 1,
-          asOf: date ?? null, exportedAt: new Date().toISOString(),
-          lastTransactionId: inventory.transactions.filter(t => !date || t.effectiveAt <= date).at(-1)?.id ?? null,
+          asOf: date ?? null, recordedAsOf: recordedAsOf ?? null, exportedAt: new Date().toISOString(),
+          lastTransactionId: inventory.transactions.filter(t => (!date || t.effectiveAt <= date) && (!recordedAsOf || t.recordedAt <= recordedAsOf)).at(-1)?.id ?? null,
           items: stock.items, balances: stock.balances, movements: stock.movements,
           orders: stock.orders.map(order => ({
             ...order, status: status(order), requested: order.requested.exact(),
