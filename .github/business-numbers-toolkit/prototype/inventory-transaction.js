@@ -45,4 +45,20 @@ function receive(state,request){
  if(reconcileStock(replay(events),lots,request.currency).status==="unreconciled")throw Error("receipt reconciliation failed");
  return {...state,lots,events,pools:{...state.pools,[key]:{quantity:prior.add(quantity).exact(),value:value.add(quantity.mul(unitCost)).exact()}}};
 }
-module.exports={fulfill,receive};
+function apply(state,request,authorize){
+ if(typeof authorize!=="function"||authorize(request.actorId,request.type,request)!==true)throw Error("unauthorized inventory transaction");
+ if(!request.actorId||!request.id||!request.effectiveAt)throw Error("audit identity required");
+ const history=state.transactions||[];
+ if(history.some(t=>t.id===request.id))throw Error("duplicate transaction");
+ if(history.length&&history[history.length-1].effectiveAt>request.effectiveAt)throw Error("backdated transaction requires controlled replay");
+ const next=request.type==="receive"?receive(state,request):request.type==="fulfill"?fulfill(state,request):null;
+ if(!next)throw Error("unsupported transaction");
+ return {...next,transactions:[...history,JSON.parse(JSON.stringify(request))]};
+}
+function reconstruct(opening,transactions,asOf){
+ if(!Number.isFinite(Date.parse(asOf)))throw Error("invalid reconstruction date");
+ let state=JSON.parse(JSON.stringify(opening));
+ for(const t of transactions){if(t.effectiveAt>asOf)break;state=apply(state,t,()=>true);}
+ return state;
+}
+module.exports={fulfill,receive,apply,reconstruct};
