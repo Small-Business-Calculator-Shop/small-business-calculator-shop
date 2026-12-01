@@ -7,7 +7,7 @@ window.ToolkitInventoryView = (() => {
     item: 'Register stock item', opening: 'Record opening balance', receive: 'Receive stock',
     consume: 'Consume stock', produce: 'Receive finished output without linked inputs', production: 'Produce from materials', transfer: 'Transfer stock',
     adjustIn: 'Increase stock', adjustOut: 'Decrease stock', order: 'Record stock order', reserve: 'Reserve for order',
-    release: 'Release reservation', fulfill: 'Fulfill order', reverse: 'Reverse latest stock movement',
+    release: 'Release reservation', fulfill: 'Fulfill order', reverse: 'Reverse stock movement',
     policy: 'Change valuation policy', target: 'Set stock target', completeCost: 'Complete missing valuation'
   };
   function status(order) {
@@ -67,7 +67,10 @@ window.ToolkitInventoryView = (() => {
     let stock;
     try { stock = ToolkitInventory.snapshot(inventory); }
     catch (error) { return '<section class="card"><h2>Inventory</h2><p role="alert">' + escape(error.message) + '</p></section>'; }
-    const latest = inventory.transactions.at(-1);
+    const reversed = new Set(inventory.transactions.filter(t => t.type === 'reverse').map(t => t.reverses));
+    const reversible = inventory.transactions.slice().reverse()
+      .filter(t => !['item','policy','target','completeCost','order','reverse'].includes(t.type) && !reversed.has(t.id));
+
     const history = inventory.transactions.slice().reverse().map(t => {
       const movement = stock.movements.find(m => m.id === t.id || m.id === t.id + ':input:0');
       const description = [actions[t.type], t.sku, t.location, t.quantity, t.actorId,
@@ -104,9 +107,9 @@ window.ToolkitInventoryView = (() => {
         .map(c => [c.id, c.organization || c.person || c.id])) + '</datalist>'
       + field('order', 'Order reference', input('order', 'maxlength="160"'))
       + field('orderedQuantity', 'Ordered quantity (new order)', input('orderedQuantity', 'inputmode="decimal"'))
-      + '</div><p id="inventory-reversal" hidden>Latest transaction '
-      + escape(latest ? actions[latest.type] + ' · ' + (latest.sku || '') + ' · ' + latest.id : 'None') + '</p>'
-      + '<input type="hidden" name="reverses" value="' + escape(latest?.id) + '">'
+      + field('reverses', 'Stock movement to reverse', select('reverses', reversible
+        .map(t => [t.id, [actions[t.type], t.sku, t.location, t.effectiveAt, t.id].join(' · ')])))
+      + '</div>'
       + '<label><input type="checkbox" name="confirmed" required> Confirm this inventory transaction</label>'
       + '<button class="primary" type="submit">Record transaction</button></form>'
       + '<p id="inventory-status" role="status"></p></section>'
@@ -142,6 +145,7 @@ window.ToolkitInventoryView = (() => {
       }
       if (order.includes(current)) ['customer','order'].forEach(x => names.add(x));
       if (current === 'reserve') names.add('orderedQuantity');
+      if (current === 'reverse') names.add('reverses');
       if (current === 'production') names.add('inputs');
       if (current === 'transfer') names.add('toLocation');
       const missingOption = form.elements.namedItem('status').querySelector('[value="missing"]');
@@ -155,7 +159,6 @@ window.ToolkitInventoryView = (() => {
         control.required = !group.hidden && group.dataset.field !== 'effectiveAt'
           && (group.dataset.field !== 'orderedQuantity' || current === 'order');
       }
-      document.querySelector('#inventory-reversal').hidden = current !== 'reverse';
     }
     form.addEventListener('change', fields);
     fields();

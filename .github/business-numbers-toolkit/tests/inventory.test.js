@@ -163,3 +163,17 @@ test('moving average completes the remaining proportional missing cost after a t
   assert.equal(view().balances[0].value, null);
   assert.equal(view().movements[0].totalCost, null);
 });
+
+test('a reversal preserves later activity on unrelated SKUs and rejects a dependent reversal', () => {
+  const {add, receive, view} = setup();
+  receive('3', '2');
+  const original = add('transfer', {quantity: '1', toLocation: 'B'}).transactions.at(-1);
+  add('item', {sku: 'other', name: 'Other', kind: 'merchandise', unit: 'unit', currency: 'EUR', policy: 'FIFO'});
+  add('receive', {sku: 'other', quantity: '2', unitCost: '5', status: 'actual'});
+  add('reverse', {reverses: original.id, reason: 'Wrong location'});
+  assert.deepEqual(view().balances.map(b => b.value), [exact('6'), exact('10')]);
+  assert.throws(() => add('reverse', {reverses: original.id, reason: 'Duplicate'}), /later activity/);
+  const current = add('consume', {quantity: '1'}).transactions.at(-1);
+  receive('1', '4');
+  assert.throws(() => add('reverse', {reverses: current.id, reason: 'Dependent activity'}), /later activity/);
+});

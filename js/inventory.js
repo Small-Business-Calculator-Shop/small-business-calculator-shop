@@ -30,7 +30,7 @@
   }
 
   function blank() {
-    return {items: [], lots: [], events: [], reservations: [], orders: [], targets: [], pools: {}, movements: []};
+    return {nextLotSequence: 0, items: [], lots: [], events: [], reservations: [], orders: [], targets: [], pools: {}, movements: []};
   }
 
   function allocate(rows, demand) {
@@ -57,7 +57,7 @@
   }
 
   function addLot(work, line, id, date, quantity, unitCost, status) {
-    work.lots.push({...line, id, receivedAt: date, sequence: work.events.length, quantity: decimal(quantity), unitCost, status});
+    work.lots.push({...line, id, receivedAt: date, sequence: work.nextLotSequence++, quantity: decimal(quantity), unitCost, status});
   }
 
   function costFor(work, line, item, allocations, qty) {
@@ -231,8 +231,10 @@
   function snapshot(inventory, asOf) {
     if (inventory?.version !== 1 || !Array.isArray(inventory.transactions)) throw Error('Unsupported inventory journal');
     if (asOf !== undefined && !timestamp(asOf)) throw Error('Invalid historical timestamp');
-    let work = blank(), beforeLast, last;
-    const seen = new Set();
+    const reversible = [...inbound, ...outbound, 'reserve', 'release', 'production'];
+    const reversalTargets = new Set(inventory.transactions.filter(cmd => cmd?.type === 'reverse').map(cmd => cmd.reverses));
+    const seen = new Set(), originals = new Map(), lastTouched = new Map();
+    let work = blank(), last;
     for (const cmd of inventory.transactions) {
       if (!cmd || !timestamp(cmd.effectiveAt) || !timestamp(cmd.recordedAt) || cmd.effectiveAt > cmd.recordedAt
           || (last && (cmd.effectiveAt < last.effectiveAt || cmd.recordedAt < last.recordedAt)))
@@ -244,18 +246,35 @@
       if (asOf && cmd.effectiveAt > asOf) break;
       if (cmd.type === 'reverse') {
         label(cmd.reason, 'reversal reason');
-        if (!last || last.type === 'reverse' || last.id !== cmd.reverses || !outbound.includes(last.type)
-            && !inbound.includes(last.type) && !['reserve', 'release', 'production'].includes(last.type))
-          throw Error('Only the latest stock transaction can be reversed');
-        const originalMovements = work.movements.slice(beforeLast.movements.length);
-        work = {...beforeLast, movements: [...work.movements, ...originalMovements.map((m, index) => ({
-          ...m, id: cmd.id + (index ? ':' + index : ''), reverses: m.id
-        }))]};
+        const original = originals.get(cmd.reverses);
+        if (!original || [...original.skus].some(sku => lastTouched.get(sku) !== cmd.reverses))
+          throw Error('Reversal requires an original stock transaction with no later activity for its items');
+        const {before, skus} = original;
+        const restore = field => [
+          ...work[field].filter(row => !skus.has(row.sku)),
+          ...before[field].filter(row => skus.has(row.sku))
+        ];
+        const lotIds = new Set(work.lots.filter(lot => skus.has(lot.sku)).map(lot => lot.id));
+        const priorLotIds = new Set(before.lots.filter(lot => skus.has(lot.sku)).map(lot => lot.id));
+        const pools = Object.fromEntries(Object.entries(work.pools).filter(([k]) => !skus.has(JSON.parse(k)[0])));
+        for (const [k, p] of Object.entries(before.pools)) if (skus.has(JSON.parse(k)[0])) pools[k] = p;
+        work = {...work, lots: restore('lots'), orders: restore('orders'), pools,
+          events: work.events.filter(event => event.id !== cmd.reverses && !event.id.startsWith(cmd.reverses + ':')),
+          reservations: [...work.reservations.filter(row => !lotIds.has(row.lotId)),
+            ...before.reservations.filter(row => priorLotIds.has(row.lotId))],
+          movements: [...work.movements, ...original.movements.map((movement, index) => ({
+            ...movement, id: cmd.id + (index ? ':' + index : ''), reverses: movement.id
+          }))]};
+        for (const sku of skus) lastTouched.set(sku, cmd.id);
+        originals.delete(cmd.reverses);
       } else {
-        if (![...inbound, ...outbound, 'item', 'policy', 'target', 'completeCost', 'order', 'reserve', 'release', 'production'].includes(cmd.type))
+        if (![...reversible, 'item', 'policy', 'target', 'completeCost', 'order'].includes(cmd.type))
           throw Error('Unsupported inventory transaction');
-        beforeLast = clone(work);
+        const backup = reversalTargets.has(cmd.id) && reversible.includes(cmd.type) ? clone(work) : null;
         apply(work, cmd);
+        const skus = new Set([cmd.sku, ...(cmd.type === 'production' ? cmd.inputs.map(input => input.sku) : [])]);
+        for (const sku of skus) lastTouched.set(sku, cmd.id);
+        if (backup) originals.set(cmd.id, {before: backup, skus, movements: work.movements.slice(backup.movements.length)});
       }
       last = cmd;
     }
