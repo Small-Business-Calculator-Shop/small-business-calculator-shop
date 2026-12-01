@@ -17,3 +17,9 @@ const receipt={...req,id:"new",quantity:"10",unitCost:"4",status:"actual"};
 test("receipt replenishes weighted pool after fulfillment",()=>{const x=receive(fulfill(weighted,req),receipt);assert.equal(x.pools[poolKey].quantity.numerator,"25");assert.equal(x.pools[poolKey].value.numerator,"85");});
 test("receipt rejects duplicate transaction",()=>assert.throws(()=>receive(receive(weighted,receipt),receipt)));
 test("receipt rejects uninitialized nonempty pool",()=>assert.throws(()=>receive(state,receipt)));
+
+const {apply,reconstruct}=require("./inventory-transaction.js");
+const command={...req,type:"fulfill",actorId:"owner"};
+test("command rejects unauthorized actor",()=>assert.throws(()=>apply(state,command,()=>false)));
+test("authorized command records actor and reconstructs state",()=>{const x=apply(state,command,()=>true);assert.equal(x.transactions[0].actorId,"owner");assert.deepEqual(reconstruct(state,x.transactions,req.effectiveAt),x);});
+test("reconstruction before fulfillment preserves opening stock",()=>assert.equal(reconstruct(state,[command],"2026-01-14T00:00:00Z").lots[0].quantity,"20"));
