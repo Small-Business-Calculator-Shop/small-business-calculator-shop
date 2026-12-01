@@ -17,3 +17,7 @@
 @media print{.help-toggle,.field-explanation{display:none!important}}
 /* Self-service support */
 .support-center .support-shortcuts{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}.support-article{border:1px solid var(--border,#ddd);border-radius:12px;padding:1rem;margin:.65rem 0}.support-article summary{font-weight:650;cursor:pointer}.support-article summary small{display:block;font-weight:400;color:var(--muted,#66706c);margin-top:.2rem}.support-article li{margin:.55rem 0;line-height:1.5}.support-article[hidden]{display:none!important}#supportDiagnosticResult dl{display:grid;grid-template-columns:minmax(6rem,1fr) 2fr;gap:.5rem;overflow-wrap:anywhere}#supportDiagnosticResult dt{font-weight:650}#supportDiagnosticResult dd{margin:0}.support-center input[type=search]{width:100%}#supportCopyStatus textarea{width:100%}
+
+#inventory-command input[type="checkbox"]{width:auto}
+#inventory-command [data-field][hidden]{display:none}
+#inventory-report .saved-item{overflow-wrap:anywhere}

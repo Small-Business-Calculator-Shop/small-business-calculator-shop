@@ -1,0 +1,291 @@
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const {Q} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
+  const {replay} = node ? require('./inventory-ledger.js') : root.BNTInventoryLedger;
+  const {availableLots, consumeFIFO, reconcileStock, unitCost: readUnitCost} = node ? require('./inventory-valuation.js') : root.BNTInventoryValuation;
+  const zero = Q.parse('0');
+  const read = x => new Q(BigInt(x.numerator), BigInt(x.denominator));
+  const key = x => JSON.stringify([x.sku, x.location]);
+  const types = ['raw material', 'packaging', 'finished good', 'merchandise'];
+  const inbound = ['receive', 'opening', 'adjustIn', 'produce'];
+  const outbound = ['consume', 'adjustOut', 'transfer', 'fulfill'];
+  const timestamp = x => typeof x === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(x)
+    && Number.isFinite(Date.parse(x)) && new Date(x).toISOString() === x.replace('Z', '.000Z');
+  const now = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+
+  function label(x, name) {
+    if (typeof x !== 'string' || !x.trim() || x !== x.trim() || x.length > 160) throw Error('Invalid ' + name);
+    return x;
+  }
+
+  function decimal(x) {
+    let scale = 1n, places = 0;
+    while (scale % x.d !== 0n) {
+      if (++places > 100) throw Error('Unsupported quantity precision');
+      scale *= 10n;
+    }
+    const digits = (x.n * scale / x.d).toString().padStart(places + 1, '0');
+    return places ? digits.slice(0, -places) + '.' + digits.slice(-places) : digits;
+  }
+
+  function blank() {
+    return {items: [], lots: [], events: [], reservations: [], orders: [], targets: [], pools: {}, movements: []};
+  }
+
+  function allocate(rows, demand) {
+    const result = [];
+    for (const row of rows) {
+      const held = Q.parse(row.quantity), take = held.sub(demand).n > 0n ? demand : held;
+      if (take.n > 0n) result.push({...row, take});
+      demand = demand.sub(take);
+      if (!demand.n) break;
+    }
+    if (demand.n) throw Error('Insufficient stock for this transaction');
+    return result;
+  }
+
+  function pool(work, line, qty, value, missing, estimated) {
+    const prior = work.pools[key(line)] || {quantity: zero, known: zero, missing: zero, estimated: zero};
+    const next = {
+      quantity: prior.quantity.add(qty), known: prior.known.add(value),
+      missing: prior.missing.add(missing), estimated: prior.estimated.add(estimated)
+    };
+    if (Object.values(next).some(x => x.n < 0n) || next.missing.add(next.estimated).sub(next.quantity).n > 0n)
+      throw Error('Invalid inventory valuation pool');
+    work.pools[key(line)] = next;
+  }
+
+  function addLot(work, line, id, date, quantity, unitCost, status) {
+    work.lots.push({...line, id, receivedAt: date, sequence: work.events.length, quantity: decimal(quantity), unitCost, status});
+  }
+
+  function costFor(work, line, item, allocations, qty) {
+    const totals = {known: zero, missing: zero, estimated: zero};
+    const current = work.pools[key(line)];
+    if (!current || qty.sub(current.quantity).n > 0n) throw Error('Valuation pool does not cover stock issue');
+    if (item.policy === 'weightedAverage') {
+      const share = qty.div(current.quantity);
+      for (const field of Object.keys(totals)) totals[field] = current[field].mul(share);
+    } else {
+      for (const {lotId, take} of allocations) {
+        const lot = work.lots.find(l => l.id === lotId);
+        if (lot.status !== 'missing') totals.known = totals.known.add(take.mul(readUnitCost(lot)));
+        if (lot.status !== 'actual') totals[lot.status] = totals[lot.status].add(take);
+      }
+    }
+    return totals;
+  }
+
+  function createOrder(work, cmd, sku) {
+    const customer = label(cmd.customer, 'customer'), reference = label(cmd.order, 'order reference');
+    const id = JSON.stringify([customer, reference, sku]), requested = Q.parse(cmd.orderedQuantity);
+    if (requested.n <= 0n) throw Error('Positive ordered quantity required');
+    if (work.orders.some(o => o.id === id)) throw Error('This stock order already exists for the customer');
+    const order = {id, customer, reference, sku, requested, fulfilled: zero, reserved: zero};
+    work.orders.push(order);
+    return order;
+  }
+
+  function apply(work, cmd, calculatedCost) {
+    const {id, type, effectiveAt} = cmd;
+    const sku = label(cmd.sku, 'SKU');
+    const item = work.items.find(x => x.sku === sku);
+    if (type === 'item') {
+      if (item || !types.includes(cmd.kind) || !/^[A-Z]{3}$/.test(cmd.currency)
+          || !['FIFO', 'weightedAverage'].includes(cmd.policy)) throw Error('Invalid or duplicate stock item');
+      work.items.push({sku, name: label(cmd.name, 'item name'), unit: label(cmd.unit, 'unit'),
+        currency: cmd.currency, kind: cmd.kind, policy: cmd.policy});
+      return;
+    }
+    if (!item) throw Error('Stock item does not exist');
+    if (type === 'policy') {
+      if (!['FIFO', 'weightedAverage'].includes(cmd.policy)
+          || Object.entries(work.pools).some(([k, p]) => JSON.parse(k)[0] === sku && p.quantity.n))
+        throw Error('Changing valuation policy requires zero stock at every location');
+      item.policy = cmd.policy;
+      return;
+    }
+    if (type === 'order') {
+      createOrder(work, cmd, sku);
+      return;
+    }
+    const line = {sku, location: label(cmd.location, 'location'), unit: item.unit, currency: item.currency};
+    if (type === 'target') {
+      const minimum = Q.parse(cmd.quantity);
+      if (minimum.n < 0n) throw Error('Stock target cannot be negative');
+      work.targets = [...work.targets.filter(t => key(t) !== key(line)), {...line, minimum}];
+      return;
+    }
+    const qty = Q.parse(cmd.quantity);
+    if (qty.n <= 0n) throw Error('Positive quantity required');
+    if (['adjustIn', 'adjustOut'].includes(type)) label(cmd.reason, 'adjustment reason');
+    let order, orderId;
+    if (['reserve', 'release', 'fulfill'].includes(type)) {
+      const customer = label(cmd.customer, 'customer'), reference = label(cmd.order, 'order reference');
+      orderId = JSON.stringify([customer, reference, sku]);
+      order = work.orders.find(o => o.id === orderId);
+      if (!order && type === 'reserve') order = createOrder(work, cmd, sku);
+      if (!order) throw Error('Order does not exist for this customer');
+      if (type === 'reserve' && order.requested.sub(order.fulfilled).sub(order.reserved).sub(qty).n < 0n)
+        throw Error('Reservation exceeds open order quantity');
+    }
+
+    if (type === 'production') {
+      if (item.kind !== 'finished good' || !Array.isArray(cmd.inputs) || !cmd.inputs.length || cmd.inputs.length > 50)
+        throw Error('Production requires a finished good and 1 to 50 inputs');
+      let cost = zero, estimated = false;
+      for (const [index, input] of cmd.inputs.entries()) {
+        const material = work.items.find(x => x.sku === input.sku);
+        if (!material || !['raw material', 'packaging'].includes(material.kind) || material.currency !== item.currency)
+          throw Error('Production inputs must be materials or packaging in the output currency');
+        apply(work, {...cmd, sku: input.sku, location: input.location, quantity: input.quantity,
+          id: id + ':input:' + index, type: 'consume'});
+        const movement = work.movements.at(-1);
+        if (!movement.totalCost) throw Error('Complete the missing input costs before production');
+        cost = cost.add(read(movement.totalCost));
+        estimated ||= movement.estimated;
+      }
+      apply(work, {...cmd, type: 'produce', status: estimated ? 'estimated' : 'actual'}, cost.div(qty));
+      return;
+    }
+
+    const event = {id, type: type === 'opening' ? 'receive' : type, ...line,
+      quantity: cmd.quantity, effectiveAt, reason: cmd.reason, orderId};
+    if (type === 'transfer') event.toLocation = label(cmd.toLocation, 'destination');
+    if (type === 'opening' && work.events.some(e => key(e) === key(line) ||
+        (e.sku === sku && e.toLocation === line.location))) throw Error('Opening balance must be the first stock movement');
+    replay([...work.events, event]);
+
+    if (inbound.includes(type)) {
+      const {status} = cmd;
+      const cost = calculatedCost ?? (status === 'missing' ? null : Q.parse(cmd.unitCost));
+      if (!['actual', 'estimated', 'missing'].includes(status) ||
+          (status === 'missing' ? cmd.unitCost !== null : cost.n < 0n)) throw Error('Invalid unit cost');
+      addLot(work, line, id, effectiveAt, qty, calculatedCost ? cost.exact() : cmd.unitCost, status);
+      pool(work, line, qty, cost ? qty.mul(cost) : zero,
+        status === 'missing' ? qty : zero, status === 'estimated' ? qty : zero);
+    } else {
+      let allocations;
+      if (['fulfill', 'release'].includes(type)) {
+        allocations = allocate(work.reservations.filter(r => r.orderId === orderId &&
+          work.lots.some(l => l.id === r.lotId && key(l) === key(line))), qty);
+        for (const a of allocations) {
+          const held = work.reservations.find(r => r.id === a.id);
+          held.quantity = decimal(Q.parse(held.quantity).sub(a.take));
+        }
+        work.reservations = work.reservations.filter(r => Q.parse(r.quantity).n > 0n);
+      } else {
+        const available = new Map(availableLots(work.lots, work.reservations).map(a => [a.lotId, a.available]));
+        const lots = work.lots.filter(l => key(l) === key(line))
+          .map(l => ({...l, quantity: decimal(read(available.get(l.id)))}));
+        allocations = consumeFIFO(lots, {...line, quantity: cmd.quantity}).allocations
+          .map(a => ({lotId: a.lotId, take: read(a.quantity)}));
+      }
+      if (type === 'reserve') {
+        for (const [i, a] of allocations.entries()) work.reservations.push({
+          id: id + ':' + i, lotId: a.lotId, orderId, quantity: decimal(a.take)
+        });
+      }
+      if (outbound.includes(type)) {
+        const costs = costFor(work, line, item, allocations, qty);
+        pool(work, line, zero.sub(qty), zero.sub(costs.known), zero.sub(costs.missing), zero.sub(costs.estimated));
+        const destination = {...line, location: event.toLocation};
+        for (const [i, a] of allocations.entries()) {
+          const lot = work.lots.find(l => l.id === a.lotId);
+          lot.quantity = decimal(Q.parse(lot.quantity).sub(a.take));
+          if (type === 'transfer') addLot(work, destination, id + ':' + i, effectiveAt, a.take, lot.unitCost, lot.status);
+        }
+        if (type === 'transfer') pool(work, destination, qty, costs.known, costs.missing, costs.estimated);
+        work.movements.push({id, type, currency: item.currency,
+          knownCost: costs.known.exact(), totalCost: costs.missing.n ? null : costs.known.exact(),
+          estimated: costs.estimated.n > 0n, orderId});
+      }
+      if (order) {
+        order.reserved = order.reserved.add(type === 'reserve' ? qty : zero.sub(qty));
+        if (type === 'fulfill') order.fulfilled = order.fulfilled.add(qty);
+      }
+    }
+    work.events.push(event);
+  }
+
+  function snapshot(inventory, asOf) {
+    if (inventory?.version !== 1 || !Array.isArray(inventory.transactions)) throw Error('Unsupported inventory journal');
+    if (asOf !== undefined && !timestamp(asOf)) throw Error('Invalid historical timestamp');
+    let work = blank(), beforeLast, last;
+    const seen = new Set();
+    for (const cmd of inventory.transactions) {
+      if (!cmd || !timestamp(cmd.effectiveAt) || !timestamp(cmd.recordedAt) || cmd.effectiveAt > cmd.recordedAt
+          || (last && (cmd.effectiveAt < last.effectiveAt || cmd.recordedAt < last.recordedAt)))
+        throw Error('Invalid or backdated inventory timestamp');
+      label(cmd.actorId, 'actor');
+      if (!/^[A-Za-z0-9_-]{1,100}$/.test(cmd.id) || seen.has(cmd.id) || cmd.confirmed !== true)
+        throw Error('Invalid or duplicate inventory transaction');
+      seen.add(cmd.id);
+      if (asOf && cmd.effectiveAt > asOf) break;
+      if (cmd.type === 'reverse') {
+        label(cmd.reason, 'reversal reason');
+        if (!last || last.type === 'reverse' || last.id !== cmd.reverses || !outbound.includes(last.type)
+            && !inbound.includes(last.type) && !['reserve', 'release', 'production'].includes(last.type))
+          throw Error('Only the latest stock transaction can be reversed');
+        const originalMovements = work.movements.slice(beforeLast.movements.length);
+        work = {...beforeLast, movements: [...work.movements, ...originalMovements.map((m, index) => ({
+          ...m, id: cmd.id + (index ? ':' + index : ''), reverses: m.id
+        }))]};
+      } else {
+        if (![...inbound, ...outbound, 'item', 'policy', 'target', 'order', 'reserve', 'release', 'production'].includes(cmd.type))
+          throw Error('Unsupported inventory transaction');
+        beforeLast = clone(work);
+        apply(work, cmd);
+      }
+      last = cmd;
+    }
+    const {balances, reservations: ledgerReservations} = replay(work.events, true);
+    const lotsById = new Map(work.lots.map(lot => [lot.id, lot]));
+    const held = new Map();
+    const reservationKey = (orderId, entry) => JSON.stringify([orderId, entry.sku, entry.location]);
+    for (const reservation of work.reservations) {
+      const identity = reservationKey(reservation.orderId, lotsById.get(reservation.lotId));
+      held.set(identity, (held.get(identity) ?? zero).add(Q.parse(reservation.quantity)));
+    }
+    for (const reservation of ledgerReservations) {
+      const identity = reservationKey(reservation.orderId, reservation);
+      if (!held.has(identity) || held.get(identity).sub(read(reservation.quantity)).n)
+        throw Error('Order reservation does not reconcile');
+      held.delete(identity);
+    }
+    if (held.size) throw Error('Unmatched lot reservation');
+    availableLots(work.lots, work.reservations);
+    for (const currency of new Set(work.items.map(i => i.currency))) {
+      const lots = work.lots.filter(l => l.currency === currency);
+      const skus = new Set(work.items.filter(i => i.currency === currency).map(i => i.sku));
+      if (reconcileStock(balances.filter(b => skus.has(b.sku)), lots, currency).issues.length)
+        throw Error('Stock lots do not reconcile to the ledger');
+    }
+    work.balances = balances.map(b => {
+      const p = work.pools[key(b)];
+      if (!p || p.quantity.sub(read(b.onHand)).n !== 0n) throw Error('Inventory valuation does not reconcile');
+      return {...b, value: p.missing.n ? null : p.known.exact(), knownValue: p.known.exact(),
+        estimated: p.estimated.n > 0n};
+    });
+    return work;
+  }
+
+  function clone(work) {
+    return {...work, items: work.items.map(x => ({...x})), lots: work.lots.map(x => ({...x})),
+      targets: [...work.targets], orders: work.orders.map(x => ({...x})), reservations: work.reservations.map(x => ({...x})),
+      events: [...work.events], movements: [...work.movements], pools: {...work.pools}};
+  }
+
+  function record(inventory, command, recordedAt = now()) {
+    const previous = inventory ?? {version: 1, transactions: []};
+    const next = {version: 1, transactions: [...previous.transactions,
+      {...command, effectiveAt: command.effectiveAt || recordedAt, recordedAt}]};
+    snapshot(next);
+    return next;
+  }
+
+  const api = {record, snapshot, decimal, read, types};
+  if (node) module.exports = api;
+  else root.ToolkitInventory = api;
+})(globalThis);

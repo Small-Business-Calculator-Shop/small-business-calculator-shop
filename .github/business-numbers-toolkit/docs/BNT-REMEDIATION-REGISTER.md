@@ -61,3 +61,11 @@ Increment 2e5355f: weighted-average fulfillment compatibility harness 132/132 pa
 Increment bd82d7b: order-level ledger reconciliation compatibility harness 135/135 passed. Persistent deductions, reservation releases, pooled valuation, authorization, historical replay, PO capture and customer documents remain open. Native regression pending. Gate HOLD.
 
 Increment 2e3a2d9: integrated FIFO state transition compatibility harness 139/139 passed. Persistent weighted valuation, authorization, historical replay, database persistence and application integration remain open. Native regression pending. Gate HOLD.
+
+## Inventory integration candidate
+
+REM-006 and REM-010 remain open. The development candidate includes a versioned inventory journal within the Toolkit's IndexedDB active record and recovery snapshots. Browser navigation exposes stock registration, exact FIFO and moving-average valuation, order reservations, production, transfers, adjustments, fulfillment, historical valuation and purchasing requirements. The journal preserves dated commands and reconstructs all related records deterministically.
+
+REM-002 and REM-016 native evidence for this candidate: 166 passed, 0 failed using `node --test .github/business-numbers-toolkit/prototype/*.test.js .github/business-numbers-toolkit/tests/*.test.js`. The baseline had 154 passed, 1 failed before correcting the formula test entry point. The isolated Chromium fixture passed 21 checks with a second run at emulated mobile metrics, and the offline follow-up verified cached navigation, persisted report content and a new IndexedDB write. The fixture upgrades a disposable v1 database and avoids clearing existing origins. Physical devices, browser engines other than Chromium, assistive technology and browser file backup/restore were not accepted in this run.
+
+Continuation: exercise representative full file backup/restore and inventory report downloads, then extend corrections and reversals with causal validation, resolve missing costs without rewriting finalized valuations, verify reconciled purchasing and sales order links, and run the physical device and browser acceptance matrix. The inventory gate and release gate remain HOLD. See [development acceptance traceability](BNT-TRACEABILITY.md) for scope and evidence.

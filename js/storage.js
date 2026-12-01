@@ -1,7 +1,7 @@
 'use strict';
 window.ToolkitStorage=(()=>{
  const DB_NAME='business-numbers-toolkit-v3';
- const DB_VERSION=1;
+ const DB_VERSION=2;
  const ACTIVE='active';
  const HISTORY='snapshots';
  const MAX_HISTORY=12;
@@ -10,6 +10,7 @@ window.ToolkitStorage=(()=>{
   if(!data.profile||typeof data.profile!=='object'||Array.isArray(data.profile))throw Error('Saved business profile is missing.');
   for(const key of ['records','prices','offers','scenarios','customCategories'])if(!Array.isArray(data[key]??[]))throw Error('Saved '+key+' list is invalid.');
   if(!Array.isArray(data.contacts??[]))throw Error('Saved contacts list is invalid.');
+  if(Object.hasOwn(data,'inventory')) window.ToolkitInventory.snapshot(data.inventory);
   return data;
  }
  function open(){
@@ -32,7 +33,7 @@ window.ToolkitStorage=(()=>{
  function decode(entry,label='local record'){
   if(!entry||typeof entry.payload!=='string')throw Error('Invalid '+label+' payload.');
   let data;try{data=JSON.parse(entry.payload)}catch{throw Error('The '+label+' data is not valid JSON.')}
-  return {savedAt:entry.savedAt,data:validateData(data)};
+  return {savedAt:entry.savedAt,revision:revision(entry),data:validateData(data)};
  }
  async function readActive(){
   const db=await open();try{
@@ -55,30 +56,56 @@ window.ToolkitStorage=(()=>{
    return entry?{id:entry.id,...decode(entry,'recovery snapshot')}:null;
   }finally{db.close()}
  }
- async function save(data){
-  const clean=validateData(JSON.parse(JSON.stringify(data)));
-  const payload=JSON.stringify(clean);
-  if(payload.length>25_000_000)throw Error('Saved data exceeds the safe local database size.');
-  const savedAt=new Date().toISOString(),id=Date.now()+'-'+Math.random().toString(36).slice(2);
-  const db=await open();
-  try{
-   const tx=db.transaction([ACTIVE,HISTORY],'readwrite');
-   const active=tx.objectStore(ACTIVE),history=tx.objectStore(HISTORY);
-   active.put({id:'current',payload,savedAt});
-   history.put({id,payload,savedAt});
-   const getAll=history.getAll();
-   getAll.onsuccess=()=>{
-    const entries=getAll.result.sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt))||String(b.id).localeCompare(String(a.id)));
-    for(const stale of entries.slice(MAX_HISTORY))history.delete(stale.id);
-   };
-   await txDone(tx);
-   return {id,savedAt};
+ const revision=entry=>entry?(entry.revision??'legacy:'+entry.savedAt):null;
+ async function readRevision(){
+  const db=await open();try{
+   return revision(await request(db.transaction(ACTIVE,'readonly').objectStore(ACTIVE).get('current')));
   }finally{db.close()}
  }
+ async function write(update,expectedRevision){
+  const db=await open();
+  try{
+   const tx=db.transaction([ACTIVE,HISTORY],'readwrite'),done=txDone(tx);
+   const active=tx.objectStore(ACTIVE),history=tx.objectStore(HISTORY);
+   let result, failure;
+   const current=active.get('current');
+   current.onsuccess=()=>{
+    try{
+     if(expectedRevision!==undefined&&revision(current.result)!==expectedRevision)
+      throw Error('This data was changed in another tab. Reload before retrying.');
+     const data=update(current.result),payload=JSON.stringify(validateData(data));
+     if(payload.length>25_000_000)throw Error('Saved data exceeds the safe local database size.');
+     const savedAt=new Date().toISOString(),id=Date.now()+'-'+Math.random().toString(36).slice(2);
+     active.put({id:'current',payload,savedAt,revision:id});
+     history.put({id,payload,savedAt,revision:id});
+     const getAll=history.getAll();
+     getAll.onsuccess=()=>{
+      const entries=getAll.result.sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt))||String(b.id).localeCompare(String(a.id)));
+      for(const stale of entries.filter(entry=>entry.id!==id).slice(MAX_HISTORY-1))history.delete(stale.id);
+     };
+     result={id,savedAt,revision:id,data};
+    }catch(e){failure=e;tx.abort()}
+   };
+   try{await done}catch(e){throw failure||e}
+   return result;
+  }finally{db.close()}
+ }
+ function save(data,expectedRevision){
+  const candidate=JSON.parse(JSON.stringify(data));
+  return write(()=>candidate,expectedRevision);
+ }
+ function inventoryTransaction(command,expectedRevision){
+  const candidate=JSON.parse(JSON.stringify(command));
+  return write(entry=>{
+   const {data}=decode(entry,'active record');
+   return {...data,inventory:window.ToolkitInventory.record(data.inventory,candidate)};
+  },expectedRevision);
+ }
  async function recover(id){
+  const expectedRevision=await readRevision();
   const snapshot=await inspect(id);
   if(!snapshot)throw Error('That recovery snapshot is no longer available.');
-  await save(snapshot.data);
+  await save(snapshot.data,expectedRevision);
   return snapshot;
  }
  async function clear(){
@@ -88,5 +115,5 @@ window.ToolkitStorage=(()=>{
    await txDone(tx);
   }finally{db.close()}
  }
- return {save,readActive,readHistory,inspect,recover,clear,validateData};
+ return {save,inventoryTransaction,readActive,readRevision,readHistory,inspect,recover,clear,validateData};
 })();
