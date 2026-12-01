@@ -11,3 +11,9 @@ const weighted={...state,policies:[{...state.policies[0],policy:"weightedAverage
 test("weighted fulfillment preserves pooled value across successive deductions",()=>{const a=fulfill(weighted,req),b=fulfill(a,{...req,id:"f2"});assert.equal(a.fulfillments[0].totalCost.numerator,"15");assert.equal(b.pools[poolKey].value.numerator,"30");assert.equal(b.pools[poolKey].quantity.numerator,"10");});
 test("weighted fulfillment rejects mismatched pool quantity",()=>assert.throws(()=>fulfill({...weighted,pools:{[poolKey]:{...weighted.pools[poolKey],quantity:{numerator:"19",denominator:"1"}}}},req)));
 test("weighted fulfillment rejects negative pool value",()=>assert.throws(()=>fulfill({...weighted,pools:{[poolKey]:{...weighted.pools[poolKey],value:{numerator:"-1",denominator:"1"}}}},req)));
+
+const {receive}=require("./inventory-transaction.js");
+const receipt={...req,id:"new",quantity:"10",unitCost:"4",status:"actual"};
+test("receipt replenishes weighted pool after fulfillment",()=>{const x=receive(fulfill(weighted,req),receipt);assert.equal(x.pools[poolKey].quantity.numerator,"25");assert.equal(x.pools[poolKey].value.numerator,"85");});
+test("receipt rejects duplicate transaction",()=>assert.throws(()=>receive(receive(weighted,receipt),receipt)));
+test("receipt rejects uninitialized nonempty pool",()=>assert.throws(()=>receive(state,receipt)));
