@@ -8,7 +8,17 @@ function fulfill(state,request){
  if(!request.id||state.events.some(e=>e.id===request.id))throw Error("duplicate or missing transaction ID");
  const cost=reconciledFulfillment(state.lots,request,state.events,state.reservations,state.policies);
  // Weighted-average requires a separate persistent cost pool; fail closed until available.
- if(cost.policy!=="FIFO")throw Error("persistent weighted valuation unavailable");
+ if(cost.policy==="weightedAverage"){
+ if(cost.status!=="complete"||!cost.weightedUnitCost)throw Error("verified pooled valuation required");
+ // Preserve exact pooled value independently of physical receipt prices.
+ if(!state.pools)throw Error("initialized persistent valuation pool required");
+ const key=JSON.stringify([request.sku,request.location,request.unit,request.currency]);
+ const pool=state.pools[key];
+ if(!pool||read(pool.quantity).sub(Q.parse(request.quantity)).n<0n)throw Error("invalid pool");
+ const quantity=read(pool.quantity),value=read(pool.value),demand=Q.parse(request.quantity),expense=value.mul(demand).div(quantity);
+ cost.totalCost=expense.exact();cost.knownCost=expense.exact();cost.weightedUnitCost=value.div(quantity).exact();cost.remainingValue=value.sub(expense).exact();
+ state={...state,pools:{...state.pools,[key]:{quantity:quantity.sub(demand).exact(),value:cost.remainingValue}}};
+ }
  const lots=state.lots.map(l=>({...l})),reservations=state.reservations.map(r=>({...r}));
  for(const a of cost.allocations){const l=lots.find(l=>l.id===a.lotId),r=reservations.find(r=>r.id===a.reservationId),q=read(a.quantity);l.quantity=decimal(Q.parse(l.quantity).sub(q));r.quantity=decimal(Q.parse(r.quantity).sub(q));}
  const events=[...state.events,{id:request.id,type:"fulfill",sku:request.sku,location:request.location,unit:request.unit,orderId:request.orderId,quantity:request.quantity,effectiveAt:request.effectiveAt}];
