@@ -91,60 +91,76 @@
     await submit('receive', {sku: 'A', location: 'Home', quantity: '2', unitCost: '4'});
     await submit('reserve', {sku: 'A', location: 'Home', quantity: '1.5', orderedQuantity: '3', order: 'PO-1', customer: 'C-1'});
     await submit('fulfill', {sku: 'A', location: 'Home', quantity: '0.75', order: 'PO-1', customer: 'C-1'});
-    check('stock and backorder report reconcile', doc.querySelector('#inventory-report').textContent.includes('3 / 0.75 / 0.75 / 1.5'));
+    check('stock and backorder report reconcile', doc.querySelector('#inventory-report').textContent.includes('Outstanding2.25Reserved0.75Unreserved1.5'));
 
     await submit('transfer', {sku: 'A', location: 'Home', toLocation: 'Shop', quantity: '0.25'});
-    check('transfer carries pooled cost to destination', doc.querySelector('#inventory-report').textContent.includes('Shop0.25 / 0 / 0.25'));
+    check('transfer carries pooled cost to destination', doc.querySelector('#inventory-report').textContent.includes('LocationShopUnitunitOn hand0.25Reserved0Available0.25'));
     await submit('reverse', {reason: 'Incorrect destination'});
-    check('reversal restores quantities and valuation', !doc.querySelector('#inventory-report').textContent.includes('Shop0.25'));
+    check('reversal restores quantities and valuation', !doc.querySelector('#inventory-report').textContent.includes('LocationShopUnitunitOn hand0.25'));
     await submit('target', {sku: 'A', location: 'Home', quantity: '2'});
     check('purchasing requirements use unreserved stock', doc.querySelector('#inventory-report').textContent.includes('Replenish 1.5 unit'));
     await submit('item', {newSku: 'B', name: 'Finished stock', unit: 'unit', kind: 'finished good'});
     await submit('production', {sku: 'B', location: 'Shop', quantity: '3', inputs: 'A, Home, 0.25'});
     check('production consumes available input and capitalizes exact cost',
-      doc.querySelector('#inventory-report').textContent.includes('Finished stock (B) · Shop3 / 0 / 3 unit on hand / reserved / availableUSD 1'));
+      doc.querySelector('#inventory-report').textContent.includes('Carrying valueUSD 1.00Cost statusActual'));
 
     await submit('receive', {sku: 'B', location: 'Other', quantity: '1', status: 'missing'});
-    check('a missing cost is visible as incomplete', doc.querySelector('#inventory-report').textContent.includes('total incomplete'));
+    check('a missing cost is visible as incomplete', doc.querySelector('#inventory-report').textContent.includes('Incomplete · known value shown'));
     const unpriced = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1);
     await submit('completeCost', {sku: 'B', location: 'Other', unitCost: '2', status: 'actual',
       lotId: unpriced.id, reason: 'Invoice received'});
     check('dated cost completion values remaining stock',
-      doc.querySelector('#inventory-report').textContent.includes('Other1 / 0 / 1 unit on hand / reserved / availableUSD 2'));
+      doc.querySelector('#inventory-report').textContent.includes('Carrying valueUSD 2.00Cost statusActual'));
 
-    async function commercial(type, values) {
+    async function commercial(type, values, direct) {
       const form = doc.querySelector('#inventory-commerce'), controls = form.elements;
-      controls.namedItem('type').value = type;
-      controls.namedItem('type').dispatchEvent(new Event('change', {bubbles:true}));
-      for (const [name,value] of Object.entries({actorId:'test operator', ...values})) {
-        controls.namedItem(name).value = value;
-        controls.namedItem(name).dispatchEvent(new Event('change', {bubbles:true}));
+      if(direct)direct.click();
+      else {
+        controls.namedItem('type').value=type;
+        controls.namedItem('type').dispatchEvent(new Event('change',{bubbles:true}));
       }
-      controls.namedItem('confirmed').checked = true;
+      for(const [name,value] of Object.entries({actorId:'test operator', ...values})){
+        if(name==='lines'){
+          for(const [index,line] of value.entries()){
+            if(index)form.querySelector('#add-order-line').click();
+            const row=form.querySelectorAll('.commerce-line')[index];
+            for(const [key,val] of Object.entries(line)){
+              const field=row.querySelector('[data-line="'+key+'"]');
+              field.value=val;field.dispatchEvent(new Event('change',{bubbles:true}));
+            }
+          }
+          continue;
+        }
+        const field=controls.namedItem(name);
+        if(field.type==='checkbox')field.checked=value;
+        else field.value=value;
+        field.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      controls.namedItem('confirmed').checked=true;
       form.requestSubmit();
-      await waitFor(() => !form.isConnected || !form.querySelector('button').disabled);
-      check('UI saves ' + type, !form.isConnected && doc.querySelector('#commercial-status').textContent.includes('recorded'));
+      await waitFor(()=>!form.isConnected||!form.querySelector('button[type=submit]').disabled);
+      check('UI saves '+type,!form.isConnected&&doc.querySelector('#commercial-status').textContent.includes('recorded'));
       return (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).id;
     }
-    const terms = {issuedOn:'2026-01-01',expectedTotal:'4',lines:'A | Stock A | 2 | 2',currency:'USD'};
+    const terms = {issuedOn:'2026-01-01',expectedTotal:'4',lines:[{sku:'A',quantity:'2',price:'2'}],currency:'USD'};
     const supplier = await commercial('supplierPO',{...terms, party:'supplier-1',reference:'PO-TEST'});
     await commercial('issueSupplierPO',{poId:supplier,documentNumber:'SUP-1',businessName:'Test Business'});
     const receipt = await commercial('receiveSupplierPO',{poId:supplier,lineId:'1',delivery:'delivery-1',quantity:'1',location:'Receiving'});
     check('supplier receipt reaches inventory and leaves one outstanding',
       doc.querySelector('#commercial-orders').textContent.includes('received 1 · outstanding 1') &&
-      doc.querySelector('#inventory-report').textContent.includes('Receiving1 / 0 / 1'));
+      doc.querySelector('#inventory-report').textContent.includes('LocationReceivingUnitunitOn hand1Reserved0Available1'));
     const invoice = await commercial('supplierInvoice',{poId:supplier,receiptId:receipt,invoice:'INV-TEST',quantity:'1',amount:'2.50'});
     const payment = await commercial('commercialPayment',{poId:supplier,invoice:'INV-TEST',paymentRef:'PAY-TEST',amount:'2'});
     check('invoice variance and linked payment are shown separately',
-      doc.querySelector('#commercial-orders').textContent.includes('cost variance 1/2') &&
-      doc.querySelector('#commercial-orders').textContent.includes('PAY-TEST · paid USD 2'));
+      doc.querySelector('#commercial-orders').textContent.includes('cost variance USD 0.50') &&
+      doc.querySelector('#commercial-orders').textContent.includes('PAY-TEST · paid USD 2.00'));
     await commercial('reverseSupplierPayment',{poId:supplier,reverses:payment,reason:'Wrong payment reference'});
     await commercial('reverseSupplierInvoice',{poId:supplier,reverses:invoice,reason:'Incorrect amount'});
     await commercial('supplierInvoice',{poId:supplier,receiptId:receipt,invoice:'INV-TEST',quantity:'1',amount:'2',replaces:invoice});
     check('supplier corrections retain original records and post one replacement',
       doc.querySelector('#commercial-orders').textContent.match(/· reversed/g)?.length === 2);
     const customer = await commercial('customerPO',{...terms,party:'customer-1',reference:'INCOMING-1'});
-    await commercial('convertCustomerPO',{poId:customer,salesRef:'SALES-1'});
+    await commercial('convertCustomerPO',{poId:customer,salesRef:'SALES-1',reserveAvailable:false});
     await submit('reserve',{sku:'A',location:'Receiving',quantity:'1',order:'SALES-1',customer:'customer-1'});
     await submit('fulfill',{sku:'A',location:'Receiving',quantity:'1',order:'SALES-1',customer:'customer-1'});
     await commercial('issueCustomerDocument',{poId:customer,documentKind:'packing slip',
@@ -154,29 +170,65 @@
       issued.lines[0].quantity.numerator === '1' && !Object.hasOwn(issued.lines[0],'total'));
 
     const planner = doc.querySelector('#inventory-purchase-plan'), planFields = planner.elements;
-    planFields.namedItem('requirements').value = 'C-1 | PO-1 | A | A | 1\ncustomer-1 | SALES-1 | A | A | 1';
-    planFields.namedItem('offers').value = 'A | supplier-1 | 3 | 5 | 1 | 0.5';
+    planner.querySelector('[data-add-plan="requirements"]').click();
+    const requirementRows=planner.querySelectorAll('[data-plan-rows="requirements"] fieldset');
+    for(const [index,identity] of [['C-1','PO-1','A'],['customer-1','SALES-1','A']].entries()){
+      const select=requirementRows[index].querySelector('[data-plan-field="orderId"]');
+      select.value=JSON.stringify(identity);
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    for(const [key,value] of Object.entries({sku:'A',supplier:'supplier-1',pack:'3',price:'5',freight:'1',duties:'0.5'}))
+      planner.querySelector('[data-plan-rows="offers"] [data-plan-field="'+key+'"]').value=value;
     planFields.namedItem('budget').value = '5';
     planFields.namedItem('funds').value = '4';
     planner.requestSubmit();
     const results = doc.querySelector('#purchase-plan-result');
     check('shared purchasing plan rounds stock shortages and shows funding', results.textContent.includes('funding needed'));
+    if(!results.querySelector('button'))throw Error('Plan did not offer a supplier draft '+results.textContent);
     results.querySelector('button').click();
     check('purchasing plan hands exact pack pricing into supplier draft',
-      doc.querySelector('#inventory-commerce').elements.namedItem('lines').value.includes('| 3 |'));
+      doc.querySelector('#inventory-commerce').querySelector('[data-line="pack"]').value==='3');
 
-    await submit('item',{newSku:'WEIGHT',name:'Weighted material',unit:'unit',kind:'raw material',policy:'weightedAverage'});
-    await submit('receive',{sku:'WEIGHT',location:'Estimate',quantity:'2',unitCost:'3',status:'estimated'});
+    await submit('item',{newSku:'Test-001',name:'Botanical Oil',unit:'unit',kind:'raw material',policy:'weightedAverage'});
+    await submit('receive',{sku:'Test-001',location:'Estimate',quantity:'2',unitCost:'3',status:'estimated'});
     const firstEstimate = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).id;
-    await submit('receive',{sku:'WEIGHT',location:'Estimate',quantity:'2',unitCost:'5',status:'estimated'});
-    await submit('actualCost',{sku:'WEIGHT',location:'Estimate',receiptId:firstEstimate,unitCost:'4',reason:'Invoice matched'});
+    await submit('receive',{sku:'Test-001',location:'Estimate',quantity:'2',unitCost:'5',status:'estimated'});
+    await submit('actualCost',{sku:'Test-001',location:'Estimate',receiptId:firstEstimate,unitCost:'4',reason:'Invoice matched'});
     check('receipt revaluation leaves the other estimate active',
-      doc.querySelector('#inventory-report').textContent.includes('Estimate4 / 0 / 4 unit on hand / reserved / availableUSD 18 · estimated'));
+      doc.querySelector('#inventory-report').textContent.includes('Carrying valueUSD 18.00Cost statusEstimated'));
     const secondEstimate = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-2).id;
-    await submit('actualCost',{sku:'WEIGHT',location:'Estimate',receiptId:secondEstimate,unitCost:'5',reason:'Invoice matched'});
-    await submit('policy',{sku:'WEIGHT',policy:'FIFO',reason:'Prospective valuation policy'});
+    await submit('actualCost',{sku:'Test-001',location:'Estimate',receiptId:secondEstimate,unitCost:'5',reason:'Invoice matched'});
+    await submit('policy',{sku:'Test-001',policy:'FIFO',reason:'Prospective valuation policy'});
     check('on-hand FIFO conversion preserves reconciled book value',
-      doc.querySelector('#inventory-report').textContent.includes('Estimate4 / 0 / 4 unit on hand / reserved / availableUSD 18'));
+      doc.querySelector('#inventory-report').textContent.includes('Carrying valueUSD 18.00Cost statusActualValuation policyFIFO'));
+
+    await submit('reserve',{sku:'Test-001',location:'Estimate',customer:'Initial-Customer',order:'Initial-stock',
+      orderedQuantity:'1',quantity:'1'});
+    await submit('fulfill',{sku:'Test-001',location:'Estimate',customer:'Initial-Customer',order:'Initial-stock',quantity:'1'});
+    const founderPO=await commercial('customerPO',{party:'Founder-test',partyName:'Founder test customer',
+      reference:'FOUNDER-PO',currency:'USD',issuedOn:'2026-01-01',expectedTotal:'20',billing:'123 Test Road',sameAddress:true,
+      lines:[{sku:'Test-001',quantity:'2',price:'10'}]});
+    const direct=(kind)=>doc.querySelector('[data-direct="issueCustomerDocument"][data-order="'+founderPO+'"][data-kind="'+kind+'"]');
+    await commercial('convertCustomerPO',{},doc.querySelector('[data-direct="convertCustomerPO"][data-order="'+founderPO+'"]'));
+    let activeFounder=await ToolkitStorage.readActive();
+    const projected=ToolkitInventory.snapshot(activeFounder.data.inventory);
+    const balance=projected.balances.find(b=>b.sku==='Test-001');
+    check('Founder workflow reserves two units without deducting stock or revaluing',balance.onHand.numerator==='3'&&
+      balance.reserved.numerator==='2'&&balance.available.numerator==='1'&&balance.value.numerator==='27');
+    check('Founder contact is linked and address is synchronized',activeFounder.data.contacts.some(c=>c.id==='Founder-test'&&
+      c.shippingAddress==='123 Test Road'));
+    await commercial('issueCustomerDocument',{businessName:'Test Business'},direct('invoice'));
+    activeFounder=await ToolkitStorage.readActive();
+    const founderInvoice=activeFounder.data.inventory.transactions.at(-1).issuedSnapshot;
+    check('direct invoice includes two ordered units valued at USD 20',founderInvoice.lines[0].quantity.numerator==='2'&&
+      founderInvoice.lines[0].total.numerator==='20');
+    await commercial('issueCustomerDocument',{businessName:'Test Business'},direct('packing slip'));
+    const founderPacking=(await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).issuedSnapshot;
+    check('direct packing slip uses reserved units and excludes pricing',founderPacking.lines[0].quantity.numerator==='2'&&
+      !Object.hasOwn(founderPacking.lines[0],'total'));
+    doc.querySelector('[data-preview-doc="'+founderInvoice.id+'"]').click();
+    check('invoice preview uses formatted amounts from issued snapshot',
+      doc.querySelector('#commercial-preview').textContent.includes('Total USD 20.00'));
 
     const command = {id: 'storage-cut', type: 'consume', sku: 'A', location: 'Home', quantity: '0.25',
       confirmed: true, actorId: 'test operator'};
@@ -241,6 +293,17 @@
         pdfBlob.type === 'application/pdf' && (await pdfBlob.text()).includes('/MediaBox [0 0 792 612]'));
 
       downloaded = undefined;
+      doc.querySelector('[data-preview-doc="'+founderInvoice.id+'"]').click();
+      doc.querySelector('[data-preview-download]').click();
+      const invoicePDF=await waitFor(()=>downloaded).then(blob=>blob.text());
+      const map=new Map([...invoicePDF.matchAll(/^<([0-9A-F]{4})> <([0-9A-F]+)>$/gm)].map(match=>[
+        match[1],String.fromCharCode(...match[2].match(/.{4}/g).map(code=>parseInt(code,16)))
+      ]));
+      const text=[...invoicePDF.matchAll(/<([0-9A-F]+)> Tj/g)].map(match=>
+        match[1].match(/.{4}/g).map(cid=>map.get(cid)||'').join('')).join(' ');
+      check('invoice preview and PDF share the USD 20.00 total',text.includes('Total USD 20.00')
+        &&doc.querySelector('#commercial-preview').textContent.includes('Total USD 20.00'));
+      downloaded=undefined;
       doc.querySelector('[data-page="Settings"]').click();
       doc.querySelector('#backup').click();
       const backupBlob = await waitFor(() => downloaded);
@@ -279,6 +342,17 @@
       win.HTMLAnchorElement.prototype.click = anchorClick;
       win.confirm = confirm;
     }
+
+    const earlier=await ToolkitStorage.readActive();
+    const quote={type:'issueCustomerDocument',poId:founderPO,documentKind:'quotation',autoNumber:true,
+      businessName:'Test Business',actorId:'test operator',confirmed:true};
+    const issuedLater=await ToolkitStorage.inventoryTransaction({...quote,id:'later-quote'},earlier.revision);
+    const number=issuedLater.data.inventory.transactions.at(-1).issuedSnapshot.id;
+    const restoredEarlier=await ToolkitStorage.save(earlier.data,issuedLater.revision);
+    const newQuote=await ToolkitStorage.inventoryTransaction({...quote,id:'replacement-quote'},restoredEarlier.revision);
+    check('same-browser recovery retains retired document numbers',
+      newQuote.data.inventory.transactions.at(-1).issuedSnapshot.id!==number&&
+      newQuote.data.numberingRegistry.documents.includes(number));
 
     const registration = await navigator.serviceWorker.ready;
     const cache = await caches.match(new URL('js/inventory.js', document.baseURI));

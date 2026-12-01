@@ -54,3 +54,5 @@ Sources: [Financial data model](BNT-FINANCIAL-DATA-MODEL.md), [order and purchas
 Sources: [Commercial acceptance](ACCEPTANCE-CHECKLIST.md), [external actions](IMPLEMENTATION-AND-EXTERNAL-ACTIONS.md), [outstanding requirements](WHAT-REMAINS.md).
 
 Formal engineering disposition and next-module scope are tracked in the [inventory acceptance review](BNT-INVENTORY-FORMAL-REVIEW.md). The [specification reconciliation](BNT-SPECIFICATION-RECONCILIATION.md) records recovered identifiers and source gaps.
+
+The December 1, 2026 Founder directive supersedes the earlier inventory-only engineering disposition for the expanded scope. See the [consolidated workflow remediation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md) for verified coverage and open engineering items, and the [ratified additions 028–030](BNT-DEVELOPMENT-STANDARDS-028-030.md).

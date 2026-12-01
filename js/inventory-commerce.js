@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
-  const {Q} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
+  const {Q, decimal} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
   const zero = Q.parse('0');
   const text = (value, label) => {
     if (typeof value !== 'string' || !value.trim() || value.length > 500)
@@ -18,9 +18,11 @@
         new Date(value).toISOString().slice(0, 10) !== value) throw Error('Invalid commercial document date');
     return value;
   }
-  function capture(cmd, work) {
+  function capture(cmd, work, quoteOnly=false) {
     const supplier = cmd.type === 'supplierPO', party = text(cmd.party, 'contact ID');
-    const reference = text(cmd.reference, 'PO number');
+    const reference = supplier&&cmd.autoNumber&&!cmd.reference
+      ?nextNumber('PO',work.commercial.filter(o=>o.supplier).map(o=>o.reference),cmd.numberPrefix)
+      :text(cmd.reference, 'PO number');
     const identity = JSON.stringify([supplier, party, reference.toUpperCase()]);
     if (!/^[A-Z]{3}$/.test(cmd.currency) || !Array.isArray(cmd.lines) || !cmd.lines.length || cmd.lines.length > 50)
       throw Error('Enter a currency and between 1 and 50 order lines');
@@ -49,28 +51,66 @@
     });
     const shipping = number(cmd.shipping || '0', 'shipping'), duties = number(cmd.duties || '0', 'duties');
     const total = lines.reduce((sum, line) => sum.add(line.subtotal).add(line.tax), shipping.add(duties));
-    if (total.sub(number(cmd.expectedTotal, 'declared total')).n) throw Error('Declared PO total does not match calculated total');
+    if (!quoteOnly && total.sub(number(cmd.expectedTotal, 'declared total')).n) throw Error('Declared PO total does not match calculated total');
     const attachment = cmd.attachment ?? null;
     if (attachment && (typeof attachment.data !== 'string' || attachment.data.length > 2800000 ||
         !/^data:(application\/pdf|image\/(png|jpeg|webp));base64,[A-Za-z0-9+/]+=*$/.test(attachment.data)))
       throw Error('Invalid or oversized PO attachment');
+    const deposit=cmd.depositAmount?number(cmd.depositAmount,'deposit'):null;
+    if(deposit&&deposit.sub(total).n>0n)throw Error('Deposit cannot exceed the order total');
+    const installments=cmd.installmentCount?number(cmd.installmentCount,'installment count',true):null;
+    if(installments&&(installments.d!==1n||installments.n>120n))throw Error('Enter a whole installment count from 1 through 120');
     const fields = Object.fromEntries(['partyName','billing','shippingAddress','terms','notes'].map(key =>
       [key, cmd[key] ? text(cmd[key], key) : '']));
     return {id: cmd.id, identity, supplier, party, reference, currency: cmd.currency,
-      issuedOn: date(cmd.issuedOn), receivedOn: cmd.receivedOn ? date(cmd.receivedOn) : null,
+      issuedOn: date(cmd.issuedOn), ...(cmd.workflowVersion?{dueOn:dueDate(fields.terms,cmd.issuedOn)}:{}), receivedOn: cmd.receivedOn ? date(cmd.receivedOn) : null,
       requestedOn: cmd.requestedOn ? date(cmd.requestedOn) : null,
       lines, shipping, duties, total, attachment: attachment && {name: text(attachment.name, 'attachment name'), data: attachment.data},
-      ...fields, state: supplier ? 'draft' : 'captured', documents: [], receipts: [], returns: [], invoices: [], payments: [], revisions: []};
+      ...fields, ...(cmd.customTerms ? {customTerms:text(cmd.customTerms,'custom terms')} : {}),
+      ...(deposit ? {depositAmount:deposit.exact()} : {}), ...(installments ? {installmentCount:String(installments.n)} : {}),
+      ...(cmd.deliveryMethod ? {deliveryMethod:text(cmd.deliveryMethod,'delivery method')} : {}),
+      ...(cmd.deliveryInstructions ? {deliveryInstructions:text(cmd.deliveryInstructions,'delivery instructions')} : {}),
+      ...(cmd.deliveryProvider ? {deliveryProvider:text(cmd.deliveryProvider,'delivery provider')} : {}),
+      ...(cmd.deliveryArrangement ? {deliveryArrangement:text(cmd.deliveryArrangement,'delivery arrangement')} : {}),
+      ...(cmd.workflowVersion ? {internalDeliveryCost:cmd.actualDeliveryCost||cmd.estimatedDeliveryCost
+        ?number(cmd.actualDeliveryCost||cmd.estimatedDeliveryCost,'internal delivery cost').exact():null} : {}), state: supplier ? 'draft' : 'captured', documents: [], receipts: [], returns: [], invoices: [], payments: [], revisions: []};
   }
   const customerKinds = ['quotation', 'order confirmation', 'pro forma invoice', 'invoice', 'packing slip', 'delivery note', 'payment receipt', 'credit note', 'internal picking list', 'internal profitability report'];
   const rational = x => new Q(BigInt(x.numerator), BigInt(x.denominator));
 
+  const documentPrefixes = {'supplier purchase order':'PO',quotation:'QUO','order confirmation':'OC','pro forma invoice':'PF',
+      invoice:'INV','packing slip':'PK','delivery note':'DN','payment receipt':'RC','credit note':'CN',
+      'internal picking list':'PICK','internal profitability report':'PROFIT'};
+  function nextNumber(prefix, existing, configured) {
+    if(configured){
+      const normalized=configured.trim().toUpperCase();
+      if(!/^[A-Z][A-Z0-9]{0,11}$/.test(normalized))throw Error('Number prefix must start with a letter and contain at most 12 letters or digits');
+      prefix=normalized;
+    }
+    const used = new Set(existing.map(value => value.normalize('NFKC').toUpperCase()));
+    for (let index = 1; index <= used.size + 1; index++) {
+      const candidate = prefix + '-' + String(index).padStart(5,'0');
+      if (!used.has(candidate)) return candidate;
+    }
+  }
+
+  function dueDate(terms,issuedOn){
+    const net=/^Net (7|15|30|45|60|90) days$/.exec(terms);
+    if(!net)return '';
+    const result=new Date(issuedOn+'T00:00:00Z');
+    result.setUTCDate(result.getUTCDate()+Number(net[1]));
+    return result.toISOString().slice(0,10);
+  }
   function documentSnapshot(cmd, order, work, kind) {
-    const id = text(cmd.documentNumber, 'document number');
+    const id = cmd.autoNumber && !cmd.documentNumber
+      ? nextNumber(documentPrefixes[kind],work.commercial.flatMap(o=>o.documents.map(d=>d.id)),cmd.numberPrefix)
+      : text(cmd.documentNumber, 'document number');
     if (work.commercial.some(o => o.documents.some(d => cmd.numberingVersion === 1
       ? d.id.normalize('NFKC').toUpperCase() === id.normalize('NFKC').toUpperCase() : d.id === id))) throw Error('Document number already issued');
     const stockOnly = ['packing slip','delivery note','internal picking list'].includes(kind);
     const fulfills = ['packing slip','delivery note','invoice'].includes(kind);
+    const orderBasis = cmd.documentBasis === 'order' && kind === 'invoice';
+    const packingBasis = cmd.documentBasis === 'ready' && kind === 'packing slip';
     const prior = order.documents.filter(doc => doc.kind === kind);
     const money = !stockOnly;
     const rows = order.lines.map(line => {
@@ -78,6 +118,8 @@
       const already = prior.flatMap(doc => doc.lines).filter(row => row.lineId === line.id)
         .reduce((sum, row) => sum.add(new Q(BigInt(row.quantity.numerator), BigInt(row.quantity.denominator))), zero);
       const available = kind === 'internal picking list' ? linked?.reserved ?? zero
+        : orderBasis ? line.quantity
+        : packingBasis ? (linked?.fulfilled ?? zero).add(linked?.reserved ?? zero)
         : (fulfills || kind === 'internal profitability report') && line.sku ? linked?.fulfilled ?? zero : line.quantity;
       const returned = kind === 'internal profitability report' ? order.returns.filter(r => r.lineId === line.id)
         .reduce((sum,row) => sum.add(rational(row.quantity)),zero) : zero;
@@ -87,7 +129,7 @@
       return {lineId: line.id, sku: line.sku, description: line.description, unit: line.unit, quantity: quantity.exact(),
         ...(stockOnly ? {} : {unitPrice: line.price.exact(), total: total.exact()})};
     }).filter(row => row.quantity.numerator !== '0' && (!stockOnly || row.sku));
-    if (fulfills && !rows.length) throw Error('No fulfilled lines to document');
+    if (fulfills && !rows.length) throw Error(packingBasis ? 'Reserve stock before preparing a packing slip' : 'No fulfilled lines to document');
     const internal = kind.startsWith('internal ');
     const stockCosts = kind === 'internal profitability report' ? work.movements.filter(m => m.type === 'fulfill' &&
       order.lines.some(line => m.orderId === JSON.stringify([order.party,order.salesRef,line.sku]))) : [];
@@ -96,11 +138,17 @@
     const revenue = rows.reduce((sum,row) => sum.add(row.total ? rational(row.total) : zero), zero);
     const profitability = kind === 'internal profitability report' ? {
       knownStockCost: cost.exact(), contribution: (stockCosts.some(m => !m.totalCost) || order.returns.some(r => !r.cost)) ? null : revenue.sub(cost).exact(),
-      estimated: stockCosts.some(m => m.estimated)
+      estimated: stockCosts.some(m => m.estimated),
+      ...(order.internalDeliveryCost ? {deliveryContribution:order.shipping.sub(rational(order.internalDeliveryCost)).exact()} : {})
     } : undefined;
-    return {id, kind, issuedAt: cmd.effectiveAt, businessName: text(cmd.businessName, 'issuing business name'),
+    return {id, kind, ...(orderBasis ? {basis:'order'} : packingBasis ? {basis:'ready'} : {}), issuedAt: cmd.effectiveAt, businessName: text(cmd.businessName, 'issuing business name'),
       reference: order.salesRef ?? order.reference, ...(internal ? {internal:true} : {}), ...(profitability ? {profitability} : {}), party: order.partyName || order.party,
-      billing: order.billing, shippingAddress: order.shippingAddress, terms: order.terms, currency: order.currency, lines: rows,
+      billing: order.billing, shippingAddress: order.shippingAddress, terms: order.customTerms||order.terms,
+      ...(!stockOnly&&order.depositAmount ? {depositAmount:order.depositAmount} : {}),
+      ...(!stockOnly&&order.installmentCount ? {installmentCount:order.installmentCount} : {}),
+      ...(order.dueOn ? {dueOn:order.dueOn} : {}), ...(order.deliveryMethod ? {deliveryMethod:order.deliveryMethod} : {}),
+      ...(order.deliveryProvider ? {deliveryProvider:order.deliveryProvider} : {}),
+      ...(order.deliveryInstructions ? {deliveryInstructions:order.deliveryInstructions} : {}), ...(order.requestedOn ? cmd.documentBasis && {requestedOn:order.requestedOn} : {}), currency: order.currency, lines: rows,
       ...(money ? {shipping: (fulfills && prior.length ? zero : order.shipping).exact(),
         duties: (fulfills && prior.length ? zero : order.duties).exact()} : {})};
   }
@@ -148,12 +196,41 @@
       order.state = 'cancelled';
     } else if (type === 'convertCustomerPO') {
       if (order.supplier || order.state !== 'captured') throw Error('Customer PO was already converted or has the wrong type');
-      const reference = text(cmd.salesRef, 'sales order number');
+      const reference = cmd.autoNumber && !cmd.salesRef
+        ? nextNumber('SO',work.commercial.map(o=>o.salesRef).filter(Boolean),cmd.numberPrefix)
+        : text(cmd.salesRef, 'sales order number');
       if (work.commercial.some(o => o.salesRef === reference)) throw Error('Sales order number is already used');
       for (const line of order.lines.filter(l => l.sku)) post({id, type: 'order', sku: line.sku, effectiveAt,
         customer: order.party, order: reference, orderedQuantity: line.quantity.exact()});
+      if (cmd.reserveAvailable === true) {
+        for (const line of order.lines.filter(l => l.sku)) {
+          let remaining = line.quantity;
+          for (const [index,balance] of work.ledger.balances().entries()) {
+            if (balance.sku !== line.sku || !remaining.n) continue;
+            const available = rational(balance.available), amount = available.sub(remaining).n < 0n ? available : remaining;
+            if (!amount.n) continue;
+            post({id:id + ':reserve:' + line.id + ':' + index,type:'reserve',sku:line.sku,location:balance.location,
+              quantity:decimal(amount),effectiveAt,customer:order.party,order:reference});
+            remaining = remaining.sub(amount);
+          }
+        }
+      }
       order.salesRef = reference;
       order.state = 'converted';
+    } else if(type==='cancelCustomerSO'){
+      if(order.supplier||order.state!=='converted')throw Error('Select an open sales order');
+      if(order.payments.some(payment=>!payment.reversedBy)||order.documents.some(doc=>['invoice','packing slip','delivery note'].includes(doc.kind)))
+        throw Error('Resolve issued documents and payments before cancelling this sales order');
+      order.cancelReason=text(cmd.reason,'cancellation reason');
+      for(const line of order.lines.filter(line=>line.sku)){
+        const identity=JSON.stringify([order.party,order.salesRef,line.sku]);
+        const reservations=work.ledger.balances(true).reservations.filter(row=>row.orderId===identity);
+        for(const [index,row] of reservations.entries())post({id:id+':release:'+line.id+':'+index,
+          type:'release',sku:line.sku,location:row.location,quantity:decimal(rational(row.quantity)),
+          effectiveAt,customer:order.party,order:order.salesRef});
+        post({id,type:'cancelStockOrder',sku:line.sku,customer:order.party,order:order.salesRef,effectiveAt});
+      }
+      order.state='cancelled';
     } else if (type === 'customerReturn') {
       if (order.supplier || order.state !== 'converted' || !line?.sku) throw Error('Select a stock line from a converted order');
       const fulfillment = work.movements.find(m => m.id === cmd.fulfillmentId && m.type === 'fulfill' &&
@@ -274,7 +351,7 @@
     for (const row of requirements) {
       const order = stock.orders.find(o => o.customer === row.customer && o.reference === row.order && o.sku === row.orderSku);
       const item = stock.items.find(i => i.sku === row.sku && i.currency === currency);
-      if (!order || !item) throw Error('Use an existing order and an item in the plan currency');
+      if (!order || order.cancelled || !item) throw Error('Use an existing order and an item in the plan currency');
       const identity = JSON.stringify([order.id,item.sku]);
       if (seen.has(identity)) throw Error('Duplicate material for an order line');
       seen.add(identity);
@@ -310,9 +387,31 @@
     return {currency,lines,missing,total,budgetGap:gap(purchaseBudget),fundingGap:gap(availableFunds)};
   }
 
+  function orderTotals(work, cmd, supplier) {
+    const order=capture({...cmd,id:'preview',type:supplier?'supplierPO':'customerPO',party:'preview',reference:'preview',
+      issuedOn:'2000-01-01'}, {...work,commercial:[]},true);
+    return {total:order.total.exact(),lines:order.lines.map(line=>line.subtotal.add(line.tax).exact())};
+  }
+
+  function prepareNumber(command,registry){
+    const candidate={...command};
+    if(!registry||!command.autoNumber)return candidate;
+    const config={convertCustomerPO:['sales','salesRef','SO'],
+      issueSupplierPO:['documents','documentNumber','PO'],
+      issueCustomerDocument:['documents','documentNumber',documentPrefixes[command.documentKind]]};
+    const detail=config[command.type]??(command.type==='supplierPO'&&!command.reference?['supplier','reference','PO']:null);
+    if(!detail||!detail[2])return candidate;
+    const [family,field,prefix]=detail, used=registry[family]??[];
+    if(candidate[field]&&used.some(value=>value.normalize('NFKC').toUpperCase()===candidate[field].trim().normalize('NFKC').toUpperCase()))
+      throw Error('This number has already been used');
+    if(!candidate[field])candidate[field]=nextNumber(prefix,used,command.numberPrefix);
+    if(family==='supplier')candidate.generatedSupplierNumber=true;
+    return candidate;
+  }
+
   const types = ['supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
-    'convertCustomerPO','customerReturn','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
-  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan};
+    'convertCustomerPO','cancelCustomerSO','customerReturn','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
+  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;
 })(globalThis);

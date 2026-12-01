@@ -28,3 +28,5 @@ The baseline and staging history contain the integrated static PWA and the remed
 | Governance and release | [Baseline amendments](BNT-MDS-001-AMENDMENTS.md), [release status](RELEASE-STATUS.md) and [acceptance checklist](ACCEPTANCE-CHECKLIST.md) | Verify governing integration contracts, real device acceptance and staging. Release remains HOLD pending required evidence and Founder authorization. |
 
 Formal engineering disposition and next-module scope are tracked in the [inventory acceptance review](BNT-INVENTORY-FORMAL-REVIEW.md). The [specification reconciliation](BNT-SPECIFICATION-RECONCILIATION.md) records recovered identifiers and source gaps.
+
+The December 1, 2026 Founder directive supersedes the earlier inventory-only engineering disposition for the expanded scope. See the [consolidated workflow remediation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md) for verified coverage and open engineering items, and the [ratified additions 028–030](BNT-DEVELOPMENT-STANDARDS-028-030.md).

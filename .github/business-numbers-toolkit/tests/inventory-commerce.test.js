@@ -190,3 +190,58 @@ test('one supplier payment reference cannot be posted on multiple POs', () => {
   post('commercialPayment',{poId:first,amount:'1',paymentRef:'PAY-123'});
   assert.throws(()=>post('commercialPayment',{poId:second,amount:'1',paymentRef:'pay-123'}),/another order/);
 });
+
+test('authorized conversion allocates only available stock without changing on-hand and permits direct safe documents', () => {
+  const {post,view}=setup();
+  post('receive',{location:'Main',quantity:'3',unitCost:'4.50',status:'actual'});
+  const poId=post('customerPO',{currency:'USD',issuedOn:'2026-01-01',party:'customer',reference:'FOUNDER',
+    expectedTotal:'20',lines:[{sku:'a',quantity:'2',price:'10'}]});
+  post('convertCustomerPO',{poId,autoNumber:true,reserveAvailable:true});
+  const state=view(), stock=state.balances[0];
+  assert.deepEqual([stock.onHand.numerator,stock.reserved.numerator,stock.available.numerator],['3','2','1']);
+  assert.deepEqual(stock.value,{numerator:'27',denominator:'2'});
+  post('issueCustomerDocument',{poId,documentKind:'invoice',documentBasis:'order',autoNumber:true,businessName:'Business'});
+  post('issueCustomerDocument',{poId,documentKind:'packing slip',documentBasis:'ready',autoNumber:true,businessName:'Business'});
+  const docs=view().commercial[0].documents;
+  assert.equal(docs[0].id,'INV-00001');
+  assert.equal(docs[0].lines[0].total.numerator,'20');
+  assert.equal(docs[1].id,'PK-00001');
+  assert(!Object.hasOwn(docs[1].lines[0],'unitPrice'));
+  assert.throws(()=>post('issueCustomerDocument',{poId,documentKind:'invoice',documentBasis:'order',autoNumber:true,businessName:'Business'}),/No fulfilled/);
+});
+
+test('sales cancellation releases partial allocations without changing inventory', () => {
+  const {post,view}=setup();
+  post('receive',{location:'Main',quantity:'1',unitCost:'5',status:'actual'});
+  const poId=post('customerPO',{...details,party:'customer',reference:'CANCELLATION'});
+  post('convertCustomerPO',{poId,autoNumber:true,reserveAvailable:true});
+  assert.equal(view().orders[0].reserved.n,1n);
+  post('cancelCustomerSO',{poId,reason:'Customer cancelled'});
+  const state=view();
+  assert.equal(state.commercial[0].state,'cancelled');
+  assert.equal(state.orders[0].cancelled,true);
+  assert.deepEqual([state.balances[0].onHand.numerator,state.balances[0].reserved.numerator],['1','0']);
+});
+
+test('money displays exact rationals with settlement minor units', () => {
+  const {money,Q}=require('../../../js/financial-kernel');
+  assert.equal(money(new Q(27n,2n),'USD'),'USD 13.50');
+  assert.equal(money(new Q(9n,2n),'USD'),'USD 4.50');
+  assert.equal(money(Q.parse('0'),'USD'),'USD 0.00');
+  assert.equal(money(Q.parse('-0.25'),'USD'),'-USD 0.25');
+  assert.equal(money(Q.parse('3.5'),'JPY'),'JPY 4');
+});
+
+test('structured orders calculate net due dates and keep internal delivery costs out of issued customer documents', () => {
+  const {post,view}=setup();
+  const poId=post('customerPO',{...details,party:'customer',reference:'TERMS',issuedOn:'2026-01-26',
+    terms:'Net 15 days',workflowVersion:1,deliveryMethod:'Courier',deliveryProvider:'Example Express',actualDeliveryCost:'1.75'});
+  assert.equal(view().commercial[0].dueOn,'2026-02-10');
+  post('convertCustomerPO',{poId,salesRef:'TERMS-SO'});
+  post('issueCustomerDocument',{poId,documentKind:'invoice',documentBasis:'order',autoNumber:true,businessName:'Fixture'});
+  const doc=view().commercial[0].documents[0];
+  assert.equal(doc.deliveryProvider,'Example Express');
+  assert.equal(doc.dueOn,'2026-02-10');
+  assert(!Object.hasOwn(doc,'internalDeliveryCost'));
+  assert(!Object.hasOwn(doc,'profitability'));
+});

@@ -12,6 +12,23 @@ class Q{
  exact(){return {numerator:String(this.n),denominator:String(this.d)};}
 }
 const zero=Q.parse("0"),one=Q.parse("1");
+function decimal(x) {
+ let scale=1n, places=0;
+ while(scale%x.d!==0n){if(++places>100)throw Error('Unsupported quantity precision');scale*=10n;}
+ const sign=x.n<0n?'-':'', digits=((x.n<0n?-x.n:x.n)*scale/x.d).toString().padStart(places+1,'0');
+ return sign+(places?digits.slice(0,-places)+'.'+digits.slice(-places):digits);
+}
+function money(value,currency,locale='en-US') {
+ const number=value instanceof Q?value:new Q(BigInt(value.numerator),BigInt(value.denominator));
+ const digits=new Intl.NumberFormat(locale,{style:'currency',currency}).resolvedOptions().maximumFractionDigits;
+ const format=new Intl.NumberFormat(locale,{style:'currency',currency,currencyDisplay:'code',minimumFractionDigits:digits,maximumFractionDigits:digits});
+ const absolute=settle(number,digits), [whole,fraction='']=decimal(absolute).split('.');
+ const integer=BigInt(whole);
+ const numeric=integer===0n&&absolute.n<0n?-0:integer;
+ const localDigits=new Intl.NumberFormat(locale,{useGrouping:false});
+ const localFraction=[...fraction.padEnd(digits,'0')].map(digit=>localDigits.format(Number(digit))).join('');
+ return format.formatToParts(numeric).map(part=>part.type==='fraction'?localFraction:part.value).join('').replace(/\u00a0/g,' ');
+}
 function evaluate(inputs,formula,{omitMissing=[]}={}){
  const missing=[],estimated=[],values={};
  for(const [id,x] of Object.entries(inputs)){
@@ -42,5 +59,5 @@ function allocateSettlement(total,weights,minorUnits,mode="halfEven"){
  for(const row of ranked){if(remaining===0n)break;row.base++;remaining--;}
  return rows.map(row=>new Q(row.base*sign,scale));
 }
-const api={Q,evaluate,cost,margin,targetPrice,settle,allocateSettlement};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
+const api={Q,decimal,money,evaluate,cost,margin,targetPrice,settle,allocateSettlement};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

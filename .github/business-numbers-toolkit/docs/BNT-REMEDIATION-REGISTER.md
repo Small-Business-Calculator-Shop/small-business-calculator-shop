@@ -90,3 +90,5 @@ IndexedDB v3 indexes history metadata without loading the saved payloads during 
 External acceptance remains open for physical devices and human screen-reader operation. See the [Founder acceptance procedure](BNT-FOUNDER-ACCEPTANCE.md). The local fixtures do not constitute on-device memory or user acceptance. The working MDS reconstruction remains unratified and release remains HOLD.
 
 Formal engineering disposition and next-module scope are tracked in the [inventory acceptance review](BNT-INVENTORY-FORMAL-REVIEW.md). The [specification reconciliation](BNT-SPECIFICATION-RECONCILIATION.md) records recovered identifiers and source gaps.
+
+The December 1, 2026 Founder directive supersedes the earlier inventory-only engineering disposition for the expanded scope. See the [consolidated workflow remediation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md) for verified coverage and open engineering items, and the [ratified additions 028–030](BNT-DEVELOPMENT-STANDARDS-028-030.md).

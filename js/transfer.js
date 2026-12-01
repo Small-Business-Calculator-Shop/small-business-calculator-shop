@@ -15,7 +15,10 @@ window.ToolkitTransfer=(()=>{
    if(!organization&&!person)throw Error('Contact '+(i+1)+' needs an organization or person name.');
    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error('Invalid email for contact '+(i+1)+'.');
    const clean={...c,id:text(c.id,'contact id',120)||'contact-'+i,kind,organization,person,email};
-   for(const [key,label,max] of [['phone','contact phone',80],['website','contact website',500],['offers','contact offerings',500],['status','contact status',40],['followUpDate','contact follow-up date',30],['followUp','contact follow-up date',30],['notes','contact notes',5000],['createdAt','contact creation date',40],['updatedAt','contact update date',40]])if(Object.prototype.hasOwnProperty.call(c,key))clean[key]=key==='status'?status:text(c[key],label,max);
+   for(const [key,label,max] of [['billing','billing address',500],['billingAlternate','alternate billing address',500],
+   ['shippingAddress','shipping address',500],['shippingAlternate','alternate shipping address',500],
+   ['terms','payment terms',100],['deliveryMethod','delivery method',100],['priceSku','pricing SKU',160],
+   ['unitPrice','preferred unit price',100],['priceCurrency','pricing currency',3],['phone','contact phone',80],['website','contact website',500],['offers','contact offerings',500],['status','contact status',40],['followUpDate','contact follow-up date',30],['followUp','contact follow-up date',30],['notes','contact notes',5000],['createdAt','contact creation date',40],['updatedAt','contact update date',40]])if(Object.prototype.hasOwnProperty.call(c,key))clean[key]=key==='status'?status:text(c[key],label,max);
    return clean;
   });
  }

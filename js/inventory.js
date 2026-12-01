@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
-  const {Q} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
+  const {Q, decimal} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
   const {ledger, replay} = node ? require('./inventory-ledger.js') : root.BNTInventoryLedger;
   const {availableLots, reconcileStock, unitCost: readUnitCost} = node ? require('./inventory-valuation.js') : root.BNTInventoryValuation;
   const commerce = node ? require('./inventory-commerce.js') : root.ToolkitInventoryCommerce;
@@ -20,19 +20,8 @@
     return x;
   }
 
-  function decimal(x) {
-    let scale = 1n, places = 0;
-    while (scale % x.d !== 0n) {
-      if (++places > 100) throw Error('Unsupported quantity precision');
-      scale *= 10n;
-    }
-    const sign = x.n < 0n ? '-' : '';
-    const digits = ((x.n < 0n ? -x.n : x.n) * scale / x.d).toString().padStart(places + 1, '0');
-    return sign + (places ? digits.slice(0, -places) + '.' + digits.slice(-places) : digits);
-  }
-
   function blank() {
-    return {nextLotSequence: 0, ledger: ledger(), lotById: new Map(), stockLots: new Map(), estimates: new Map(), items: [], lots: [], events: [], commercial: [], reservations: [], orders: [], targets: [], pools: {}, movements: []};
+    return {nextLotSequence: 0, ledger: ledger(), lotById: new Map(), stockLots: new Map(), estimates: new Map(), items: [], lots: [], events: [], commercial: [], valuationAudit: [], reservations: [], orders: [], targets: [], pools: {}, movements: []};
   }
 
   function allocate(rows, demand) {
@@ -174,7 +163,18 @@
           }
         }
       }
+      work.valuationAudit.push({id,previous:item.policy,next:cmd.policy,locations:stock.map(lots=>{
+        const lot=lots.values().next().value,current=work.pools[key(lot)];
+        return {location:lot.location,quantity:current.quantity.exact(),value:current.missing.n?null:current.known.exact(),
+          average:current.missing.n?null:current.known.div(current.quantity).exact()};
+      }),currency:item.currency});
       item.policy = cmd.policy;
+      return;
+    }
+    if (type === 'cancelStockOrder') {
+      const order=work.orders.find(o=>o.sku===sku&&o.customer===cmd.customer&&o.reference===cmd.order);
+      if(!order||order.fulfilled.n||order.reserved.n||order.cancelled)throw Error('Only unfulfilled and unreserved orders can be cancelled');
+      order.cancelled=true;
       return;
     }
     if (type === 'order') {
@@ -209,6 +209,9 @@
         else if (cmd.status === 'estimated') addEstimate(sources, id, quantity, quantity.mul(cost));
       }
       const value = quantity.mul(cost), delta = value.sub(priorValue);
+      work.valuationAudit.push({id,receiptId:cmd.receiptId||cmd.lotId||null,quantity:quantity.exact(),
+        previousValue:actual?priorValue.exact():null,newValue:value.exact(),delta:delta.exact(),
+        actualUnitCost:cmd.status==='actual'?cost.exact():null,currency:item.currency});
       pool(work, line, zero, delta, actual ? zero : zero.sub(quantity),
         actual ? zero.sub(quantity) : cmd.status === 'estimated' ? quantity : zero,
         actual ? zero.sub(priorValue) : cmd.status === 'estimated' ? value : zero);
@@ -231,7 +234,7 @@
       orderId = JSON.stringify([customer, reference, sku]);
       order = work.orders.find(o => o.id === orderId);
       if (!order && type === 'reserve') order = createOrder(work, cmd, sku);
-      if (!order) throw Error('Order does not exist for this customer');
+      if (!order||order.cancelled) throw Error('Open order does not exist for this customer');
       if (type === 'reserve' && order.requested.sub(order.fulfilled).sub(order.reserved).sub(qty).n < 0n)
         throw Error('Reservation exceeds open order quantity');
     }
@@ -388,10 +391,16 @@
           for (const line of order.lines.filter(l => skus.has(l.sku))) {
             const linked = work.orders.find(o => o.customer === order.party && o.reference === order.salesRef && o.sku === line.sku);
             for (const kind of ['invoice','packing slip','delivery note']) {
-              const issued = order.documents.filter(doc => doc.kind === kind).flatMap(doc => doc.lines)
-                .filter(row => row.lineId === line.id).reduce((qty,row) => qty.add(read(row.quantity)), zero);
-              if (issued.sub(linked?.fulfilled ?? zero).n > 0n)
-                throw Error('This reversal affects issued ' + kind + ' quantities. A documented return is required.');
+              for (const basis of ['fulfilled','order','ready']) {
+                const issued = order.documents.filter(doc => doc.kind === kind && (doc.basis ?? 'fulfilled') === basis)
+                  .flatMap(doc => doc.lines).filter(row => row.lineId === line.id)
+                  .reduce((qty,row) => qty.add(read(row.quantity)), zero);
+                const fulfilled = linked?.fulfilled ?? zero;
+                const covered = basis === 'order' ? linked?.requested ?? zero
+                  : basis === 'ready' ? fulfilled.add(linked?.reserved ?? zero) : fulfilled;
+                if (issued.sub(covered).n > 0n)
+                  throw Error('This reversal affects issued ' + kind + ' quantities. A documented return is required.');
+              }
             }
           }
         }
@@ -485,7 +494,7 @@
       const recent = new Set(inventory.transactions.slice(-100).map(cmd=>cmd.id));
       return {items:work.items, lots:work.lots.filter(lot=>lot.quantity!=='0'&&lot.status!=='actual'),
         estimatedReceipts:work.estimatedReceipts, balances:work.balances, orders:work.orders,
-        targets:work.targets, commercial:work.commercial,
+        targets:work.targets, commercial:work.commercial,valuationAudit:work.valuationAudit.filter(entry=>recent.has(entry.id)),
         movements:work.movements.filter(m=>recent.has(m.id.split(':',1)[0]))};
     }
     return work;

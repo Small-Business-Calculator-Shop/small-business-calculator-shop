@@ -7,46 +7,78 @@ window.ToolkitInventoryCommerceView = (() => {
     customerPO: 'Capture customer purchase order', supplierPO: 'Create supplier purchase order',
     revisePO: 'Revise a draft purchase order', issueSupplierPO: 'Issue supplier purchase order',
     receiveSupplierPO: 'Receive supplier delivery', cancelSupplierPO: 'Cancel supplier purchase order',
-    convertCustomerPO: 'Convert customer PO to sales order', customerReturn: 'Record a customer return', supplierInvoice: 'Match supplier invoice to a receipt', commercialPayment: 'Record payment', reverseSupplierInvoice: 'Reverse supplier invoice booking', reverseSupplierPayment: 'Reverse supplier payment',
+    convertCustomerPO: 'Convert customer PO to sales order', cancelCustomerSO:'Cancel sales order', customerReturn: 'Record a customer return', supplierInvoice: 'Match supplier invoice to a receipt', commercialPayment: 'Record payment', reverseSupplierInvoice: 'Reverse supplier invoice booking', reverseSupplierPayment: 'Reverse supplier payment',
     issueCustomerDocument: 'Issue customer document'
   };
   const options = entries => entries.map(([value, name]) => '<option value="' + esc(value) + '">' + esc(name) + '</option>').join('');
   const field = (name, label, input = '<input name="' + name + '">') => '<label data-commercial="' + name + '">' + esc(label) + input + '</label>';
   const select = (name, entries) => '<select name="' + name + '">' + options(entries) + '</select>';
   const qty = value => ToolkitInventory.decimal(value);
-  const money = value => value.denominator === '1' ? value.numerator : value.numerator + '/' + value.denominator;
+  const money = (value,currency) => BNTFinancialKernel.money(value,currency);
   const labels = {
     party:'Contact ID', partyName:'Contact name', reference:'Purchase order number', currency:'Currency',
     issuedOn:'PO issue date', receivedOn:'PO receipt date', requestedOn:'Requested delivery date',
-    billing:'Billing address', shippingAddress:'Delivery address', terms:'Payment and delivery terms', notes:'Notes',
-    shipping:'Freight or shipping charge', duties:'Duties', expectedTotal:'Declared PO total',
-    documentNumber:'Document number', salesRef:'Sales order number', businessName:'Issuing business',
+    billing:'Billing address', shippingAddress:'Delivery address', terms:'Payment terms', notes:'Notes',
+    shipping:'Freight or shipping charge', duties:'Duties', expectedTotal:'Declared PO total', customTerms:'Custom payment terms', depositAmount:'Required deposit', installmentCount:'Number of installments',
+    documentNumber:'Document number (optional override)', numberPrefix:'Number prefix (optional)', salesRef:'Sales order number', businessName:'Issuing business',
     delivery:'Delivery reference', quantity:'Received quantity', location:'Stock location', invoice:'Invoice reference',
     reason:'Reason', reverses:'Original booking transaction ID', replaces:'Reversed booking transaction ID (optional)', fulfillmentId:'Original fulfillment transaction ID', receiptId:'Receipt transaction', paymentRef:'Payment reference', amount:'Payment or credit amount', actorId:'Recorded by'
   };
   const capture = ['party','partyName','reference','currency','issuedOn','receivedOn','requestedOn','billing',
-    'shippingAddress','terms','notes','shipping','duties','expectedTotal','lines','attachment'];
+    'sameAddress','shippingAddress','terms','notes','shipping','duties','expectedTotal','lines','attachment','createContact','deliveryMethod','deliveryInstructions','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost'];
   const visible = {
-    customerPO:capture, supplierPO:capture, revisePO:['poId', ...capture.filter(x => !['party','reference'].includes(x)), 'reason'],
-    issueSupplierPO:['poId','documentNumber','businessName'],
+    customerPO:capture, supplierPO:[...capture,'numberPrefix'], revisePO:['poId', ...capture.filter(x => !['party','reference'].includes(x)), 'reason'],
+    issueSupplierPO:['poId','documentNumber','numberPrefix','businessName'],
     receiveSupplierPO:['poId','lineId','delivery','quantity','location','invoice','includeTax'],
-    cancelSupplierPO:['poId','reason'], convertCustomerPO:['poId','salesRef'],
+    cancelSupplierPO:['poId','reason'], convertCustomerPO:['poId','salesRef','numberPrefix','reserveAvailable'],
+    cancelCustomerSO:['poId','reason'],
     customerReturn:['poId','lineId','fulfillmentId','delivery','quantity','location','reason'],
     supplierInvoice:['poId','receiptId','invoice','quantity','amount','replaces'],
     reverseSupplierInvoice:['poId','reverses','reason'], reverseSupplierPayment:['poId','reverses','reason'],
     commercialPayment:['poId','paymentRef','amount','invoice','replaces'],
-    issueCustomerDocument:['poId','documentNumber','businessName','documentKind']
+    issueCustomerDocument:['poId','documentNumber','numberPrefix','businessName','documentKind']
   };
   const optional = new Set(['partyName','receivedOn','requestedOn','billing','shippingAddress','terms','notes',
-    'shipping','duties','attachment','includeTax','replaces']);
+    'shipping','duties','attachment','includeTax','replaces','documentNumber','salesRef','sameAddress','reserveAvailable','createContact','deliveryMethod','deliveryInstructions','numberPrefix','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost']);
 
-  function renderPlan(currency) {
+  const lineKeys=['sku','description','quantity','price','discount','tax','pack','unit','required','packPrice'];
+  const lineLabels=['Stock item','Description','Quantity','Unit price','Discount amount','Tax amount','Units per pack',
+    'Service unit','Shopping requirement','Price per pack'];
+  const paymentTerms=['Payment in advance','Payment on delivery','Payment on collection','Deposit and balance',
+    'Net 7 days','Net 15 days','Net 30 days','Net 45 days','Net 60 days','Net 90 days','Installment payments','Consignment','Custom terms'];
+  const methods=['Customer collection','Local delivery','Courier','Postal service','Freight shipping','Digital delivery','Other','Not applicable'];
+  function lineEditor(items,line={}) {
+    return '<fieldset class="commerce-line"><legend>Order item</legend><div class="grid">'+lineKeys.map((key,index)=>{
+      const value=line[key] ?? '';
+      return '<label data-line-label="'+key+'">'+lineLabels[index]+(key==='sku'
+        ? '<select data-line="sku">'+options([['','Service or non-stock line'],...items.map(i=>[i.sku,i.name+' · '+i.sku])])+ '</select>'
+        : '<input data-line="'+key+'" value="'+esc(value)+'" '+(['description','unit'].includes(key)?'':'inputmode="decimal"')+'>')+'</label>';
+    }).join('')+'</div><output data-line-total></output><button type="button" data-remove-line class="secondary">Remove item</button></fieldset>';
+  }
+
+  function planRow(kind,stock,contacts){
+    const items=stock.items.map(i=>[i.sku,i.name+' · '+i.sku]);
+    const control=(name,label,entries)=>'<label>'+label+(entries
+      ? '<select data-plan-field="'+name+'">'+options([['','Select'],...entries])+'</select>'
+      : '<input data-plan-field="'+name+'" inputmode="decimal">')+'</label>';
+    const orders=stock.orders.filter(o=>!o.cancelled&&o.requested.sub(o.fulfilled).sub(o.reserved).n>0n)
+      .map(o=>[o.id,o.reference+' · '+o.customer+' · '+o.sku]);
+    const suppliers=contacts.filter(c=>c.kind==='supplier').map(c=>[c.id,c.organization||c.person||c.id]);
+    const fields=kind==='requirements'
+      ? control('orderId','Open order line',orders)+control('sku','Material or stock item',items)+control('perUnit','Units required per outstanding unit')
+      : control('sku','Stock item',items)+control('supplier','Supplier',suppliers)+control('pack','Units per pack')
+        +control('price','Price per pack')+control('freight','Freight per pack')+control('duties','Duties per pack');
+    return '<fieldset class="commerce-line"><legend>'+(kind==='requirements'?'Material requirement':'Supplier offer')+'</legend>'
+      +'<div class="grid">'+fields+'</div><button class="secondary" type="button" data-remove-plan>Remove row</button></fieldset>';
+  }
+
+  function renderPlan(currency,stock,contacts) {
     return '<section class="card"><h2>Multi-order purchasing plan</h2><form id="inventory-purchase-plan">'
-      + '<p>Combine multiple order lines before deducting available stock and rounding to supplier packs.</p>'
-      + '<label>Requirements (customer ID | order reference | ordered SKU | material SKU | material per outstanding unit)'
-      + '<textarea required name="requirements" rows="4"></textarea></label>'
-      + '<label>Supplier offers (material SKU | supplier ID | units per pack | price per pack | freight per pack | duties per pack)'
-      + '<textarea name="offers" rows="4"></textarea></label>'
+      + '<p>Combine open order requirements before deducting stock and rounding to supplier packs.</p>'
+      + '<div data-plan-rows="requirements">'+planRow('requirements',stock,contacts)+'</div>'
+      + '<button class="secondary" type="button" data-add-plan="requirements">Add requirement</button>'
+      + '<div data-plan-rows="offers">'+planRow('offers',stock,contacts)+'</div>'
+      + '<button class="secondary" type="button" data-add-plan="offers">Add supplier offer</button>'
       + '<div class="grid"><label>Currency<input required name="currency" maxlength="3" value="' + esc(currency) + '"></label>'
       + '<label>Stock location (optional)<input name="location"></label>'
       + '<label>Purchasing budget<input required name="budget" inputmode="decimal"></label>'
@@ -57,67 +89,121 @@ window.ToolkitInventoryCommerceView = (() => {
 
   function render(state, stock) {
     const orders = stock.commercial.map(order => {
+      const direct = (action,label,kind='') => '<button class="secondary" type="button" data-direct="'+action
+        +'" data-order="'+esc(order.id)+'" data-kind="'+esc(kind)+'">'+esc(label)+'</button>';
+      const actions = order.supplier ? (order.state==='draft'?direct('issueSupplierPO','Issue supplier PO'):'')
+        : order.state==='captured' ? direct('convertCustomerPO','Review and convert to sales order')
+          +direct('issueCustomerDocument','Generate quotation','quotation')
+          : order.state==='converted' ? ['Invoice','Packing slip','Order confirmation','Pro forma invoice','Delivery note','Payment receipt','Credit note']
+            .map(kind=>direct('issueCustomerDocument','Generate '+kind.toLowerCase(),kind.toLowerCase())).join('')
+            +direct('commercialPayment','Record payment')+direct('cancelCustomerSO','Cancel sales order') : '';
+
       const lines = order.lines.map(line => '<li>' + esc(line.id + ' · ' + line.description + ' · '
         + qty(line.quantity) + ' ' + line.unit + (order.supplier ? ' · received ' + qty(line.received)
           + ' · outstanding ' + qty(line.quantity.sub(line.received)) : '')) + '</li>').join('');
       const remaining = order.lines.reduce((sum,line) => sum.add(line.subtotal.add(line.tax)
         .mul(line.quantity.sub(line.received).div(line.quantity))), ToolkitInventory.read({numerator:'0',denominator:'1'}));
       const commitment = order.supplier && ['issued','partially received'].includes(order.state)
-        ? '<span>Outstanding line commitment ' + esc(order.currency + ' ' + money(remaining.exact())) + '</span>' : '';
+        ? '<span>Outstanding line commitment ' + esc(money(remaining.exact(),order.currency)) + '</span>' : '';
       const receipts = order.receipts.map(receipt => '<li>' + esc(receipt.delivery + ' · line ' + receipt.lineId
-        + ' · inventory cost ' + order.currency + ' ' + money(receipt.cost) + (receipt.invoice ? ' · invoice ' + receipt.invoice : '') + (receipt.reversedBy ? ' · reversed' : ''))
+        + ' · inventory cost ' + money(receipt.cost,order.currency) + (receipt.invoice ? ' · invoice ' + receipt.invoice : '') + (receipt.reversedBy ? ' · reversed' : ''))
         + '</li>').join('');
       const returns = order.returns.map(entry => '<li>' + esc('Customer return ' + entry.reference + ' · line '
-        + entry.lineId + ' · quantity ' + money(entry.quantity)) + '</li>').join('');
+        + entry.lineId + ' · quantity ' + qty(ToolkitInventory.read(entry.quantity))) + '</li>').join('');
       const invoices = order.invoices.map(invoice => '<li>' + esc(invoice.reference + ' · invoiced amount '
-        + order.currency + ' ' + money(invoice.amount) + ' · cost variance ' + money(invoice.variance) + ' · ' + invoice.id + (invoice.reversedBy ? ' · reversed' : '')) + '</li>').join('');
+        + money(invoice.amount,order.currency) + ' · cost variance ' + money(invoice.variance,order.currency) + ' · ' + invoice.id + (invoice.reversedBy ? ' · reversed' : '')) + '</li>').join('');
       const payments = order.payments.map(payment => '<li>' + esc(payment.reference + ' · paid '
-        + order.currency + ' ' + money(payment.amount) + (payment.invoice ? ' · ' + payment.invoice : '') + ' · ' + payment.id + (payment.reversedBy ? ' · reversed' : '')) + '</li>').join('');
+        + money(payment.amount,order.currency) + (payment.invoice ? ' · ' + payment.invoice : '') + ' · ' + payment.id + (payment.reversedBy ? ' · reversed' : '')) + '</li>').join('');
       const sumActive = rows => rows.filter(row => !row.reversedBy).reduce((sum,row)=>sum.add(ToolkitInventory.read(row.amount)),
         ToolkitInventory.read({numerator:'0',denominator:'1'}));
       const booked = order.supplier && (order.invoices.length || order.payments.length)
-        ? '<span>' + esc('Net invoiced ' + order.currency + ' ' + money(sumActive(order.invoices).exact())
-          + ' · net paid ' + order.currency + ' ' + money(sumActive(order.payments).exact())) + '</span>' : '';
-      const documents = order.documents.map(doc => '<button class="secondary" type="button" data-commercial-doc="'
+        ? '<span>' + esc('Net invoiced ' + money(sumActive(order.invoices).exact(),order.currency)
+          + ' · net paid ' + money(sumActive(order.payments).exact(),order.currency)) + '</span>' : '';
+      const pending=order.total.sub(sumActive(order.payments));
+      const settlement=!order.supplier&&order.state==='converted' ? '<p>'+esc('Order less recorded payments '
+        +money(pending.exact(),order.currency)+(order.depositAmount?' · required deposit '+money(order.depositAmount,order.currency):'')
+        +(order.installmentCount?' · '+order.installmentCount+' installments':''))+'</p>' : '';
+      const documents = order.documents.map(doc => '<button type="button" class="secondary" data-preview-doc="'+esc(doc.id)+'">Preview '+esc(doc.kind)+'</button><button class="secondary" type="button" data-commercial-doc="'
         + esc(doc.id) + '">Download ' + esc(doc.kind + ' ' + doc.id) + '</button>').join('');
       return '<article class="saved-item"><strong>' + esc(order.reference + ' · ' + order.party + ' · ' + order.state)
-        + '</strong><span>' + esc(order.currency + ' ' + qty(order.total) + (order.salesRef ? ' · Sales order ' + order.salesRef : ''))
-        + '</span>' + commitment + booked + '<ul>' + lines + '</ul>' + (receipts || returns || invoices || payments ? '<ul>' + receipts + returns + invoices + payments + '</ul>' : '') + (order.attachment ? '<button class="secondary" type="button" data-po-attachment="'
+        + '</strong><div class="row commercial-actions">' + actions + '</div><span>' + esc(money(order.total,order.currency) + (order.salesRef ? ' · Sales order ' + order.salesRef : ''))
+        + '</span>' + (order.dueOn?'<p>Payment due '+esc(order.dueOn)+'</p>':'') + commitment + booked + settlement + '<ul>' + lines + '</ul>' + (receipts || returns || invoices || payments ? '<ul>' + receipts + returns + invoices + payments + '</ul>' : '') + (order.attachment ? '<button class="secondary" type="button" data-po-attachment="'
           + esc(order.id) + '">Download original PO</button>' : '') + documents + '</article>';
     }).join('');
     const paper = ['a4','letter','legal'].flatMap(size => ['portrait','landscape'].map(orientation =>
       [size + '-' + orientation, size.toUpperCase() + ' ' + orientation]));
-    return '<section class="card"><h2>Purchasing and sales orders</h2><form id="inventory-commerce"><div class="grid">'
+    return '<section class="card" id="purchasing-workflow"><h2>Purchasing and sales orders</h2><form id="inventory-commerce"><div class="grid">'
       + field('type','Action',select('type',Object.entries(operations)))
       + field('poId','Purchase order',select('poId',stock.commercial.map(o => [o.id,o.reference + ' · ' + o.party + ' · ' + o.state])))
       + field('lineId','Order line',select('lineId',[]))
       + Object.entries(labels).map(([name,label]) => {
+        if(name==='terms')return field(name,label,select(name,[['','Select payment terms'],...paymentTerms.map(t=>[t,t])]));
         if (name === 'receiptId') return field(name,label,select(name,[]));
         const extra = name.endsWith('On') ? ' type="date"' : name === 'currency'
           ? ' maxlength="3" value="' + esc(state.profile.currency) + '"' : name === 'businessName'
-          ? ' value="' + esc(state.profile.name) + '"' : name === 'party' ? ' list="commercial-contacts"' : '';
+          ? ' value="' + esc(state.profile.name) + '"' : name === 'party' ? ' list="commercial-contacts"' : ['billing','shippingAddress'].includes(name)?' list="saved-'+name+'"':'';
         return field(name,label,'<input name="' + name + '"' + extra + '>');
       }).join('')
+      + '<datalist id="saved-billing"></datalist><datalist id="saved-shippingAddress"></datalist>'
       + '<datalist id="commercial-contacts">' + options((state.contacts ?? []).map(c => [c.id, c.organization || c.person || c.id])) + '</datalist>'
-      + field('lines','Order lines (one per row: SKU | description | quantity | unit price | discount | tax | pack quantity | unit | shopping requirement | price per pack)',
-        '<textarea name="lines" rows="4"></textarea>')
+      + field('sameAddress','Delivery address is the same as billing address','<input name="sameAddress" type="checkbox">')
+      + field('deliveryMethod','Delivery method',select('deliveryMethod',[['','Select delivery method'],...methods.map(x=>[x,x])]))
+      + field('deliveryProvider','Delivery provider')
+      + field('deliveryArrangement','Delivery charge arrangement',select('deliveryArrangement',[['','Select arrangement'],
+        ...['Included in price','Separately charged','Free delivery','Paid directly by customer'].map(v=>[v,v])]))
+      + field('estimatedDeliveryCost','Estimated internal delivery cost','<input name="estimatedDeliveryCost" inputmode="decimal">')
+      + field('actualDeliveryCost','Actual internal delivery cost','<input name="actualDeliveryCost" inputmode="decimal">')
+      + field('deliveryInstructions','Delivery instructions','<textarea name="deliveryInstructions" rows="2"></textarea>')
+      + field('createContact','Save customer or supplier to Contacts if new','<input name="createContact" type="checkbox" checked>')
+      + field('reserveAvailable','Reserve available stock on conversion','<input name="reserveAvailable" type="checkbox" checked>')
+      + '<div class="order-lines" data-commercial="lines"><h3>Order items</h3><div id="order-line-rows">'
+      + lineEditor(stock.items)+'</div><button type="button" id="add-order-line" class="secondary">Add item</button>'
+      + '<p id="order-total-preview" role="status"></p></div>'
       + field('attachment','Original PDF or image (optional)','<input name="attachment" type="file" accept="application/pdf,image/png,image/jpeg,image/webp">')
       + field('includeTax','Include nonrecoverable tax in stock cost','<input name="includeTax" type="checkbox">')
       + field('documentKind','Document type',select('documentKind',ToolkitInventoryCommerce.customerKinds.map(x=>[x,x])))
       + '</div><label><input name="confirmed" required type="checkbox"> Confirm this commercial transaction</label>'
       + '<button class="primary" type="submit">Save commercial transaction</button></form>'
-      + '<p id="commercial-status" role="status" tabindex="-1"></p><label>Document paper format<select id="commercial-paper">'
-      + options(paper) + '</select></label><div id="commercial-orders">' + orders + '</div></section>' + renderPlan(state.profile.currency);
+      + '<p id="commercial-status" role="status" tabindex="-1"></p><label id="commercial-document-settings">Document paper format<select id="commercial-paper">'
+      + options(paper) + '</select></label><div id="commercial-orders">' + orders + '</div><section id="commercial-preview" hidden></section></section>' + renderPlan(state.profile.currency,stock,state.contacts??[]);
   }
-  function wire({ready, submit, projection, downloadPDF}) {
+  function wire({ready, submit, projection, profile, contacts, inventory, downloadPDF}) {
     const form = document.querySelector('#inventory-commerce');
     if (!form) return;
     const stock = projection, orders = stock.commercial;
     const controls = name => form.elements.namedItem(name), feedback = document.querySelector('#commercial-status');
-    const button = form.querySelector('button');
+    const button = form.querySelector('button[type=submit]');
+    const lineContainer=form.querySelector('#order-line-rows');
+    const addRow=(value={})=>{
+      lineContainer.insertAdjacentHTML('beforeend',lineEditor(stock.items,value));
+      lineContainer.lastElementChild.querySelector('[data-line="sku"]').value=value.sku??'';
+    };
+    const setLines=rows=>{
+      lineContainer.replaceChildren();
+      (rows.length?rows:[{}]).forEach(addRow);
+    };
+    const lineValues=()=>[...lineContainer.children].map(row=>Object.fromEntries(lineKeys.map(key=>
+      [key,row.querySelector('[data-line="'+key+'"]').value.trim()])));
+    function updateTotals(){
+      const supplier=controls('type').value==='supplierPO'||(controls('type').value==='revisePO'&&orders.find(o=>o.id===controls('poId').value)?.supplier);
+      try{
+        const totals=ToolkitInventoryCommerce.orderTotals(stock,{currency:controls('currency').value,shipping:controls('shipping').value,
+          duties:controls('duties').value,lines:lineValues()},supplier);
+        [...lineContainer.children].forEach((row,index)=>{row.querySelector('output').textContent='Line total '+money(totals.lines[index],controls('currency').value)});
+        form.querySelector('#order-total-preview').textContent='Calculated total '+money(totals.total,controls('currency').value);
+      }catch{
+        for(const row of lineContainer.children)row.querySelector('output').textContent='';
+        form.querySelector('#order-total-preview').textContent='Enter quantities and prices to calculate the order total.';
+      }
+    }
     function update() {
       const type = controls('type').value, kind = controls('documentKind').value;
       const fields = new Set(['type','actorId',...visible[type]]);
+      if(fields.has('terms')){
+        if(controls('terms').value==='Custom terms')fields.add('customTerms');
+        if(controls('terms').value==='Deposit and balance')fields.add('depositAmount');
+        if(controls('terms').value==='Installment payments')fields.add('installmentCount');
+      }
       if (type === 'issueCustomerDocument' && kind === 'payment receipt') fields.add('paymentRef');
       if (type === 'issueCustomerDocument' && kind === 'credit note') ['invoice','amount','reason'].forEach(x => fields.add(x));
       const selected = orders.find(o => o.id === controls('poId').value);
@@ -132,38 +218,142 @@ window.ToolkitInventoryCommerceView = (() => {
         controls('lineId').innerHTML = options((selected?.lines ?? []).map(l => [l.id,l.description]));
         if (selected?.lines.some(l => l.id === previous)) controls('lineId').value = previous;
       }
+      const supplier=type==='supplierPO'||(type==='revisePO'&&selected?.supplier);
+      for (const row of lineContainer.children) for (const label of row.querySelectorAll('[data-line-label]')) {
+        label.hidden=!supplier&&['pack','required','packPrice'].includes(label.dataset.lineLabel);
+      }
       for (const wrapper of form.querySelectorAll('[data-commercial]')) {
         const name = wrapper.dataset.commercial;
         wrapper.hidden = !fields.has(name);
+        if(name==='lines')continue;
         controls(name).disabled = wrapper.hidden;
-        controls(name).required = !wrapper.hidden && !optional.has(name) && !(name === 'invoice' && ['receiveSupplierPO','commercialPayment'].includes(type));
+        controls(name).required = !wrapper.hidden && !optional.has(name) && !(name === 'invoice' && ['receiveSupplierPO','commercialPayment'].includes(type)) && !(name==='reference'&&type==='supplierPO');
       }
     }
-    form.addEventListener('change', update);
+    function syncAddress(){
+      const same=controls('sameAddress').checked;
+      if (same) controls('shippingAddress').value=controls('billing').value;
+      controls('shippingAddress').readOnly=same;
+    }
+    let alternativeAddress='';
+    form.addEventListener('input',event=>{
+      if(event.target===controls('billing'))syncAddress();
+      if(event.target.closest('[data-commercial="lines"]')||['shipping','duties','currency'].includes(event.target.name))updateTotals();
+    });
+    form.addEventListener('change',event=>{
+      if(event.target===controls('sameAddress')){
+        if(controls('sameAddress').checked)alternativeAddress=controls('shippingAddress').value;
+        else controls('shippingAddress').value=alternativeAddress;
+        syncAddress();
+      }
+      if(event.target===controls('party')){
+        const contact=contacts.find(c=>c.id===controls('party').value);
+        if(contact){
+          for(const key of ['billing','shippingAddress','terms','deliveryMethod'])if(contact[key])controls(key).value=contact[key];
+          controls('partyName').value=contact.organization||contact.person||'';
+          for(const [id,keys] of [['saved-billing',['billing','billingAlternate']],['saved-shippingAddress',['shippingAddress','shippingAlternate']]])
+            document.getElementById(id).innerHTML=options(keys.map(key=>contact[key]).filter(Boolean).map(value=>[value,value]));
+          syncAddress();
+        }
+      }
+      if(event.target.dataset.line==='sku'){
+        const item=stock.items.find(i=>i.sku===event.target.value), row=event.target.closest('fieldset');
+        if(item){
+          row.querySelector('[data-line="description"]').value=item.name;
+          row.querySelector('[data-line="unit"]').value=item.unit;
+          const contact=contacts.find(c=>c.id===controls('party').value);
+          if(contact?.priceSku===item.sku&&contact.priceCurrency===controls('currency').value&&contact.unitPrice)
+            row.querySelector('[data-line="price"]').value=contact.unitPrice;
+        }
+      }
+      update();updateTotals();
+    });
+    form.querySelector('#add-order-line').onclick=()=>{
+      if(lineContainer.children.length>=50)return;
+      addRow();update();lineContainer.lastElementChild.querySelector('select').focus();
+    };
+    lineContainer.addEventListener('click',event=>{
+      if(!event.target.closest('[data-remove-line]'))return;
+      event.target.closest('fieldset').remove();
+      if(!lineContainer.children.length)addRow();
+      update();updateTotals();
+      form.querySelector('#add-order-line').focus();
+    });
+    for(const action of document.querySelectorAll('[data-direct]'))action.onclick=()=>{
+      controls('type').value=action.dataset.direct;
+      controls('poId').value=action.dataset.order;
+      if(action.dataset.kind)controls('documentKind').value=action.dataset.kind;
+      controls('actorId').value=inventory.transactions.at(-1)?.actorId||'';
+      controls('businessName').value=profile.name||'';
+      controls('documentNumber').value='';
+      controls('confirmed').checked=false;
+      update();
+      form.scrollIntoView({block:'start'});
+      controls('confirmed').focus();
+    };
+
     const planner = document.querySelector('#inventory-purchase-plan');
+    const planRows=key=>planner.querySelector('[data-plan-rows="'+key+'"]');
+    for(const key of ['budget','funds','location']){
+      const field=planner.elements.namedItem(key);
+      try{field.value=localStorage.getItem('bnt-purchase-'+key)||'';}catch{}
+      field.addEventListener('change',()=>{try{localStorage.setItem('bnt-purchase-'+key,field.value);}catch{}});
+    }
+    planner.addEventListener('click',event=>{
+      const add=event.target.closest('[data-add-plan]');
+      if(add){
+        const kind=add.dataset.addPlan, target=planRows(kind);
+        if(target.children.length>=50)return;
+        target.insertAdjacentHTML('beforeend',planRow(kind,stock,contacts));
+        target.lastElementChild.querySelector('select').focus();
+      }
+      const remove=event.target.closest('[data-remove-plan]');
+      if(remove)remove.closest('fieldset').remove();
+    });
+    planner.addEventListener('change',event=>{
+      const row=event.target.closest('fieldset');
+      if(event.target.dataset.planField==='orderId'){
+        const order=stock.orders.find(o=>o.id===event.target.value);
+        if(order){
+          row.querySelector('[data-plan-field="sku"]').value=order.sku;
+          row.querySelector('[data-plan-field="perUnit"]').value='1';
+        }
+      }
+      if(row?.parentElement.dataset.planRows==='offers'&&['sku','supplier'].includes(event.target.dataset.planField)){
+        const sku=row.querySelector('[data-plan-field="sku"]').value, supplier=row.querySelector('[data-plan-field="supplier"]').value;
+        const prior=[...orders].reverse().find(o=>o.supplier&&o.party===supplier&&o.lines.some(l=>l.sku===sku));
+        if(prior){
+          const line=prior.lines.find(l=>l.sku===sku);
+          row.querySelector('[data-plan-field="pack"]').value=qty(line.pack);
+          row.querySelector('[data-plan-field="price"]').value=qty(line.price.mul(line.pack));
+        }
+      }
+    });
     planner.addEventListener('submit', event => {
       event.preventDefault();
-      const target = document.querySelector('#purchase-plan-result');
-      try {
-        const input = Object.fromEntries(new FormData(planner));
-        const parse = (value, fields) => value.split(/\r?\n/).filter(row => row.trim()).map(row => {
-          const parts = row.split('|').map(value => value.trim());
-          return Object.fromEntries(fields.map((field,index) => [field,parts[index] ?? '']));
+      const target=document.querySelector('#purchase-plan-result');
+      try{
+        const input=Object.fromEntries(new FormData(planner));
+        const readRows=key=>[...planRows(key).children].map(row=>Object.fromEntries(
+          [...row.querySelectorAll('[data-plan-field]')].map(field=>[field.dataset.planField,field.value.trim()])))
+          .filter(row=>Object.values(row).some(Boolean));
+        const requirements=readRows('requirements').map(row=>{
+          const order=stock.orders.find(o=>o.id===row.orderId);
+          if(!order)throw Error('Select an open order for each material.');
+          return {...row,customer:order.customer,order:order.reference,orderSku:order.sku};
         });
-        const plan = ToolkitInventoryCommerce.purchasePlan(stock,{...input,
-          requirements:parse(input.requirements,['customer','order','orderSku','sku','perUnit']),
-          offers:parse(input.offers,['sku','supplier','pack','price','freight','duties'])});
+        const plan=ToolkitInventoryCommerce.purchasePlan(stock,{...input,requirements,offers:readRows('offers')});
         const format = value => qty(value);
         const rows = plan.lines.map(line => '<tr><th scope="row">' + esc(line.sku) + '</th><td>' + format(line.gross)
           + '</td><td>' + format(line.available) + '</td><td>' + format(line.shortage) + '</td><td>'
           + (line.packs ? format(line.packs) : '—') + '</td><td>'
-          + (line.extended ? esc(plan.currency + ' ' + format(line.extended)) : '—') + '</td></tr>');
+          + (line.extended ? esc(money(line.extended,plan.currency)) : '—') + '</td></tr>');
         target.innerHTML = '<div class="table-wrap"><table><caption>Consolidated material requirements</caption>'
           + '<thead><tr><th>Item</th><th>Demand</th><th>Available</th><th>Shortage</th><th>Packs</th><th>Landed cost</th>'
           + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>'
           + '<p>' + esc((plan.missing.length ? 'Known cost only. Missing offers for ' + plan.missing.join(', ') + '. ' : '')
-            + plan.currency + ' ' + format(plan.total) + ' landed cost · ' + format(plan.budgetGap)
-            + ' over budget · ' + format(plan.fundingGap) + ' funding needed') + '</p>';
+            + money(plan.total,plan.currency) + ' landed cost · ' + money(plan.budgetGap,plan.currency)
+            + ' over budget · ' + money(plan.fundingGap,plan.currency) + ' funding needed') + '</p>';
         const suppliers = [...new Set(plan.lines.filter(line => line.packs).map(line => line.supplier))];
         for (const supplier of suppliers) {
           const action = document.createElement('button');
@@ -171,17 +361,16 @@ window.ToolkitInventoryCommerceView = (() => {
           action.textContent = 'Prepare PO for ' + supplier;
           action.onclick = () => {
             const chosen = plan.lines.filter(line => line.packs && line.supplier === supplier);
-            if (chosen.some(line => line.sku.includes('|'))) { feedback.textContent = 'Enter this SKU using manual capture.'; return; }
             controls('type').value = 'supplierPO';
-            update();
             controls('party').value = supplier;
             controls('currency').value = plan.currency;
-            const total = field => chosen.reduce((sum,line) => sum.add(field(line)),ToolkitInventory.read({numerator:'0',denominator:'1'}));
-            controls('shipping').value = qty(total(line => line.freight.mul(line.packs)));
-            controls('duties').value = qty(total(line => line.duties.mul(line.packs)));
-            controls('expectedTotal').value = qty(total(line => line.extended));
-            controls('lines').value = chosen.map(line => [line.sku,'',qty(line.quantity),'',
-              '','',qty(line.pack),'',qty(line.shortage),qty(line.price)].join(' | ')).join('\n');
+            const total = field => chosen.reduce((sum,line)=>sum.add(field(line)),ToolkitInventory.read({numerator:'0',denominator:'1'}));
+            controls('shipping').value=qty(total(line=>line.freight.mul(line.packs)));
+            controls('duties').value=qty(total(line=>line.duties.mul(line.packs)));
+            controls('expectedTotal').value=qty(total(line=>line.extended));
+            setLines(chosen.map(line=>({sku:line.sku,quantity:qty(line.quantity),pack:qty(line.pack),
+              required:qty(line.shortage),packPrice:qty(line.price)})));
+            update();updateTotals();
             controls('reference').focus();
           };
           target.append(action);
@@ -194,13 +383,12 @@ window.ToolkitInventoryCommerceView = (() => {
       if (!source) return;
       controls('type').value = 'supplierPO';
       update();
-      const prior = controls('lines').value.trim();
-      const sku = source.dataset.shopSku;
-      const existing = prior.split(/\r?\n/).filter(Boolean);
-      if (existing.some(row => row.split('|')[0].trim() === sku)) {
-        feedback.textContent = 'This item is already on the draft. Review its required quantity.';
-      } else controls('lines').value = [...existing, sku + ' | | | | | | | | ' + source.dataset.shopQuantity].join('\n');
-      controls('lines').focus();
+      const sku=source.dataset.shopSku;
+      const rows=lineValues().filter(row=>row.sku||row.description||row.quantity);
+      if(rows.some(row=>row.sku===sku)){feedback.textContent='This item is already on the draft.';return;}
+      setLines([...rows,{sku,required:source.dataset.shopQuantity}]);
+      update();updateTotals();lineContainer.lastElementChild.querySelector('[data-line="quantity"]').focus();
+
     };
 
     update();
@@ -216,10 +404,16 @@ window.ToolkitInventoryCommerceView = (() => {
         command.id = crypto.randomUUID();
         command.confirmed = data.has('confirmed');
         command.includeTax = data.has('includeTax');
-        if (command.lines) command.lines = command.lines.split(/\r?\n/).filter(line => line.trim()).map(row => {
-          const [sku,description,quantity,price,discount,tax,pack,unit,required,packPrice] = row.split('|').map(value => value.trim());
-          return {sku,description,quantity,price,discount,tax,pack,unit,required,packPrice};
-        });
+        command.autoNumber=true;
+        command.workflowVersion=1;
+        command.reserveAvailable=data.has('reserveAvailable');
+        command.createContact=data.has('createContact');
+        if(command.type==='issueCustomerDocument') {
+          if(command.documentKind==='invoice')command.documentBasis='order';
+          if(command.documentKind==='packing slip')command.documentBasis='ready';
+        }
+        if(visible[command.type].includes('lines'))command.lines=lineValues();
+        if(command.sameAddress)command.shippingAddress=command.billing;
         const file = data.get('attachment');
         if (file?.size) {
           if (file.size > 2_000_000) throw Error('PO attachment exceeds 2 MB');
@@ -234,20 +428,23 @@ window.ToolkitInventoryCommerceView = (() => {
       } catch (error) { feedback.textContent = error.message; }
       finally { button.disabled = !ready; }
     });
-    for (const button of document.querySelectorAll('[data-commercial-doc]')) button.onclick = async () => {
-      const doc = orders.flatMap(order => order.documents).find(d => d.id === button.dataset.commercialDoc);
+    const paper=document.querySelector('#commercial-paper');
+    try{paper.value=localStorage.getItem('bnt-commercial-paper')||'a4-portrait';}catch{}
+    paper.addEventListener('change',()=>{try{localStorage.setItem('bnt-commercial-paper',paper.value);}catch{}});
+    for (const button of document.querySelectorAll('[data-commercial-doc],[data-preview-doc]')) button.onclick = async () => {
+      const doc=orders.flatMap(order=>order.documents).find(d=>d.id===(button.dataset.commercialDoc||button.dataset.previewDoc));
       const lines = [doc.businessName, 'Document ' + doc.id + ' · ' + doc.issuedAt,
         'Order ' + doc.reference, doc.party, doc.billing ? 'Billing address · ' + doc.billing : '',
-        doc.shippingAddress ? 'Delivery address · ' + doc.shippingAddress : '', doc.terms ? 'Terms · ' + doc.terms : ''];
+        doc.shippingAddress ? 'Delivery address · ' + doc.shippingAddress : '', doc.terms ? 'Terms · ' + doc.terms : '',
+        doc.dueOn?'Payment due · '+doc.dueOn:'',doc.deliveryMethod?'Delivery method · '+doc.deliveryMethod:'',
+        doc.requestedOn?'Requested delivery · '+doc.requestedOn:'',doc.deliveryProvider?'Provider · '+doc.deliveryProvider:'',
+        doc.deliveryInstructions?'Delivery instructions · '+doc.deliveryInstructions:'',
+        doc.depositAmount?'Required deposit · '+money(doc.depositAmount,doc.currency):'',
+        doc.installmentCount?'Installments · '+doc.installmentCount:''];
       const priced = doc.lines.some(line => line.total), summary = [];
       const digits = new Intl.NumberFormat('en',{style:'currency',currency:doc.currency}).resolvedOptions().maximumFractionDigits;
       const settle = value => BNTFinancialKernel.settle(ToolkitInventory.read(value),digits);
-      const format = (value, currency) => {
-        const settled = settle(value);
-        const text = ToolkitInventory.decimal(settled);
-        const [whole,fraction = ''] = text.split('.');
-        return currency + ' ' + whole + (digits ? '.' + fraction.padEnd(digits,'0') : '');
-      };
+      const format = money;
       const table = {headers:priced ? ['Description','Quantity','Unit price','Amount'] : ['Description','Quantity'],
         rows:doc.lines.map(line => [line.description, qty(ToolkitInventory.read(line.quantity)) + ' ' + line.unit,
           ...(priced ? [format(line.unitPrice,doc.currency),format(line.total,doc.currency)] : [])]), summary};
@@ -267,14 +464,31 @@ window.ToolkitInventoryCommerceView = (() => {
           profit.contribution ? 'Fulfilled line value less stock cost, net of returns ' + format(profit.contribution,doc.currency)
             : 'Contribution incomplete due to missing costs', profit.estimated ? 'Includes estimated inventory costs' : '');
       }
+      if(doc.profitability?.deliveryContribution)summary.push('Delivery contribution '+format(doc.profitability.deliveryContribution,doc.currency));
       if (doc.amount) {
         table.headers = ['Reference','Amount'];
         table.rows.push([doc.paymentRef || doc.invoice, format(doc.amount,doc.currency)]);
         if (doc.reason) summary.push(doc.reason);
       }
-      try { await downloadPDF(doc.kind, lines.filter(Boolean), doc.id + '.pdf', document.querySelector('#commercial-paper').value,
-        table.rows.length ? table : null); }
-      catch (error) { feedback.textContent = error.message; }
+      const download=async()=>{
+        try{await downloadPDF(doc.kind,lines.filter(Boolean),doc.id+'.pdf',paper.value,table.rows.length?table:null);}
+        catch(error){feedback.textContent=error.message;}
+      };
+      if(button.dataset.commercialDoc){await download();return;}
+      const preview=document.querySelector('#commercial-preview');
+      preview.hidden=false;
+      preview.innerHTML='<h3 tabindex="-1">'+esc(doc.kind)+'</h3>'+lines.filter(Boolean).map(line=>'<p>'+esc(line)+'</p>').join('')
+        +(table.rows.length?'<div class="table-wrap"><table><thead><tr>'+table.headers.map(label=>'<th scope="col">'+esc(label)+'</th>').join('')
+          +'</tr></thead><tbody>'+table.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')
+          +'</tbody></table></div>':'')+summary.filter(Boolean).map(line=>'<p>'+esc(line)+'</p>').join('')
+        +'<div class="row"><button type="button" data-preview-download>Download PDF</button><button type="button" data-preview-print>Print</button></div>';
+      preview.querySelector('[data-preview-download]').onclick=download;
+      preview.querySelector('[data-preview-print]').onclick=()=>{
+        preview.classList.add('bnt-print-report');
+        window.addEventListener('afterprint',()=>preview.classList.remove('bnt-print-report'),{once:true});
+        window.print();
+      };
+      preview.querySelector('h3').focus();
     };
     for (const button of document.querySelectorAll('[data-po-attachment]')) button.onclick = () => {
       const attachment = orders.find(order => order.id === button.dataset.poAttachment).attachment;
@@ -284,5 +498,5 @@ window.ToolkitInventoryCommerceView = (() => {
       link.click();
     };
   }
-  return {render,wire};
+  return {render,wire,operations,paymentTerms,methods};
 })();

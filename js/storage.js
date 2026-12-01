@@ -85,6 +85,27 @@ window.ToolkitStorage=(()=>{
    return revision(await request(db.transaction(ACTIVE,'readonly').objectStore(ACTIVE).get('current')));
   }finally{db.close()}
  }
+ function numberingRegistry(data){
+  const families={documents:new Set(),sales:new Set(),supplier:new Set()};
+  for(const [key,values] of Object.entries(data?.numberingRegistry??{})){
+   if(!families[key]||!Array.isArray(values))continue;
+   for(const value of values)if(typeof value==='string')families[key].add(value);
+  }
+  for(const command of data?.inventory?.transactions??[]){
+   if(command.issuedSnapshot?.id)families.documents.add(command.issuedSnapshot.id);
+   if(command.type==='convertCustomerPO'&&command.salesRef)families.sales.add(command.salesRef);
+   if(command.type==='supplierPO'&&command.generatedSupplierNumber&&command.reference)families.supplier.add(command.reference);
+  }
+  return Object.fromEntries(Object.entries(families).map(([key,values])=>[key,[...values]]));
+ }
+ function carryNumbers(data,entry){
+  const own=numberingRegistry(data);
+  let previous;
+  try{previous=numberingRegistry(entry?JSON.parse(entry.payload):null)}catch{previous=numberingRegistry(null)}
+  for(const key of Object.keys(own))own[key]=[...new Set([...previous[key],...own[key]])];
+  if(Object.values(own).some(values=>values.length))return {...data,numberingRegistry:own};
+  return data;
+ }
  async function write(update,expectedRevision){
   const db=await open();
   try{
@@ -96,7 +117,7 @@ window.ToolkitStorage=(()=>{
     try{
      if(expectedRevision!==undefined&&revision(current.result)!==expectedRevision)
       throw Error('This data was changed in another tab. Reload before retrying.');
-     const data=update(current.result),payload=JSON.stringify(validateData(data));
+     const data=carryNumbers(update(current.result),current.result),payload=JSON.stringify(validateData(data));
      if(payload.length>25_000_000)throw Error('Saved data exceeds the safe local database size.');
      const savedAt=new Date().toISOString(),id=Date.now()+'-'+Math.random().toString(36).slice(2);
      active.put({id:'current',payload,savedAt,revision:id});
@@ -124,7 +145,23 @@ window.ToolkitStorage=(()=>{
   const candidate=JSON.parse(JSON.stringify(command));
   return write(entry=>{
    const {data}=decode(entry,'active record');
-   return {...data,inventory:window.ToolkitInventory.record(data.inventory,candidate)};
+   const contacts=data.contacts??[];
+   let linked=contacts;
+   if(['customerPO','supplierPO'].includes(candidate.type)&&candidate.createContact===true){
+    const kind=candidate.type==='customerPO'?'customer':'supplier';
+    const existing=contacts.find(c=>c.id===candidate.party);
+    if(existing&&existing.kind!==kind)throw Error('Contact ID belongs to a different contact type.');
+    if(!existing){
+     const name=(candidate.partyName||candidate.party).trim();
+     if(contacts.some(c=>c.kind===kind&&[c.organization,c.person].some(value=>value?.trim().toLowerCase()===name.toLowerCase())))
+      throw Error('A contact with this name already exists. Select its saved ID.');
+     linked=[...contacts,{id:candidate.party,kind,organization:name,status:'active',billing:candidate.billing||'',
+      shippingAddress:candidate.shippingAddress||'',terms:candidate.terms||'',createdAt:new Date().toISOString()}];
+    }
+   }
+   const command=window.ToolkitInventoryCommerce
+    ?window.ToolkitInventoryCommerce.prepareNumber(candidate,numberingRegistry(data)):candidate;
+   return {...data,contacts:linked,inventory:window.ToolkitInventory.record(data.inventory,command)};
   },expectedRevision);
  }
  async function recover(id){
