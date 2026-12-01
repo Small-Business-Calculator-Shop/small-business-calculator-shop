@@ -96,3 +96,12 @@ The December 1, 2026 Founder directive supersedes the earlier inventory-only eng
 ## Report registry and offline support follow-up
 
 The [individual report reconciliation](BNT-REPORT-BINDINGS.md) tracks 275 IDs, including 18 internal report implementations and 257 open report-level verifications. The [consolidated remediation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md#follow-up-after-8af81b4) records industry submodels, glossary/help, automation, source recovery and legal numbering gates. Commercial acceptance remains HOLD.
+
+## Master specification recovery and exact-contract report follow-up
+
+- REM-015 now links to the [controlled master specification register](BNT-MASTER-SPECIFICATION.md). The original Revision 01 and its approval record remain a source-recovery blocker. Both supplied directives are preserved verbatim. The earlier working reconstruction retains its own status.
+- Five additional specialized reports use CAL-029, CAL-030 or CAL-034. The [report ledger](BNT-REPORT-BINDINGS.md) now tracks 23 bound reports and 252 open report-level verifications. Shared calculations use exact inputs, domain validation and tailored guidance.
+- Four registered repeatable tasks remain open at full scope. Independent-device numbering requires policy approval. Universal report parity, complete industry workflow and report fixtures, and application-wide contextual help remain engineering work. The new report evidence verifies subsets of the related gates.
+- The prior CI run [46761736380](https://github.com/Small-Business-Calculator-Shop/small-business-calculator-shop/actions/runs/46761736380) passed its native step and was cancelled during browser dependency installation. Consolidated CI now pins Ubuntu 24.04 for a stable runner image. Commercial acceptance stays HOLD.
+
+Local verification recorded 265 native passes with a 64 MiB old-space limit and 99 evidence checks in each of Chromium, Firefox and WebKit. The latter includes screen/PDF data and geometry across 23 registered reports in six paper formats. Task-count coverage remains 31/35. Independent raw timings are outstanding.

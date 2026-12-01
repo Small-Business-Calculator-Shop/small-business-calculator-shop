@@ -40,3 +40,12 @@ The December 1, 2026 Founder directive supersedes the earlier inventory-only eng
 | BNT-STD-028 and help | [Directive reconciliation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md#follow-up-after-8af81b4), offline help and workflow field controls | Full dependent workflow coverage and field/guidance audit stay open. |
 | BNT-STD-029 | [Timing protocol](BNT-MANUAL-EFFORT-BASELINE.md), browser task register and timing validation test | Observed independent timing and remaining automation stay open. |
 | Issued documents and independent offline devices | [Numbering decision](BNT-OFFLINE-NUMBERING-DECISION.md) | Founder policy disposition pending. |
+
+## Master specification recovery follow-up
+
+| Requirement | Evidence | Closure |
+|---|---|---|
+| REM-015 and original governing text | [Master register](BNT-MASTER-SPECIFICATION.md), preserved source files, individual standard and legacy report rows | Revision 01 and original approval records unavailable. Register remains controlled working draft. |
+| CAL-029, CAL-030, CAL-034 | Exact-result and invalid-input fixtures, five [report bindings](BNT-REPORT-BINDINGS.md) across four configurations | Bound scope verified separately from complete industry or report approval. |
+| BNT-STD-029 | [Manual-effort protocol](BNT-MANUAL-EFFORT-BASELINE.md) and cross-engine evidence | Four full-scope tasks open. No independent timing observations. |
+| International numbering | [Founder decision matrix](BNT-OFFLINE-NUMBERING-DECISION.md#founder-disposition-matrix) | Jurisdiction, issuance and recovery policy require authorization. |

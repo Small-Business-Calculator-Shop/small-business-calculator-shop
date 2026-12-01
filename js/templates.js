@@ -149,7 +149,33 @@ window.ToolkitRegisteredIndustryReports = (() => {
   'RPT-I-017-003':['mixed','Shared overhead allocation',[0,1,2],[0,1,2]],
   'RPT-I-019-007':['growth','Expansion capacity',[0,1,2],[0]]
  };
+ const ratioContracts={
+  'CAL-029':{title:'Capitalization rate',fields:['Annual net operating income','Property value'],
+   help:['Enter annual property income less operating expenses. Exclude financing and capital expenditure.',
+    'Enter the positive property value used for the comparison. Higher valuation lowers the capitalization rate.'],
+   result:'Capitalization rate',format:'p',action:'Compare properties using the same annual operating income basis and valuation date.'},
+  'CAL-030':{title:'Debt service coverage',fields:['Period net operating income','Period debt service'],
+   help:['Enter net operating income for the same period as debt service. A loss can be entered as a negative amount.',
+    'Enter positive scheduled principal and interest payments for the period.'],
+   result:'Debt service coverage ratio',format:'q',action:'A ratio below 1 means the entered operating income does not cover scheduled debt service.'},
+  'CAL-034':{title:'Customer acquisition cost',fields:['Attributable acquisition spend','New customers'],
+   help:['Enter the spend attributable to acquiring the customers counted below. Use the business currency.',
+    'Enter the positive whole number of newly acquired customers attributable to that spend.'],
+   result:'Acquisition cost per customer',format:'m',action:'Compare acquisition cost against attributable customer contribution before increasing spend.'}
+ };
+ const contractReports={
+  'RPT-I-010-016':['vacation','CAL-029'],
+  'RPT-I-011-012':['residential','CAL-030'],
+  'RPT-I-011-013':['residential','CAL-029'],
+  'RPT-I-012-012':['commercial','CAL-030'],
+  'RPT-I-015-008':['digital','CAL-034']
+ };
  function definition(id){
+  if(Object.hasOwn(contractReports,id)){
+   const [industry,contract]=contractReports[id];
+   const model=ratioContracts[contract];
+   return {id,industry,contract,...model,results:[model.result]};
+  }
   if(!Object.hasOwn(bindings,id))throw Error('Choose a registered analysis.');
   const [industry,title,inputIndexes,outputIndexes,defaults={}]=bindings[id];
   const workflow=workflows.spec[industry];
@@ -159,12 +185,22 @@ window.ToolkitRegisteredIndustryReports = (() => {
  function calculate(id,inputs){
   const report=definition(id);
   if(inputs.length!==report.fields.length)throw Error('Enter every input for this report.');
+  if(report.contract){
+   if(inputs.some(value=>typeof value!=='string'||!value.trim()))throw Error('Enter every input for this report.');
+   const [numerator,denominator]=inputs.map(value=>window.BNTFinancialKernel.Q.parse(value));
+   if(denominator.n<=0n)throw Error(report.fields[1]+' must be greater than zero.');
+   if(report.contract==='CAL-034'){
+    if(numerator.n<0n)throw Error('Acquisition spend must not be negative.');
+    if(denominator.d!==1n)throw Error('Enter a whole number of new customers.');
+   }
+   return {...report,results:[{label:report.result,format:report.format,value:numerator.div(denominator).exact()}]};
+  }
   const fullInputs=workflows.spec[report.industry][1].map((_,index)=>report.defaults[index]||'0');
   report.inputIndexes.forEach((index,position)=>{fullInputs[index]=inputs[position];});
   const data=workflows.calculate(report.industry,fullInputs);
   return {...data,title:report.title,fields:report.fields,results:report.outputIndexes.map(index=>data.results[index])};
  }
- function forIndustry(industry){return Object.keys(bindings).map(definition).filter(item=>item.industry===industry);}
+ function forIndustry(industry){return [...Object.keys(bindings),...Object.keys(contractReports)].map(definition).filter(item=>item.industry===industry);}
  return {definition,calculate,forIndustry};
 })();
 

@@ -78,7 +78,7 @@ test('report audit contains every registered ID exactly once and records audienc
  }
 });
 for(const [industry,input,expected] of workflowFixtures){
- for(const report of registered.forIndustry(industry)){
+ for(const report of registered.forIndustry(industry).filter(item=>!item.contract)){
   test(report.id+' binds exact workflow outputs without requiring unrelated inputs',()=>{
    const inputs=Array.from(report.inputIndexes,index=>input[index]);
    const result=registered.calculate(report.id,inputs);
@@ -99,4 +99,24 @@ test('each industry workflow has a worked example and tailored help for every wo
   assert.equal(new Set(guidance).size,guidance.length,industry);
   assert(guidance.every(value=>value.length>30),industry);
  }
+});
+
+for(const [id,input,expected] of [
+ ['RPT-I-010-016',['15600','200000'],'0.078'],
+ ['RPT-I-011-012',['1300','1000'],'1.3'],
+ ['RPT-I-011-013',['-15600','200000'],'-0.078'],
+ ['RPT-I-012-012',['-1300','1000'],'-1.3'],
+ ['RPT-I-015-008',['500','20'],'25']
+]){
+ test(id+' implements its shared calculation contract',()=>{
+  const result=registered.calculate(id,input);
+  assert.deepEqual(result.results[0].value,Q.parse(expected).exact());
+  assert.throws(()=>registered.calculate(id,[input[0],'0']),/greater than zero/);
+  assert.throws(()=>registered.calculate(id,[input[0],'']),/every input/);
+  assert(result.help.every(Boolean));
+ });
+}
+test('customer acquisition cost requires a whole count and nonnegative spend',()=>{
+ assert.throws(()=>registered.calculate('RPT-I-015-008',['500','0.5']),/whole number/);
+ assert.throws(()=>registered.calculate('RPT-I-015-008',['-1','2']),/must not be negative/);
 });

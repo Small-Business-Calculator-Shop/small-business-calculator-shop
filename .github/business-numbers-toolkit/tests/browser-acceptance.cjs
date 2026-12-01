@@ -107,8 +107,8 @@ async function verify(name, engine) {
         }
       }
     }
-    assert.equal(new Set(testedReports).size,18);
-    checks.push('18 registered reports reconcile onscreen and PDF results in all six formats');
+    assert.equal(new Set(testedReports).size,23);
+    checks.push('23 registered reports reconcile onscreen and PDF results in all six formats');
     const registeredText=await page.locator('#industry-report').innerText();
     const registeredSaved=page.locator('#industry-saved');
     await page.getByRole('button',{name:'Save analysis snapshot',exact:true}).click();

@@ -278,7 +278,7 @@ function wire(inventoryProjection){
    availability.textContent=unavailable?'A registered report is pending verification for this industry.':'';
    industryForm.querySelector('button[type="submit"]').disabled=unavailable;
    $('#industry-inputs').innerHTML=labels.map((label,index)=>{
-    const help=workflow||report?guide[1+(report?report.inputIndexes[index]:index)]:'';
+    const help=report?.help?.[index]||(workflow||report?guide[1+(report?report.inputIndexes[index]:index)]:'');
     return '<label>'+esc(label)+'<input data-industry-input data-help-text="'+esc(help)+'" inputmode="decimal" required></label>';
    }).join('');
    result.hidden=true;actions.hidden=true;download.hidden=true;active=null;

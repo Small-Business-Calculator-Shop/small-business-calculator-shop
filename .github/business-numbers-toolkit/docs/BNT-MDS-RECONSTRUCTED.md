@@ -2,7 +2,7 @@
 
 **Status: working reconstruction. Founder ratification has not been established. Release HOLD.
 
-Working draft revision 2. The development branch maintains implementation and validation evidence separately in the traceability matrix. Original identifiers recovered from governing sources remain as written.**
+Working draft revision 2. The [controlled master specification register](BNT-MASTER-SPECIFICATION.md) maintains source provenance, approval status and individual gaps. The development branch maintains implementation and validation evidence separately in the traceability matrix. Original identifiers recovered from governing sources remain as written.**
 
 The product is **The Business Numbers Toolkit**. Its descriptor is **Costing • Pricing • Profitability • Planning**. Its tagline is **Know what it costs. Know what to charge. Know what you actually make.**
 
