@@ -120,3 +120,46 @@ test('customer acquisition cost requires a whole count and nonnegative spend',()
  assert.throws(()=>registered.calculate('RPT-I-015-008',['500','0.5']),/whole number/);
  assert.throws(()=>registered.calculate('RPT-I-015-008',['-1','2']),/must not be negative/);
 });
+
+const context=vm.createContext({window,Intl});
+for(const filename of ['templates','industry-reports']){
+ vm.runInContext(fs.readFileSync('js/'+filename+'.js','utf8'),context);
+ Object.assign(context,window);
+}
+const snapshotter=window.ToolkitIndustryReports;
+for(const [,id] of reportRows){
+ let definition;
+ try{definition=registered.definition(id);}catch{continue;}
+ test(id+' emits a portable snapshot with exact results, authority and input lineage',()=>{
+  const inputs=definition.fields.map(()=> '3');
+  const report=snapshotter.snapshot({id:'fixture',date:'2026-12-01T12:00:00Z',industry:definition.industry,
+   mode:'registered',reportId:id,currency:'USD',businessName:'Fixture business',inputs});
+  inputs[0]='999';
+  assert.equal(report.source.inputs[0],'3');
+  assert.equal(report.source.reportId,id);
+  assert.equal(report.source.audience,'internal');
+  assert.equal(report.source.contractId,definition.contract);
+  const copy=JSON.parse(JSON.stringify(report));
+  assert.equal(copy.source.version,1);
+  assert.equal(copy.sections[3].text,'Entered inputs');
+  assert.equal(copy.source.results.length,definition.results.length);
+  assert.throws(()=>snapshotter.snapshot({industry:definition.industry==='maker'?'food':'maker',reportId:id,inputs}),/registered for this industry/);
+ });
+}
+
+test('Revision 02 tracks every known standard, calculation, industry, report and remediation ID',()=>{
+ const docs='.github/business-numbers-toolkit/docs/';
+ const matrix=fs.readFileSync(docs+'BNT-MDS-001-TRACEABILITY.md','utf8');
+ const ids=[...matrix.matchAll(/^\| ((?:BNT-STD|BNT-SPEC|CAL|RPT(?:-[UI])?|REM)-[\d-]+) \|/gm)].map(([,id])=>id);
+ assert.equal(new Set(ids).size,ids.length);
+ for(const [prefix,count] of [['BNT-STD',30],['BNT-SPEC',19],['CAL',40],['RPT',24],['REM',16]]){
+  for(let index=1;index<=count;index++)assert(ids.includes(prefix+'-'+String(index).padStart(3,'0')));
+ }
+ for(const [,id] of reportRows)assert(ids.includes(id),id);
+ assert.equal(ids.length,404);
+});
+
+test('unavailable registered reports cannot fall through to a generic measure',()=>{
+ assert.throws(()=>snapshotter.snapshot({industry:'startup',mode:'registered'}),/Choose a registered industry report/);
+ assert.throws(()=>snapshotter.snapshot({industry:'constructor',mode:'measure'}),/Choose a supported industry/);
+});

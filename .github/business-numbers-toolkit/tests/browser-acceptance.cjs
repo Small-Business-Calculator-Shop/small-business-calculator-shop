@@ -89,6 +89,7 @@ async function verify(name, engine) {
         const visible=page.locator('#industry-report');
         await visible.getByText(reportId+' · Internal',{exact:true}).waitFor();
         const expected=await visible.locator('h2, h3, thead th, tbody td, tbody th').allTextContents();
+        const notes=await visible.locator('p').allTextContents();
         for(const [size,points] of Object.entries(paperSizes)){
           for(const direction of ['portrait','landscape']){
             await page.locator('#industry-paper').selectOption(size+'-'+direction);
@@ -102,13 +103,17 @@ async function verify(name, engine) {
               cid,String.fromCharCode(...value.match(/.{4}/g).map(code=>parseInt(code,16)))
             ]));
             const lines=[...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(([,value])=>value.match(/.{4}/g).map(cid=>mapping.get(cid)).join(''));
+            const continuous=lines.join(' ').replace(/\s+/g,' ');
             for(const entry of expected)assert(lines.includes(entry),reportId+' '+size+' '+direction+' '+entry);
+            for(const note of notes)assert(continuous.includes(note.replace(/\s+/g,' ')),reportId+' '+size+' '+direction+' '+note);
           }
         }
       }
     }
-    assert.equal(new Set(testedReports).size,23);
-    checks.push('23 registered reports reconcile onscreen and PDF results in all six formats');
+    const ledger=fs.readFileSync(require('node:path').join(__dirname,'../docs/BNT-REPORT-BINDINGS.md'),'utf8');
+    const expectedReportIds=[...ledger.matchAll(/^\| (RPT-I-[\d-]+) \| [^|]+ \| Bound \|/gm)].map(([,id])=>id);
+    assert.deepEqual(testedReports.sort(),expectedReportIds.sort());
+    checks.push('all bound industry reports reconcile onscreen and PDF results in all six formats');
     const registeredText=await page.locator('#industry-report').innerText();
     const registeredSaved=page.locator('#industry-saved');
     await page.getByRole('button',{name:'Save analysis snapshot',exact:true}).click();
@@ -135,6 +140,12 @@ async function verify(name, engine) {
     await page.locator('#support-field-discountRate summary').click();
     await page.locator('#support-field-discountRate').getByText(/USD 20.00 to USD 18.00/).waitFor();
     checks.push('industry field controls and searchable worked examples are available offline');
+    await page.locator('#supportSearch').fill('reverse linked payments');
+    await page.locator('#support-transaction-reverseSupplierInvoice').waitFor();
+    await page.locator('#support-transaction-reverseSupplierInvoice summary').click();
+    await page.locator('#support-transaction-reverseSupplierInvoice').getByText(/Reverse linked payments/).waitFor();
+    checks.push('transaction instructions share the searchable offline help registry');
+
 
     await page.getByRole('button', {name:'Inventory',exact:true}).click();
     await page.locator('#inventory-report').getByText('Partially fulfilled').first().waitFor();
@@ -161,6 +172,6 @@ async function verify(name, engine) {
     Object.fromEntries(results.map((result,index)=>[names[index],result.status==='fulfilled'?result.value.checks:[]])),null,2));
   for (const [index, result] of results.entries()) {
     if (result.status === 'fulfilled') console.log(result.value.summary);
-    else { console.error(names[index] + ': ' + result.reason.message); process.exitCode = 1; }
+    else { console.error(names[index] + ': ' + (result.reason.stack || result.reason.message)); process.exitCode = 1; }
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

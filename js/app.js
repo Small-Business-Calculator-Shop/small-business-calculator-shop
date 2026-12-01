@@ -86,82 +86,25 @@ const learning=[
  {id:'fyscalos',title:'Taking your numbers to FyscalOS™',category:'Getting Started',intro:'The toolkit helps you plan costs and decisions. FyscalOS™ is intended for managing actual business finances as your needs grow.',steps:['Go to Settings.','Choose Download My Business Data.','Keep the transfer file private and safe.','A future FyscalOS™ import will be needed to use that file there.'],example:'The export includes your business setup and saved activities, prices, offers and scenarios.',mistake:'Downloading a file does not automatically connect the two products.'}
 ];
 function help(){const categories=['All topics','Getting Started','Understand Costs','Pricing & Profit','Sales & Growth','Reports','Troubleshooting'];return `<section class="card"><h2>Business Learning & Support Center</h2><p>Learn as you go. Each guide explains what to do, shows an example, and warns you about common mistakes.</p><label>What do you need help with?<input id="helpQuery" placeholder="Try: service, price, profit, report, save"></label><label>Browse topics<select id="helpCategory">${categories.map(x=>`<option>${x}</option>`).join('')}</select></label></section><section class="card" id="helpResults">${helpResults('','All topics')}</section><section class="card"><h3>Quick definitions</h3>${topics.map(x=>`<details><summary>${esc(x[0])}</summary><p>${esc(x[1])}</p></details>`).join('')}</section>`}
-function helpResults(q,category='All topics'){const glossary=Object.entries(workflowFieldHelp).map(([key,value])=>({title:key.replace(/[A-Z]/g,c=>' '+c.toLowerCase()),
+function helpResults(q,category='All topics'){const glossary=ToolkitHelp.fieldEntries().map(([key,value])=>({title:key.replace(/[A-Z]/g,c=>' '+c.toLowerCase()),
  category:'Getting Started',intro:value,steps:['Use the context shown beside the field.','Review the entry before saving.'],
  example:'Check the value against the source transaction or report.',mistake:'An estimate requires an estimated status when that status is available.'}));
  const list=[...learning,...glossary].filter(x=>(category==='All topics'||x.category===category)&&(x.title+' '+x.intro+' '+x.example+' '+x.steps.join(' ')).toLowerCase().includes(q.toLowerCase()));return list.map(x=>`<details class="lesson"><summary>${esc(x.title)} <small>· ${esc(x.category)}</small></summary><p>${esc(x.intro)}</p><h4>Follow these steps</h4><ol>${x.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol><p><strong>Example:</strong> ${esc(x.example)}</p><p class="notice warning"><strong>Watch out:</strong> ${esc(x.mistake)}</p></details>`).join('')||'<p>No matching guide. Try a different word or choose All topics.</p>'}
-const helpByField={
- activityType:['Business activity','Choose the type of work for this particular calculation. A mixed business can save different types of activities.'],saleUnit:['Completed sale or delivery','Use the word you use in your business: item, meal, appointment, job, project, participant, or another unit.'],wastePercent:['Waste allowance','If some supplies are lost or spoiled, this percentage increases the cost of the supplies needed to produce the usable output.'],overhead:['Share of overhead','Enter only the portion of recurring business costs that belongs to this activity. Do not include it again in other costs.'],healthFixed:['Monthly fixed expenses','Regular expenses you must cover regardless of how many sales you make. Avoid counting expenses already included in your per-sale cost.'],healthGoal:['Monthly earnings goal','An additional amount you hope to earn after the costs included in this estimate.'],healthCapacity:['Monthly capacity','The number of items, jobs, appointments, or places you can realistically sell or deliver in one month.'],
- biz:['Business name','The name you want to appear on your saved reports.'],stage:['Business stage','Choose where you are today. This helps us tailor explanations; it does not limit the tools you can use.'],currency:['Currency','Choose the currency you use for prices and costs. Changing it does not convert previously entered amounts using exchange rates.'],brand:['Report brand color','Choose a color for headings and accents in your printable reports.'],name:['Name of this work','Use a name you will recognize later, such as Wedding Cake, Lawn Mowing, or Tax Preparation.'],yield:['How many are included?','Enter the number of items, portions, appointments, jobs, seats or completed units covered by this calculation. For one job or appointment, enter 1.'],price:['Selling price','What a customer will pay for one item, appointment, project, serving or other unit.'],hours:['Time spent','Include preparation, the work itself, cleanup and other time needed to deliver this activity.'],rate:['Hourly labor cost','What one hour of work should cost your business. If you work yourself, include a reasonable value for your time.'],other:['Other costs','Include relevant costs not entered above, such as delivery, equipment use, selling fees or an appropriate share of overhead. Avoid counting the same cost twice.'],margin:['Target gross margin','The percentage of the selling price remaining after the costs included in this calculation. It is not necessarily take-home pay.'],selected:['Saved activity','Choose a product, service, recipe, job or other activity you previously saved in Cost.'],decision:['Type of offer','Choose the kind of sales decision you want to test. The toolkit compares the offer with your saved costs.'],costChange:['Cost change','Try an increase or decrease in the cost per completed unit. For example, enter 10 if costs might rise 10%.'],priceChange:['Price change','Try raising or lowering your selling price without changing your original saved record.'],volume:['Sales quantity','How many items, appointments, projects or other units do you expect to sell in this scenario?'],reportType:['Report type','Choose a costing, pricing, offer, planning or combined summary report. Each report is generated separately.'],reportRecord:['Saved report information','Choose the specific saved activity or decision to include in this report.']
-};
-const helpByData={buyQty:'How much did you buy in total? For example, a 1 kg bag or a pack of 50.',buyUnit:'Select the measurement used when you bought it. Weight and volume cannot be mixed automatically.',paid:'Enter the total amount you paid for that purchase.',used:'How much of the purchase will this activity use?',useUnit:'Select the unit used in this activity. It must be compatible with the purchase unit.'};
-const workflowFieldHelp={
- sku:'Choose a saved SKU. Use the same stock unit as its catalog item. Register a missing SKU under Inventory first.',
- newSku:'Enter a unique stock code, for example OIL-001. Orders, formulations and receipts rely on this code.',
- location:'Choose the physical stock location. A reservation or fulfillment affects only the selected location.',
- toLocation:'Choose the destination where transferred stock should become available. Use a different location from the source.',
- quantity:'Enter the quantity in the unit displayed. For fulfillment, stay within the reservation or release and reallocate first.',
- orderedQuantity:'Enter the customer’s total demand. This creates an order requirement without removing stock.',
- order:'Enter the saved sales order reference for this customer and SKU. Select the original order for reservations and fulfillment.',
- actorId:'Identify the person recording the transaction. The audit keeps this entry with its date and reference.',
- confirmed:'Review the values before confirming. Saving can post a ledger entry or issue an immutable document.',
- receiptId:'Choose the original receipt. Corrections affect its remaining cost basis and preserve previously recorded issues.',
- lotId:'Choose the received lot that holds the estimated or missing cost.',
- unitCost:'Enter cost per stock unit in the stock currency. For two units costing USD 10 total, enter USD 5 per unit.',
- status:'Choose the evidence status. Use estimated when provisional and missing when there is no supported cost.',
- policy:'FIFO uses earlier available receipt costs first. Moving weighted average uses the blended carrying cost.',
- historicalCorrection:'Use only to correct the effective timing with evidence. The recorded timestamp remains in the audit.',
- effectiveAt:'Enter when the transaction takes effect in UTC. Leave blank for the current time. A backdate requires evidence.',
- reason:'Describe what changed and why, for example a physical count difference or a supplier invoice correction.',
- dependencies:'List dependent movements that must be reversed first. Use newest-to-oldest order and include their audit references.',
- evidenceRef:'Enter a reference to the supporting invoice, delivery note or stock count for this correction.',
- poId:'Select the existing purchase or sales order that the transaction should update.',
- party:'Select a saved customer or supplier, or enter a new identifier and confirm contact creation.',
- reference:'Enter the external purchase order reference. An automatically assigned document number is tracked separately.',
- expectedTotal:'Enter the total on the source order. A mismatch prevents saving until the amounts are reconciled.',
- discount:'Enter a fixed discount in the order currency, or use the percentage field. Do not enter both.',
- discountRate:'Enter the percentage reduction before tax. For example, 10% reduces USD 20.00 to USD 18.00.',
- tax:'Enter the fixed tax amount, or use Tax percentage. Tax is separate from inventory carrying cost unless explicitly included.',
- taxRate:'Enter the applicable tax rate on the discounted line. Verify the rate and whether the charge is recoverable.',
- billing:'Use the address for billing. Select same as billing when the delivery address should stay in sync.',
- shippingAddress:'Use the physical or collection address on this order. Issued documents keep their address snapshot.',
- terms:'Choose how payment is due. Net 15 means payment is scheduled 15 days from the reference date.',
- paymentStart:'Choose the first due date. Subsequent installments use the interval below.',
- paymentInterval:'Enter whole calendar days between installments. For example, enter 14 for every two weeks.',
- installmentCount:'Enter the number of installments. The final schedule reconciles rounding to the exact settled order total.',
- depositAmount:'Enter the amount collected upfront. The remaining balance appears separately in the schedule.',
- paymentRef:'Use the unique bank or cash receipt reference. Do not record the same payment again to issue a receipt.',
- amount:'Enter the actual amount in the order currency. Check the invoice and any prior payments before saving.',
- deliveryMethod:'Choose how the order reaches the customer. Use collection when the customer collects it.',
- delivery:'Enter the carrier, collection or return reference used to reconcile this event.',
- actualDeliveryCost:'Enter the actual carrier or handling expense. It affects internal contribution and stays out of customer documents.',
- estimatedDeliveryCost:'Enter a provisional internal delivery cost when the carrier has not finalized the charge.',
- shipping:'Enter delivery or freight charged to the order. Keep the charge separate from actual internal delivery expense.',
- duties:'Enter duties associated with the purchase. Include them only once in landed cost.',
- yieldQuantity:'Enter sellable units per batch after loss. For batches that produce four sellable units, enter 4.',
- perUnit:'Enter how much of this material one outstanding output requires. Select the saved formulation to plan whole batches instead.',
- pack:'Enter units per supplier pack. Purchasing rounds up to a whole pack.',
- packPrice:'Enter supplier price per whole pack. Do not enter a separate unit price for the same line.',
- budget:'Enter the maximum purchasing spend to compare against landed cost.',
- funds:'Enter cash available for this purchase. The funding gap compares available funds with landed cost.',
- paper:'Choose the paper size and orientation required for printing or sharing the PDF.',
- minimum:'Enter the quantity at which this price begins. Use zero for the standard customer price.'
-};
 function addInlineHelp(){
  const scope=$('#app');if(!scope)return;
  scope.querySelectorAll('input,select,textarea').forEach(el=>{
   if(el.type==='hidden'||el.id==='helpQuery'||el.id==='helpCategory'||el.dataset.helpReady)return;
-  const label=el.closest('label');if(!label)return;
+  const label=el.closest('label')||el.labels?.[0];if(!label)return;
   const caption=[...label.childNodes].filter(node=>node.nodeType===3).map(node=>node.textContent.trim()).filter(Boolean).join(' ');
   if(!caption)return;
-  const key=el.dataset.line||el.dataset.planField||el.dataset.price||el.name||el.id;
-  const definition=helpByField[el.id]?.[1]||helpByData[el.dataset.k]||workflowFieldHelp[key]||el.dataset.helpText;
+  const definition=ToolkitHelp.field(el);
   const help=definition||(el.type==='date'?'Use the date from the related record. Check the applicable reporting period.'
    :el.inputMode==='decimal'||el.type==='number'?'Enter a number in the unit shown. Review the source document if the figure is uncertain.'
    :el.type==='checkbox'?'Review this option before saving. Clear it when this action should not apply.'
    :el.type==='file'?'Choose a supported file from this device. Verify the file and preview it before continuing.'
    :'Use the '+caption.toLowerCase()+' for this record. Review the displayed information before saving.');
   el.dataset.helpReady='true';
+  el.dataset.helpCoverage=definition?'specific':'fallback';
   const id='field-help-'+uid(),btn=document.createElement('button'),details=document.createElement('span');
   btn.type='button';btn.className='help-toggle';btn.setAttribute('aria-label','Explain '+caption);
   btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',id);btn.textContent='?';
@@ -297,27 +240,17 @@ function wire(inventoryProjection){
    event.preventDefault();
    result.hidden=false;
    try{
-    const inputs=$$('[data-industry-input]').map(input=>input.value);
-    const workflow=mode.value==='workflow', currency=state.profile.currency;
-    const base=ToolkitIndustryMeasures.definitions[select.value];
-    const reportId=mode.value==='registered'?reportSelect.value:null;
-   const data=reportId?registry.calculate(reportId,inputs):workflow?ToolkitIndustryWorkflows.calculate(select.value,inputs):{
-     title:base[1],fields:base[2],action:'Review the inputs before using this measure in a decision.',results:[ToolkitIndustryMeasures.calculate(select.value,inputs)]
-    };
-    const format=row=>ToolkitIndustryResultText(row,currency);
-    const date=new Date().toISOString();
-    display({id:uid(),date,title:data.title,sections:[
-     {text:(state.profile.name||'Business')+' · '+ToolkitTemplates[select.value].name+' · BNT-SPEC-'+base[0]+' · '+currency},
-     ...(reportId?[{text:reportId+' · Internal'},{text:'Snapshot date (UTC) '+date.slice(0,10)}]:[]),
-     {text:'Entered inputs',heading:true},{headers:['Input','Value'],rows:data.fields.map((label,index)=>[label,inputs[index]])},
-     {text:'Calculated results',heading:true},{headers:['Measure','Value'],rows:data.results.map(row=>[row.label,format(row)])},
-     {text:'Decision guidance',heading:true},{text:data.action},{text:'Results depend on the quantities and amounts entered.'}
-    ],source:{industry:select.value,mode:mode.value,...(reportId?{reportId}:{}),currency,inputs,results:data.results}},false);
+    const report=ToolkitIndustryReports.snapshot({
+     id:uid(),date:new Date().toISOString(),industry:select.value,mode:mode.value,
+     reportId:mode.value==='registered'?reportSelect.value:null,currency:state.profile.currency,
+     businessName:state.profile.name,inputs:$$('[data-industry-input]').map(input=>input.value)
+    });
+    display(report,false);
    }catch(error){result.textContent=error.message;actions.hidden=true;download.hidden=true;active=null;}
   };
   download.onclick=async()=>{
    if(!active)return;
-   try{await ToolkitPDF.download(active.title,[],(active.source?.reportId||'industry-analysis')+'.pdf',paper.value,{sections:active.sections});}
+   try{await ToolkitIndustryReports.download(active,paper.value);}
    catch(error){message('#industry-status',error.message,'error');}
   };
   $('#industry-print').onclick=()=>{
@@ -328,13 +261,14 @@ function wire(inventoryProjection){
   saveButton.onclick=async()=>{
    if(!active||saveButton.disabled)return;
    if((state.industryReports?.length||0)>=500){message('#industry-status','The saved analysis limit has been reached.','error');return;}
+   const report=active;
    saveButton.disabled=true;
    try{
     state.industryReports??=[];
-    if(!await saveItem(state.industryReports,active))throw Error('Could not save analysis.');
+    if(!await saveItem(state.industryReports,report))throw Error('Could not save analysis.');
     const option=document.createElement('option');
-    option.value=active.id;option.textContent=active.title+' · '+active.date;
-    saved.append(option);saved.value=active.id;
+    option.value=report.id;option.textContent=report.title+' · '+report.date;
+    saved.append(option);if(active===report)saved.value=report.id;
     message('#industry-status','Analysis snapshot saved.');
    }catch(error){message('#industry-status',error.message,'error');saveButton.disabled=false;}
   };

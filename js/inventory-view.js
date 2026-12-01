@@ -10,42 +10,7 @@ window.ToolkitInventoryView = (() => {
     release: 'Release reservation', fulfill: 'Fulfill order', reverse: 'Reverse stock movement',
     policy: 'Change valuation policy', target: 'Set stock target', completeCost: 'Complete missing valuation', actualCost: 'Replace estimate with actual cost'
   };
-  const help={
-    item:'Register a unique SKU, stock classification, unit, currency and valuation policy before receiving stock.',
-    receive:'Enter physical quantity and unit cost. For example, receiving 2 units at USD 5 adds USD 10 to inventory.',
-    actualCost:'Select an estimated receipt and enter its confirmed unit cost. Earlier issued stock values remain in the journal.',
-    policy:'FIFO values the earliest available lots first. Moving average combines carrying costs. A confirmed change retains the carrying value at the effective time.',
-    reserve:'Set aside available units for a specific customer order. Stock remains on hand.',
-    fulfill:'Issue reserved stock for that order. For example, fulfilling one of two reserved units reduces both physical quantity and the reservation by one.',
-    transfer:'Move unreserved units between locations. The carrying value follows the stock.',
-    reverse:'Reverse an auditable stock movement with a reason. Issued documents can require a documented return.',
-    opening:'Enter opening stock at a location before its first stock movement.',
-    order:'Record demand without deducting physical stock.',
-    target:'Set a stock target so the report identifies replenishment requirements.',
-    consume:'Deduct unreserved stock used for work. For example, consuming 2 available units leaves 2 fewer on hand and records their carrying cost.',
-    produce:'Receive finished output with a separately established cost. Use Produce from materials when the inputs should be deducted in the same transaction.',
-    production:'Enter output and input lines with stock locations. Production removes the inputs and carries their cost to the output atomically.',
-    adjustIn:'Use a counted surplus as the quantity, enter an actual or provisional cost and record the reason for the discrepancy.',
-    adjustOut:'Use a counted loss as the quantity and record the reason. Reserved units must be released before an adjustment can remove them.',
-    release:'Return unused reserved units to available stock. A release leaves physical stock and book value unchanged.',
-    completeCost:'Use evidence to fill a missing cost. The audit shows the change in value of stock still carried.',
-    customerPO:'Capture the customer reference, quantities and agreed pricing. Review the calculated total against the declared total before conversion.',
-    supplierPO:'Capture a supplier draft with units per pack and landed charges. A draft creates no receipt or expense.',
-    revisePO:'Select an unissued draft and enter replacement details and the reason. Issued documents keep their original details.',
-    issueSupplierPO:'Confirm a draft to record the commitment and issue a supplier document. Stock changes only when you receive goods.',
-    receiveSupplierPO:'Choose the supplier line and destination. Record the quantity actually received, including partial deliveries.',
-    cancelSupplierPO:'Close the remaining supplier commitment. Past receipts and payments stay in the journal.',
-    convertCustomerPO:'Review the captured PO, then convert it. The reserve switch allocates available stock without deducting it.',
-    recordDelivery:'Record a dispatch, delivery or collection after stock fulfillment. Enter the carrier reference and actual internal delivery cost if available.',
-    cancelCustomerSO:'Cancel an unfulfilled, unbilled sale to release reservations. Resolve existing shipments, invoices or payments first.',
-    customerReturn:'Use a documented return against the original fulfillment. The system restores returned units and preserves their historical cost lineage.',
-    supplierInvoice:'Match a supplier invoice to a recorded delivery. An invoice match does not add stock or automatically record a payment.',
-    commercialPayment:'Enter the payment reference and amount against the order. A receipt can be issued from the recorded payment.',
-    reverseSupplierInvoice:'Select the original booking and give a reason. Reverse linked payments first so the audit remains balanced.',
-    reverseSupplierPayment:'Select a payment booking and give a reason. The original entry remains visible.',
-    issueCustomerDocument:'Choose an eligible order and document. Preview or download the issued snapshot. Packing slips omit prices.',
-    saveFormulation:'Choose a finished product, enter its sellable yield and list each material quantity per batch. Purchasing uses the saved version on selection.'
-  };
+  const help=ToolkitHelp.transactions;
   function status(order, available=zero) {
     if(order.cancelled)return 'Cancelled';
     const outstanding=order.requested.sub(order.fulfilled);

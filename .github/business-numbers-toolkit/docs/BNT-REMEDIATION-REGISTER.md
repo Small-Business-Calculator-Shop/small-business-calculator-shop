@@ -105,3 +105,11 @@ The [individual report reconciliation](BNT-REPORT-BINDINGS.md) tracks 275 IDs, i
 - The prior CI run [46761736380](https://github.com/Small-Business-Calculator-Shop/small-business-calculator-shop/actions/runs/46761736380) passed its native step and was cancelled during browser dependency installation. Consolidated CI now pins Ubuntu 24.04 for a stable runner image. Commercial acceptance stays HOLD.
 
 Local verification recorded 265 native passes with a 64 MiB old-space limit and 99 evidence checks in each of Chromium, Firefox and WebKit. The latter includes screen/PDF data and geometry across 23 registered reports in six paper formats. Task-count coverage remains 31/35. Independent raw timings are outstanding.
+
+## Revision 02 alignment
+
+- REM-015 links to [BNT-MDS-001 Revision 02](BNT-MDS-001-REVISION-02.md), its [requirement matrix](BNT-MDS-001-TRACEABILITY.md), [provisional submodel dependencies](BNT-MDS-SUBMODEL-DEPENDENCIES.md) and the [Founder disposition package](BNT-FOUNDER-DISPOSITION.md). Revision 01 is identified as a prior draft. The ratified standards 028–030 retain their existing authority.
+- REM-011 now uses one versioned industry report snapshot composer for measure, workflow and bound report output. It records source, inputs, exact results and available contract IDs, and rejects cross-industry report requests. The browser fixture derives expected IDs from the binding ledger and exercises all six formats for every bound report. Twenty-three report bindings are implemented and 252 report IDs remain open.
+- BNT-STD-028 and the contextual help scope now share the offline field and workflow registry across the app, support search and inventory/commerce action instructions. Application-wide specific coverage remains open, especially dynamic forms and individual industry workflows.
+- REM-006, REM-007 and the wider commercial integration gates remain open beyond the already verified workflows. Keep physical-device and human acceptance separate from automated coverage. Remediation and automation gates remain HOLD.
+- GitHub Actions [46771861181](https://github.com/Small-Business-Calculator-Shop/small-business-calculator-shop/actions/runs/46771861181) completed successfully on commit `5847821`, including native and cross-browser accessibility steps. This result applies to that revision.

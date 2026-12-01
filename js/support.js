@@ -21,9 +21,13 @@ const articles=[
 for(const item of learning){
  articles.push(['lesson-'+item.id,item.title,item.category,[item.intro,...item.steps,item.example],item.mistake]);
 }
-for(const [key,definition] of Object.entries(workflowFieldHelp)){
+for(const [key,definition] of ToolkitHelp.fieldEntries()){
  const title=key.replace(/[A-Z]/g,char=>' '+char.toLowerCase());
  articles.push(['field-'+key,title,'Field definitions',[definition],'']);
+}
+for(const [key,definition] of Object.entries(ToolkitHelp.transactions)){
+ const title=key.replace(/[A-Z]/g,char=>' '+char.toLowerCase());
+ articles.push(['transaction-'+key,title,'Inventory and commercial workflows',[definition],'']);
 }
 for(const [index,[title,definition]] of topics.entries()){
  articles.push(['definition-'+index,title,'Financial definitions',[definition],'']);

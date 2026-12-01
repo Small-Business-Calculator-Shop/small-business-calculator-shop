@@ -1,12 +1,13 @@
 # Business Numbers Toolkit master specification register
 
-Controlled working revision 03. Commercial acceptance HOLD. The register indexes evidence by requirement ID and preserves the distinction between source authority, implementation and acceptance. The requested BNT-MDS-001 Revision 01 dated November 30, 2026 remains unrecovered. Revision 03 is the register revision.
+Controlled working register revision 04. See [BNT-MDS-001 Revision 02](BNT-MDS-001-REVISION-02.md) for the proposed specification and [Founder dispositions](BNT-FOUNDER-DISPOSITION.md) for pending decisions. Commercial acceptance HOLD. The register indexes evidence by requirement ID and preserves the distinction between source authority, implementation and acceptance. The requested BNT-MDS-001 Revision 01 dated November 30, 2026 remains unrecovered. Revision 03 is the register revision.
 
 | Register revision | Change | Authority |
 |---|---|---|
-| 01 | Original BNT-MDS-001 Revision 01, November 30, 2026 | Referenced original. Text and approval record unavailable. |
+| 01 | Original BNT-MDS-001 Revision 01, November 30, 2026 | Founder identified this source as a Draft for Founder Ratification. Text unavailable. |
 | 02 | Consolidated available requirements and gaps | [Working reconstruction](BNT-MDS-RECONSTRUCTED.md). Ratification unestablished. |
 | 03 | Added source archive, individually tracked legacy gaps and explicit approval status | Controlled working register. Ratification pending. |
+| 04 | Recorded the Founder disposition on Revision 01 and linked the new specification draft and expanded matrix | Controlled working register. |
 
 ## Evidence recovery
 
