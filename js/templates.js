@@ -64,3 +64,71 @@ window.ToolkitIndustryMeasures = (() => {
  }
  return {definitions,calculate};
 })();
+
+window.ToolkitIndustryWorkflows = (() => {
+ const q=value=>window.BNTFinancialKernel.Q.parse(value);
+ const zero=()=>q('0'), ratio=(x,y)=>x.div(y), percent=x=>x.div(q('100'));
+ const sum=values=>values.reduce((a,b)=>a.add(b),zero());
+ const maximum=(a,b)=>a.sub(b).n>=0n?a:b;
+ const ceiling=x=>new window.BNTFinancialKernel.Q((x.n+x.d-1n)/x.d);
+ const floor=x=>new window.BNTFinancialKernel.Q(x.n/x.d);
+ const spec={
+  maker:['Batch production and shopping',['Finished demand','Free finished stock','Sellable batch yield','Material per batch','Free material stock','Units per supplier pack'],
+   ['Net production','Batches','Material demand','Packs to purchase'],v=>{const net=maximum(v[0].sub(v[1]),zero()), batches=ceiling(ratio(net,v[2])),material=batches.mul(v[3]);return [net,batches,material,ceiling(ratio(maximum(material.sub(v[4]),zero()),v[5]))]},'qqqq','Compare available stock and supplier packs before committing to a production run.'],
+  food:['Recipe and menu contribution',['Ingredient cost','Sellable portions','Menu price per portion','Other variable cost per portion','Portions sold'],
+   ['Ingredient cost per portion','Contribution per portion','Menu contribution'],v=>{const portion=ratio(v[0],v[1]),unit=v[2].sub(portion).sub(v[3]);return [portion,unit,unit.mul(v[4])]},'mmm','Compare contribution across dishes and account for fixed costs separately.'],
+  catering:['Event costing and gratuities',['Fixed event cost','Guests','Variable cost per guest','Contract revenue','Earned service charge','Staff tips held'],
+   ['Event cost','Earned revenue','Event contribution','Staff tips held separately'],v=>{const cost=v[0].add(v[1].mul(v[2])),revenue=v[3].add(v[4]);return [cost,revenue,revenue.sub(cost),v[5]]},'mmmm','Keep staff tips separate from earned service charges and confirm local distribution requirements.'],
+  services:['Appointment economics',['Available minutes','Total cycle minutes per appointment','Service price','Variable cost per appointment'],
+   ['Appointment capacity','Contribution per appointment','Capacity contribution'],v=>{const n=floor(ratio(v[0],v[1])),c=v[2].sub(v[3]);return [n,c,n.mul(c)]},'qmm','Include preparation and cleanup in cycle time before promising capacity.'],
+  professional:['Retainer and workload',['Earned retainer','Actual engagement hours','Engagement cost','Target contribution'],
+   ['Effective hourly rate','Engagement contribution','Required hourly rate'],v=>[ratio(v[0],v[1]),v[0].sub(v[2]),ratio(v[2].add(v[3]),v[1])],'mmm','Compare the effective rate with the required rate before renewing the retainer.'],
+  trades:['Takeoff and change order',['Measured area','Material per area','Loss allowance percentage','Cost per material unit','Change-order price','Incremental change-order cost'],
+   ['Material takeoff','Estimated material cost','Incremental change-order contribution'],v=>{const quantity=v[0].mul(v[1]).mul(q('1').add(percent(v[2])));return [quantity,quantity.mul(v[3]),v[4].sub(v[5])]},'qmm','Keep the original quote and incremental change order separate.',[2]],
+  retail:['Bundle landed cost and returns',['Bundle revenue','Component landed cost','Other variable cost','Refunds','Recoverable returned inventory cost'],
+   ['Net revenue','Net variable cost','Bundle contribution'],v=>{if(v[4].sub(v[1]).n>0n)throw Error('Restored cost cannot exceed component cost.');const net=v[0].sub(v[3]),cost=v[1].add(v[2]).sub(v[4]);return [net,cost,net.sub(cost)]},'mmm','Restore carrying cost only for resaleable returned goods.'],
+  education:['Class enrollment and contribution',['Seats','Instructor capacity','Resource capacity','Price per participant','Variable cost per participant'],
+   ['Enrollment capacity','Contribution per participant','Capacity contribution'],v=>{const limit=v.slice(1,3).reduce((a,b)=>a.sub(b).n<0n?a:b,v[0]),unit=v[3].sub(v[4]);return [limit,unit,limit.mul(unit)]},'qmm','Plan enrollment around the lowest capacity limit.'],
+  equipment:['Rental utilization and replacement',['Paid rental periods','Available periods','Expected replacement funding','Expected paid periods'],
+   ['Utilization','Replacement reserve per paid period'],v=>{if(v[0].sub(v[1]).n>0n)throw Error('Paid periods exceed availability.');return [ratio(v[0],v[1]),ratio(v[2],v[3])]},'pm','Include the replacement reserve in rate decisions.'],
+  vacation:['Booking and turnover',['Occupied nights','Available nights','Booked stays','Cost per turnover','Earned booking revenue'],
+   ['Occupancy','Turnover cost','Revenue after turnover cost'],v=>{if(v[0].sub(v[1]).n>0n||v[2].sub(v[0]).n>0n)throw Error('Check occupied nights and booked stays.');const c=v[2].mul(v[3]);return [ratio(v[0],v[1]),c,v[4].sub(c)]},'pmm','Use booked stays to estimate turnover costs.'],
+  residential:['Vacancy and collection',['Scheduled rent','Vacancy percentage','Collection loss percentage','Operating expenses'],
+   ['Expected collected rent','Expected net operating income'],v=>{const rent=v[0].mul(q('1').sub(percent(v[1]))).mul(q('1').sub(percent(v[2])));return [rent,rent.sub(v[3])]},'mm','Set aside financing costs separately from operating expenses.',[1,2]],
+  commercial:['Lease and common area costs',['Rent','Leased area','Recoverable cost pool','Lease allocation percentage','Operating expenses'],
+   ['Rent per area','Allocated recoverable costs','Operating surplus before financing'],v=>{const recover=v[2].mul(percent(v[3]));return [ratio(v[0],v[1]),recover,v[0].add(recover).sub(v[4])]},'mmm','Use the lease allocation percentage and confirm which costs are recoverable.',[3]],
+  transport:['Trip distance economics',['Loaded distance','Empty distance','Attributable trip cost','Trip revenue'],
+   ['Total distance','Cost per distance','Trip contribution'],v=>{const distance=v[0].add(v[1]);return [distance,ratio(v[2],distance),v[3].sub(v[2])]},'qmm','Include positioning and empty return mileage.'],
+  agriculture:['Harvest and saleable yield',['Gross harvest','Postharvest loss percentage','Attributable harvest cost','Price per saleable unit'],
+   ['Saleable harvest','Cost per saleable unit','Harvest contribution'],v=>{const yieldQuantity=v[0].mul(q('1').sub(percent(v[1])));return [yieldQuantity,ratio(v[2],yieldQuantity),yieldQuantity.mul(v[3]).sub(v[2])]},'qmm','Use a single postharvest loss allowance to avoid counting shrink twice.',[1]],
+  digital:['Royalty and subscription receipts',['Eligible sales','Royalty percentage','Paid subscription periods','Earned subscription amount per period'],
+   ['Royalty revenue','Subscription revenue','Combined earned revenue'],v=>{const royalty=v[0].mul(percent(v[1])),subscriptions=v[2].mul(v[3]);return [royalty,subscriptions,royalty.add(subscriptions)]},'mmm','Confirm the contractual sales base and count paid service periods.',[1]],
+  custom:['Custom output economics',['Attributable cost','Sellable outputs','Price per output'],
+   ['Cost per output','Contribution per output'],v=>{const cost=ratio(v[0],v[1]);return [cost,v[2].sub(cost)]},'mm','Use consistent output units when comparing scenarios.'],
+  mixed:['Shared cost allocation',['Shared cost pool','First activity allocation percentage','Second activity allocation percentage'],
+   ['First allocation','Second allocation','Unallocated balance'],v=>{if(v[1].add(v[2]).sub(q('100')).n>0n)throw Error('Allocations exceed 100 percent.');const a=v[0].mul(percent(v[1])),b=v[0].mul(percent(v[2]));return [a,b,v[0].sub(a).sub(b)]},'mmm','Resolve the unallocated balance before combining activities.',[1,2]],
+  startup:['Launch and first-period cash',['Opening cash','Receipts','Payments','Minimum reserve'],
+   ['Closing cash','Reserve shortfall'],v=>{const close=v[0].add(v[1]).sub(v[2]);return [close,maximum(v[3].sub(close),zero())]},'mm','Investigate the timing of receipts and payments before committing to launch.'],
+  growth:['Expansion bottleneck',['Demand','Labor capacity','Equipment capacity','Revenue per extra unit','Variable cost per extra unit','Incremental fixed costs','Incremental capital spend'],
+   ['Feasible incremental units','Operating surplus','Operating surplus less capital spend'],v=>{const limit=v.slice(1,3).reduce((a,b)=>a.sub(b).n<0n?a:b,v[0]),surplus=limit.mul(v[3].sub(v[4])).sub(v[5]);return [limit,surplus,surplus.sub(v[6])]},'qmm','Compare operating surplus and capital outlay separately. The difference is indicative and excludes financing and timing.']
+ };
+ function calculate(id,inputs){
+  const definition=spec[id];
+  if(!definition||inputs.length!==definition[1].length||inputs.some(value=>typeof value!=='string'||!value.trim()))
+   throw Error('Enter every input for this workflow.');
+  const values=inputs.map(q);
+  if(values.some(value=>value.n<0n))throw Error('Inputs must not be negative.');
+  if((definition[6]||[]).some(index=>values[index].sub(q('100')).n>0n))throw Error('Percentages cannot exceed 100.');
+  return {title:definition[0],fields:definition[1],action:definition[5],results:definition[3](values).map((value,index)=>({
+   label:definition[2][index],format:definition[4][index],value:value.exact()
+  }))};
+ }
+ return {spec,calculate};
+})();
+
+window.ToolkitIndustryResultText = (row,currency) => {
+ const kernel=window.BNTFinancialKernel;
+ if(['money','m'].includes(row.format))return kernel.money(row.value,currency);
+ const value=Number(row.value.numerator)/Number(row.value.denominator);
+ return new Intl.NumberFormat('en',{style:['percent','p'].includes(row.format)?'percent':'decimal',maximumFractionDigits:4}).format(value);
+};

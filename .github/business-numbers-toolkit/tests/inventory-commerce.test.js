@@ -296,3 +296,36 @@ test('supplier comparison uses landed packs needed rather than the lowest pack s
  assert.equal(plan.total.n,15n);
  assert.equal(plan.lines[0].expectedRemaining.n,1n);
 });
+
+test('customer price tiers use the highest eligible threshold in the same currency',()=>{
+ const {customerPrice}=require('../../../js/inventory-commerce');
+ const contact={priceSku:'a',priceCurrency:'USD',unitPrice:'12',priceList:[
+  {sku:'a',currency:'USD',minimum:'10',price:'9'},{sku:'a',currency:'USD',minimum:'50',price:'7'},
+  {sku:'a',currency:'EUR',minimum:'0',price:'11'},{sku:'b',currency:'USD',minimum:'0',price:'5'}
+ ]};
+ assert.equal(customerPrice(contact,'a','USD','9'),'12');
+ assert.equal(customerPrice(contact,'a','USD','50'),'7');
+ assert.equal(customerPrice(contact,'a','EUR','50'),'11');
+ assert.equal(customerPrice(contact,'b','USD','3'),'5');
+});
+
+test('delivery references carry to the customer note and actual cost stays internal',()=>{
+ const {post,view}=setup();
+ post('receive',{location:'Main',quantity:'2',unitCost:'3',status:'actual'});
+ const poId=post('customerPO',{party:'Customer',reference:'D-1',currency:'USD',issuedOn:'2026-01-01',
+  expectedTotal:'24',shipping:'4',lines:[{sku:'a',quantity:'2',price:'10'}]});
+ post('convertCustomerPO',{poId,salesRef:'SO-D1',reserveAvailable:true});
+ assert.throws(()=>post('recordDelivery',{poId,deliveryState:'dispatched',delivery:'TRACK'}),/fulfillment/);
+ post('fulfill',{sku:'a',location:'Main',customer:'Customer',order:'SO-D1',quantity:'2'});
+ post('recordDelivery',{poId,deliveryState:'dispatched',delivery:'TRACK',actualDeliveryCost:'3'});
+ post('recordDelivery',{poId,deliveryState:'delivered',delivery:'TRACK'});
+ post('issueCustomerDocument',{poId,documentKind:'delivery note',documentNumber:'DEL-1',businessName:'Test'});
+ post('issueCustomerDocument',{poId,documentKind:'internal profitability report',documentNumber:'PR-1',businessName:'Test',profitabilityVersion:1});
+ const [note,internal]=view().commercial[0].documents;
+ assert.equal(note.deliveryReference,'TRACK');
+ assert.equal(note.deliveryState,'delivered');
+ assert(!Object.hasOwn(note,'profitability'));
+ assert(!Object.hasOwn(note.lines[0],'total'));
+ assert.equal(internal.profitability.deliveryContribution.numerator,'1');
+ assert.equal(internal.profitability.contribution.numerator,'15');
+});

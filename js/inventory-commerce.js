@@ -149,6 +149,7 @@
     const orderBasis = cmd.documentBasis === 'order' && kind === 'invoice';
     const packingBasis = cmd.documentBasis === 'ready' && kind === 'packing slip';
     const prior = order.documents.filter(doc => doc.kind === kind);
+    const contributionModel=kind==='internal profitability report'&&cmd.profitabilityVersion===1;
     const money = !stockOnly;
     const rows = order.lines.map(line => {
       const linked = work.orders.find(o => o.customer === order.party && o.reference === order.salesRef && o.sku === line.sku);
@@ -162,7 +163,7 @@
         .reduce((sum,row) => sum.add(rational(row.quantity)),zero) : zero;
       const quantity = fulfills ? available.sub(already) : available.sub(returned);
       if (quantity.n < 0n) throw Error('Previously issued quantities exceed fulfilled quantities. Reconcile the affected document first.');
-      const total = line.subtotal.add(line.tax).mul(quantity.div(line.quantity));
+      const total = line.subtotal.add(contributionModel?zero:line.tax).mul(quantity.div(line.quantity));
       return {lineId: line.id, sku: line.sku, description: line.description, unit: line.unit, quantity: quantity.exact(),
         ...(stockOnly ? {} : {unitPrice: line.price.exact(), total: total.exact()})};
     }).filter(row => row.quantity.numerator !== '0' && (!stockOnly || row.sku));
@@ -173,10 +174,18 @@
     const returnedCost = order.returns.reduce((sum,entry) => entry.cost ? sum.add(rational(entry.cost)) : sum, zero);
     const cost = stockCosts.reduce((sum,m) => sum.add(rational(m.knownCost)), zero).sub(returnedCost);
     const revenue = rows.reduce((sum,row) => sum.add(row.total ? rational(row.total) : zero), zero);
+    const deliveryComplete=['delivered','collected'].includes(order.deliveryState);
+    const deliveryRevenue=contributionModel&&deliveryComplete?order.shipping:zero;
+    const deliveryCost=contributionModel&&deliveryComplete&&order.internalDeliveryCost?rational(order.internalDeliveryCost):null;
+    const deliveryMissing=contributionModel&&deliveryComplete&&!deliveryCost
+      &&(order.shipping.n||!['Customer collection','Not applicable','Digital delivery'].includes(order.deliveryMethod));
+    const knownContribution=revenue.add(deliveryRevenue).sub(cost).sub(deliveryCost??zero);
     const profitability = kind === 'internal profitability report' ? {
-      knownStockCost: cost.exact(), contribution: (stockCosts.some(m => !m.totalCost) || order.returns.some(r => !r.cost)) ? null : revenue.sub(cost).exact(),
+      knownStockCost: cost.exact(), contribution: (stockCosts.some(m => !m.totalCost) || order.returns.some(r => !r.cost)||deliveryMissing) ? null : knownContribution.exact(),
       estimated: stockCosts.some(m => m.estimated),
-      ...(order.internalDeliveryCost ? {deliveryContribution:order.shipping.sub(rational(order.internalDeliveryCost)).exact()} : {})
+      ...(contributionModel?{itemRevenue:revenue.exact(),deliveryRevenue:deliveryRevenue.exact(),deliveryCost:deliveryCost?.exact()??null,
+        deliveryIncomplete:Boolean(deliveryMissing),creditNotesExcluded:true,...(deliveryCost?{deliveryContribution:deliveryRevenue.sub(deliveryCost).exact()}:{})}
+        :order.internalDeliveryCost?{deliveryContribution:order.shipping.sub(rational(order.internalDeliveryCost)).exact()}:{})
     } : undefined;
     return {id, kind, ...(orderBasis ? {basis:'order'} : packingBasis ? {basis:'ready'} : {}), issuedAt: cmd.effectiveAt, businessName: text(cmd.businessName, 'issuing business name'),
       reference: order.salesRef ?? order.reference, ...(internal ? {internal:true} : {}), ...(profitability ? {profitability} : {}), party: order.partyName || order.party,
@@ -187,9 +196,10 @@
         ? {paymentSchedule:paymentSchedule(order,[],cmd.effectiveAt.slice(0,10)).schedule} : {}),
       ...(order.dueOn ? {dueOn:cmd.scheduleVersion===1&&orderBasis ? dueDate(order.terms,cmd.effectiveAt.slice(0,10))||order.dueOn : order.dueOn} : {}), ...(order.deliveryMethod ? {deliveryMethod:order.deliveryMethod} : {}),
       ...(order.deliveryProvider ? {deliveryProvider:order.deliveryProvider} : {}),
-      ...(order.deliveryInstructions ? {deliveryInstructions:order.deliveryInstructions} : {}), ...(order.requestedOn ? cmd.documentBasis && {requestedOn:order.requestedOn} : {}), currency: order.currency, lines: rows,
-      ...(money ? {shipping: (fulfills && prior.length ? zero : order.shipping).exact(),
-        duties: (fulfills && prior.length ? zero : order.duties).exact()} : {})};
+      ...(order.deliveryInstructions ? {deliveryInstructions:order.deliveryInstructions} : {}),
+      ...(kind==='delivery note'&&order.deliveryReference?{deliveryReference:order.deliveryReference,deliveryState:order.deliveryState}:{}), ...(order.requestedOn ? cmd.documentBasis && {requestedOn:order.requestedOn} : {}), currency: order.currency, lines: rows,
+      ...(money ? {shipping: (contributionModel?deliveryRevenue:fulfills&&prior.length?zero:order.shipping).exact(),
+        duties: (contributionModel||fulfills&&prior.length?zero:order.duties).exact()} : {})};
   }
   function apply(work, cmd, post) {
     const {type, id, effectiveAt} = cmd;
@@ -289,6 +299,25 @@
         post({id,type:'cancelStockOrder',sku:line.sku,customer:order.party,order:order.salesRef,effectiveAt});
       }
       order.state='cancelled';
+    } else if(type==='recordDelivery'){
+      if(order.supplier||order.state!=='converted')throw Error('Select an open customer order');
+      const allowed={planned:['dispatched','delivered','collected','cancelled'],dispatched:['delivered','cancelled'],
+        delivered:[],collected:[],cancelled:[]};
+      const previous=order.deliveryState||'planned';
+      if(!allowed[previous]?.includes(cmd.deliveryState))throw Error('This delivery status change is not allowed');
+      if(['dispatched','delivered','collected'].includes(cmd.deliveryState)){
+        const unfulfilled=order.lines.filter(line=>line.sku).some(line=>{
+          const shipped=work.orders.find(stock=>stock.customer===order.party&&stock.reference===order.salesRef&&stock.sku===line.sku);
+          return !shipped||!shipped.fulfilled.n;
+        });
+        if(unfulfilled)throw Error('Record stock fulfillment before marking delivery or dispatch.');
+      }
+      order.deliveryState=cmd.deliveryState;
+      order.deliveryReference=text(cmd.delivery,'delivery reference');
+      order.deliveryRecordedOn=effectiveAt.slice(0,10);
+      if(cmd.actualDeliveryCost!==undefined&&cmd.actualDeliveryCost!==''){
+        order.internalDeliveryCost=number(cmd.actualDeliveryCost,'actual delivery cost').exact();
+      }
     } else if (type === 'customerReturn') {
       if (order.supplier || order.state !== 'converted' || !line?.sku) throw Error('Select a stock line from a converted order');
       const fulfillment = work.movements.find(m => m.id === cmd.fulfillmentId && m.type === 'fulfill' &&
@@ -500,9 +529,24 @@
     return candidate;
   }
 
+  function customerPrice(contact,sku,currency,quantity){
+    let requested;
+    try{requested=number(quantity||'0','quantity');}catch{return '';}
+    let best;
+    for(const entry of Array.isArray(contact?.priceList)?contact.priceList:[]){
+      if(entry?.sku!==sku||entry.currency!==currency)continue;
+      try{
+        const minimum=number(entry.minimum||'0','minimum quantity');
+        number(entry.price,'unit price');
+        if(minimum.sub(requested).n<=0n&&(!best||minimum.sub(best.minimum).n>0n))best={minimum,price:entry.price};
+      }catch{continue;}
+    }
+    return best?.price??(contact?.priceSku===sku&&contact.priceCurrency===currency?contact.unitPrice:'')??'';
+  }
+
   const types = ['saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
-    'convertCustomerPO','cancelCustomerSO','customerReturn','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
-  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule};
+    'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
+  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;
 })(globalThis);

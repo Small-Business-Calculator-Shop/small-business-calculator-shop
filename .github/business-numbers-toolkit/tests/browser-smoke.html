@@ -65,7 +65,7 @@
     doc.querySelector('[data-page="Inventory"]').click();
     const form = await waitFor(() => {
       const form = doc.querySelector('#inventory-command');
-      return form && !form.querySelector('button').disabled && form;
+      return form && !form.querySelector('button[type=submit]').disabled && form;
     });
     check('IndexedDB upgraded with legacy records intact', (await ToolkitStorage.readActive()).data.records[0].id === 'legacy');
 
@@ -84,7 +84,7 @@
       controls.namedItem('status').dispatchEvent(new Event('change', {bubbles: true}));
       controls.namedItem('confirmed').checked = true;
       useForm.requestSubmit();
-      await waitFor(() => !useForm.isConnected || !useForm.querySelector('button').disabled);
+      await waitFor(() => !useForm.isConnected || !useForm.querySelector('button[type=submit]').disabled);
       check('UI saves ' + type, !useForm.isConnected && doc.querySelector('#inventory-status').textContent.includes('recorded'));
     }
     await submit('item', {newSku: 'A', name: 'Test stock', unit: 'unit', policy: 'weightedAverage'}, form);
@@ -168,6 +168,15 @@
     const issued = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).issuedSnapshot;
     check('packing slip snapshot saves fulfilled quantities without pricing',
       issued.lines[0].quantity.numerator === '1' && !Object.hasOwn(issued.lines[0],'total'));
+
+    await commercial('recordDelivery',{poId:customer,delivery:'TEST-TRACK',deliveryState:'dispatched',actualDeliveryCost:'1'});
+    await commercial('recordDelivery',{poId:customer,delivery:'TEST-TRACK',deliveryState:'delivered'});
+    await commercial('issueCustomerDocument',{poId:customer,documentKind:'delivery note',
+      documentNumber:'DEL-TEST',businessName:'Test Business'});
+    const deliveryNote=(await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).issuedSnapshot;
+    check('delivery status and reference flow to a price-free customer delivery note',
+      deliveryNote.deliveryState==='delivered'&&deliveryNote.deliveryReference==='TEST-TRACK'
+      &&!Object.hasOwn(deliveryNote,'profitability')&&!Object.hasOwn(deliveryNote.lines[0],'unitPrice'));
 
     const planner = doc.querySelector('#inventory-purchase-plan'), planFields = planner.elements;
     planner.querySelector('[data-add-plan="requirements"]').click();
@@ -284,6 +293,26 @@
       returned.onHand.numerator==='1'&&cancelledOrder.cancelled&&cancelledOrder.reserved.n===0n&&
       stockAfterChanges.commercial.find(row=>row.id===customer).documents.some(doc=>doc.id==='PACK-1'));
 
+    doc.querySelector('[data-page="Contacts"]').click();
+    doc.querySelector('[data-id="customer-1"].editContact').click();
+    for(const fixture of [{sku:'A',price:'8',minimum:'0'},{sku:'A',price:'5',minimum:'10'},{sku:'B',price:'7',minimum:'0'}]){
+      doc.querySelector('#contact-price-add').click();
+      const priceRows=doc.querySelectorAll('[data-customer-price]'), row=priceRows[priceRows.length-1];
+      for(const [field,value] of Object.entries(fixture))row.querySelector('[data-price="'+field+'"]').value=value;
+    }
+    const contactForm=doc.querySelector('#contactForm');
+    contactForm.requestSubmit();
+    await waitFor(()=>!contactForm.isConnected);
+    doc.querySelector('[data-page="Inventory"]').click();
+    const pricedOrder=await commercial('customerPO',{party:'customer-1',reference:'WHOLESALE',issuedOn:'2026-01-01',
+      currency:'USD',expectedTotal:'52',lines:[{sku:'A',quantity:'10',discountRate:'10'},{sku:'B',quantity:'1'}]});
+    const priced=ToolkitInventory.snapshot((await ToolkitStorage.readActive()).data.inventory).commercial.find(order=>order.id===pricedOrder);
+    check('customer-specific multi-SKU wholesale pricing and discount reconcile in the UI',
+      priced.lines[0].price.n===5n&&priced.lines[1].price.n===7n&&priced.lines[0].discount.n===5n&&priced.total.n===52n);
+    const costHelp=doc.querySelector('#inventory-command label[data-field="unitCost"] .help-toggle');
+    check('contextual help exists for transaction cost and describes the input',!!costHelp&&
+      costHelp.closest('label').querySelector('.field-explanation').textContent.includes('cost per stock unit'));
+
     const command = {id: 'storage-cut', type: 'consume', sku: 'A', location: 'Home', quantity: '0.25',
       confirmed: true, actorId: 'test operator'};
     const before = await ToolkitStorage.readActive();
@@ -373,7 +402,7 @@
       });
       docAfterReload.querySelector('[data-page="Inventory"]').click();
       await waitFor(() => {
-        const button = docAfterReload.querySelector('#inventory-command button');
+        const button = docAfterReload.querySelector('#inventory-command button[type=submit]');
         return button && !button.disabled;
       });
       docAfterReload.querySelector('[data-page="Settings"]').click();

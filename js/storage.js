@@ -9,6 +9,13 @@ window.ToolkitStorage=(()=>{
   if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Saved data is not an object.');
   if(!data.profile||typeof data.profile!=='object'||Array.isArray(data.profile))throw Error('Saved business profile is missing.');
   for(const key of ['records','prices','offers','scenarios','customCategories'])if(!Array.isArray(data[key]??[]))throw Error('Saved '+key+' list is invalid.');
+  const reports=data.industryReports??[];
+  if(!Array.isArray(reports)||reports.length>500||reports.some(report=>!report||typeof report.title!=='string'
+   ||typeof report.id!=='string'||typeof report.date!=='string'||!Array.isArray(report.sections)||report.sections.some(section=>
+    !section||(typeof section.text!=='string'&&(!Array.isArray(section.headers)||!section.headers.length||section.headers.length>12
+     ||section.headers.some(cell=>typeof cell!=='string')||!Array.isArray(section.rows)||section.rows.some(row=>
+       !Array.isArray(row)||row.length!==section.headers.length||row.some(cell=>typeof cell!=='string')))))))
+   throw Error('Saved industry analysis is invalid.');
   if(!Array.isArray(data.contacts??[]))throw Error('Saved contacts list is invalid.');
   if(Object.hasOwn(data,'inventory')) window.ToolkitInventory.validate(data.inventory);
   return data;

@@ -24,3 +24,34 @@ for(const [index,[id,input,expected]] of fixtures.entries()){
   assert.throws(()=>window.ToolkitIndustryMeasures.calculate(id,input.map((value,i)=>i?value:'')),/every input/);
  });
 }
+
+const workflowFixtures=[
+ ['maker',['200','20','60','3','0','4'],['180','3','9','3']],
+ ['food',['60','20','10','2','3'],['3','5','15']],
+ ['catering',['300','100','8','1400','50','25'],['1100','1450','350','25']],
+ ['services',['420','70','30','10'],['6','20','120']],
+ ['professional',['1200','30','600','300'],['40','600','30']],
+ ['trades',['100','0.2','0','5','90','50'],['20','100','40']],
+ ['retail',['30','12','8','0','0'],['30','20','10']],
+ ['education',['20','15','18','50','20'],['15','30','450']],
+ ['equipment',['25','100','1200','240'],['0.25','5']],
+ ['vacation',['16','20','8','40','1000'],['0.8','320','680']],
+ ['residential',['2000','10','5','100'],['1710','1610']],
+ ['commercial',['3000','100','200','50','1000'],['30','100','2100']],
+ ['transport',['80','20','80','100'],['100','0.8','20']],
+ ['agriculture',['1000','10','450','1'],['900','0.5','450']],
+ ['digital',['1000','8','10','5'],['80','50','130']],
+ ['custom',['20','8','4'],['2.5','1.5']],
+ ['mixed',['100','60','40'],['60','40','0']],
+ ['startup',['1000','500','800','800'],['700','100']],
+ ['growth',['100','50','60','100','70','0','200'],['50','1500','1300']]
+];
+for(const [id,input,expected] of workflowFixtures){
+ test(id+' workflow reconciles dependent results and refuses missing input',()=>{
+  const workflow=window.ToolkitIndustryWorkflows;
+  const report=workflow.calculate(id,input);
+  assert.deepEqual(JSON.stringify(report.results.map(row=>row.value)),JSON.stringify(expected.map(value=>Q.parse(value).exact())));
+  assert.throws(()=>workflow.calculate(id,input.map((value,index)=>index===0?'':value)),/every input/);
+  assert(report.action);
+ });
+}

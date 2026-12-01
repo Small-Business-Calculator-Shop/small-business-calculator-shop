@@ -46,3 +46,26 @@ test('section-based report retains table columns and reading order in PDF', asyn
  assert.match(content,/Cost breakdown\|Item\|Purchased\|Paid\|Used\|Batch cost\|Botanical oil\|4 bottles\|USD 18\.00\|1 bottle\|USD 4\.50/);
  assert.match(content,/Includes confirmed supplier costs\.\|Measure\|Value\|Total\|USD 4\.50/);
 });
+
+test('all 19 implemented workflow report models preserve headings and monetary results on six formats', async ()=>{
+ const window={BNTFinancialKernel:require('../../../js/financial-kernel')};
+ vm.runInNewContext(fs.readFileSync('js/templates.js','utf8'),{window});
+ function text(pdf){
+  const glyphs=new Map([...pdf.matchAll(/^<([0-9A-F]{4})> <([0-9A-F]+)>$/gm)].map(match=>
+   [match[1],String.fromCharCode(...match[2].match(/.{4}/g).map(char=>parseInt(char,16)))]));
+  return [...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(match=>match[1].match(/.{4}/g).map(char=>glyphs.get(char)||'').join('')).join(' ');
+ }
+ for(const [id,definition] of Object.entries(window.ToolkitIndustryWorkflows.spec)){
+  const result=window.ToolkitIndustryWorkflows.calculate(id,definition[1].map(()=> '2'));
+  const display=result.results.map(row=>[row.label,window.ToolkitIndustryResultText(row,'USD')]);
+  const table={sections:[{text:'Calculated results',heading:true},{headers:['Measure','Value'],rows:display},{text:'Decision guidance',heading:true},{text:result.action}]};
+  for(const [paper,w,h] of [['a4-portrait',595,842],['a4-landscape',842,595],['letter-portrait',612,792],
+    ['letter-landscape',792,612],['legal-portrait',612,1008],['legal-landscape',1008,612]]){
+   const pdf=await render(result.title,[],paper,table);
+   assert(pdf.includes('/MediaBox [0 0 '+w+' '+h+']'),id+' '+paper);
+   const contents=text(pdf);
+   for(const [label,value] of display)assert(contents.includes(label)&&contents.includes(value),id+' '+paper+' '+label);
+   assert(contents.includes('Decision guidance'),id+' '+paper);
+  }
+ }
+});

@@ -86,13 +86,98 @@ const learning=[
  {id:'fyscalos',title:'Taking your numbers to FyscalOS™',category:'Getting Started',intro:'The toolkit helps you plan costs and decisions. FyscalOS™ is intended for managing actual business finances as your needs grow.',steps:['Go to Settings.','Choose Download My Business Data.','Keep the transfer file private and safe.','A future FyscalOS™ import will be needed to use that file there.'],example:'The export includes your business setup and saved activities, prices, offers and scenarios.',mistake:'Downloading a file does not automatically connect the two products.'}
 ];
 function help(){const categories=['All topics','Getting Started','Understand Costs','Pricing & Profit','Sales & Growth','Reports','Troubleshooting'];return `<section class="card"><h2>Business Learning & Support Center</h2><p>Learn as you go. Each guide explains what to do, shows an example, and warns you about common mistakes.</p><label>What do you need help with?<input id="helpQuery" placeholder="Try: service, price, profit, report, save"></label><label>Browse topics<select id="helpCategory">${categories.map(x=>`<option>${x}</option>`).join('')}</select></label></section><section class="card" id="helpResults">${helpResults('','All topics')}</section><section class="card"><h3>Quick definitions</h3>${topics.map(x=>`<details><summary>${esc(x[0])}</summary><p>${esc(x[1])}</p></details>`).join('')}</section>`}
-function helpResults(q,category='All topics'){const list=learning.filter(x=>(category==='All topics'||x.category===category)&&(x.title+' '+x.intro+' '+x.example+' '+x.steps.join(' ')).toLowerCase().includes(q.toLowerCase()));return list.map(x=>`<details class="lesson"><summary>${esc(x.title)} <small>· ${esc(x.category)}</small></summary><p>${esc(x.intro)}</p><h4>Follow these steps</h4><ol>${x.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol><p><strong>Example:</strong> ${esc(x.example)}</p><p class="notice warning"><strong>Watch out:</strong> ${esc(x.mistake)}</p></details>`).join('')||'<p>No matching guide. Try a different word or choose All topics.</p>'}
+function helpResults(q,category='All topics'){const glossary=Object.entries(workflowFieldHelp).map(([key,value])=>({title:key.replace(/[A-Z]/g,c=>' '+c.toLowerCase()),
+ category:'Getting Started',intro:value,steps:['Use the context shown beside the field.','Review the entry before saving.'],
+ example:'Check the value against the source transaction or report.',mistake:'An estimate requires an estimated status when that status is available.'}));
+ const list=[...learning,...glossary].filter(x=>(category==='All topics'||x.category===category)&&(x.title+' '+x.intro+' '+x.example+' '+x.steps.join(' ')).toLowerCase().includes(q.toLowerCase()));return list.map(x=>`<details class="lesson"><summary>${esc(x.title)} <small>· ${esc(x.category)}</small></summary><p>${esc(x.intro)}</p><h4>Follow these steps</h4><ol>${x.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol><p><strong>Example:</strong> ${esc(x.example)}</p><p class="notice warning"><strong>Watch out:</strong> ${esc(x.mistake)}</p></details>`).join('')||'<p>No matching guide. Try a different word or choose All topics.</p>'}
 const helpByField={
  activityType:['Business activity','Choose the type of work for this particular calculation. A mixed business can save different types of activities.'],saleUnit:['Completed sale or delivery','Use the word you use in your business: item, meal, appointment, job, project, participant, or another unit.'],wastePercent:['Waste allowance','If some supplies are lost or spoiled, this percentage increases the cost of the supplies needed to produce the usable output.'],overhead:['Share of overhead','Enter only the portion of recurring business costs that belongs to this activity. Do not include it again in other costs.'],healthFixed:['Monthly fixed expenses','Regular expenses you must cover regardless of how many sales you make. Avoid counting expenses already included in your per-sale cost.'],healthGoal:['Monthly earnings goal','An additional amount you hope to earn after the costs included in this estimate.'],healthCapacity:['Monthly capacity','The number of items, jobs, appointments, or places you can realistically sell or deliver in one month.'],
  biz:['Business name','The name you want to appear on your saved reports.'],stage:['Business stage','Choose where you are today. This helps us tailor explanations; it does not limit the tools you can use.'],currency:['Currency','Choose the currency you use for prices and costs. Changing it does not convert previously entered amounts using exchange rates.'],brand:['Report brand color','Choose a color for headings and accents in your printable reports.'],name:['Name of this work','Use a name you will recognize later, such as Wedding Cake, Lawn Mowing, or Tax Preparation.'],yield:['How many are included?','Enter the number of items, portions, appointments, jobs, seats or completed units covered by this calculation. For one job or appointment, enter 1.'],price:['Selling price','What a customer will pay for one item, appointment, project, serving or other unit.'],hours:['Time spent','Include preparation, the work itself, cleanup and other time needed to deliver this activity.'],rate:['Hourly labor cost','What one hour of work should cost your business. If you work yourself, include a reasonable value for your time.'],other:['Other costs','Include relevant costs not entered above, such as delivery, equipment use, selling fees or an appropriate share of overhead. Avoid counting the same cost twice.'],margin:['Target gross margin','The percentage of the selling price remaining after the costs included in this calculation. It is not necessarily take-home pay.'],selected:['Saved activity','Choose a product, service, recipe, job or other activity you previously saved in Cost.'],decision:['Type of offer','Choose the kind of sales decision you want to test. The toolkit compares the offer with your saved costs.'],costChange:['Cost change','Try an increase or decrease in the cost per completed unit. For example, enter 10 if costs might rise 10%.'],priceChange:['Price change','Try raising or lowering your selling price without changing your original saved record.'],volume:['Sales quantity','How many items, appointments, projects or other units do you expect to sell in this scenario?'],reportType:['Report type','Choose a costing, pricing, offer, planning or combined summary report. Each report is generated separately.'],reportRecord:['Saved report information','Choose the specific saved activity or decision to include in this report.']
 };
 const helpByData={buyQty:'How much did you buy in total? For example, a 1 kg bag or a pack of 50.',buyUnit:'Select the measurement used when you bought it. Weight and volume cannot be mixed automatically.',paid:'Enter the total amount you paid for that purchase.',used:'How much of the purchase will this activity use?',useUnit:'Select the unit used in this activity. It must be compatible with the purchase unit.'};
-function addInlineHelp(){const scope=$('#app');if(!scope)return;scope.querySelectorAll('input,select').forEach(el=>{if(el.type==='hidden'||el.type==='checkbox'||el.type==='file'||el.type==='color'||el.id==='helpQuery'||el.id==='helpCategory')return;const info=helpByField[el.id]||(el.dataset.k&&helpByData[el.dataset.k]?[el.dataset.k,helpByData[el.dataset.k]]:null);if(!info)return;const label=el.closest('label');if(!label||label.querySelector('.help-toggle'))return;const btn=document.createElement('button');btn.type='button';btn.className='help-toggle';btn.setAttribute('aria-label','Explain '+(label.textContent||info[0]).trim());btn.setAttribute('aria-expanded','false');btn.textContent='?';const details=document.createElement('span');details.className='field-explanation';details.hidden=true;details.textContent=info[1];btn.addEventListener('click',()=>{details.hidden=!details.hidden;btn.setAttribute('aria-expanded',String(!details.hidden))});el.before(btn);el.after(details)})}
+const workflowFieldHelp={
+ sku:'Choose a saved SKU. Use the same stock unit as its catalog item. Register a missing SKU under Inventory first.',
+ newSku:'Enter a unique stock code, for example OIL-001. Orders, formulations and receipts rely on this code.',
+ location:'Choose the physical stock location. A reservation or fulfillment affects only the selected location.',
+ toLocation:'Choose the destination where transferred stock should become available. Use a different location from the source.',
+ quantity:'Enter the quantity in the unit displayed. For fulfillment, stay within the reservation or release and reallocate first.',
+ orderedQuantity:'Enter the customer’s total demand. This creates an order requirement without removing stock.',
+ order:'Enter the saved sales order reference for this customer and SKU. Select the original order for reservations and fulfillment.',
+ actorId:'Identify the person recording the transaction. The audit keeps this entry with its date and reference.',
+ confirmed:'Review the values before confirming. Saving can post a ledger entry or issue an immutable document.',
+ receiptId:'Choose the original receipt. Corrections affect its remaining cost basis and preserve previously recorded issues.',
+ lotId:'Choose the received lot that holds the estimated or missing cost.',
+ unitCost:'Enter cost per stock unit in the stock currency. For two units costing USD 10 total, enter USD 5 per unit.',
+ status:'Choose the evidence status. Use estimated when provisional and missing when there is no supported cost.',
+ policy:'FIFO uses earlier available receipt costs first. Moving weighted average uses the blended carrying cost.',
+ historicalCorrection:'Use only to correct the effective timing with evidence. The recorded timestamp remains in the audit.',
+ effectiveAt:'Enter when the transaction takes effect in UTC. Leave blank for the current time. A backdate requires evidence.',
+ reason:'Describe what changed and why, for example a physical count difference or a supplier invoice correction.',
+ dependencies:'List dependent movements that must be reversed first. Use newest-to-oldest order and include their audit references.',
+ evidenceRef:'Enter a reference to the supporting invoice, delivery note or stock count for this correction.',
+ poId:'Select the existing purchase or sales order that the transaction should update.',
+ party:'Select a saved customer or supplier, or enter a new identifier and confirm contact creation.',
+ reference:'Enter the external purchase order reference. An automatically assigned document number is tracked separately.',
+ expectedTotal:'Enter the total on the source order. A mismatch prevents saving until the amounts are reconciled.',
+ discount:'Enter a fixed discount in the order currency, or use the percentage field. Do not enter both.',
+ discountRate:'Enter the percentage reduction before tax. For example, 10% reduces USD 20.00 to USD 18.00.',
+ tax:'Enter the fixed tax amount, or use Tax percentage. Tax is separate from inventory carrying cost unless explicitly included.',
+ taxRate:'Enter the applicable tax rate on the discounted line. Verify the rate and whether the charge is recoverable.',
+ billing:'Use the address for billing. Select same as billing when the delivery address should stay in sync.',
+ shippingAddress:'Use the physical or collection address on this order. Issued documents keep their address snapshot.',
+ terms:'Choose how payment is due. Net 15 means payment is scheduled 15 days from the reference date.',
+ paymentStart:'Choose the first due date. Subsequent installments use the interval below.',
+ paymentInterval:'Enter whole calendar days between installments. For example, enter 14 for every two weeks.',
+ installmentCount:'Enter the number of installments. The final schedule reconciles rounding to the exact settled order total.',
+ depositAmount:'Enter the amount collected upfront. The remaining balance appears separately in the schedule.',
+ paymentRef:'Use the unique bank or cash receipt reference. Do not record the same payment again to issue a receipt.',
+ amount:'Enter the actual amount in the order currency. Check the invoice and any prior payments before saving.',
+ deliveryMethod:'Choose how the order reaches the customer. Use collection when the customer collects it.',
+ delivery:'Enter the carrier, collection or return reference used to reconcile this event.',
+ actualDeliveryCost:'Enter the actual carrier or handling expense. It affects internal contribution and stays out of customer documents.',
+ estimatedDeliveryCost:'Enter a provisional internal delivery cost when the carrier has not finalized the charge.',
+ shipping:'Enter delivery or freight charged to the order. Keep the charge separate from actual internal delivery expense.',
+ duties:'Enter duties associated with the purchase. Include them only once in landed cost.',
+ yieldQuantity:'Enter sellable units per batch after loss. For batches that produce four sellable units, enter 4.',
+ perUnit:'Enter how much of this material one outstanding output requires. Select the saved formulation to plan whole batches instead.',
+ pack:'Enter units per supplier pack. Purchasing rounds up to a whole pack.',
+ packPrice:'Enter supplier price per whole pack. Do not enter a separate unit price for the same line.',
+ budget:'Enter the maximum purchasing spend to compare against landed cost.',
+ funds:'Enter cash available for this purchase. The funding gap compares available funds with landed cost.',
+ paper:'Choose the paper size and orientation required for printing or sharing the PDF.',
+ minimum:'Enter the quantity at which this price begins. Use zero for the standard customer price.'
+};
+function addInlineHelp(){
+ const scope=$('#app');if(!scope)return;
+ scope.querySelectorAll('input,select,textarea').forEach(el=>{
+  if(el.type==='hidden'||el.id==='helpQuery'||el.id==='helpCategory'||el.dataset.helpReady)return;
+  const label=el.closest('label');if(!label)return;
+  const caption=[...label.childNodes].filter(node=>node.nodeType===3).map(node=>node.textContent.trim()).filter(Boolean).join(' ');
+  if(!caption)return;
+  const key=el.dataset.line||el.dataset.planField||el.dataset.price||el.name||el.id;
+  const definition=helpByField[el.id]?.[1]||helpByData[el.dataset.k]||workflowFieldHelp[key];
+  const help=definition||(el.type==='date'?'Use the date from the related record. Check the applicable reporting period.'
+   :el.inputMode==='decimal'||el.type==='number'?'Enter a number in the unit shown. Review the source document if the figure is uncertain.'
+   :el.type==='checkbox'?'Review this option before saving. Clear it when this action should not apply.'
+   :el.type==='file'?'Choose a supported file from this device. Verify the file and preview it before continuing.'
+   :'Use the '+caption.toLowerCase()+' for this record. Review the displayed information before saving.');
+  el.dataset.helpReady='true';
+  const id='field-help-'+uid(),btn=document.createElement('button'),details=document.createElement('span');
+  btn.type='button';btn.className='help-toggle';btn.setAttribute('aria-label','Explain '+caption);
+  btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',id);btn.textContent='?';
+  details.id=id;details.className='field-explanation';details.hidden=true;details.textContent=help;
+  btn.onclick=()=>{details.hidden=!details.hidden;btn.setAttribute('aria-expanded',String(!details.hidden));};
+  el.setAttribute('aria-describedby',[el.getAttribute('aria-describedby'),id].filter(Boolean).join(' '));
+  el.before(btn);el.after(details);
+ });
+ if(!scope.dataset.helpObserver){
+  scope.dataset.helpObserver='true';
+  new MutationObserver(changes=>{
+   if(changes.some(change=>[...change.addedNodes].some(node=>node.nodeType===1&&
+     (node.matches('input,select,textarea,label')||node.querySelector('input,select,textarea')))))addInlineHelp();
+  }).observe(scope,{childList:true,subtree:true});
+ }
+}
 // Portable, versioned export. This is a future import contract, not a live FyscalOS integration.
 function portableExport(){
  const copy=value=>JSON.parse(JSON.stringify(value));
@@ -116,6 +201,7 @@ const contactStatusOptions=selected=>contactStatuses.map(k=>'<option value="'+es
 function customerPriceLine(price={}){
  return `<div class="grid" data-customer-price><label>SKU<input data-price="sku" maxlength="160" value="${esc(price.sku||'')}"></label>
  <label>Unit price<input data-price="price" inputmode="decimal" value="${esc(price.price||'')}"></label>
+ <label>Minimum order quantity<input data-price="minimum" inputmode="decimal" value="${esc(price.minimum||'')}"></label>
  <label>Currency<input data-price="currency" maxlength="3" value="${esc(price.currency||state.profile.currency)}"></label>
  <button type="button" data-price-remove>Remove price</button></div>`;
 }
@@ -145,9 +231,15 @@ function industry(){
  const choices=Object.entries(ToolkitTemplates);
  return `<section class="card"><h2>Industry calculations</h2><p>Calculate an industry measure from the inputs you provide.</p>
  <form id="industry-form"><label>Industry<select name="industry">${choices.map(([id,item])=>'<option value="'+esc(id)+'">'+esc(item.name)+'</option>').join('')}</select></label>
+ <label>Analysis<select name="mode"><option value="measure">Single measure</option><option value="workflow">Industry workflow</option></select></label>
  <div id="industry-inputs" class="grid"></div><button type="submit">Calculate</button></form>
+ <label>Saved industry analyses<select id="industry-saved"><option value="">Choose a saved analysis</option>${(Array.isArray(state.industryReports)?state.industryReports:[]).map(report=>'<option value="'+esc(report.id)+'">'+esc(report.title+' · '+report.date)+'</option>').join('')}</select></label>
  <article class="report-paper" id="industry-report" hidden></article>
- <button id="industry-download" type="button" hidden>Download industry PDF</button></section>`;
+ <div id="industry-actions" class="row" hidden>
+ <label>Paper size<select id="industry-paper">${['a4','letter','legal'].flatMap(p=>['portrait','landscape'].map(o=>'<option value="'+p+'-'+o+'">'+p.toUpperCase()+' '+o+'</option>')).join('')}</select></label>
+ <button id="industry-download" type="button">Download industry PDF</button>
+ <button id="industry-print" type="button">Print industry report</button>
+ <button id="industry-save" type="button">Save analysis snapshot</button><p id="industry-status" role="status"></p></div></section>`;
 }
 const views={Home:home,'My Business':business,Cost:cost,Price:price,Sell:sell,Plan:plan,Reports:reports,'Business Health':health,Industry:industry,Contacts:contacts,Help:help,Settings:settings};
 function render(){let inventoryProjection;document.documentElement.style.setProperty('--accent',state.theme||'#245b4a');$('#nav').innerHTML=pages.map(p=>`<button type="button" data-page="${p}" ${page===p?'aria-current="page"':''} class="${page===p?'active':''}">${p}</button>`).join('');$('#app').innerHTML=(storageError?alert(storageError,'error'):'')+(page==='Inventory'?ToolkitInventoryView.render(state,stock=>{inventoryProjection=stock}):views[page]());$$('#nav button').forEach(b=>b.onclick=()=>{page=b.dataset.page;render()});wire(inventoryProjection);addInlineHelp()}
@@ -162,32 +254,70 @@ function sellFields(){const d=$('#decision').value;$('#sellFields').innerHTML=({
 function wire(inventoryProjection){
  const industryForm=$('#industry-form');
  if(industryForm){
-  const select=industryForm.elements.namedItem('industry'), result=$('#industry-report'), download=$('#industry-download');
+  const select=industryForm.elements.namedItem('industry'), mode=industryForm.elements.namedItem('mode');
+  const result=$('#industry-report'), actions=$('#industry-actions'), download=$('#industry-download');
+  const paper=$('#industry-paper'), saved=$('#industry-saved'), saveButton=$('#industry-save');
+  let active;
+  try{paper.value=localStorage.getItem('bnt-report-paper')||'a4-portrait';}catch{}
+  paper.onchange=()=>{try{localStorage.setItem('bnt-report-paper',paper.value);}catch{}};
   function fields(){
-   const definition=ToolkitIndustryMeasures.definitions[select.value];
-   $('#industry-inputs').innerHTML=definition[2].map(label=>'<label>'+esc(label)+'<input data-industry-input inputmode="decimal" required></label>').join('');
-   result.hidden=true;download.hidden=true;
+   const workflow=mode.value==='workflow';
+   const definition=workflow?ToolkitIndustryWorkflows.spec[select.value]:ToolkitIndustryMeasures.definitions[select.value];
+   const labels=definition[workflow?1:2];
+   $('#industry-inputs').innerHTML=labels.map(label=>'<label>'+esc(label)+'<input data-industry-input inputmode="decimal" required></label>').join('');
+   result.hidden=true;actions.hidden=true;download.hidden=true;active=null;
   }
-  select.onchange=fields;
+  function display(report, existing){
+   active=report;result.hidden=false;actions.hidden=false;download.hidden=false;
+   result.innerHTML=ToolkitPDF.reportHTML(report);
+   saveButton.disabled=existing;
+  }
+  select.onchange=fields;mode.onchange=fields;
+  saved.onchange=()=>{
+   const report=(state.industryReports||[]).find(item=>item.id===saved.value);
+   if(report)display(report,true);
+  };
   industryForm.onsubmit=event=>{
    event.preventDefault();
    result.hidden=false;
    try{
     const inputs=$$('[data-industry-input]').map(input=>input.value);
-    const data=ToolkitIndustryMeasures.calculate(select.value,inputs);
-    const currency=state.profile.currency;
-    const value=ToolkitInventory.read(data.value), format=data.format;
-    const rendered=format==='money'?BNTFinancialKernel.money(value,currency)
-      :new Intl.NumberFormat('en',{style:format==='percent'?'percent':'decimal',maximumFractionDigits:4}).format(Number(value.n)/Number(value.d));
-    result.innerHTML='<h2>'+esc(ToolkitTemplates[select.value].name)+'</h2><p>'+esc(state.profile.name||'Business')+' · '+esc(data.id)+'</p>'
-      +reportTable([...ToolkitIndustryMeasures.definitions[select.value][2].map((label,index)=>[label,inputs[index]]),[data.label,rendered]]);
-    download.hidden=false;
-   }catch(error){result.textContent=error.message;download.hidden=true;}
+    const workflow=mode.value==='workflow', currency=state.profile.currency;
+    const base=ToolkitIndustryMeasures.definitions[select.value];
+    const data=workflow?ToolkitIndustryWorkflows.calculate(select.value,inputs):{
+     title:base[1],fields:base[2],action:'Review the inputs before using this measure in a decision.',results:[ToolkitIndustryMeasures.calculate(select.value,inputs)]
+    };
+    const format=row=>ToolkitIndustryResultText(row,currency);
+    display({id:uid(),date:new Date().toISOString(),title:data.title,sections:[
+     {text:(state.profile.name||'Business')+' · '+ToolkitTemplates[select.value].name+' · BNT-SPEC-'+base[0]+' · '+currency},
+     {text:'Entered inputs',heading:true},{headers:['Input','Value'],rows:data.fields.map((label,index)=>[label,inputs[index]])},
+     {text:'Calculated results',heading:true},{headers:['Measure','Value'],rows:data.results.map(row=>[row.label,format(row)])},
+     {text:'Decision guidance',heading:true},{text:data.action},{text:'Results depend on the quantities and amounts entered.'}
+    ],source:{industry:select.value,mode:mode.value,currency,inputs,results:data.results}},false);
+   }catch(error){result.textContent=error.message;actions.hidden=true;download.hidden=true;active=null;}
   };
   download.onclick=async()=>{
-   try{await ToolkitPDF.download('Industry calculation',[],'industry-calculation.pdf',localStorage.getItem('bnt-report-paper')||'a4-portrait',
-    {sections:ToolkitPDF.reportSections(result)});}
-   catch(error){message('#industry-report',error.message,'error');}
+   if(!active)return;
+   try{await ToolkitPDF.download(active.title,[],'industry-analysis.pdf',paper.value,{sections:active.sections});}
+   catch(error){message('#industry-status',error.message,'error');}
+  };
+  $('#industry-print').onclick=()=>{
+   result.classList.add('bnt-print-report');
+   window.addEventListener('afterprint',()=>result.classList.remove('bnt-print-report'),{once:true});
+   window.print();
+  };
+  saveButton.onclick=async()=>{
+   if(!active||saveButton.disabled)return;
+   if((state.industryReports?.length||0)>=500){message('#industry-status','The saved analysis limit has been reached.','error');return;}
+   saveButton.disabled=true;
+   try{
+    state.industryReports??=[];
+    if(!await saveItem(state.industryReports,active))throw Error('Could not save analysis.');
+    const option=document.createElement('option');
+    option.value=active.id;option.textContent=active.title+' · '+active.date;
+    saved.append(option);saved.value=active.id;
+    message('#industry-status','Analysis snapshot saved.');
+   }catch(error){message('#industry-status',error.message,'error');saveButton.disabled=false;}
   };
   fields();
  }
@@ -234,9 +364,10 @@ unitPrice:$('#contactPrice').value.trim(),priceCurrency:$('#contactPriceCurrency
  const prices=$$('[data-customer-price]').map(row=>Object.fromEntries([...row.querySelectorAll('[data-price]')].map(input=>[input.dataset.price,input.value.trim()])));
  const keys=new Set();
  for(const price of prices){
-  const key=JSON.stringify([price.sku,price.currency]);
-  if(!price.sku||!/^[A-Z]{3}$/.test(price.currency)||BNTFinancialKernel.Q.parse(price.price).n<0n||keys.has(key))
-   throw Error('Enter unique SKU and currency pairs with valid unit prices.');
+  const minimum=BNTFinancialKernel.Q.parse(price.minimum||'0');
+  const key=JSON.stringify([price.sku,price.currency,minimum.exact()]);
+  if(!price.sku||!/^[A-Z]{3}$/.test(price.currency)||BNTFinancialKernel.Q.parse(price.price).n<0n||minimum.n<0n||keys.has(key))
+   throw Error('Enter unique SKU, currency and minimum quantity combinations with valid unit prices.');
   keys.add(key);
  }
  contact.priceList=prices;
@@ -299,7 +430,7 @@ try{await ToolkitPDF.download(title,[],title.toLowerCase().replace(/[^a-z0-9]+/g
 const updateHelp=()=>{if($('#helpResults'))$('#helpResults').innerHTML=helpResults($('#helpQuery')?.value||'',$('#helpCategory')?.value||'All topics')};$('#helpQuery')?.addEventListener('input',updateHelp);$('#helpCategory')?.addEventListener('change',updateHelp);
 $('#saveTheme')?.addEventListener('click',async()=>{const prev=state.theme;state.theme=$('#theme').value;if(!await save()){state.theme=prev;message('#themeStatus',storageError,'error')}else{document.documentElement.style.setProperty('--accent',state.theme);message('#themeStatus','Theme saved.')}});
 $('#portableExport')?.addEventListener('click',()=>{try{downloadJson(portableExport(),'business-numbers-toolkit-transfer-v1.json');message('#exportStatus','Transfer file prepared. Keep it somewhere safe. Use the complete backup to transfer inventory history.')}catch(e){message('#exportStatus','Could not create the transfer file: '+e.message,'error')}});
-$('#transferImport')?.addEventListener('change',async e=>{try{const f=e.target.files?.[0];if(!f)return;if(f.size>15000000)throw Error('Transfer file is too large.');const data=JSON.parse(await f.text()),imported=ToolkitTransfer.parse(data);if(!confirm('Replace business profile, activities, decisions and contacts from this transfer? Inventory history will be retained. Download a complete backup first.'))return;await commitReplacement({...imported,...(state.inventory?{inventory:state.inventory}:{})});message('#exportStatus','Toolkit data and contacts imported successfully.')}catch(err){message('#exportStatus','Import failed: '+err.message,'error')}});
+$('#transferImport')?.addEventListener('change',async e=>{try{const f=e.target.files?.[0];if(!f)return;if(f.size>15000000)throw Error('Transfer file is too large.');const data=JSON.parse(await f.text()),imported=ToolkitTransfer.parse(data);if(!confirm('Replace business profile, activities, decisions and contacts from this transfer? Inventory history will be retained. Download a complete backup first.'))return;await commitReplacement({...imported,...(state.inventory?{inventory:state.inventory}:{}),industryReports:state.industryReports??[]});message('#exportStatus','Toolkit data and contacts imported successfully.')}catch(err){message('#exportStatus','Import failed: '+err.message,'error')}});
 $('#storageCheck')?.addEventListener('click',async()=>{try{const active=await ToolkitStorage.readActive(),history=await ToolkitStorage.readHistory();message('#settingsStatus',(active?'Active IndexedDB record verified. ':'No active IndexedDB record. ')+history.length+' recovery snapshot(s) available.',active?'ok':'warning')}catch(err){message('#settingsStatus','Database check failed: '+err.message,'error')}});
 $('#recoverDB')?.addEventListener('click',async()=>{try{const history=await ToolkitStorage.readHistory(),out=$('#recoveryHistory');if(!history.length)throw Error('No recovery snapshots are available.');out.innerHTML='<label>Choose a saved snapshot<select id="recoverySnapshot">'+history.map(x=>'<option value="'+esc(x.id)+'">'+esc(new Date(x.savedAt).toLocaleString())+'</option>').join('')+'</select></label><button class="primary" type="button" id="restoreSnapshot">Restore Selected Snapshot</button>';$('#restoreSnapshot').onclick=async()=>{try{const id=$('#recoverySnapshot').value,snapshot=await ToolkitStorage.inspect(id);if(!snapshot)throw Error('That recovery snapshot is no longer available.');if(!confirm('Replace current data with the snapshot from '+new Date(snapshot.savedAt).toLocaleString()+'? Download a backup first.'))return;await commitReplacement(snapshot.data)}catch(err){message('#settingsStatus','Recovery failed: '+err.message,'error')}}}catch(err){message('#settingsStatus','Recovery snapshots unavailable: '+err.message,'error')}});
 

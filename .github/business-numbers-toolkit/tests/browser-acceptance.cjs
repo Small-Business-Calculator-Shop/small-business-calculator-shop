@@ -21,7 +21,7 @@ async function verify(name, engine) {
     const tab = page.getByRole('button', {name:'Inventory',exact:true});
     await tab.focus();
     await page.keyboard.press('Enter');
-    await page.locator('#inventory-command button').waitFor();
+    await page.locator('#inventory-command button[type=submit]').waitFor();
     await page.addScriptTag({path:axe});
     for (const viewport of [{width:390,height:844},{width:1280,height:800}]) {
       await page.setViewportSize(viewport);
@@ -32,7 +32,7 @@ async function verify(name, engine) {
     }
     assert.equal(await page.locator('#inventory-command').isVisible(), true);
     await page.getByRole('button',{name:'Industry',exact:true}).click();
-    const selector=page.locator('#industry-form select');
+    const selector=page.locator('#industry-form select[name=industry]');
     const industryIds=await selector.locator('option').evaluateAll(nodes=>nodes.map(node=>node.value));
     assert.equal(industryIds.length,19);
     for(const id of industryIds){
@@ -41,6 +41,23 @@ async function verify(name, engine) {
       await page.getByRole('button',{name:'Calculate',exact:true}).first().click();
       assert.equal(await page.locator('#industry-download').isVisible(),true);
     }
+    await page.locator('#industry-form select[name="mode"]').selectOption('workflow');
+    for(const id of industryIds){
+      await selector.selectOption(id);
+      for(const input of await page.locator('[data-industry-input]').all())await input.fill('2');
+      await page.getByRole('button',{name:'Calculate',exact:true}).first().click();
+      assert.equal(await page.locator('#industry-report').getByText('Decision guidance',{exact:true}).isVisible(),true);
+    }
+    checks.push('all 19 industry workflow reports render from dependent results');
+    await page.getByRole('button',{name:'Save analysis snapshot',exact:true}).click();
+    await page.locator('#industry-status').getByText('Analysis snapshot saved.').waitFor();
+    const saved=await page.locator('#industry-saved').inputValue();
+    await page.reload();
+    await page.getByRole('button',{name:'Industry',exact:true}).click();
+    await page.locator('#industry-saved').selectOption(saved);
+    assert(await page.locator('#industry-report').getByText('Decision guidance',{exact:true}).isVisible());
+    checks.push('industry workflow snapshot survives reload and keeps report sections');
+
     checks.push('all 19 industry measures render through the app','keyboard and axe checks at two viewport widths');
     await context.setOffline(true);
     await page.reload();

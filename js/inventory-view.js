@@ -36,6 +36,7 @@ window.ToolkitInventoryView = (() => {
     receiveSupplierPO:'Choose the supplier line and destination. Record the quantity actually received, including partial deliveries.',
     cancelSupplierPO:'Close the remaining supplier commitment. Past receipts and payments stay in the journal.',
     convertCustomerPO:'Review the captured PO, then convert it. The reserve switch allocates available stock without deducting it.',
+    recordDelivery:'Record a dispatch, delivery or collection after stock fulfillment. Enter the carrier reference and actual internal delivery cost if available.',
     cancelCustomerSO:'Cancel an unfulfilled, unbilled sale to release reservations. Resolve existing shipments, invoices or payments first.',
     customerReturn:'Use a documented return against the original fulfillment. The system restores returned units and preserves their historical cost lineage.',
     supplierInvoice:'Match a supplier invoice to a recorded delivery. An invoice match does not add stock or automatically record a payment.',

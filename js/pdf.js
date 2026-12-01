@@ -1,6 +1,15 @@
 'use strict';
 /* Offline selectable-text PDF using an embedded DejaVu Sans font and explicit Unicode mapping. */
 window.ToolkitPDF = {
+ reportHTML(report){
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return '<h2>'+esc(report.title)+'</h2>'+report.sections.map(section=>{
+   if(section.text!==undefined){const tag=section.heading?'h3':'p';return '<'+tag+'>'+esc(section.text)+'</'+tag+'>';}
+   return '<div class="table-wrap"><table><thead><tr>'+section.headers.map(label=>'<th scope="col">'+esc(label)+'</th>').join('')
+    +'</tr></thead><tbody>'+section.rows.map(row=>'<tr>'+row.map((value,index)=>index===0?
+      '<th scope="row">'+esc(value)+'</th>':'<td>'+esc(value)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  }).join('');
+ },
  reportSections(element) {
   const sections=[];
   function walk(node) {

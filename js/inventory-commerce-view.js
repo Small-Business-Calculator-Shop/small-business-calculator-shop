@@ -7,7 +7,7 @@ window.ToolkitInventoryCommerceView = (() => {
     customerPO: 'Capture customer purchase order', supplierPO: 'Create supplier purchase order',
     revisePO: 'Revise a draft purchase order', issueSupplierPO: 'Issue supplier purchase order',
     receiveSupplierPO: 'Receive supplier delivery', cancelSupplierPO: 'Cancel supplier purchase order',
-    convertCustomerPO: 'Convert customer PO to sales order', cancelCustomerSO:'Cancel sales order', customerReturn: 'Record a customer return', supplierInvoice: 'Match supplier invoice to a receipt', commercialPayment: 'Record payment', reverseSupplierInvoice: 'Reverse supplier invoice booking', reverseSupplierPayment: 'Reverse supplier payment',
+    convertCustomerPO: 'Convert customer PO to sales order', cancelCustomerSO:'Cancel sales order', recordDelivery:'Record delivery status', customerReturn: 'Record a customer return', supplierInvoice: 'Match supplier invoice to a receipt', commercialPayment: 'Record payment', reverseSupplierInvoice: 'Reverse supplier invoice booking', reverseSupplierPayment: 'Reverse supplier payment',
     issueCustomerDocument: 'Issue customer document'
   };
   const options = entries => entries.map(([value, name]) => '<option value="' + esc(value) + '">' + esc(name) + '</option>').join('');
@@ -31,7 +31,7 @@ window.ToolkitInventoryCommerceView = (() => {
     issueSupplierPO:['poId','documentNumber','numberPrefix','businessName'],
     receiveSupplierPO:['poId','lineId','delivery','quantity','location','invoice','includeTax'],
     cancelSupplierPO:['poId','reason'], convertCustomerPO:['poId','salesRef','numberPrefix','reserveAvailable'],
-    cancelCustomerSO:['poId','reason'],
+    cancelCustomerSO:['poId','reason'], recordDelivery:['poId','delivery','deliveryState','actualDeliveryCost'],
     customerReturn:['poId','lineId','fulfillmentId','delivery','quantity','location','reason'],
     supplierInvoice:['poId','receiptId','invoice','quantity','amount','replaces'],
     reverseSupplierInvoice:['poId','reverses','reason'], reverseSupplierPayment:['poId','reverses','reason'],
@@ -113,7 +113,7 @@ window.ToolkitInventoryCommerceView = (() => {
           +direct('issueCustomerDocument','Generate quotation','quotation')
           : order.state==='converted' ? ['Invoice','Packing slip','Order confirmation','Pro forma invoice','Delivery note','Payment receipt','Credit note']
             .map(kind=>direct('issueCustomerDocument','Generate '+kind.toLowerCase(),kind.toLowerCase())).join('')
-            +direct('commercialPayment','Record payment')+direct('cancelCustomerSO','Cancel sales order') : '';
+            +direct('commercialPayment','Record payment')+direct('recordDelivery','Record delivery')+direct('cancelCustomerSO','Cancel sales order') : '';
 
       const lines = order.lines.map(line => '<li>' + esc(line.id + ' · ' + line.description + ' · '
         + qty(line.quantity) + ' ' + line.unit + (order.supplier ? ' · received ' + qty(line.received)
@@ -149,7 +149,7 @@ window.ToolkitInventoryCommerceView = (() => {
         + esc(doc.id) + '">Download ' + esc(doc.kind + ' ' + doc.id) + '</button>').join('');
       return '<article class="saved-item"><strong>' + esc(order.reference + ' · ' + order.party + ' · ' + order.state)
         + '</strong><div class="row commercial-actions">' + actions + '</div><span>' + esc(money(order.total,order.currency) + (order.salesRef ? ' · Sales order ' + order.salesRef : ''))
-        + '</span>' + (order.dueOn?'<p>Payment due '+esc(order.dueOn)+'</p>':'') + commitment + booked + settlement + scheduleTable + '<ul>' + lines + '</ul>' + (receipts || returns || invoices || payments ? '<ul>' + receipts + returns + invoices + payments + '</ul>' : '') + (order.attachment ? '<button class="secondary" type="button" data-po-attachment="'
+        + '</span>' + (order.dueOn?'<p>Payment due '+esc(order.dueOn)+'</p>':'') + commitment + booked + settlement + (order.deliveryState?'<p>Delivery '+esc(order.deliveryState+' · '+order.deliveryReference)+'</p>':'') + scheduleTable + '<ul>' + lines + '</ul>' + (receipts || returns || invoices || payments ? '<ul>' + receipts + returns + invoices + payments + '</ul>' : '') + (order.attachment ? '<button class="secondary" type="button" data-po-attachment="'
           + esc(order.id) + '">Download original PO</button>' : '') + documents + '</article>';
     }).join('');
     const paper = ['a4','letter','legal'].flatMap(size => ['portrait','landscape'].map(orientation =>
@@ -170,6 +170,7 @@ window.ToolkitInventoryCommerceView = (() => {
       + '<datalist id="commercial-contacts">' + options((state.contacts ?? []).map(c => [c.id, c.organization || c.person || c.id])) + '</datalist>'
       + field('sameAddress','Delivery address is the same as billing address','<input name="sameAddress" type="checkbox">')
       + field('deliveryMethod','Delivery method',select('deliveryMethod',[['','Select delivery method'],...methods.map(x=>[x,x])]))
+      + field('deliveryState','Delivery status',select('deliveryState',['dispatched','delivered','collected','cancelled'].map(value=>[value,value])))
       + field('deliveryProvider','Delivery provider')
       + field('deliveryArrangement','Delivery charge arrangement',select('deliveryArrangement',[['','Select arrangement'],
         ...['Included in price','Separately charged','Free delivery','Paid directly by customer'].map(v=>[v,v])]))
@@ -206,6 +207,16 @@ window.ToolkitInventoryCommerceView = (() => {
     };
     const lineValues=()=>[...lineContainer.children].map(row=>Object.fromEntries(lineKeys.map(key=>
       [key,row.querySelector('[data-line="'+key+'"]').value.trim()])));
+    function priceLine(row,force=false){
+      if(!row)return;
+      const contact=contacts.find(c=>c.id===controls('party').value), sku=row.querySelector('[data-line="sku"]').value;
+      const field=row.querySelector('[data-line="price"]');
+      if(!force&&field.value&&field.value!==field.dataset.suggestedPrice)return;
+      const amount=ToolkitInventoryCommerce.customerPrice(contact,sku,controls('currency').value,
+        row.querySelector('[data-line="quantity"]').value);
+      if(amount||field.value===field.dataset.suggestedPrice)field.value=amount;
+      field.dataset.suggestedPrice=amount;
+    }
     function updateTotals(){
       const supplier=controls('type').value==='supplierPO'||(controls('type').value==='revisePO'&&orders.find(o=>o.id===controls('poId').value)?.supplier);
       try{
@@ -284,13 +295,12 @@ window.ToolkitInventoryCommerceView = (() => {
         if(item){
           row.querySelector('[data-line="description"]').value=item.name;
           row.querySelector('[data-line="unit"]').value=item.unit;
-          const contact=contacts.find(c=>c.id===controls('party').value);
-          const currency=controls('currency').value;
-          const price=(Array.isArray(contact?.priceList)?contact.priceList:[]).find(entry=>entry?.sku===item.sku&&entry.currency===currency)?.price
-            ??(contact?.priceSku===item.sku&&contact.priceCurrency===currency?contact.unitPrice:'');
-          if(price)row.querySelector('[data-line="price"]').value=price;
+          priceLine(row,true);
         }
       }
+      if(event.target.dataset.line==='quantity')priceLine(event.target.closest('fieldset'));
+      if(event.target===controls('currency')||event.target===controls('party'))
+        for(const row of lineContainer.children)priceLine(row);
       update();updateTotals();
     });
     form.querySelector('#add-order-line').onclick=()=>{
@@ -478,6 +488,7 @@ window.ToolkitInventoryCommerceView = (() => {
         command.autoNumber=true;
         command.workflowVersion=1;
         command.scheduleVersion=1;
+        command.profitabilityVersion=1;
         command.reserveAvailable=data.has('reserveAvailable');
         command.createContact=data.has('createContact');
         if(command.type==='issueCustomerDocument') {
@@ -511,6 +522,7 @@ window.ToolkitInventoryCommerceView = (() => {
         doc.dueOn?'Payment due · '+doc.dueOn:'',doc.deliveryMethod?'Delivery method · '+doc.deliveryMethod:'',
         doc.requestedOn?'Requested delivery · '+doc.requestedOn:'',doc.deliveryProvider?'Provider · '+doc.deliveryProvider:'',
         doc.deliveryInstructions?'Delivery instructions · '+doc.deliveryInstructions:'',
+        doc.deliveryReference?'Delivery reference · '+doc.deliveryReference+' · '+doc.deliveryState:'',
         doc.depositAmount?'Required deposit · '+money(doc.depositAmount,doc.currency):'',
         doc.installmentCount?'Installments · '+doc.installmentCount:''];
       const priced = doc.lines.some(line => line.total), summary = [];
@@ -533,11 +545,19 @@ window.ToolkitInventoryCommerceView = (() => {
       if (doc.profitability) {
         const profit = doc.profitability;
         summary.push('Internal use only', 'Known stock cost ' + format(profit.knownStockCost,doc.currency),
-          profit.contribution ? 'Fulfilled line value less stock cost, net of returns ' + format(profit.contribution,doc.currency)
+          profit.contribution ? (profit.itemRevenue?'Recorded contribution after stock and delivery, net of returns ':'Fulfilled line value less stock cost, net of returns ') + format(profit.contribution,doc.currency)
             : 'Contribution incomplete due to missing costs', profit.estimated ? 'Includes estimated inventory costs' : '');
       }
       if(doc.paymentSchedule)for(const payment of doc.paymentSchedule)
         summary.push('Payment due '+payment.dueOn+' · '+money(payment.amount,doc.currency));
+      if(doc.profitability?.itemRevenue){
+        const profit=doc.profitability;
+        summary.push('Earned item revenue excluding tax '+format(profit.itemRevenue,doc.currency),
+          'Completed delivery revenue '+format(profit.deliveryRevenue,doc.currency),
+          profit.deliveryCost?'Completed delivery cost '+format(profit.deliveryCost,doc.currency):'',
+          profit.deliveryIncomplete?'Record the actual delivery cost for a complete contribution.':'',
+          'Credit notes are reviewed separately from returned stock to avoid deducting the same return twice.');
+      }
       if(doc.profitability?.deliveryContribution)summary.push('Delivery contribution '+format(doc.profitability.deliveryContribution,doc.currency));
       if (doc.amount) {
         table.headers = ['Reference','Amount'];
