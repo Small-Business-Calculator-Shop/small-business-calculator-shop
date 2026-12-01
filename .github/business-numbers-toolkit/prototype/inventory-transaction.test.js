@@ -5,3 +5,9 @@ test("fulfillment updates stock reservation and history without mutating input",
 test("duplicate fulfillment rejected",()=>assert.throws(()=>fulfill(fulfill(state,req),req)));
 test("full fulfillment removes reservation",()=>assert.equal(fulfill(state,{...req,quantity:"10"}).reservations.length,0));
 test("excess fulfillment rejected",()=>assert.throws(()=>fulfill(state,{...req,quantity:"11"})));
+
+const poolKey=JSON.stringify(["oil","A","g","USD"]);
+const weighted={...state,policies:[{...state.policies[0],policy:"weightedAverage"}],pools:{[poolKey]:{quantity:{numerator:"20",denominator:"1"},value:{numerator:"60",denominator:"1"}}}};
+test("weighted fulfillment preserves pooled value across successive deductions",()=>{const a=fulfill(weighted,req),b=fulfill(a,{...req,id:"f2"});assert.equal(a.fulfillments[0].totalCost.numerator,"15");assert.equal(b.pools[poolKey].value.numerator,"30");assert.equal(b.pools[poolKey].quantity.numerator,"10");});
+test("weighted fulfillment rejects mismatched pool quantity",()=>assert.throws(()=>fulfill({...weighted,pools:{[poolKey]:{...weighted.pools[poolKey],quantity:{numerator:"19",denominator:"1"}}}},req)));
+test("weighted fulfillment rejects negative pool value",()=>assert.throws(()=>fulfill({...weighted,pools:{[poolKey]:{...weighted.pools[poolKey],value:{numerator:"-1",denominator:"1"}}}},req)));
