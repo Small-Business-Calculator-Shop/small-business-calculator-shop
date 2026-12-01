@@ -7,7 +7,7 @@ window.ToolkitInventoryCommerceView = (() => {
     customerPO: 'Capture customer purchase order', supplierPO: 'Create supplier purchase order',
     revisePO: 'Revise a draft purchase order', issueSupplierPO: 'Issue supplier purchase order',
     receiveSupplierPO: 'Receive supplier delivery', cancelSupplierPO: 'Cancel supplier purchase order',
-    convertCustomerPO: 'Convert customer PO to sales order', customerReturn: 'Record a customer return', commercialPayment: 'Record payment',
+    convertCustomerPO: 'Convert customer PO to sales order', customerReturn: 'Record a customer return', supplierInvoice: 'Match supplier invoice to a receipt', commercialPayment: 'Record payment',
     issueCustomerDocument: 'Issue customer document'
   };
   const options = entries => entries.map(([value, name]) => '<option value="' + esc(value) + '">' + esc(name) + '</option>').join('');
@@ -22,7 +22,7 @@ window.ToolkitInventoryCommerceView = (() => {
     shipping:'Freight or shipping charge', duties:'Duties', expectedTotal:'Declared PO total',
     documentNumber:'Document number', salesRef:'Sales order number', businessName:'Issuing business',
     delivery:'Delivery reference', quantity:'Received quantity', location:'Stock location', invoice:'Invoice reference',
-    reason:'Reason', fulfillmentId:'Original fulfillment transaction ID', paymentRef:'Payment reference', amount:'Payment or credit amount', actorId:'Recorded by'
+    reason:'Reason', fulfillmentId:'Original fulfillment transaction ID', receiptId:'Receipt transaction', paymentRef:'Payment reference', amount:'Payment or credit amount', actorId:'Recorded by'
   };
   const capture = ['party','partyName','reference','currency','issuedOn','receivedOn','requestedOn','billing',
     'shippingAddress','terms','notes','shipping','duties','expectedTotal','lines','attachment'];
@@ -32,7 +32,8 @@ window.ToolkitInventoryCommerceView = (() => {
     receiveSupplierPO:['poId','lineId','delivery','quantity','location','invoice','includeTax'],
     cancelSupplierPO:['poId','reason'], convertCustomerPO:['poId','salesRef'],
     customerReturn:['poId','lineId','fulfillmentId','delivery','quantity','location','reason'],
-    commercialPayment:['poId','paymentRef','amount'],
+    supplierInvoice:['poId','receiptId','invoice','quantity','amount'],
+    commercialPayment:['poId','paymentRef','amount','invoice'],
     issueCustomerDocument:['poId','documentNumber','businessName','documentKind']
   };
   const optional = new Set(['partyName','receivedOn','requestedOn','billing','shippingAddress','terms','notes',
@@ -52,11 +53,15 @@ window.ToolkitInventoryCommerceView = (() => {
         + '</li>').join('');
       const returns = order.returns.map(entry => '<li>' + esc('Customer return ' + entry.reference + ' · line '
         + entry.lineId + ' · quantity ' + money(entry.quantity)) + '</li>').join('');
+      const invoices = order.invoices.map(invoice => '<li>' + esc(invoice.reference + ' · invoiced amount '
+        + order.currency + ' ' + money(invoice.amount) + ' · cost variance ' + money(invoice.variance)) + '</li>').join('');
+      const payments = order.payments.map(payment => '<li>' + esc(payment.reference + ' · paid '
+        + order.currency + ' ' + money(payment.amount) + (payment.invoice ? ' · ' + payment.invoice : '')) + '</li>').join('');
       const documents = order.documents.map(doc => '<button class="secondary" type="button" data-commercial-doc="'
         + esc(doc.id) + '">Download ' + esc(doc.kind + ' ' + doc.id) + '</button>').join('');
       return '<article class="saved-item"><strong>' + esc(order.reference + ' · ' + order.party + ' · ' + order.state)
         + '</strong><span>' + esc(order.currency + ' ' + qty(order.total) + (order.salesRef ? ' · Sales order ' + order.salesRef : ''))
-        + '</span>' + commitment + '<ul>' + lines + '</ul>' + (receipts || returns ? '<ul>' + receipts + returns + '</ul>' : '') + (order.attachment ? '<button class="secondary" type="button" data-po-attachment="'
+        + '</span>' + commitment + '<ul>' + lines + '</ul>' + (receipts || returns || invoices || payments ? '<ul>' + receipts + returns + invoices + payments + '</ul>' : '') + (order.attachment ? '<button class="secondary" type="button" data-po-attachment="'
           + esc(order.id) + '">Download original PO</button>' : '') + documents + '</article>';
     }).join('');
     const paper = ['a4','letter','legal'].flatMap(size => ['portrait','landscape'].map(orientation =>
@@ -66,6 +71,7 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('poId','Purchase order',select('poId',stock.commercial.map(o => [o.id,o.reference + ' · ' + o.party + ' · ' + o.state])))
       + field('lineId','Order line',select('lineId',[]))
       + Object.entries(labels).map(([name,label]) => {
+        if (name === 'receiptId') return field(name,label,select(name,[]));
         const extra = name.endsWith('On') ? ' type="date"' : name === 'currency'
           ? ' maxlength="3" value="' + esc(state.profile.currency) + '"' : name === 'businessName'
           ? ' value="' + esc(state.profile.name) + '"' : name === 'party' ? ' list="commercial-contacts"' : '';
@@ -94,6 +100,12 @@ window.ToolkitInventoryCommerceView = (() => {
       if (type === 'issueCustomerDocument' && kind === 'payment receipt') fields.add('paymentRef');
       if (type === 'issueCustomerDocument' && kind === 'credit note') ['invoice','amount','reason'].forEach(x => fields.add(x));
       const selected = orders.find(o => o.id === controls('poId').value);
+      if (fields.has('receiptId')) {
+        const previous = controls('receiptId').value;
+        controls('receiptId').innerHTML = options((selected?.receipts ?? []).filter(r => !r.reversedBy)
+          .map(r => [r.id,r.delivery + ' · line ' + r.lineId]));
+        if (selected?.receipts.some(r => r.id === previous && !r.reversedBy)) controls('receiptId').value = previous;
+      }
       if (fields.has('lineId')) {
         const previous = controls('lineId').value;
         controls('lineId').innerHTML = options((selected?.lines ?? []).map(l => [l.id,l.description]));
@@ -103,7 +115,7 @@ window.ToolkitInventoryCommerceView = (() => {
         const name = wrapper.dataset.commercial;
         wrapper.hidden = !fields.has(name);
         controls(name).disabled = wrapper.hidden;
-        controls(name).required = !wrapper.hidden && !optional.has(name) && !(name === 'invoice' && type === 'receiveSupplierPO');
+        controls(name).required = !wrapper.hidden && !optional.has(name) && !(name === 'invoice' && ['receiveSupplierPO','commercialPayment'].includes(type));
       }
     }
     form.addEventListener('change', update);
@@ -112,7 +124,12 @@ window.ToolkitInventoryCommerceView = (() => {
       if (!source) return;
       controls('type').value = 'supplierPO';
       update();
-      controls('lines').value = source.dataset.shopSku + ' | | | | | | | | ' + source.dataset.shopQuantity;
+      const prior = controls('lines').value.trim();
+      const sku = source.dataset.shopSku;
+      const existing = prior.split(/\r?\n/).filter(Boolean);
+      if (existing.some(row => row.split('|')[0].trim() === sku)) {
+        feedback.textContent = 'This item is already on the draft. Review its required quantity.';
+      } else controls('lines').value = [...existing, sku + ' | | | | | | | | ' + source.dataset.shopQuantity].join('\n');
       controls('lines').focus();
     };
 

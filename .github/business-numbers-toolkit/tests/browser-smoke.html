@@ -120,10 +120,15 @@
     const terms = {issuedOn:'2026-01-01',expectedTotal:'4',lines:'A | Stock A | 2 | 2',currency:'USD'};
     const supplier = await commercial('supplierPO',{...terms, party:'supplier-1',reference:'PO-TEST'});
     await commercial('issueSupplierPO',{poId:supplier,documentNumber:'SUP-1',businessName:'Test Business'});
-    await commercial('receiveSupplierPO',{poId:supplier,lineId:'1',delivery:'delivery-1',quantity:'1',location:'Receiving'});
+    const receipt = await commercial('receiveSupplierPO',{poId:supplier,lineId:'1',delivery:'delivery-1',quantity:'1',location:'Receiving'});
     check('supplier receipt reaches inventory and leaves one outstanding',
       doc.querySelector('#commercial-orders').textContent.includes('received 1 · outstanding 1') &&
       doc.querySelector('#inventory-report').textContent.includes('Receiving1 / 0 / 1'));
+    await commercial('supplierInvoice',{poId:supplier,receiptId:receipt,invoice:'INV-TEST',quantity:'1',amount:'2.50'});
+    await commercial('commercialPayment',{poId:supplier,invoice:'INV-TEST',paymentRef:'PAY-TEST',amount:'2'});
+    check('invoice variance and linked payment are shown separately',
+      doc.querySelector('#commercial-orders').textContent.includes('cost variance 1/2') &&
+      doc.querySelector('#commercial-orders').textContent.includes('PAY-TEST · paid USD 2'));
     const customer = await commercial('customerPO',{...terms,party:'customer-1',reference:'INCOMING-1'});
     await commercial('convertCustomerPO',{poId:customer,salesRef:'SALES-1'});
     await submit('reserve',{sku:'A',location:'Receiving',quantity:'1',order:'SALES-1',customer:'customer-1'});

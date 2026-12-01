@@ -60,7 +60,7 @@
       issuedOn: date(cmd.issuedOn), receivedOn: cmd.receivedOn ? date(cmd.receivedOn) : null,
       requestedOn: cmd.requestedOn ? date(cmd.requestedOn) : null,
       lines, shipping, duties, total, attachment: attachment && {name: text(attachment.name, 'attachment name'), data: attachment.data},
-      ...fields, state: supplier ? 'draft' : 'captured', documents: [], receipts: [], returns: [], payments: [], revisions: []};
+      ...fields, state: supplier ? 'draft' : 'captured', documents: [], receipts: [], returns: [], invoices: [], payments: [], revisions: []};
   }
   const customerKinds = ['quotation', 'order confirmation', 'pro forma invoice', 'invoice', 'packing slip', 'delivery note', 'payment receipt', 'credit note', 'internal picking list', 'internal profitability report'];
   const rational = x => new Q(BigInt(x.numerator), BigInt(x.denominator));
@@ -170,12 +170,37 @@
       post({id,type:'receive',sku:line.sku,location:cmd.location,quantity:cmd.quantity,effectiveAt,
         status:cost ? fulfillment.estimated ? 'estimated' : 'actual' : 'missing',unitCost:null},cost ?? undefined);
       order.returns.push({id,reference,reason,lineId:line.id,fulfillmentId:fulfillment.id,quantity:quantity.exact(),cost:cost?.mul(quantity).exact() ?? null,effectiveAt});
+    } else if (type === 'supplierInvoice') {
+      if (!order.supplier || !order.receipts.length) throw Error('A supplier invoice requires recorded receiving');
+      const receipt = order.receipts.find(r => r.id === cmd.receiptId && !r.reversedBy);
+      if (!receipt) throw Error('Select an active receipt for this supplier order');
+      const reference = text(cmd.invoice, 'supplier invoice reference');
+      if (work.commercial.some(o => o.supplier && o.party === order.party && o.invoices.some(inv =>
+          inv.reference.toUpperCase() === reference.toUpperCase() && (o !== order || inv.receiptId === receipt.id))))
+        throw Error('Duplicate supplier invoice or invoice line for this receipt');
+      const quantity = number(cmd.quantity, 'invoiced quantity', true), amount = number(cmd.amount,'invoiced amount');
+      const matched = order.invoices.filter(i => i.receiptId === receipt.id)
+        .reduce((sum,i) => sum.add(rational(i.quantity)),zero);
+      const received = rational(receipt.quantity);
+      if (matched.add(quantity).sub(received).n > 0n) throw Error('Invoiced quantity exceeds unmatched receiving');
+      const booked = rational(receipt.cost).mul(quantity.div(received));
+      order.invoices.push({id,receiptId:receipt.id,reference,quantity:quantity.exact(),amount:amount.exact(),
+        inventoryCost:booked.exact(),variance:amount.sub(booked).exact(),effectiveAt});
     } else if (type === 'commercialPayment') {
       if (!['converted','issued','partially received','received'].includes(order.state)) throw Error('Order must be issued before recording payment');
       const reference = text(cmd.paymentRef, 'payment reference');
       if (order.payments.some(p => p.reference === reference)) throw Error('Duplicate payment reference');
       const amount = number(cmd.amount, 'payment amount', true);
-      order.payments.push({id, reference, amount: amount.exact(), effectiveAt});
+      const invoice = cmd.invoice ? text(cmd.invoice, 'invoice reference') : null;
+      if (invoice) {
+        if (!order.supplier) throw Error('Supplier invoice matching requires a supplier order');
+        const lines = order.invoices.filter(i => i.reference === invoice);
+        if (!lines.length) throw Error('Supplier invoice is not recorded');
+        const invoiced = lines.reduce((sum,i) => sum.add(rational(i.amount)),zero);
+        const paid = order.payments.filter(p => p.invoice === invoice).reduce((sum,p) => sum.add(rational(p.amount)),zero);
+        if (paid.add(amount).sub(invoiced).n > 0n) throw Error('Payment exceeds the invoice balance');
+      }
+      order.payments.push({id, reference, invoice, amount: amount.exact(), effectiveAt});
     } else if (type === 'issueCustomerDocument') {
       const kind = cmd.documentKind;
       if (order.supplier || (order.state !== 'converted' && kind !== 'quotation') || !customerKinds.includes(kind))
@@ -207,13 +232,15 @@
     if (!order) throw Error('Original supplier receipt is unavailable');
     const receipt = order.receipts.find(r => r.id === target);
     if (receipt.reversedBy) throw Error('Supplier receipt was already reversed');
+    if (order.invoices.some(invoice => invoice.receiptId === target))
+      throw Error('Reconcile linked supplier invoices before reversing this receipt');
     const line = order.lines.find(l => l.id === receipt.lineId);
     line.received = line.received.sub(new Q(BigInt(receipt.quantity.numerator), BigInt(receipt.quantity.denominator)));
     receipt.reversedBy = correction;
     if (order.state !== 'cancelled') order.state = order.lines.some(l => l.received.n) ? 'partially received' : 'issued';
   }
   const types = ['supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
-    'convertCustomerPO','customerReturn','commercialPayment','issueCustomerDocument'];
+    'convertCustomerPO','customerReturn','supplierInvoice','commercialPayment','issueCustomerDocument'];
   const api = {apply, types, customerKinds, reverseReceipt};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;

@@ -224,6 +224,8 @@ test('12,001 journal entries replay and reconcile without rereading the ledger o
   const transactions = [{...common,id:'item',type:'item',name:'Parts',unit:'each',currency:'USD',kind:'merchandise',policy:'FIFO'}];
   for (let index = 0; index < 6000; index++) {
     transactions.push({...common,id:'r'+index,type:'receive',location:'Main',quantity:'0.125',unitCost:'3.33',status:'actual'});
+  }
+  for (let index = 0; index < 6000; index++) {
     transactions.push({...common,id:'u'+index,type:'consume',location:'Main',quantity:'0.125'});
   }
   const result = snapshot({version:1,transactions});

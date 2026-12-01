@@ -3,7 +3,7 @@
   const node = typeof module !== 'undefined' && module.exports;
   const {Q} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
   const {ledger, replay} = node ? require('./inventory-ledger.js') : root.BNTInventoryLedger;
-  const {availableLots, consumeFIFO, reconcileStock, unitCost: readUnitCost} = node ? require('./inventory-valuation.js') : root.BNTInventoryValuation;
+  const {availableLots, reconcileStock, unitCost: readUnitCost} = node ? require('./inventory-valuation.js') : root.BNTInventoryValuation;
   const commerce = node ? require('./inventory-commerce.js') : root.ToolkitInventoryCommerce;
   const zero = Q.parse('0');
   const read = x => new Q(BigInt(x.numerator), BigInt(x.denominator));
@@ -44,6 +44,21 @@
     }
     if (demand.n) throw Error('Insufficient stock for this transaction');
     return result;
+  }
+
+  function* freeLots(work, line) {
+    const active = work.stockLots.get(key(line));
+    if (!active) return;
+    const reserved = new Map();
+    for (const row of work.reservations) {
+      if (active.has(row.lotId)) reserved.set(row.lotId, (reserved.get(row.lotId) ?? zero).add(Q.parse(row.quantity)));
+    }
+    // Journal replay adds lots in effective order. Reversal restores a SKU's prior lot order.
+    for (const lot of active.values()) {
+      const free = Q.parse(lot.quantity).sub(reserved.get(lot.id) ?? zero);
+      if (free.n < 0n) throw Error('Lot reservations exceed available stock');
+      if (free.n) yield {lotId:lot.id, quantity:decimal(free)};
+    }
   }
 
   function pool(work, line, qty, value, missing, estimated, estimatedValue = zero) {
@@ -212,11 +227,7 @@
         }
         work.reservations = work.reservations.filter(r => Q.parse(r.quantity).n > 0n);
       } else {
-        const active = work.stockLots.get(key(line)) ?? new Map();
-        const available = availableLots([...active.values()], work.reservations.filter(r => active.has(r.lotId)));
-        const lots = available.map(a => ({...active.get(a.lotId), quantity: decimal(read(a.available))}));
-        allocations = consumeFIFO(lots, {...line, quantity: cmd.quantity}).allocations
-          .map(a => ({lotId: a.lotId, take: read(a.quantity)}));
+        allocations = allocate(freeLots(work, line), qty);
       }
       if (type === 'reserve') {
         for (const [i, a] of allocations.entries()) work.reservations.push({
@@ -377,8 +388,16 @@
     for (const currency of new Set(work.items.map(i => i.currency))) {
       const lots = work.lots.filter(l => l.currency === currency);
       const skus = new Set(work.items.filter(i => i.currency === currency).map(i => i.sku));
-      if (reconcileStock(balances.filter(b => skus.has(b.sku)), lots, currency).issues.length)
-        throw Error('Stock lots do not reconcile to the ledger');
+      const reconciliation = reconcileStock(balances.filter(b => skus.has(b.sku)), lots, currency);
+      if (reconciliation.issues.length) throw Error('Stock lots do not reconcile to the ledger');
+      for (const value of reconciliation.valuation) {
+        const item = work.items.find(i => i.sku === value.sku);
+        const pooled = work.pools[key(value)];
+        if (item.policy === 'FIFO' && (pooled.known.sub(read(value.knownValue)).n ||
+            Boolean(pooled.missing.n) !== Boolean(value.missing.length) ||
+            Boolean(pooled.estimated.n) !== Boolean(value.estimated.length)))
+          throw Error('FIFO lot value does not reconcile to the valuation pool');
+      }
     }
     work.balances = balances.map(b => {
       const p = work.pools[key(b)];

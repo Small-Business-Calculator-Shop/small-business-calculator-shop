@@ -113,3 +113,19 @@ test('persistence rejects issued snapshots with altered customer line values', (
   journal.transactions.at(-1).issuedSnapshot.lines[0].unitPrice.numerator = '3';
   assert.throws(()=>snapshot(journal),/Stored issued document does not reconcile/);
 });
+
+test('supplier invoice matching retains book value and separates payment and quantity variance', () => {
+  const {post,view} = setup();
+  const poId = post('supplierPO',{...details,party:'vendor',reference:'PO-IV'});
+  post('issueSupplierPO',{poId,documentNumber:'DOC-IV',businessName:'Fixture'});
+  const receiptId = post('receiveSupplierPO',{poId,lineId:'1',delivery:'D1',quantity:'2',location:'Main'});
+  const invoice = {poId,receiptId,invoice:'INV-1',quantity:'2',amount:'6'};
+  post('supplierInvoice',invoice);
+  assert.throws(()=>post('supplierInvoice',{...invoice,invoice:'INV-2'}),/exceeds unmatched/);
+  assert.throws(()=>post('reverse',{reverses:receiptId,reason:'Wrong delivery'}),/linked supplier invoices/);
+  post('commercialPayment',{poId,invoice:'INV-1',amount:'4',paymentRef:'PAY1'});
+  assert.throws(()=>post('commercialPayment',{poId,invoice:'INV-1',amount:'3',paymentRef:'PAY2'}),/exceeds/);
+  const stock = view();
+  assert.equal(stock.commercial[0].invoices[0].variance.numerator,'1');
+  assert.equal(stock.balances[0].value.numerator,'5');
+});
