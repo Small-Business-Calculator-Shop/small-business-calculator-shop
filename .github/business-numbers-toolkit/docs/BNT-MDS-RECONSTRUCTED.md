@@ -52,3 +52,5 @@ Sources: [Financial data model](BNT-FINANCIAL-DATA-MODEL.md), [order and purchas
 - The governing Northstar contracts, FyscalOS receiver requirements, merchant credentials and approved Payhip product mappings, final commercial terms and release authorization require external evidence. No acceptance or approval is inferred from this reconstruction.
 
 Sources: [Commercial acceptance](ACCEPTANCE-CHECKLIST.md), [external actions](IMPLEMENTATION-AND-EXTERNAL-ACTIONS.md), [outstanding requirements](WHAT-REMAINS.md).
+
+Formal engineering disposition and next-module scope are tracked in the [inventory acceptance review](BNT-INVENTORY-FORMAL-REVIEW.md). The [specification reconciliation](BNT-SPECIFICATION-RECONCILIATION.md) records recovered identifiers and source gaps.

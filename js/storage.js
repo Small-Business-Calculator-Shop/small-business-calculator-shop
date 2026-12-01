@@ -16,7 +16,7 @@ window.ToolkitStorage=(()=>{
  function open(){
   return new Promise((resolve,reject)=>{
    if(!('indexedDB' in window))return reject(Error('IndexedDB is not supported by this browser.'));
-   let req;
+   let req, blocked=false;
    try{req=indexedDB.open(DB_NAME,DB_VERSION)}catch(e){reject(e);return}
    req.onupgradeneeded=()=>{
     const db=req.result;
@@ -25,9 +25,17 @@ window.ToolkitStorage=(()=>{
     const history=req.transaction.objectStore(HISTORY);
     if(!history.indexNames.contains('savedAt'))history.createIndex('savedAt','savedAt');
    };
-   req.onsuccess=()=>resolve(req.result);
+   req.onsuccess=()=>{
+    const db=req.result;
+    if(blocked){db.close();return}
+    db.onversionchange=()=>db.close();
+    resolve(db);
+   };
    req.onerror=()=>reject(req.error||Error('Could not open the local database.'));
-   req.onblocked=()=>reject(Error('The local database upgrade is blocked by another open tab. Close other Toolkit tabs and retry.'));
+   req.onblocked=()=>{
+    blocked=true;
+    reject(Error('The local database upgrade is blocked by another open tab. Close other Toolkit tabs and retry.'));
+   };
   });
  }
  function request(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('Local database request failed.'))})}

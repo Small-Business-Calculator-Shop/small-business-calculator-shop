@@ -26,3 +26,5 @@ The baseline and staging history contain the integrated static PWA and the remed
 | I Currency | [Financial data model](BNT-FINANCIAL-DATA-MODEL.md) and currency selections | Rate provider and verification, dated provenance and precedence, offline stale behavior and preserving actual rates. |
 | J Commercial readiness | [Implementation and external actions](IMPLEMENTATION-AND-EXTERNAL-ACTIONS.md), [remaining requirements](WHAT-REMAINS.md) | Verified entitlements and Payhip lifecycle, operating policies, support and release acceptance. |
 | Governance and release | [Baseline amendments](BNT-MDS-001-AMENDMENTS.md), [release status](RELEASE-STATUS.md) and [acceptance checklist](ACCEPTANCE-CHECKLIST.md) | Verify governing integration contracts, real device acceptance and staging. Release remains HOLD pending required evidence and Founder authorization. |
+
+Formal engineering disposition and next-module scope are tracked in the [inventory acceptance review](BNT-INVENTORY-FORMAL-REVIEW.md). The [specification reconciliation](BNT-SPECIFICATION-RECONCILIATION.md) records recovered identifiers and source gaps.

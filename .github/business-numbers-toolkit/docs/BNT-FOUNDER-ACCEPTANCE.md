@@ -2,6 +2,21 @@
 
 **Gate: HOLD.** Use a disposable origin and a fresh browser profile. Use synthetic names, orders and payments. Run against the exact draft PR revision being considered. Save the commit ID and browser, operating system, device and assistive-technology versions with every result.
 
+## Start with iPad Safari
+
+1. Open the private acceptance URL in Safari while signed into the owning Codex account. Use the isolated preview and synthetic records. Record the preview revision, iPad model and iPadOS version.
+2. In **Inventory**, create SKU `IPAD-W` in USD with moving weighted average. Record two estimated receipts of 2 units at USD 3 and USD 5 at location `Main`. Expect 4 on hand and USD 16 estimated.
+3. Complete the first receipt at USD 4. Expect USD 18 total with the second receipt still estimated. Complete the second at USD 5, then change to FIFO with a reason. Expect 4 units and USD 18 throughout the change. On the historical report before the corrections, expect USD 16.
+4. Reserve 1 unit for a synthetic customer order, fulfill it, and check that the remaining quantity is 3 at USD 13.50. Follow the purchasing and document cases below. Rotate the iPad and repeat navigation at enlarged text size.
+5. While online, use Safari’s Share menu and **Add to Home Screen** when available. Open the app once, go offline and reload. Confirm the fixture remains readable and a new transaction is retained after reconnecting. Export a backup and restore it in a separate disposable test origin before recording the result.
+
+## iPad VoiceOver
+
+1. Enable **Settings → Accessibility → VoiceOver**. In Safari, use the rotor set to Headings to locate Inventory, Inventory report and Multi-order purchasing plan.
+2. Swipe through the inventory form and double-tap to activate controls. Change the action to Receive, enter a synthetic receipt, and submit. Confirm the newly shown fields have understandable labels and that the save confirmation is announced. Repeat with an invalid quantity and check that the error can be found and understood.
+3. Calculate a two-order purchase and use the rotor or standard gestures to enter the result table. Verify the item, shortage, packs, landed cost and funding gap can be matched to their headings.
+4. Open an issued packing slip and invoice in the standard PDF viewer. Record reading order, whether amounts and quantities are distinguishable, and whether the PDF can be located again from the Downloads interface.
+
 ## Physical devices
 
 - Use iPhone and iPad Safari, Android Chrome, Windows Chrome/Edge/Firefox, macOS Safari/Chrome/Firefox, a Chromebook and the supported Linux browser. Record each available pairing. Mark unavailable pairings pending.
