@@ -14,7 +14,8 @@ function fulfill(state,request){
  if(!state.pools)throw Error("initialized persistent valuation pool required");
  const key=JSON.stringify([request.sku,request.location,request.unit,request.currency]);
  const pool=state.pools[key];
- if(!pool||read(pool.quantity).sub(Q.parse(request.quantity)).n<0n)throw Error("invalid pool");
+ const balance=replay(state.events).find(b=>b.sku===request.sku&&b.location===request.location&&b.unit===request.unit);
+ if(!pool||!balance||read(pool.quantity).sub(read(balance.onHand)).n!==0n||read(pool.value).n<0n||read(pool.quantity).sub(Q.parse(request.quantity)).n<0n)throw Error("invalid or unreconciled pool");
  const quantity=read(pool.quantity),value=read(pool.value),demand=Q.parse(request.quantity),expense=value.mul(demand).div(quantity);
  cost.totalCost=expense.exact();cost.knownCost=expense.exact();cost.weightedUnitCost=value.div(quantity).exact();cost.remainingValue=value.sub(expense).exact();
  state={...state,pools:{...state.pools,[key]:{quantity:quantity.sub(demand).exact(),value:cost.remainingValue}}};
