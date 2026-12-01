@@ -245,3 +245,54 @@ test('structured orders calculate net due dates and keep internal delivery costs
   assert(!Object.hasOwn(doc,'internalDeliveryCost'));
   assert(!Object.hasOwn(doc,'profitability'));
 });
+
+test('saved formulations combine order demand before rounding batches and deducting inventory', () => {
+  const {post,view}=setup();
+  post('item',{sku:'RAW',name:'Raw material',kind:'raw material',currency:'USD',unit:'m',policy:'FIFO'});
+  post('saveFormulation',{sku:'a',yieldQuantity:'4',materials:[{sku:'RAW',quantity:'3'}]});
+  post('receive',{sku:'a',location:'Main',quantity:'2',unitCost:'1',status:'actual'});
+  post('receive',{sku:'RAW',location:'Main',quantity:'2',unitCost:'1',status:'actual'});
+  post('order',{sku:'a',customer:'A',order:'1',orderedQuantity:'3'});
+  post('order',{sku:'a',customer:'B',order:'2',orderedQuantity:'4'});
+  const {purchasePlan}=require('../../../js/inventory-commerce');
+  const plan=purchasePlan(view(),{currency:'USD',budget:'20',funds:'20',location:'Main',
+    requirements:[{customer:'A',order:'1',orderSku:'a',useFormulation:true},{customer:'B',order:'2',orderSku:'a',useFormulation:true}],
+    offers:[{sku:'RAW',supplier:'Vendor',pack:'2',price:'3'}]});
+  assert.equal(plan.production[0].batches.n,2n);
+  assert.equal(plan.lines[0].gross.n,6n);
+  assert.equal(plan.lines[0].shortage.n,4n);
+  assert.equal(plan.total.n,6n);
+});
+
+test('installments reconcile currency rounding and allocate actual payments in due-date order', () => {
+  const {paymentSchedule}=require('../../../js/inventory-commerce');
+  const {Q}=require('../../../js/financial-kernel');
+  const schedule=paymentSchedule({currency:'USD',total:Q.parse('20.00'),issuedOn:'2026-01-01',paymentStart:'2026-01-05',
+    installmentCount:'3',paymentInterval:'14',payments:[{amount:Q.parse('8.00').exact()}]});
+  assert.deepEqual(schedule.schedule.map(row=>row.dueOn),['2026-01-05','2026-01-19','2026-02-02']);
+  const read=value=>new Q(BigInt(value.numerator),BigInt(value.denominator));
+  assert.deepEqual(schedule.schedule.map(row=>read(row.amount).exact()),[Q.parse('6.67').exact(),Q.parse('6.67').exact(),Q.parse('6.66').exact()]);
+  assert.equal(schedule.schedule.reduce((sum,row)=>sum.add(read(row.outstanding)),Q.parse('0')).n,12n);
+});
+
+test('percentage discounts and taxes produce an exact declared PO reconciliation', () => {
+ const {post,view}=setup();
+ post('customerPO',{party:'Customer',reference:'RATES',currency:'USD',issuedOn:'2026-01-05',
+  expectedTotal:'19.44',lines:[{sku:'a',quantity:'2',price:'10',discountRate:'10',taxRate:'8'}]});
+ const order=view().commercial[0];
+ assert.equal(order.lines[0].discount.n,2n);
+ assert.deepEqual(order.lines[0].tax.exact(),{numerator:'36',denominator:'25'});
+});
+
+test('supplier comparison uses landed packs needed rather than the lowest pack sticker price', () => {
+ const {post,view}=setup();
+ post('order',{sku:'a',customer:'A',order:'1',orderedQuantity:'7'});
+ const {purchasePlan}=require('../../../js/inventory-commerce');
+ const plan=purchasePlan(view(),{currency:'USD',budget:'20',funds:'20',
+  requirements:[{sku:'a',orderSku:'a',customer:'A',order:'1',perUnit:'1'}],
+  offers:[{sku:'a',supplier:'Small pack',pack:'2',price:'4',freight:'1'},
+   {sku:'a',supplier:'Large pack',pack:'8',price:'14',freight:'1'}]});
+ assert.equal(plan.lines[0].supplier,'Large pack');
+ assert.equal(plan.total.n,15n);
+ assert.equal(plan.lines[0].expectedRemaining.n,1n);
+});

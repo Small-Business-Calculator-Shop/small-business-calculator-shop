@@ -230,6 +230,60 @@
     check('invoice preview uses formatted amounts from issued snapshot',
       doc.querySelector('#commercial-preview').textContent.includes('Total USD 20.00'));
 
+    await submit('item',{newSku:'FORM-RAW',name:'Formulation material',kind:'raw material',unit:'unit'});
+    await submit('order',{sku:'B',customer:'FORM-CUSTOMER',order:'FORM-ORDER',orderedQuantity:'5'});
+    const formulation=doc.querySelector('#inventory-formulations');
+    const product=formulation.elements.namedItem('sku');
+    product.value='B';product.dispatchEvent(new Event('change',{bubbles:true}));
+    formulation.elements.namedItem('yieldQuantity').value='4';
+    formulation.elements.namedItem('actorId').value='Fixture';
+    formulation.elements.namedItem('confirmed').checked=true;
+    formulation.querySelector('[data-formulation-line] select').value='FORM-RAW';
+    formulation.querySelector('[data-formulation-line] input').value='2';
+    formulation.requestSubmit();
+    await waitFor(()=>!formulation.isConnected||!formulation.querySelector('[type="submit"]').disabled);
+    check('formulation is saved through the production form',!formulation.isConnected);
+    const automaticPlan=doc.querySelector('#inventory-purchase-plan');
+    const orderChoice=automaticPlan.querySelector('[data-plan-field="orderId"]');
+    orderChoice.value=JSON.stringify(['FORM-CUSTOMER','FORM-ORDER','B']);
+    orderChoice.dispatchEvent(new Event('change',{bubbles:true}));
+    automaticPlan.elements.namedItem('budget').value='10';
+    automaticPlan.elements.namedItem('funds').value='10';
+    automaticPlan.requestSubmit();
+    const automaticResult=doc.querySelector('#purchase-plan-result').textContent;
+    check('purchasing retrieves the saved formulation and rounds production batches',
+      automaticPlan.querySelector('[data-use-formulation]').checked&&automaticResult.includes('1 batches at 4')
+      &&automaticResult.includes('FORM-RAW'));
+    const installmentPO=await commercial('customerPO',{party:'Installment-fixture',reference:'PAYMENT-SCHEDULE',
+      issuedOn:'2026-01-01',currency:'USD',expectedTotal:'20',terms:'Installment payments',installmentCount:'3',
+      paymentStart:'2026-01-05',paymentInterval:'14',lines:[{sku:'A',quantity:'2',price:'10'}]});
+    await commercial('convertCustomerPO',{poId:installmentPO,salesRef:'PAYMENT-SCHEDULE-SO',reserveAvailable:false});
+    await commercial('commercialPayment',{poId:installmentPO,paymentRef:'PAYMENT-8',amount:'8'});
+    const orderCard=[...doc.querySelectorAll('#commercial-orders article')].find(row=>row.textContent.includes('PAYMENT-SCHEDULE-SO'));
+    check('installment schedule reconciles and applies payment in the commercial screen',
+      orderCard.textContent.includes('2026-01-05USD 6.67USD 6.67USD 0.00')
+      &&orderCard.textContent.includes('2026-01-19USD 6.67USD 1.33USD 5.34'));
+    for(const [id,value] of [['audit-sku','Test-001'],['audit-contact','Initial-Customer'],['audit-reference','Initial-stock']]){
+      const input=doc.getElementById(id);input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    const stockAudits=[...doc.querySelectorAll('[data-audit-type]')].filter(row=>!row.hidden);
+    check('audit filters match stock, contact and reference together',
+      stockAudits.length>0&&stockAudits.every(row=>row.dataset.auditSku==='Test-001'&&row.dataset.auditContact==='Initial-Customer'&&
+        row.dataset.auditReference.includes('Initial-stock')));
+    const shipment=(await ToolkitStorage.readActive()).data.inventory.transactions.find(row=>row.type==='fulfill'&&row.order==='SALES-1');
+    await commercial('customerReturn',{poId:customer,lineId:'1',fulfillmentId:shipment.id,delivery:'RET-1',
+      quantity:'1',location:'Returns',reason:'Returned sealed'});
+    const cancelled=await commercial('customerPO',{party:'cancel-fixture',reference:'CANCEL-ORDER',
+      issuedOn:'2026-01-01',currency:'USD',expectedTotal:'2',lines:[{sku:'B',quantity:'1',price:'2'}]});
+    await commercial('convertCustomerPO',{poId:cancelled,salesRef:'CANCEL-SO'});
+    await commercial('cancelCustomerSO',{poId:cancelled,reason:'Cancelled before fulfillment'});
+    const stockAfterChanges=ToolkitInventory.snapshot((await ToolkitStorage.readActive()).data.inventory);
+    const returned=stockAfterChanges.balances.find(row=>row.sku==='A'&&row.location==='Returns');
+    const cancelledOrder=stockAfterChanges.orders.find(row=>row.reference==='CANCEL-SO');
+    check('commercial return and cancellation reconcile without losing document or reservation history',
+      returned.onHand.numerator==='1'&&cancelledOrder.cancelled&&cancelledOrder.reserved.n===0n&&
+      stockAfterChanges.commercial.find(row=>row.id===customer).documents.some(doc=>doc.id==='PACK-1'));
+
     const command = {id: 'storage-cut', type: 'consume', sku: 'A', location: 'Home', quantity: '0.25',
       confirmed: true, actorId: 'test operator'};
     const before = await ToolkitStorage.readActive();

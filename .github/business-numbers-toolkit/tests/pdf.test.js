@@ -31,3 +31,18 @@ test('commercial PDF repeats the shaded table heading across pages in all approv
     assert(pdf.includes('/MediaBox [0 0 '+w+' '+h+']'));
   }
 });
+
+test('section-based report retains table columns and reading order in PDF', async () => {
+ const sections=[{text:'Cost breakdown',heading:true},
+  {headers:['Item','Purchased','Paid','Used','Batch cost'],rows:[['Botanical oil','4 bottles','USD 18.00','1 bottle','USD 4.50']]},
+  {text:'Includes confirmed supplier costs.'},
+  {headers:['Measure','Value'],rows:[['Total','USD 4.50']]}];
+ const pdf=await render('Inventory costs',[],'legal-portrait',{sections});
+ const map=new Map([...pdf.matchAll(/^<([0-9A-F]{4})> <([0-9A-F]+)>$/gm)].map(match=>[
+  match[1],String.fromCharCode(...match[2].match(/.{4}/g).map(code=>parseInt(code,16)))
+ ]));
+ const content=[...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(match=>
+  match[1].match(/.{4}/g).map(cid=>map.get(cid)||'').join('')).join('|');
+ assert.match(content,/Cost breakdown\|Item\|Purchased\|Paid\|Used\|Batch cost\|Botanical oil\|4 bottles\|USD 18\.00\|1 bottle\|USD 4\.50/);
+ assert.match(content,/Includes confirmed supplier costs\.\|Measure\|Value\|Total\|USD 4\.50/);
+});

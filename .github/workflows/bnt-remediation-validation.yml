@@ -39,4 +39,5 @@ jobs:
             if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then break; fi
             sleep 0.2
           done
-          NODE_PATH="$RUNNER_TEMP/bnt-browser/node_modules" node .github/business-numbers-toolkit/tests/browser-acceptance.cjs
+          BNT_BROWSER_EVIDENCE="$RUNNER_TEMP/bnt-browser-evidence.json" NODE_PATH="$RUNNER_TEMP/bnt-browser/node_modules" node .github/business-numbers-toolkit/tests/browser-acceptance.cjs
+          node .github/business-numbers-toolkit/tests/remediation-automation.cjs "$RUNNER_TEMP/bnt-browser-evidence.json"

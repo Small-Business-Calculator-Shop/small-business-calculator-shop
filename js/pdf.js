@@ -1,6 +1,36 @@
 'use strict';
 /* Offline selectable-text PDF using an embedded DejaVu Sans font and explicit Unicode mapping. */
 window.ToolkitPDF = {
+ reportSections(element) {
+  const sections=[];
+  function walk(node) {
+   if(node.hidden||node.matches('button,input,select,textarea,nav'))return;
+   if(node.matches('table')){
+    const headings=[...node.querySelectorAll('thead tr')].at(-1);
+    const rows=[...node.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent.trim()));
+    const columns=headings?.cells.length||rows[0]?.length||2;
+    const headers=headings?[...headings.cells].map(cell=>cell.textContent.trim())
+      :columns===2?['Measure','Value']:Array.from({length:columns},(_,i)=>'Column '+(i+1));
+    const caption=node.caption?.textContent.trim();
+    if(caption)sections.push({text:caption,heading:true});
+    sections.push({headers,rows});
+    return;
+   }
+   if(node.matches('dl')){
+    const rows=[...node.querySelectorAll('dt')].map(term=>[term.textContent.trim(),term.nextElementSibling?.textContent.trim()||'']);
+    if(rows.length)sections.push({headers:['Measure','Value'],rows});
+    return;
+   }
+   if(node.matches('h1,h2,h3,h4,p,li,span,small,strong')&&!node.querySelector('table,dl,p,ul,ol')){
+    const text=node.textContent.trim();
+    if(text)sections.push({text,heading:/^H[1-4]$/.test(node.tagName)});
+    return;
+   }
+   for(const child of node.children)walk(child);
+  }
+  walk(element);
+  return sections;
+ },
  async download(title, lines, filename, paper = 'a4-portrait', table = null) {
   const formats = new Map([['a4',[595,842]],['letter',[612,792]],['legal',[612,1008]]]);
   const [size, orientation] = paper.split('-');
@@ -15,8 +45,9 @@ window.ToolkitPDF = {
   const normalize=s=>String(s??'').normalize('NFC').replace(/\r\n?/g,'\n');
   function safe(s){let out='';for(const ch of normalize(s)){if(ch==='\n'){out+=ch;continue}const cp=ch.codePointAt(0);if(!map[cp]){missing.add(ch);out+='□'}else{out+=ch;points.add(cp)}}return out}
   const heading=safe(title),paragraphs=lines.map(safe);
-  const grid = table && {headers:table.headers.map(safe), rows:table.rows.map(row=>row.map(safe)),
-    summary:(table.summary ?? []).map(safe)};
+  const sections=(table?.sections??(table?[table]:[])).map(section=>section.text!==undefined
+    ? {text:safe(section.text),heading:section.heading}
+    : {headers:section.headers.map(safe),rows:section.rows.map(row=>row.map(safe)),summary:(section.summary??[]).map(safe)});
   safe('Business Numbers Toolkit • Page 0123456789');
   if(missing.size){const chars=[...missing].slice(0,12).join(' ');throw Error('This report includes characters not supported by the embedded PDF font: '+chars+'. Replace them or use the printable HTML report. No characters were silently changed.');}
   const ordered=[...points].sort((a,b)=>a-b),cidByCp=new Map(ordered.map((cp,i)=>[cp,i+1]));
@@ -26,9 +57,18 @@ window.ToolkitPDF = {
   function line(t,size,kind='body'){if(y<BOTTOM){pages.push([]);y=PAGE_H-64}pages.at(-1).push({t,y,size,kind});y-=size*1.52}
   for(const l of wrap(heading,(PAGE_W-2*M)/17*1000))line(l,17,'title');y-=20;
   for(const p of paragraphs){for(const l of wrap(p,(PAGE_W-2*M)/10.5*1000))line(l,10.5);y-=8}
-  if (grid) {
+  for(const grid of sections){
+    if(grid.text!==undefined){
+      const size=grid.heading?13:10.5;
+      if(grid.heading&&y-BOTTOM<58){pages.push([]);y=PAGE_H-64;}
+      for(const part of wrap(grid.text,(PAGE_W-2*M)*1000/size))line(part,size);
+      y-=5;
+      continue;
+    }
     const tableWidth = PAGE_W - 2 * M, font = 9, lineHeight = 13;
-    const weights = grid.headers.length === 4 ? [0.46,0.14,0.20,0.20] : [0.65,0.35];
+    const columnCount=grid.headers.length;
+    const weights=columnCount===4?[0.46,0.14,0.20,0.20]:columnCount===2?[0.65,0.35]
+      :Array.from({length:columnCount},(_,index)=>columnCount===1?1:index===0?0.36:0.64/(columnCount-1));
     const columns = weights.map(weight => tableWidth * weight);
     function row(cells, header, start, height) {
       if (header) pages.at(-1).push({shade:true,x:M,y:y+4-height,w:tableWidth,h:height});
@@ -49,7 +89,7 @@ window.ToolkitPDF = {
       y = PAGE_H - 66;
       row(headers,true,0,headerHeight);
     }
-    if (y - headerHeight < BOTTOM) startTablePage();
+    if (y - headerHeight - 2*lineHeight < BOTTOM) startTablePage();
     else row(headers,true,0,headerHeight);
     for (const values of grid.rows) {
       const cells = wrapped(values), count = Math.max(...cells.map(cell=>cell.length));

@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const context={window:{}};vm.createContext(context);
 for(const file of ['js/templates.js','js/engine.js'])vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
 const engine=context.window.ToolkitEngine;
-assert.equal(Object.keys(context.window.ToolkitTemplates).length,8);
+assert.equal(Object.keys(context.window.ToolkitTemplates).length,19);
 assert.equal(engine.customCost([{amount:10,quantity:3},{amount:2,quantity:1}]),32);
 assert.throws(()=>engine.customCost([{amount:-1,quantity:1}]));
 assert.equal(engine.breakEven({price:20,variableCost:12,fixedCosts:100}),13);

@@ -1,0 +1,59 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+// One acceptance task per row. Unit-test volume and repetition across browsers do not inflate task coverage.
+const tasks=[
+ ['inventory registration and receipt','UI saves item','UI saves receive'],
+ ['weighted estimate correction','receipt revaluation leaves the other estimate active'],
+ ['on-hand valuation-policy change','on-hand FIFO conversion preserves reconciled book value'],
+ ['reservations and fulfillment','UI saves reserve','UI saves fulfill','stock and backorder report reconcile'],
+ ['transfer and reversal','transfer carries pooled cost to destination','reversal restores quantities and valuation'],
+ ['production and cost carry','production consumes available input and capitalizes exact cost'],
+ ['missing cost disclosure and correction','a missing cost is visible as incomplete','dated cost completion values remaining stock'],
+ ['supplier PO and partial receipt','supplier receipt reaches inventory and leaves one outstanding'],
+ ['supplier correction and payment','supplier corrections retain original records and post one replacement'],
+ ['customer PO and automatic reservation','Founder workflow reserves two units without deducting stock or revaluing'],
+ ['linked contact and address reuse','Founder contact is linked and address is synchronized'],
+ ['customer invoice and private-cost exclusion','direct invoice includes two ordered units valued at USD 20'],
+ ['price-free packing slip','direct packing slip uses reserved units and excludes pricing'],
+ ['invoice onscreen and PDF parity','invoice preview and PDF share the USD 20.00 total'],
+ ['shopping consolidation and supplier draft','purchasing plan hands exact pack pricing into supplier draft'],
+ ['saved formulation through purchase plan','formulation is saved through the production form','purchasing retrieves the saved formulation and rounds production batches'],
+ ['same-browser document numbering','same-browser recovery retains retired document numbers'],
+ ['number coordination across independent devices'],
+ ['installment schedule end-to-end','installment schedule reconciles and applies payment in the commercial screen'],
+ ['multiple SKU prices and discounts end-to-end'],
+ ['customer return and customer-order cancellation end-to-end','commercial return and cancellation reconcile without losing document or reservation history'],
+ ['delivery lifecycle and commercial charges end-to-end'],
+ ['historical report date and journal cutoff','inventory download contains exact valuation and journal cutoff'],
+ ['all six geometries and report parity in every report type'],
+ ['all registered industry measures through the UI','all 19 industry measures render through the app'],
+ ['full workflow and report fixtures for all industries'],
+ ['all fields and workflows have tested contextual help'],
+ ['audit filters by product, contact, and reference','audit filters match stock, contact and reference together'],
+ ['legacy migrations','legacy snapshot metadata and payload survive the index migration'],
+ ['atomic failure and stale concurrent updates','interruption aborts both writes','concurrent writes reject stale revision'],
+ ['duplicates and corrupted restore','duplicate leaves active revision intact','corrupt restore is rejected'],
+ ['backup and recovery','application restores the downloaded inventory backup file','recovery restores inventory and legacy records'],
+ ['offline transaction and reload','offline browser reload and transaction persistence'],
+ ['viewport accessibility and keyboard','keyboard and axe checks at two viewport widths']
+];
+
+const [, , evidencePath, timingsPath]=process.argv;
+if(!evidencePath)throw Error('Provide the browser evidence JSON path.');
+const evidence=JSON.parse(fs.readFileSync(evidencePath,'utf8'));
+const engines=['chromium','firefox','webkit'];
+const rows=tasks.map(([task,...checks])=>({
+ task,automated:checks.length>0&&engines.every(name=>checks.every(check=>evidence[name]?.includes(check)))
+}));
+const verified=rows.filter(row=>row.automated).length;
+console.log(JSON.stringify({eligibleTasks:rows.length,verifiedAcrossEngines:verified,
+ taskCoveragePercent:Number((100*verified/rows.length).toFixed(2)), uncovered:rows.filter(row=>!row.automated).map(row=>row.task)},null,2));
+if(timingsPath){
+ const timings=JSON.parse(fs.readFileSync(timingsPath,'utf8'));
+ assert(rows.every(row=>Number.isFinite(timings[row.task])&&timings[row.task]>0),'Provide observed manual effort in minutes for every repeatable task.');
+ const total=rows.reduce((sum,row)=>sum+timings[row.task],0);
+ const automated=rows.reduce((sum,row)=>sum+(row.automated?timings[row.task]:0),0);
+ console.log(JSON.stringify({observedManualMinutes:total,automatedEquivalentMinutes:automated,
+   effortCoveragePercent:100*automated/total,targetMet:automated/total>=0.95},null,2));
+}else console.log('Repeatable effort coverage pending an observed manual baseline. Task coverage is not effort coverage.');

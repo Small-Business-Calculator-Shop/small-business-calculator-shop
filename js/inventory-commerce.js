@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
-  const {Q, decimal} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
+  const {Q, decimal, allocateSettlement, settle} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
   const zero = Q.parse('0');
   const text = (value, label) => {
     if (typeof value !== 'string' || !value.trim() || value.length > 500)
@@ -43,7 +43,17 @@
         : number(row.quantity, 'quantity', true);
       if (required && quantity.sub(required).n < 0n) throw Error('Ordered quantity is below the shopping requirement');
       const price = supplier && row.packPrice ? number(row.packPrice,'pack price').div(pack) : number(row.price, 'unit price');
-      const discount = number(row.discount || '0', 'discount'), tax = number(row.tax || '0', 'tax');
+      const gross=quantity.mul(price);
+      const percent=(value,field)=>{
+        const rate=number(value,field), hundred=new Q(100n);
+        if(rate.sub(hundred).n>0n)throw Error(field+' cannot exceed 100');
+        return rate.div(hundred);
+      };
+      const minor=new Intl.NumberFormat('en',{style:'currency',currency:cmd.currency}).resolvedOptions().maximumFractionDigits;
+      if(row.discountRate&&row.discount)throw Error('Enter a fixed discount or a discount rate');
+      if(row.taxRate&&row.tax)throw Error('Enter a fixed tax amount or a tax rate');
+      const discount=row.discountRate?settle(gross.mul(percent(row.discountRate,'discount rate')),minor):number(row.discount||'0','discount');
+      const tax=row.taxRate?settle(gross.sub(discount).mul(percent(row.taxRate,'tax rate')),minor):number(row.tax||'0','tax');
       if (supplier && quantity.div(pack).d !== 1n) throw Error('Supplier quantity must be a whole number of packs');
       const subtotal = quantity.mul(price).sub(discount);
       if (subtotal.n < 0n) throw Error('Discount exceeds line cost');
@@ -58,6 +68,8 @@
       throw Error('Invalid or oversized PO attachment');
     const deposit=cmd.depositAmount?number(cmd.depositAmount,'deposit'):null;
     if(deposit&&deposit.sub(total).n>0n)throw Error('Deposit cannot exceed the order total');
+    const paymentInterval=cmd.paymentInterval?number(cmd.paymentInterval,'installment interval',true):null;
+    if(paymentInterval&&(paymentInterval.d!==1n||paymentInterval.n>365n))throw Error('Installment interval must be 1 through 365 days');
     const installments=cmd.installmentCount?number(cmd.installmentCount,'installment count',true):null;
     if(installments&&(installments.d!==1n||installments.n>120n))throw Error('Enter a whole installment count from 1 through 120');
     const fields = Object.fromEntries(['partyName','billing','shippingAddress','terms','notes'].map(key =>
@@ -67,7 +79,9 @@
       requestedOn: cmd.requestedOn ? date(cmd.requestedOn) : null,
       lines, shipping, duties, total, attachment: attachment && {name: text(attachment.name, 'attachment name'), data: attachment.data},
       ...fields, ...(cmd.customTerms ? {customTerms:text(cmd.customTerms,'custom terms')} : {}),
-      ...(deposit ? {depositAmount:deposit.exact()} : {}), ...(installments ? {installmentCount:String(installments.n)} : {}),
+      ...(deposit ? {depositAmount:deposit.exact()} : {}),
+      ...(cmd.paymentStart?{paymentStart:date(cmd.paymentStart)}:{}),
+      ...(paymentInterval?{paymentInterval:String(paymentInterval.n)}:{}), ...(installments ? {installmentCount:String(installments.n)} : {}),
       ...(cmd.deliveryMethod ? {deliveryMethod:text(cmd.deliveryMethod,'delivery method')} : {}),
       ...(cmd.deliveryInstructions ? {deliveryInstructions:text(cmd.deliveryInstructions,'delivery instructions')} : {}),
       ...(cmd.deliveryProvider ? {deliveryProvider:text(cmd.deliveryProvider,'delivery provider')} : {}),
@@ -92,6 +106,29 @@
       const candidate = prefix + '-' + String(index).padStart(5,'0');
       if (!used.has(candidate)) return candidate;
     }
+  }
+
+  function paymentSchedule(order, payments=order.payments, start=order.issuedOn){
+    const digits=new Intl.NumberFormat('en',{style:'currency',currency:order.currency}).resolvedOptions().maximumFractionDigits;
+    const one=new Q(1n), total=settle(order.total,digits);
+    const count=Number(order.installmentCount||1), deposit=order.depositAmount?settle(rational(order.depositAmount),digits):zero;
+    const amounts=allocateSettlement(total.sub(deposit),Array.from({length:count},()=>one),digits);
+    const basis=order.paymentStart||dueDate(order.terms,start)||order.dueOn||start;
+    const due=(base,days)=>{
+      const day=new Date(date(base)+'T00:00:00Z');
+      day.setUTCDate(day.getUTCDate()+days);
+      return day.toISOString().slice(0,10);
+    };
+    const first=order.terms==='Payment on delivery'||order.terms==='Payment on collection' ? order.requestedOn||basis : basis;
+    const dates=amounts.map((_,i)=>due(first,i*Number(order.paymentInterval||30)));
+    if(deposit.n){amounts.unshift(deposit);dates.unshift(start);}
+    let paid=settle(payments.filter(p=>!p.reversedBy).reduce((sum,p)=>sum.add(rational(p.amount)),zero),digits);
+    const schedule=amounts.map((amount,index)=>{
+      const applied=paid.sub(amount).n<0n?paid:amount;
+      paid=paid.sub(applied);
+      return {dueOn:dates[index],amount:amount.exact(),paid:applied.exact(),outstanding:amount.sub(applied).exact()};
+    });
+    return {schedule,unapplied:paid.exact()};
   }
 
   function dueDate(terms,issuedOn){
@@ -146,7 +183,9 @@
       billing: order.billing, shippingAddress: order.shippingAddress, terms: order.customTerms||order.terms,
       ...(!stockOnly&&order.depositAmount ? {depositAmount:order.depositAmount} : {}),
       ...(!stockOnly&&order.installmentCount ? {installmentCount:order.installmentCount} : {}),
-      ...(order.dueOn ? {dueOn:order.dueOn} : {}), ...(order.deliveryMethod ? {deliveryMethod:order.deliveryMethod} : {}),
+      ...(!stockOnly&&!internal&&cmd.scheduleVersion===1&&(orderBasis||['pro forma invoice','order confirmation'].includes(kind))
+        ? {paymentSchedule:paymentSchedule(order,[],cmd.effectiveAt.slice(0,10)).schedule} : {}),
+      ...(order.dueOn ? {dueOn:cmd.scheduleVersion===1&&orderBasis ? dueDate(order.terms,cmd.effectiveAt.slice(0,10))||order.dueOn : order.dueOn} : {}), ...(order.deliveryMethod ? {deliveryMethod:order.deliveryMethod} : {}),
       ...(order.deliveryProvider ? {deliveryProvider:order.deliveryProvider} : {}),
       ...(order.deliveryInstructions ? {deliveryInstructions:order.deliveryInstructions} : {}), ...(order.requestedOn ? cmd.documentBasis && {requestedOn:order.requestedOn} : {}), currency: order.currency, lines: rows,
       ...(money ? {shipping: (fulfills && prior.length ? zero : order.shipping).exact(),
@@ -154,6 +193,25 @@
   }
   function apply(work, cmd, post) {
     const {type, id, effectiveAt} = cmd;
+    if(type==='saveFormulation'){
+      const product=work.items.find(item=>item.sku===cmd.sku);
+      if(!product||!['finished good','merchandise'].includes(product.kind))
+        throw Error('Choose a finished good or purchased merchandise SKU');
+      const yieldQuantity=number(cmd.yieldQuantity,'production yield',true);
+      if(!Array.isArray(cmd.materials)||!cmd.materials.length||cmd.materials.length>50)
+        throw Error('Enter between 1 and 50 material or packaging lines');
+      const seen=new Set();
+      const materials=cmd.materials.map(row=>{
+        const item=work.items.find(item=>item.sku===row.sku);
+        if(!item||!['raw material','packaging'].includes(item.kind)||item.currency!==product.currency||seen.has(row.sku))
+          throw Error('Use distinct material and packaging SKUs in the product currency');
+        seen.add(row.sku);
+        return {sku:item.sku,quantity:number(row.quantity,'material quantity',true).exact()};
+      });
+      work.formulations=work.formulations.filter(formula=>formula.sku!==product.sku);
+      work.formulations.push({id,sku:product.sku,yieldQuantity:yieldQuantity.exact(),materials});
+      return;
+    }
     if (type === 'supplierPO' || type === 'customerPO') {
       work.commercial.push(capture(cmd, work));
       return;
@@ -347,26 +405,53 @@
     if (!/^[A-Z]{3}$/.test(currency) || !requirements.length || requirements.length > 500 || offers.length > 500)
       throw Error('Enter a currency and 1 to 500 purchasing requirements');
     const availableFunds = number(funds,'available funds'), purchaseBudget = number(budget,'budget');
-    const required = new Map(), seen = new Set(), suppliers = new Map();
+    const required = new Map(), seen = new Set(), suppliers = new Map(), manufacturing = new Map(), production=[];
+    const availableAt=sku=>stock.balances.filter(b=>b.sku===sku&&(!location||b.location===location))
+      .reduce((sum,b)=>sum.add(rational(b.available)),zero);
+    const add=(sku,quantity)=>required.set(sku,(required.get(sku)??zero).add(quantity));
+    const orderKey=row=>JSON.stringify([row.customer,row.order,row.orderSku]);
+    const automatic=new Set(requirements.filter(row=>row.useFormulation).map(orderKey));
     for (const row of requirements) {
       const order = stock.orders.find(o => o.customer === row.customer && o.reference === row.order && o.sku === row.orderSku);
-      const item = stock.items.find(i => i.sku === row.sku && i.currency === currency);
-      if (!order || order.cancelled || !item) throw Error('Use an existing order and an item in the plan currency');
+      if(!order||order.cancelled)throw Error('Select an open stock order');
+      const remaining=order.requested.sub(order.fulfilled).sub(order.reserved);
+      if(row.useFormulation){
+        const formula=stock.formulations?.find(f=>f.sku===order.sku);
+        const product=stock.items.find(i=>i.sku===order.sku&&i.currency===currency);
+        if(!formula||!product)throw Error('Save a formulation for this order SKU in the planning currency');
+        if(seen.has(order.id))throw Error('Saved formulation is already selected for this order');
+        seen.add(order.id);
+        manufacturing.set(order.sku,(manufacturing.get(order.sku)??zero).add(remaining));
+        continue;
+      }
+      if(automatic.has(orderKey(row)))throw Error('Choose saved or manual material requirements for each order');
+      const item=stock.items.find(i=>i.sku===row.sku&&i.currency===currency);
+      if(!item)throw Error('Choose an item in the planning currency');
       const identity = JSON.stringify([order.id,item.sku]);
       if (seen.has(identity)) throw Error('Duplicate material for an order line');
       seen.add(identity);
-      const remaining = order.requested.sub(order.fulfilled).sub(order.reserved);
       const perUnit = number(row.perUnit,'material per outstanding unit',true);
       if (order.sku === item.sku && perUnit.sub(new Q(1n)).n) throw Error('Direct stock demand must use one stock unit per order unit');
-      required.set(item.sku,(required.get(item.sku) ?? zero).add(remaining.mul(perUnit)));
+      add(item.sku,remaining.mul(perUnit));
     }
-    for (const offer of offers) {
-      if (suppliers.has(offer.sku)) throw Error('Select one supplier offer per item');
-      suppliers.set(offer.sku, {
-        supplier:text(offer.supplier,'supplier ID'), pack:number(offer.pack,'pack quantity',true),
-        price:number(offer.price,'price per pack'), freight:number(offer.freight || '0','freight per pack'),
-        duties:number(offer.duties || '0','duties per pack')
-      });
+    for(const [sku,demand] of manufacturing){
+      const formula=stock.formulations.find(f=>f.sku===sku), free=availableAt(sku);
+      const direct=required.get(sku)??zero, leftover=free.sub(direct);
+      const net=demand.sub(leftover.n>0n?leftover:zero);
+      const yieldQuantity=rational(formula.yieldQuantity), ratio=net.n>0n?net.div(yieldQuantity):zero;
+      const batches=new Q((ratio.n+ratio.d-1n)/ratio.d);
+      production.push({sku,demand,available:free,batches,yieldQuantity});
+      if(batches.n)for(const material of formula.materials)add(material.sku,batches.mul(rational(material.quantity)));
+    }
+    for(const offer of offers){
+      const alternatives=suppliers.get(offer.sku)??[];
+      const supplier=text(offer.supplier,'supplier ID');
+      if(!stock.items.some(item=>item.sku===offer.sku&&item.currency===currency))
+        throw Error('Choose a supplier offer in the planning currency');
+      if(alternatives.some(row=>row.supplier===supplier))throw Error('Enter one offer per item and supplier');
+      alternatives.push({supplier,pack:number(offer.pack,'pack quantity',true),price:number(offer.price,'price per pack'),
+        freight:number(offer.freight||'0','freight per pack'),duties:number(offer.duties||'0','duties per pack')});
+      suppliers.set(offer.sku,alternatives);
     }
     let total = zero;
     const lines = [], missing = [];
@@ -375,16 +460,22 @@
         .reduce((qty,b) => qty.add(rational(b.available)),zero);
       const net = gross.sub(available), shortage = net.n > 0n ? net : zero;
       if (!shortage.n) { lines.push({sku,gross,available,shortage}); continue; }
-      const offer = suppliers.get(sku);
-      if (!offer) { missing.push(sku); lines.push({sku,gross,available,shortage}); continue; }
-      const ratio = shortage.div(offer.pack), packs = new Q((ratio.n + ratio.d - 1n) / ratio.d);
-      const charges = offer.freight.add(offer.duties).mul(packs);
-      const extended = packs.mul(offer.price).add(charges);
-      total = total.add(extended);
-      lines.push({sku,gross,available,shortage,packs,quantity:packs.mul(offer.pack),extended,...offer});
+      const choices=suppliers.get(sku)??[];
+      if(!choices.length){missing.push(sku);lines.push({sku,gross,available,shortage});continue;}
+      const alternatives=choices.map(offer=>{
+        const ratio=shortage.div(offer.pack),packs=new Q((ratio.n+ratio.d-1n)/ratio.d);
+        const quantity=packs.mul(offer.pack),extended=packs.mul(offer.price.add(offer.freight).add(offer.duties));
+        return {...offer,packs,quantity,extended};
+      }).sort((a,b)=>{
+        const comparison=a.extended.sub(b.extended).n||a.quantity.sub(b.quantity).n;
+        return comparison<0n?-1:comparison>0n?1:a.supplier.localeCompare(b.supplier);
+      });
+      const selected=alternatives[0];
+      total=total.add(selected.extended);
+      lines.push({sku,gross,available,shortage,...selected,alternatives,expectedRemaining:available.add(selected.quantity).sub(gross)});
     }
     const gap = amount => total.sub(amount).n > 0n ? total.sub(amount) : zero;
-    return {currency,lines,missing,total,budgetGap:gap(purchaseBudget),fundingGap:gap(availableFunds)};
+    return {currency,lines,production,missing,total,budgetGap:gap(purchaseBudget),fundingGap:gap(availableFunds)};
   }
 
   function orderTotals(work, cmd, supplier) {
@@ -409,9 +500,9 @@
     return candidate;
   }
 
-  const types = ['supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
+  const types = ['saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
     'convertCustomerPO','cancelCustomerSO','customerReturn','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
-  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber};
+  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;
 })(globalThis);

@@ -21,7 +21,29 @@ window.ToolkitInventoryView = (() => {
     reverse:'Reverse an auditable stock movement with a reason. Issued documents can require a documented return.',
     opening:'Enter opening stock at a location before its first stock movement.',
     order:'Record demand without deducting physical stock.',
-    target:'Set a stock target so the report identifies replenishment requirements.'
+    target:'Set a stock target so the report identifies replenishment requirements.',
+    consume:'Deduct unreserved stock used for work. For example, consuming 2 available units leaves 2 fewer on hand and records their carrying cost.',
+    produce:'Receive finished output with a separately established cost. Use Produce from materials when the inputs should be deducted in the same transaction.',
+    production:'Enter output and input lines with stock locations. Production removes the inputs and carries their cost to the output atomically.',
+    adjustIn:'Use a counted surplus as the quantity, enter an actual or provisional cost and record the reason for the discrepancy.',
+    adjustOut:'Use a counted loss as the quantity and record the reason. Reserved units must be released before an adjustment can remove them.',
+    release:'Return unused reserved units to available stock. A release leaves physical stock and book value unchanged.',
+    completeCost:'Use evidence to fill a missing cost. The audit shows the change in value of stock still carried.',
+    customerPO:'Capture the customer reference, quantities and agreed pricing. Review the calculated total against the declared total before conversion.',
+    supplierPO:'Capture a supplier draft with units per pack and landed charges. A draft creates no receipt or expense.',
+    revisePO:'Select an unissued draft and enter replacement details and the reason. Issued documents keep their original details.',
+    issueSupplierPO:'Confirm a draft to record the commitment and issue a supplier document. Stock changes only when you receive goods.',
+    receiveSupplierPO:'Choose the supplier line and destination. Record the quantity actually received, including partial deliveries.',
+    cancelSupplierPO:'Close the remaining supplier commitment. Past receipts and payments stay in the journal.',
+    convertCustomerPO:'Review the captured PO, then convert it. The reserve switch allocates available stock without deducting it.',
+    cancelCustomerSO:'Cancel an unfulfilled, unbilled sale to release reservations. Resolve existing shipments, invoices or payments first.',
+    customerReturn:'Use a documented return against the original fulfillment. The system restores returned units and preserves their historical cost lineage.',
+    supplierInvoice:'Match a supplier invoice to a recorded delivery. An invoice match does not add stock or automatically record a payment.',
+    commercialPayment:'Enter the payment reference and amount against the order. A receipt can be issued from the recorded payment.',
+    reverseSupplierInvoice:'Select the original booking and give a reason. Reverse linked payments first so the audit remains balanced.',
+    reverseSupplierPayment:'Select a payment booking and give a reason. The original entry remains visible.',
+    issueCustomerDocument:'Choose an eligible order and document. Preview or download the issued snapshot. Packing slips omit prices.',
+    saveFormulation:'Choose a finished product, enter its sellable yield and list each material quantity per batch. Purchasing uses the saved version on selection.'
   };
   function status(order, available=zero) {
     if(order.cancelled)return 'Cancelled';
@@ -150,7 +172,9 @@ window.ToolkitInventoryView = (() => {
       const cost = movement && t.type !== 'production' ? (movement.reverses ? ' · Reverses cost of ' : ' · ') + ''
         + (movement.totalCost ? amount(movement.totalCost,movement.currency) : amount(movement.knownCost,movement.currency) + ' known, total incomplete')
         + (movement.estimated ? ' (estimated)' : '') : '';
-      return '<details class="saved-item" data-audit-type="'+escape(t.type)+'" data-audit-date="'+escape(t.effectiveAt.slice(0,10))+'"><summary>'
+      return '<details class="saved-item" data-audit-type="'+escape(t.type)+'" data-audit-date="'+escape(t.effectiveAt.slice(0,10))+'" data-audit-sku="'+escape(t.sku||'')
+        +'" data-audit-contact="'+escape(t.customer||t.party||linked?.party||'')
+        +'" data-audit-reference="'+escape(t.order||t.reference||linked?.salesRef||linked?.reference||'')+'"><summary>'
         +escape(description+cost)+'</summary><p>Effective '+escape(new Date(t.effectiveAt).toLocaleString())
         +' · recorded '+escape(new Date(t.recordedAt).toLocaleString())+'</p><p>UTC audit '+escape(t.effectiveAt+' · '+t.recordedAt)
         +'</p><p>Reference '+escape(t.id)+'</p>'+valuationDetails(t)+'</details>';
@@ -160,7 +184,7 @@ window.ToolkitInventoryView = (() => {
       + '<button type="button" data-open-contacts="customer">Customers</button><button type="button" data-open-contacts="supplier">Suppliers</button>'
       + '<a href="#commercial-document-settings">Commercial documents</a><a href="#inventory-help">Inventory help</a></nav>'
       + '<section class="card" id="inventory-entry"><h2>Inventory</h2>'
-      + '<form id="inventory-command"><p id="stock-context" role="status"></p><div class="grid">'
+      + '<form id="inventory-command"><p id="stock-context" role="status"></p><p id="inventory-action-help"></p><div class="grid">'
       + field('type', 'Transaction', select('type', Object.entries(actions)))
       + field('newSku', 'SKU', input('newSku', 'maxlength="160"'))
       + field('sku', 'Stock item', select('sku', stock.items.map(i => [i.sku, i.name + ' (' + i.sku + ')'])))
@@ -207,11 +231,13 @@ window.ToolkitInventoryView = (() => {
       + ToolkitInventoryCommerceView.render(state, stock)
       + '<section class="card"><h2>Transaction history</h2><div class="grid"><label>Search history<input type="search" id="audit-search"></label>'
       + '<label>From date<input type="date" id="audit-from"></label><label>Through date<input type="date" id="audit-to"></label>'
+      + '<label>Stock SKU<input type="search" id="audit-sku"></label><label>Customer or supplier<input type="search" id="audit-contact"></label>'
+      + '<label>Order reference<input type="search" id="audit-reference"></label>'
       + '<label>Transaction type<select id="audit-type">'+options([['','All actions'],...Object.entries({...actions,...ToolkitInventoryCommerceView.operations})])
       + '</select></label></div><div id="inventory-audit-results">' + (history.join('') || '<p>No transactions recorded.</p>') + (inventory.transactions.length > 100 ? '<p>Showing the last 100 transactions.</p><button type="button" class="secondary" id="inventory-audit-download">Download full inventory journal</button>' : '') + '</div></section>'
       + '<section class="card" id="inventory-help"><h2>Inventory help</h2><p>Valuation shows the financial value carried in stock. Estimated and missing costs are identified separately. Effective time controls when the entry applies. Recorded time shows when it was saved.</p>'
       + '<label>Search inventory help<input type="search" id="inventory-help-query"></label><div id="inventory-help-topics">'
-      + Object.entries({...actions,...ToolkitInventoryCommerceView.operations}).map(([type,label])=>'<details><summary>'+escape(label)
+      + Object.entries({...actions,...ToolkitInventoryCommerceView.operations,saveFormulation:'Save production formulation'}).map(([type,label])=>'<details><summary>'+escape(label)
         +'</summary><p>'+escape(help[type]||'Select the relevant order, stock item or document. Review the details and confirm the transaction to save it in the audit history.')+'</p></details>').join('')
       + '<details><summary>Backup and recovery</summary><p>Use Settings to export a backup before replacing data. Recovery points are stored in this browser and can be lost if its site data is deleted.</p></details></div></section>';
   }
@@ -225,6 +251,7 @@ window.ToolkitInventoryView = (() => {
     const costed = ['opening','receive','produce','adjustIn'];
     const order = ['order','reserve','release','fulfill'];
     function fields() {
+      form.querySelector('#inventory-action-help').textContent=help[type.value]||'';
       const current = type.value, names = new Set(['type','actorId','effectiveAt']);
       if (current === 'item') ['newSku','name','kind','unit','currency','policy'].forEach(x => names.add(x));
       else if (current === 'order') ['sku','orderedQuantity'].forEach(x => names.add(x));
@@ -296,12 +323,14 @@ window.ToolkitInventoryView = (() => {
           && (group.dataset.field !== 'orderedQuantity' || current === 'order');
       }
     }
-    const auditFilters=['audit-search','audit-from','audit-to','audit-type'].map(id=>document.getElementById(id));
+    const auditFilters=['audit-search','audit-from','audit-to','audit-type','audit-sku','audit-contact','audit-reference'].map(id=>document.getElementById(id));
     for(const input of auditFilters)input.addEventListener('input',()=>{
-      const [search,from,to,category]=auditFilters.map(control=>control.value);
+      const [search,from,to,category,sku,contact,reference]=auditFilters.map(control=>control.value);
+      const includes=(value,query)=>String(value||'').toLowerCase().includes(query.trim().toLowerCase());
       for(const row of document.querySelectorAll('[data-audit-type]'))row.hidden=
         (!!category&&row.dataset.auditType!==category)||(!!from&&row.dataset.auditDate<from)
-        ||(!!to&&row.dataset.auditDate>to)||!row.textContent.toLowerCase().includes(search.toLowerCase());
+        ||(!!to&&row.dataset.auditDate>to)||!includes(row.textContent,search)||!includes(row.dataset.auditSku,sku)||!includes(row.dataset.auditContact,contact)
+        ||!includes(row.dataset.auditReference,reference);
     });
     document.querySelector('#inventory-help-query').addEventListener('input',event=>{
       for(const topic of document.querySelectorAll('#inventory-help-topics details'))
@@ -353,9 +382,8 @@ window.ToolkitInventoryView = (() => {
       asOf()?'Effective through '+asOf():'Current inventory', utc(knownBy)?'Recorded through '+utc(knownBy):'All recorded transactions'];
     document.querySelector('#inventory-pdf').onclick=async()=>{
       try{
-        const rows=[...document.querySelector('#inventory-report').querySelectorAll('h3,h4,dt,p,li,.saved-item>span')]
-          .map(node=>node.tagName==='DT'?[node.textContent,node.nextElementSibling.textContent]:[node.textContent,'']);
-        await downloadPDF('Inventory report',modelTitle(),'inventory-report.pdf',paper.value,{headers:['Inventory report','Value'],rows,summary:[]});
+        const sections=ToolkitPDF.reportSections(document.querySelector('#inventory-report'));
+        await downloadPDF('Inventory report',modelTitle(),'inventory-report.pdf',paper.value,{sections});
       }catch(error){feedback.textContent=error.message;}
     };
     document.querySelector('#inventory-print').onclick=()=>{
@@ -371,6 +399,7 @@ window.ToolkitInventoryView = (() => {
         const date = asOf(), recordedAsOf = utc(knownBy), stock = ToolkitInventory.snapshot(inventory, date, {recordedAsOf});
         const report = {
           format: 'business-numbers-toolkit-inventory-report', schemaVersion: 1,
+          sections:ToolkitPDF.reportSections(document.querySelector('#inventory-report')),
           asOf: date ?? null, recordedAsOf: recordedAsOf ?? null, exportedAt: new Date().toISOString(),
           lastTransactionId: inventory.transactions.filter(t => (!date || t.effectiveAt <= date) && (!recordedAsOf || t.recordedAt <= recordedAsOf)).at(-1)?.id ?? null,
           items: stock.items, balances: stock.balances, movements: stock.movements, valuationAudit:stock.valuationAudit,
@@ -385,5 +414,5 @@ window.ToolkitInventoryView = (() => {
     });
   }
 
-  return {render, wire};
+  return {render, wire, help};
 })();

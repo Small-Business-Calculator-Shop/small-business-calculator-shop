@@ -19,7 +19,7 @@ window.ToolkitInventoryCommerceView = (() => {
     party:'Contact ID', partyName:'Contact name', reference:'Purchase order number', currency:'Currency',
     issuedOn:'PO issue date', receivedOn:'PO receipt date', requestedOn:'Requested delivery date',
     billing:'Billing address', shippingAddress:'Delivery address', terms:'Payment terms', notes:'Notes',
-    shipping:'Freight or shipping charge', duties:'Duties', expectedTotal:'Declared PO total', customTerms:'Custom payment terms', depositAmount:'Required deposit', installmentCount:'Number of installments',
+    shipping:'Freight or shipping charge', duties:'Duties', expectedTotal:'Declared PO total', customTerms:'Custom payment terms', depositAmount:'Required deposit', installmentCount:'Number of installments', paymentStart:'First payment date', paymentInterval:'Days between installments',
     documentNumber:'Document number (optional override)', numberPrefix:'Number prefix (optional)', salesRef:'Sales order number', businessName:'Issuing business',
     delivery:'Delivery reference', quantity:'Received quantity', location:'Stock location', invoice:'Invoice reference',
     reason:'Reason', reverses:'Original booking transaction ID', replaces:'Reversed booking transaction ID (optional)', fulfillmentId:'Original fulfillment transaction ID', receiptId:'Receipt transaction', paymentRef:'Payment reference', amount:'Payment or credit amount', actorId:'Recorded by'
@@ -41,9 +41,9 @@ window.ToolkitInventoryCommerceView = (() => {
   const optional = new Set(['partyName','receivedOn','requestedOn','billing','shippingAddress','terms','notes',
     'shipping','duties','attachment','includeTax','replaces','documentNumber','salesRef','sameAddress','reserveAvailable','createContact','deliveryMethod','deliveryInstructions','numberPrefix','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost']);
 
-  const lineKeys=['sku','description','quantity','price','discount','tax','pack','unit','required','packPrice'];
+  const lineKeys=['sku','description','quantity','price','discount','tax','pack','unit','required','packPrice','discountRate','taxRate'];
   const lineLabels=['Stock item','Description','Quantity','Unit price','Discount amount','Tax amount','Units per pack',
-    'Service unit','Shopping requirement','Price per pack'];
+    'Service unit','Shopping requirement','Price per pack','Discount percentage','Tax percentage'];
   const paymentTerms=['Payment in advance','Payment on delivery','Payment on collection','Deposit and balance',
     'Net 7 days','Net 15 days','Net 30 days','Net 45 days','Net 60 days','Net 90 days','Installment payments','Consignment','Custom terms'];
   const methods=['Customer collection','Local delivery','Courier','Postal service','Freight shipping','Digital delivery','Other','Not applicable'];
@@ -65,11 +65,28 @@ window.ToolkitInventoryCommerceView = (() => {
       .map(o=>[o.id,o.reference+' · '+o.customer+' · '+o.sku]);
     const suppliers=contacts.filter(c=>c.kind==='supplier').map(c=>[c.id,c.organization||c.person||c.id]);
     const fields=kind==='requirements'
-      ? control('orderId','Open order line',orders)+control('sku','Material or stock item',items)+control('perUnit','Units required per outstanding unit')
+      ? control('orderId','Open order line',orders)+control('sku','Material or stock item',items)+control('perUnit','Units required per outstanding unit')+'<label><input type="checkbox" data-use-formulation> Use saved batch formulation</label>'
       : control('sku','Stock item',items)+control('supplier','Supplier',suppliers)+control('pack','Units per pack')
         +control('price','Price per pack')+control('freight','Freight per pack')+control('duties','Duties per pack');
     return '<fieldset class="commerce-line"><legend>'+(kind==='requirements'?'Material requirement':'Supplier offer')+'</legend>'
       +'<div class="grid">'+fields+'</div><button class="secondary" type="button" data-remove-plan>Remove row</button></fieldset>';
+  }
+
+  function formulationLine(stock){
+    return '<div class="grid" data-formulation-line><label>Material or packaging<select>'
+      +options([['','Select material'],...stock.items.filter(i=>['raw material','packaging'].includes(i.kind)).map(i=>[i.sku,i.name+' · '+i.unit])])
+      +'</select></label><label>Quantity per batch<input inputmode="decimal" required></label>'
+      +'<button type="button" data-remove-formulation>Remove material</button></div>';
+  }
+  function renderFormulations(stock){
+    return '<section class="card"><h2>Saved production formulations</h2><p>Save sellable yield and inputs per batch. Purchasing reads the current formulation when you select an open order.</p>'
+      +'<form id="inventory-formulations"><div class="grid"><label>Product<select name="sku" required>'
+      +options([['','Select product'],...stock.items.filter(i=>['finished good','merchandise'].includes(i.kind)).map(i=>[i.sku,i.name])])+'</select></label>'
+      +'<label>Sellable units per batch<input name="yieldQuantity" required inputmode="decimal"></label>'
+      +'<label>Recorded by<input name="actorId" required maxlength="160"></label></div>'
+      +'<div id="formulation-lines">'+formulationLine(stock)+'</div><button type="button" data-add-formulation>Add material</button>'
+      +'<label><input type="checkbox" name="confirmed" required> Confirm formulation revision</label>'
+      +'<button type="submit">Save formulation</button><p id="formulation-status" role="status"></p></form></section>';
   }
 
   function renderPlan(currency,stock,contacts) {
@@ -123,23 +140,28 @@ window.ToolkitInventoryCommerceView = (() => {
       const settlement=!order.supplier&&order.state==='converted' ? '<p>'+esc('Order less recorded payments '
         +money(pending.exact(),order.currency)+(order.depositAmount?' · required deposit '+money(order.depositAmount,order.currency):'')
         +(order.installmentCount?' · '+order.installmentCount+' installments':''))+'</p>' : '';
+      const schedule=order.state==='converted'?ToolkitInventoryCommerce.paymentSchedule(order):null;
+      const scheduleTable=schedule?'<details><summary>Payment schedule</summary><div class="table-wrap"><table>'
+        +'<thead><tr><th scope="col">Due date</th><th scope="col">Scheduled</th><th scope="col">Paid</th><th scope="col">Outstanding</th></tr></thead><tbody>'
+        +schedule.schedule.map(row=>'<tr><th scope="row">'+esc(row.dueOn)+'</th>'+['amount','paid','outstanding'].map(key=>'<td>'+esc(money(row[key],order.currency))+'</td>').join('')+'</tr>').join('')
+        +'</tbody></table></div>'+ (ToolkitInventory.read(schedule.unapplied).n?'<p>Unapplied credit '+esc(money(schedule.unapplied,order.currency))+'</p>':'')+'</details>':'';
       const documents = order.documents.map(doc => '<button type="button" class="secondary" data-preview-doc="'+esc(doc.id)+'">Preview '+esc(doc.kind)+'</button><button class="secondary" type="button" data-commercial-doc="'
         + esc(doc.id) + '">Download ' + esc(doc.kind + ' ' + doc.id) + '</button>').join('');
       return '<article class="saved-item"><strong>' + esc(order.reference + ' · ' + order.party + ' · ' + order.state)
         + '</strong><div class="row commercial-actions">' + actions + '</div><span>' + esc(money(order.total,order.currency) + (order.salesRef ? ' · Sales order ' + order.salesRef : ''))
-        + '</span>' + (order.dueOn?'<p>Payment due '+esc(order.dueOn)+'</p>':'') + commitment + booked + settlement + '<ul>' + lines + '</ul>' + (receipts || returns || invoices || payments ? '<ul>' + receipts + returns + invoices + payments + '</ul>' : '') + (order.attachment ? '<button class="secondary" type="button" data-po-attachment="'
+        + '</span>' + (order.dueOn?'<p>Payment due '+esc(order.dueOn)+'</p>':'') + commitment + booked + settlement + scheduleTable + '<ul>' + lines + '</ul>' + (receipts || returns || invoices || payments ? '<ul>' + receipts + returns + invoices + payments + '</ul>' : '') + (order.attachment ? '<button class="secondary" type="button" data-po-attachment="'
           + esc(order.id) + '">Download original PO</button>' : '') + documents + '</article>';
     }).join('');
     const paper = ['a4','letter','legal'].flatMap(size => ['portrait','landscape'].map(orientation =>
       [size + '-' + orientation, size.toUpperCase() + ' ' + orientation]));
-    return '<section class="card" id="purchasing-workflow"><h2>Purchasing and sales orders</h2><form id="inventory-commerce"><div class="grid">'
+    return '<section class="card" id="purchasing-workflow"><h2>Purchasing and sales orders</h2><form id="inventory-commerce"><p id="commercial-action-help"></p><div class="grid">'
       + field('type','Action',select('type',Object.entries(operations)))
       + field('poId','Purchase order',select('poId',stock.commercial.map(o => [o.id,o.reference + ' · ' + o.party + ' · ' + o.state])))
       + field('lineId','Order line',select('lineId',[]))
       + Object.entries(labels).map(([name,label]) => {
         if(name==='terms')return field(name,label,select(name,[['','Select payment terms'],...paymentTerms.map(t=>[t,t])]));
         if (name === 'receiptId') return field(name,label,select(name,[]));
-        const extra = name.endsWith('On') ? ' type="date"' : name === 'currency'
+        const extra = (name.endsWith('On')||name==='paymentStart') ? ' type="date"' : name === 'currency'
           ? ' maxlength="3" value="' + esc(state.profile.currency) + '"' : name === 'businessName'
           ? ' value="' + esc(state.profile.name) + '"' : name === 'party' ? ' list="commercial-contacts"' : ['billing','shippingAddress'].includes(name)?' list="saved-'+name+'"':'';
         return field(name,label,'<input name="' + name + '"' + extra + '>');
@@ -165,7 +187,7 @@ window.ToolkitInventoryCommerceView = (() => {
       + '</div><label><input name="confirmed" required type="checkbox"> Confirm this commercial transaction</label>'
       + '<button class="primary" type="submit">Save commercial transaction</button></form>'
       + '<p id="commercial-status" role="status" tabindex="-1"></p><label id="commercial-document-settings">Document paper format<select id="commercial-paper">'
-      + options(paper) + '</select></label><div id="commercial-orders">' + orders + '</div><section id="commercial-preview" hidden></section></section>' + renderPlan(state.profile.currency,stock,state.contacts??[]);
+      + options(paper) + '</select></label><div id="commercial-orders">' + orders + '</div><section id="commercial-preview" hidden></section></section>' + renderFormulations(stock) + renderPlan(state.profile.currency,stock,state.contacts??[]);
   }
   function wire({ready, submit, projection, profile, contacts, inventory, downloadPDF}) {
     const form = document.querySelector('#inventory-commerce');
@@ -197,12 +219,13 @@ window.ToolkitInventoryCommerceView = (() => {
       }
     }
     function update() {
+      form.querySelector('#commercial-action-help').textContent=ToolkitInventoryView.help[controls('type').value]||'';
       const type = controls('type').value, kind = controls('documentKind').value;
       const fields = new Set(['type','actorId',...visible[type]]);
       if(fields.has('terms')){
         if(controls('terms').value==='Custom terms')fields.add('customTerms');
-        if(controls('terms').value==='Deposit and balance')fields.add('depositAmount');
-        if(controls('terms').value==='Installment payments')fields.add('installmentCount');
+        if(controls('terms').value==='Deposit and balance')['depositAmount','paymentStart'].forEach(key=>fields.add(key));
+        if(controls('terms').value==='Installment payments')['installmentCount','paymentStart','paymentInterval'].forEach(key=>fields.add(key));
       }
       if (type === 'issueCustomerDocument' && kind === 'payment receipt') fields.add('paymentRef');
       if (type === 'issueCustomerDocument' && kind === 'credit note') ['invoice','amount','reason'].forEach(x => fields.add(x));
@@ -262,8 +285,10 @@ window.ToolkitInventoryCommerceView = (() => {
           row.querySelector('[data-line="description"]').value=item.name;
           row.querySelector('[data-line="unit"]').value=item.unit;
           const contact=contacts.find(c=>c.id===controls('party').value);
-          if(contact?.priceSku===item.sku&&contact.priceCurrency===controls('currency').value&&contact.unitPrice)
-            row.querySelector('[data-line="price"]').value=contact.unitPrice;
+          const currency=controls('currency').value;
+          const price=(Array.isArray(contact?.priceList)?contact.priceList:[]).find(entry=>entry?.sku===item.sku&&entry.currency===currency)?.price
+            ??(contact?.priceSku===item.sku&&contact.priceCurrency===currency?contact.unitPrice:'');
+          if(price)row.querySelector('[data-line="price"]').value=price;
         }
       }
       update();updateTotals();
@@ -292,6 +317,42 @@ window.ToolkitInventoryCommerceView = (() => {
       controls('confirmed').focus();
     };
 
+    const formulation=document.querySelector('#inventory-formulations'), materialRows=formulation.querySelector('#formulation-lines');
+    const addMaterial=(row={})=>{
+      materialRows.insertAdjacentHTML('beforeend',formulationLine(stock));
+      materialRows.lastElementChild.querySelector('select').value=row.sku||'';
+      materialRows.lastElementChild.querySelector('input').value=row.quantity?qty(ToolkitInventory.read(row.quantity)):'';
+    };
+    formulation.elements.namedItem('sku').addEventListener('change',event=>{
+      const saved=stock.formulations.find(f=>f.sku===event.target.value);
+      formulation.elements.namedItem('yieldQuantity').value=saved?qty(ToolkitInventory.read(saved.yieldQuantity)):'';
+      materialRows.replaceChildren();
+      (saved?.materials??[{}]).forEach(addMaterial);
+    });
+    formulation.addEventListener('click',event=>{
+      if(event.target.closest('[data-add-formulation]')&&materialRows.children.length<50){
+        addMaterial();materialRows.lastElementChild.querySelector('select').focus();
+      }
+      if(event.target.closest('[data-remove-formulation]')){
+        event.target.closest('[data-formulation-line]').remove();
+        if(!materialRows.children.length)addMaterial();
+        formulation.querySelector('[data-add-formulation]').focus();
+      }
+    });
+    formulation.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const button=formulation.querySelector('[type="submit"]');
+      if(button.disabled)return;
+      button.disabled=true;
+      try{
+        const values=Object.fromEntries(new FormData(formulation));
+        await submit({...values,type:'saveFormulation',id:crypto.randomUUID(),confirmed:values.confirmed==='on',
+          materials:[...materialRows.children].map(row=>({sku:row.querySelector('select').value,quantity:row.querySelector('input').value.trim()}))});
+      }catch(error){formulation.querySelector('#formulation-status').textContent=error.message;}
+      finally{button.disabled=!ready;}
+    });
+    formulation.querySelector('[type="submit"]').disabled=!ready;
+
     const planner = document.querySelector('#inventory-purchase-plan');
     const planRows=key=>planner.querySelector('[data-plan-rows="'+key+'"]');
     for(const key of ['budget','funds','location']){
@@ -317,6 +378,7 @@ window.ToolkitInventoryCommerceView = (() => {
         if(order){
           row.querySelector('[data-plan-field="sku"]').value=order.sku;
           row.querySelector('[data-plan-field="perUnit"]').value='1';
+          row.querySelector('[data-use-formulation]').checked=stock.formulations.some(f=>f.sku===order.sku);
         }
       }
       if(row?.parentElement.dataset.planRows==='offers'&&['sku','supplier'].includes(event.target.dataset.planField)){
@@ -337,10 +399,12 @@ window.ToolkitInventoryCommerceView = (() => {
         const readRows=key=>[...planRows(key).children].map(row=>Object.fromEntries(
           [...row.querySelectorAll('[data-plan-field]')].map(field=>[field.dataset.planField,field.value.trim()])))
           .filter(row=>Object.values(row).some(Boolean));
+        const automatic=new Set([...planRows('requirements').children].filter(row=>row.querySelector('[data-use-formulation]').checked)
+          .map(row=>row.querySelector('[data-plan-field="orderId"]').value));
         const requirements=readRows('requirements').map(row=>{
           const order=stock.orders.find(o=>o.id===row.orderId);
           if(!order)throw Error('Select an open order for each material.');
-          return {...row,customer:order.customer,order:order.reference,orderSku:order.sku};
+          return {...row,useFormulation:automatic.has(row.orderId),customer:order.customer,order:order.reference,orderSku:order.sku};
         });
         const plan=ToolkitInventoryCommerce.purchasePlan(stock,{...input,requirements,offers:readRows('offers')});
         const format = value => qty(value);
@@ -348,12 +412,19 @@ window.ToolkitInventoryCommerceView = (() => {
           + '</td><td>' + format(line.available) + '</td><td>' + format(line.shortage) + '</td><td>'
           + (line.packs ? format(line.packs) : '—') + '</td><td>'
           + (line.extended ? esc(money(line.extended,plan.currency)) : '—') + '</td></tr>');
-        target.innerHTML = '<div class="table-wrap"><table><caption>Consolidated material requirements</caption>'
+        target.innerHTML = plan.production.map(row=>'<p>'+esc(row.sku+' · '+qty(row.batches)+' batches at '+qty(row.yieldQuantity)+' sellable units per batch')+'</p>').join('')
+          + '<div class="table-wrap"><table><caption>Consolidated material requirements</caption>'
           + '<thead><tr><th>Item</th><th>Demand</th><th>Available</th><th>Shortage</th><th>Packs</th><th>Landed cost</th>'
           + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>'
           + '<p>' + esc((plan.missing.length ? 'Known cost only. Missing offers for ' + plan.missing.join(', ') + '. ' : '')
             + money(plan.total,plan.currency) + ' landed cost · ' + money(plan.budgetGap,plan.currency)
             + ' over budget · ' + money(plan.fundingGap,plan.currency) + ' funding needed') + '</p>';
+        for(const line of plan.lines.filter(line=>line.alternatives?.length)){
+          const detail=document.createElement('p');
+          detail.textContent=line.sku+' · recommended supplier '+line.supplier+' · expected remaining '+qty(line.expectedRemaining)
+            +' · compare '+line.alternatives.map(offer=>offer.supplier+' '+money(offer.extended,plan.currency)+' for '+qty(offer.packs)+' packs').join(', ');
+          target.append(detail);
+        }
         const suppliers = [...new Set(plan.lines.filter(line => line.packs).map(line => line.supplier))];
         for (const supplier of suppliers) {
           const action = document.createElement('button');
@@ -406,6 +477,7 @@ window.ToolkitInventoryCommerceView = (() => {
         command.includeTax = data.has('includeTax');
         command.autoNumber=true;
         command.workflowVersion=1;
+        command.scheduleVersion=1;
         command.reserveAvailable=data.has('reserveAvailable');
         command.createContact=data.has('createContact');
         if(command.type==='issueCustomerDocument') {
@@ -464,6 +536,8 @@ window.ToolkitInventoryCommerceView = (() => {
           profit.contribution ? 'Fulfilled line value less stock cost, net of returns ' + format(profit.contribution,doc.currency)
             : 'Contribution incomplete due to missing costs', profit.estimated ? 'Includes estimated inventory costs' : '');
       }
+      if(doc.paymentSchedule)for(const payment of doc.paymentSchedule)
+        summary.push('Payment due '+payment.dueOn+' · '+money(payment.amount,doc.currency));
       if(doc.profitability?.deliveryContribution)summary.push('Delivery contribution '+format(doc.profitability.deliveryContribution,doc.currency));
       if (doc.amount) {
         table.headers = ['Reference','Amount'];
