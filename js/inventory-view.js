@@ -68,11 +68,12 @@ window.ToolkitInventoryView = (() => {
       + ([...purchasing, ...demand].join('') || '<p>No replenishment indicated.</p>');
   }
 
-  function render(state) {
+  function render(state, capture) {
     const inventory = state.inventory ?? {version: 1, transactions: []};
     let stock;
-    try { stock = ToolkitInventory.snapshot(inventory); }
+    try { stock = ToolkitInventory.snapshot(inventory, undefined, {compact:true}); }
     catch (error) { return '<section class="card"><h2>Inventory</h2><p role="alert">' + escape(error.message) + '</p></section>'; }
+    capture?.(stock);
     const reversed = new Set(inventory.transactions.filter(t => t.type === 'reverse').flatMap(t => [...(t.dependencies ?? []), t.reverses]));
     const reversible = inventory.transactions.slice().reverse()
       .filter(t => (Object.hasOwn(actions, t.type) || t.type === 'receiveSupplierPO') && !['item','policy','target','completeCost','actualCost','order','reverse'].includes(t.type) && !reversed.has(t.id));
@@ -108,6 +109,7 @@ window.ToolkitInventoryView = (() => {
       + field('status', 'Cost status', select('status', [['actual','Actual'],['estimated','Estimated'],['missing','Missing']]))
       + field('lotId', 'FIFO lot with provisional cost', select('lotId', stock.lots.filter(l => l.status !== 'actual' && l.quantity !== '0')
         .map(l => [l.id, l.sku + ' · ' + l.location + ' · ' + l.quantity + ' ' + l.unit + ' · ' + l.id])))
+      + field('receiptId', 'Weighted receipt to revalue', select('receiptId', [['','Select a receipt']]))
       + field('unitCost', 'Cost per stock unit', input('unitCost', 'inputmode="decimal"'))
       + field('inputs', 'Materials used (one SKU, location, quantity per line)', '<textarea name="inputs" rows="4"></textarea>')
       + field('reason', 'Reason', input('reason', 'maxlength="160"'))
@@ -122,7 +124,7 @@ window.ToolkitInventoryView = (() => {
       + '</div>'
       + '<label><input type="checkbox" name="confirmed" required> Confirm this inventory transaction</label>'
       + '<button class="primary" type="submit">Record transaction</button></form>'
-      + '<p id="inventory-status" role="status"></p></section>'
+      + '<p id="inventory-status" role="status" tabindex="-1"></p></section>'
       + '<section class="card"><h2>Inventory report</h2>'
       + '<label>As of (UTC)<input id="inventory-as-of" type="datetime-local" step="1"></label>'
       + '<label>Known by (recorded UTC)<input id="inventory-known-by" type="datetime-local" step="1"></label>'
@@ -132,24 +134,34 @@ window.ToolkitInventoryView = (() => {
       + '<section class="card"><h2>Transaction history</h2>' + (history.join('') || '<p>No transactions recorded.</p>') + (inventory.transactions.length > 100 ? '<p>Showing the last 100 transactions.</p><button type="button" class="secondary" id="inventory-audit-download">Download full inventory journal</button>' : '') + '</section>';
   }
 
-  function wire({ready, submit, inventory, download}) {
+  function wire({ready, submit, inventory, download, projection}) {
     const form = document.querySelector('#inventory-command');
     if (!form) return;
     const type = form.elements.namedItem('type');
     const feedback = document.querySelector('#inventory-status'), button = form.querySelector('button');
-    const items = ToolkitInventory.snapshot(inventory).items;
+    const items = projection.items;
     const costed = ['opening','receive','produce','adjustIn'];
     const order = ['order','reserve','release','fulfill'];
     function fields() {
       const current = type.value, names = new Set(['type','actorId','effectiveAt']);
       if (current === 'item') ['newSku','name','kind','unit','currency','policy'].forEach(x => names.add(x));
       else if (current === 'order') ['sku','orderedQuantity'].forEach(x => names.add(x));
-      else if (current === 'policy') ['sku','policy'].forEach(x => names.add(x));
+      else if (current === 'policy') ['sku','policy','reason'].forEach(x => names.add(x));
       else if (['completeCost','actualCost'].includes(current)) {
         ['sku','location','unitCost'].forEach(x => names.add(x));
         if (current === 'completeCost') names.add('status');
         const sku = form.elements.namedItem('sku').value;
         if (items.find(item => item.sku === sku)?.policy === 'FIFO') names.add('lotId');
+        else if (current === 'actualCost') {
+          names.add('receiptId');
+          const location = form.elements.namedItem('location').value.trim();
+          const picker = form.elements.namedItem('receiptId');
+          const previous = picker.value;
+          picker.innerHTML = options([['','Select a receipt'],
+            ...projection.estimatedReceipts.filter(r => r.sku === sku && r.location === location)
+              .map(r => [r.receiptId, r.receiptId])]);
+          if ([...picker.options].some(option=>option.value===previous)) picker.value = previous;
+        }
       }
       else if (current !== 'reverse') ['sku','location','quantity'].forEach(x => names.add(x));
       if (costed.includes(current)) {

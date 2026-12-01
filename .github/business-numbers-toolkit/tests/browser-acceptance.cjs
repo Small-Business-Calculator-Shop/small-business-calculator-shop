@@ -10,7 +10,7 @@ async function verify(name, engine) {
   try {
     const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
     const page = await context.newPage();
-    await page.goto(base + '/.github/business-numbers-toolkit/tests/browser-smoke.html?disposable');
+    await page.goto(base + '/.github/business-numbers-toolkit/tests/browser-smoke.html?disposable' + (name === 'firefox' ? '&legacy=2' : ''));
     const result = page.locator('#result');
     await page.waitForFunction(() => /^(PASS|FAIL)/.test(document.querySelector('#result').textContent));
     const outcome = await result.textContent();
@@ -21,10 +21,13 @@ async function verify(name, engine) {
     await page.keyboard.press('Enter');
     await page.locator('#inventory-command button').waitFor();
     await page.addScriptTag({path:axe});
-    const accessibility = await page.evaluate(() => window.axe.run('#app', {
-      runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
-    }));
-    assert.deepEqual(accessibility.violations.map(v => ({id:v.id, nodes:v.nodes.map(n=>n.target)})), []);
+    for (const viewport of [{width:390,height:844},{width:1280,height:800}]) {
+      await page.setViewportSize(viewport);
+      const accessibility = await page.evaluate(() => window.axe.run('#app', {
+        runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
+      }));
+      assert.deepEqual(accessibility.violations.map(v => ({id:v.id, nodes:v.nodes.map(n=>n.target)})), []);
+    }
     assert.equal(await page.locator('#inventory-command').isVisible(), true);
     await context.setOffline(true);
     await page.reload();

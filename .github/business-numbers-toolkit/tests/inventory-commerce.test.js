@@ -129,3 +129,64 @@ test('supplier invoice matching retains book value and separates payment and qua
   assert.equal(stock.commercial[0].invoices[0].variance.numerator,'1');
   assert.equal(stock.balances[0].value.numerator,'5');
 });
+
+test('reverse supplier payment and booking before posting corrected invoice; preserve audit history', () => {
+  const {post,view} = setup();
+  const poId = post('supplierPO',{...details,party:'vendor',reference:'PO-REV'});
+  post('issueSupplierPO',{poId,documentNumber:'DOC-REV',businessName:'Fixture'});
+  const receiptId = post('receiveSupplierPO',{poId,lineId:'1',delivery:'D1',quantity:'2',location:'Main'});
+  const spec = {poId,receiptId,invoice:'INV-C',quantity:'2',amount:'6'};
+  const invoice = post('supplierInvoice',spec);
+  const payment = post('commercialPayment',{poId,invoice:'INV-C',amount:'6',paymentRef:'PAY-C'});
+  assert.throws(()=>post('reverseSupplierInvoice',{poId,reverses:invoice,reason:'Wrong amount'}),/associated payments/);
+  post('reverseSupplierPayment',{poId,reverses:payment,reason:'Incorrect bank entry'});
+  post('reverseSupplierInvoice',{poId,reverses:invoice,reason:'Wrong amount'});
+  assert.throws(()=>post('supplierInvoice',spec),/Duplicate/);
+  post('supplierInvoice',{...spec,replaces:invoice,amount:'5'});
+  assert.throws(()=>post('commercialPayment',{poId,invoice:'INV-C',amount:'5',paymentRef:'PAY-C'}),/Duplicate/);
+  const state=view();
+  assert.equal(state.balances[0].value.numerator,'5');
+  assert.equal(state.commercial[0].invoices[0].reversal.amount.numerator,'-6');
+  assert.equal(state.commercial[0].payments[0].reversal.amount.numerator,'-6');
+  assert.equal(state.commercial[0].invoices[1].amount.numerator,'5');
+});
+
+test('multi-order purchasing combines shared demand before deducting free stock and rounding packs', () => {
+  const {post,view}=setup();
+  post('item',{sku:'input',name:'Material',kind:'raw material',currency:'USD',unit:'m',policy:'FIFO'});
+  post('order',{customer:'C1',order:'A1',orderedQuantity:'4'});
+  post('order',{customer:'C2',order:'A2',orderedQuantity:'3'});
+  post('receive',{sku:'input',location:'Main',unitCost:'1',status:'actual',quantity:'7'});
+  post('reserve',{sku:'input',location:'Main',customer:'other',order:'OTHER',orderedQuantity:'2',quantity:'2'});
+  const requirements=[
+    {customer:'C1',order:'A1',orderSku:'a',sku:'input',perUnit:'2'},
+    {customer:'C2',order:'A2',orderSku:'a',sku:'input',perUnit:'2'}
+  ];
+  const plan=require('../../../js/inventory-commerce.js').purchasePlan(view(),{
+    currency:'USD',budget:'15',funds:'10',location:'Main',requirements,
+    offers:[{sku:'input',supplier:'vendor',pack:'4',price:'5',freight:'1',duties:'0.5'}]
+  });
+  assert.equal(plan.lines[0].gross.n,14n);
+  assert.equal(plan.lines[0].available.n,5n);
+  assert.equal(plan.lines[0].packs.n,3n);
+  assert.deepEqual(plan.total.exact(),{numerator:'39',denominator:'2'});
+  assert.deepEqual(plan.fundingGap.exact(),{numerator:'19',denominator:'2'});
+});
+
+test('new issued document numbers are case-insensitive without changing existing snapshot identifiers', () => {
+  const {post,view}=setup();
+  const poId=post('supplierPO',{...details,party:'vendor',reference:'PO-DOC'});
+  post('issueSupplierPO',{poId,documentNumber:'ABC-1',businessName:'Fixture'});
+  const po2=post('supplierPO',{...details,party:'vendor',reference:'PO-SECOND'});
+  assert.throws(()=>post('issueSupplierPO',{poId:po2,documentNumber:'abc-1',businessName:'Fixture'}),/already issued/);
+  assert.equal(view().commercial[0].documents[0].id,'ABC-1');
+});
+
+test('one supplier payment reference cannot be posted on multiple POs', () => {
+  const {post} = setup();
+  const first=post('supplierPO',{...details,party:'vendor',reference:'P-1'});
+  const second=post('supplierPO',{...details,party:'vendor',reference:'P-2'});
+  for (const [poId,documentNumber] of [[first,'D-1'],[second,'D-2']]) post('issueSupplierPO',{poId,documentNumber,businessName:'Fixture'});
+  post('commercialPayment',{poId:first,amount:'1',paymentRef:'PAY-123'});
+  assert.throws(()=>post('commercialPayment',{poId:second,amount:'1',paymentRef:'pay-123'}),/another order/);
+});

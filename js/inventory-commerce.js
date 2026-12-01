@@ -40,7 +40,7 @@
       const quantity = required && !row.quantity ? pack.mul(new Q((ratio.n + ratio.d - 1n) / ratio.d))
         : number(row.quantity, 'quantity', true);
       if (required && quantity.sub(required).n < 0n) throw Error('Ordered quantity is below the shopping requirement');
-      const price = number(row.price, 'unit price');
+      const price = supplier && row.packPrice ? number(row.packPrice,'pack price').div(pack) : number(row.price, 'unit price');
       const discount = number(row.discount || '0', 'discount'), tax = number(row.tax || '0', 'tax');
       if (supplier && quantity.div(pack).d !== 1n) throw Error('Supplier quantity must be a whole number of packs');
       const subtotal = quantity.mul(price).sub(discount);
@@ -67,7 +67,8 @@
 
   function documentSnapshot(cmd, order, work, kind) {
     const id = text(cmd.documentNumber, 'document number');
-    if (work.commercial.some(o => o.documents.some(d => d.id === id))) throw Error('Document number already issued');
+    if (work.commercial.some(o => o.documents.some(d => cmd.numberingVersion === 1
+      ? d.id.normalize('NFKC').toUpperCase() === id.normalize('NFKC').toUpperCase() : d.id === id))) throw Error('Document number already issued');
     const stockOnly = ['packing slip','delivery note','internal picking list'].includes(kind);
     const fulfills = ['packing slip','delivery note','invoice'].includes(kind);
     const prior = order.documents.filter(doc => doc.kind === kind);
@@ -176,31 +177,57 @@
       if (!receipt) throw Error('Select an active receipt for this supplier order');
       const reference = text(cmd.invoice, 'supplier invoice reference');
       if (work.commercial.some(o => o.supplier && o.party === order.party && o.invoices.some(inv =>
-          inv.reference.toUpperCase() === reference.toUpperCase() && (o !== order || inv.receiptId === receipt.id))))
+          inv.reference.toUpperCase() === reference.toUpperCase() && (o !== order || inv.receiptId === receipt.id) &&
+          (!inv.reversedBy || !cmd.replaces))))
         throw Error('Duplicate supplier invoice or invoice line for this receipt');
       const quantity = number(cmd.quantity, 'invoiced quantity', true), amount = number(cmd.amount,'invoiced amount');
-      const matched = order.invoices.filter(i => i.receiptId === receipt.id)
+      if (cmd.replaces && !order.invoices.some(i => i.id === cmd.replaces && i.reversedBy &&
+          i.reference.toUpperCase() === reference.toUpperCase() && i.receiptId === receipt.id &&
+          !order.invoices.some(replacement => replacement.replaces === i.id)))
+        throw Error('Replacement must reference an unreplaced reversed invoice line');
+      const matched = order.invoices.filter(i => i.receiptId === receipt.id && !i.reversedBy)
         .reduce((sum,i) => sum.add(rational(i.quantity)),zero);
       const received = rational(receipt.quantity);
       if (matched.add(quantity).sub(received).n > 0n) throw Error('Invoiced quantity exceeds unmatched receiving');
       const booked = rational(receipt.cost).mul(quantity.div(received));
       order.invoices.push({id,receiptId:receipt.id,reference,quantity:quantity.exact(),amount:amount.exact(),
-        inventoryCost:booked.exact(),variance:amount.sub(booked).exact(),effectiveAt});
+        inventoryCost:booked.exact(),variance:amount.sub(booked).exact(),effectiveAt, ...(cmd.replaces ? {replaces:cmd.replaces} : {})});
     } else if (type === 'commercialPayment') {
       if (!['converted','issued','partially received','received'].includes(order.state)) throw Error('Order must be issued before recording payment');
       const reference = text(cmd.paymentRef, 'payment reference');
-      if (order.payments.some(p => p.reference === reference)) throw Error('Duplicate payment reference');
+      const sameReference = value => cmd.paymentVersion === 1
+        ? value.toUpperCase() === reference.toUpperCase() : value === reference;
+      if (cmd.paymentVersion === 1 && order.supplier && work.commercial.some(other =>
+          other !== order && other.supplier && other.party === order.party &&
+          other.payments.some(payment => sameReference(payment.reference))))
+        throw Error('Payment reference is already booked on another order for this supplier');
+      const previous = order.payments.filter(p => sameReference(p.reference));
+      if (previous.length && (!cmd.replaces || previous.some(p => !p.reversedBy))) throw Error('Duplicate payment reference');
+      if (cmd.replaces && (!order.supplier || !previous.some(p => p.id === cmd.replaces && p.reversedBy &&
+          !previous.some(replacement => replacement.replaces === p.id))))
+        throw Error('Replacement payment must reference an unreplaced reversed supplier payment');
       const amount = number(cmd.amount, 'payment amount', true);
       const invoice = cmd.invoice ? text(cmd.invoice, 'invoice reference') : null;
       if (invoice) {
         if (!order.supplier) throw Error('Supplier invoice matching requires a supplier order');
-        const lines = order.invoices.filter(i => i.reference === invoice);
+        const lines = order.invoices.filter(i => i.reference === invoice && !i.reversedBy);
         if (!lines.length) throw Error('Supplier invoice is not recorded');
         const invoiced = lines.reduce((sum,i) => sum.add(rational(i.amount)),zero);
-        const paid = order.payments.filter(p => p.invoice === invoice).reduce((sum,p) => sum.add(rational(p.amount)),zero);
+        const paid = order.payments.filter(p => p.invoice === invoice && !p.reversedBy).reduce((sum,p) => sum.add(rational(p.amount)),zero);
         if (paid.add(amount).sub(invoiced).n > 0n) throw Error('Payment exceeds the invoice balance');
       }
-      order.payments.push({id, reference, invoice, amount: amount.exact(), effectiveAt});
+      order.payments.push({id, reference, invoice, amount: amount.exact(), effectiveAt, ...(cmd.replaces ? {replaces:cmd.replaces} : {})});
+    } else if (type === 'reverseSupplierPayment' || type === 'reverseSupplierInvoice') {
+      if (!order.supplier) throw Error('This correction requires a supplier order');
+      const payment = type === 'reverseSupplierPayment';
+      const reason = text(cmd.reason, 'reversal reason');
+      const source = (payment ? order.payments : order.invoices).find(entry => entry.id === cmd.reverses);
+      if (!source || source.reversedBy) throw Error('Choose an unreversed booking from this supplier order');
+      if (!payment && order.payments.some(entry => entry.invoice === source.reference && !entry.reversedBy))
+        throw Error('Reverse associated payments before reversing the invoice');
+      source.reversedBy = id;
+      source.reversal = {id, effectiveAt, reason, amount:zero.sub(rational(source.amount)).exact()};
+
     } else if (type === 'issueCustomerDocument') {
       const kind = cmd.documentKind;
       if (order.supplier || (order.state !== 'converted' && kind !== 'quotation') || !customerKinds.includes(kind))
@@ -232,16 +259,60 @@
     if (!order) throw Error('Original supplier receipt is unavailable');
     const receipt = order.receipts.find(r => r.id === target);
     if (receipt.reversedBy) throw Error('Supplier receipt was already reversed');
-    if (order.invoices.some(invoice => invoice.receiptId === target))
+    if (order.invoices.some(invoice => invoice.receiptId === target && !invoice.reversedBy))
       throw Error('Reconcile linked supplier invoices before reversing this receipt');
     const line = order.lines.find(l => l.id === receipt.lineId);
     line.received = line.received.sub(new Q(BigInt(receipt.quantity.numerator), BigInt(receipt.quantity.denominator)));
     receipt.reversedBy = correction;
     if (order.state !== 'cancelled') order.state = order.lines.some(l => l.received.n) ? 'partially received' : 'issued';
   }
+  function purchasePlan(stock, {requirements, offers, currency, budget, funds, location}) {
+    if (!/^[A-Z]{3}$/.test(currency) || !requirements.length || requirements.length > 500 || offers.length > 500)
+      throw Error('Enter a currency and 1 to 500 purchasing requirements');
+    const availableFunds = number(funds,'available funds'), purchaseBudget = number(budget,'budget');
+    const required = new Map(), seen = new Set(), suppliers = new Map();
+    for (const row of requirements) {
+      const order = stock.orders.find(o => o.customer === row.customer && o.reference === row.order && o.sku === row.orderSku);
+      const item = stock.items.find(i => i.sku === row.sku && i.currency === currency);
+      if (!order || !item) throw Error('Use an existing order and an item in the plan currency');
+      const identity = JSON.stringify([order.id,item.sku]);
+      if (seen.has(identity)) throw Error('Duplicate material for an order line');
+      seen.add(identity);
+      const remaining = order.requested.sub(order.fulfilled).sub(order.reserved);
+      const perUnit = number(row.perUnit,'material per outstanding unit',true);
+      if (order.sku === item.sku && perUnit.sub(new Q(1n)).n) throw Error('Direct stock demand must use one stock unit per order unit');
+      required.set(item.sku,(required.get(item.sku) ?? zero).add(remaining.mul(perUnit)));
+    }
+    for (const offer of offers) {
+      if (suppliers.has(offer.sku)) throw Error('Select one supplier offer per item');
+      suppliers.set(offer.sku, {
+        supplier:text(offer.supplier,'supplier ID'), pack:number(offer.pack,'pack quantity',true),
+        price:number(offer.price,'price per pack'), freight:number(offer.freight || '0','freight per pack'),
+        duties:number(offer.duties || '0','duties per pack')
+      });
+    }
+    let total = zero;
+    const lines = [], missing = [];
+    for (const [sku,gross] of required) {
+      const available = stock.balances.filter(b => b.sku === sku && (!location || b.location === location))
+        .reduce((qty,b) => qty.add(rational(b.available)),zero);
+      const net = gross.sub(available), shortage = net.n > 0n ? net : zero;
+      if (!shortage.n) { lines.push({sku,gross,available,shortage}); continue; }
+      const offer = suppliers.get(sku);
+      if (!offer) { missing.push(sku); lines.push({sku,gross,available,shortage}); continue; }
+      const ratio = shortage.div(offer.pack), packs = new Q((ratio.n + ratio.d - 1n) / ratio.d);
+      const charges = offer.freight.add(offer.duties).mul(packs);
+      const extended = packs.mul(offer.price).add(charges);
+      total = total.add(extended);
+      lines.push({sku,gross,available,shortage,packs,quantity:packs.mul(offer.pack),extended,...offer});
+    }
+    const gap = amount => total.sub(amount).n > 0n ? total.sub(amount) : zero;
+    return {currency,lines,missing,total,budgetGap:gap(purchaseBudget),fundingGap:gap(availableFunds)};
+  }
+
   const types = ['supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
-    'convertCustomerPO','customerReturn','supplierInvoice','commercialPayment','issueCustomerDocument'];
-  const api = {apply, types, customerKinds, reverseReceipt};
+    'convertCustomerPO','customerReturn','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
+  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;
 })(globalThis);

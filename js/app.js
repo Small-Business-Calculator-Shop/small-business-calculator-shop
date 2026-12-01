@@ -118,8 +118,8 @@ function csvMappingView(){if(!csvParsed)return '';return '<section class="card">
 function updateCSVPreview(){const out=$('#csvPreview'),button=$('#importCsv');if(!out||!button)return;if(!csvParsed){out.innerHTML='';button.disabled=true;return}for(const el of $$('#csvMapping [data-csv-field]'))csvMapping[el.dataset.csvField]=el.value;try{const result=ToolkitCSV.preview(csvParsed,csvMapping,{existingRecords:state.records,includeDuplicates:$('#csvDuplicateMode')?.value==='add'});const valid=result.valid.length,invalid=result.invalid.length,duplicates=result.duplicates.length;out.innerHTML='<p role="status">'+valid+' row(s) ready to import; '+invalid+' invalid row(s) will be skipped; '+duplicates+' duplicate row(s) '+($('#csvDuplicateMode')?.value==='add'?'will be added separately.':'will be skipped.')+'</p>'+((invalid||duplicates)?'<details><summary>Review rows to skip or add</summary><ul>'+result.invalid.map(x=>'<li>Row '+x.rowNumber+': '+esc(x.reason)+'</li>').concat(result.duplicates.map(x=>'<li>Row '+x.rowNumber+' — '+esc(x.name)+': '+esc(x.reason)+'</li>')).join('')+'</ul></details>':'')+(valid?'<p>Preview: '+result.valid.slice(0,5).map(x=>esc(x.name)).join(', ')+(valid>5?' …':'')+'</p>':'');button.disabled=valid===0;return result}catch(e){out.innerHTML=alert(e.message,'error');button.disabled=true;return null}}
 
 function health(){return `<section class="card"><h2>Business Health & Sales Targets</h2><p>Use your saved cost estimates to explore how many sales you may need. This is a planning estimate, not a record of actual business income.</p><label>Choose saved activity<select id="selected">${recordOptions()}</select></label><label>Monthly fixed expenses<input id="healthFixed" type="number" min="0" step="any" value="${esc(state.monthlyFixedCosts||0)}"></label><label>Extra earnings goal per month<input id="healthGoal" type="number" min="0" step="any" value="${esc(state.monthlyGoal||0)}"></label><label>Expected sales you can complete each month<input id="healthCapacity" type="number" min="1" step="1" value="40"></label><button class="primary" id="runHealth">Check My Business Numbers</button><div id="healthOutput" aria-live="polite"></div></section>`}
-const views={Home:home,'My Business':business,Cost:cost,Price:price,Sell:sell,Plan:plan,Reports:reports,'Business Health':health,Inventory:()=>ToolkitInventoryView.render(state),Contacts:contacts,Help:help,Settings:settings};
-function render(){document.documentElement.style.setProperty('--accent',state.theme||'#245b4a');$('#nav').innerHTML=pages.map(p=>`<button type="button" data-page="${p}" class="${page===p?'active':''}">${p}</button>`).join('');$('#app').innerHTML=(storageError?alert(storageError,'error'):'')+views[page]();$$('#nav button').forEach(b=>b.onclick=()=>{page=b.dataset.page;render()});wire();addInlineHelp()}
+const views={Home:home,'My Business':business,Cost:cost,Price:price,Sell:sell,Plan:plan,Reports:reports,'Business Health':health,Contacts:contacts,Help:help,Settings:settings};
+function render(){let inventoryProjection;document.documentElement.style.setProperty('--accent',state.theme||'#245b4a');$('#nav').innerHTML=pages.map(p=>`<button type="button" data-page="${p}" ${page===p?'aria-current="page"':''} class="${page===p?'active':''}">${p}</button>`).join('');$('#app').innerHTML=(storageError?alert(storageError,'error'):'')+(page==='Inventory'?ToolkitInventoryView.render(state,stock=>{inventoryProjection=stock}):views[page]());$$('#nav button').forEach(b=>b.onclick=()=>{page=b.dataset.page;render()});wire(inventoryProjection);addInlineHelp()}
 function collect(type){return $$('.cost-row.'+type).map(el=>Object.fromEntries($$in(el,'[data-k]').map(f=>[f.dataset.k,f.value]))).filter(r=>[r.name,r.buyQty,r.paid,r.used].some(v=>String(v||'').trim()!==''))}
 const $$in=(el,s)=>[...el.querySelectorAll(s)];
 function message(id,text,kind='ok'){const el=$(id);if(el)el.innerHTML=alert(text,kind)}
@@ -128,8 +128,9 @@ function requireProduct(){let r=chosen();if(!r)throw Error(state.records.length?
 function showResult(html){$('#output').innerHTML=html}
 function saveDecisionButton(kind,payload){const el=$('#saveDecision');if(!el)return;el.onclick=async()=>{const ok=await saveItem(state[kind],{id:uid(),date:new Date().toLocaleDateString(),...payload});message('#decisionStatus',ok?'Decision saved and verified.':storageError,ok?'ok':'error');if(ok){el.disabled=true;el.textContent='Saved'}}}
 function sellFields(){const d=$('#decision').value;$('#sellFields').innerHTML=({discount:'<label>Discount percentage<input id="offer" type="number" value="10" step="any"></label>',wholesale:'<label>Wholesale price per unit<input id="offer" type="number" step="any"></label><label>Order quantity<input id="qty" type="number" min="1" value="12"></label>',budget:'<label>Customer budget per unit<input id="offer" type="number" step="any"></label>',shipping:'<label>Shipping cost absorbed per order<input id="offer" type="number" step="any"></label><label>Units in order<input id="qty" type="number" min="1" value="1"></label>',fee:'<label>Fee percentage<input id="offer" type="number" value="3" step="any"></label>',promotion:'<label>Special offer price per unit<input id="offer" type="number" step="any"></label>'})[d]}
-function wire(){
+function wire(inventoryProjection){
  const inventoryOptions={
+  projection:inventoryProjection,
   ready:storageReady,
   inventory:state.inventory ?? {version:1,transactions:[]},
   downloadPDF:(...args)=>ToolkitPDF.download(...args),
@@ -138,7 +139,8 @@ function wire(){
    const saved=await queueWrite(()=>ToolkitStorage.inventoryTransaction(command,revision));
    state.inventory=saved.data.inventory;
    try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}
-   if(page==='Inventory'){render();message('#inventory-status','Inventory transaction recorded.');const feedback=$('#commercial-status');if(feedback)feedback.textContent='Transaction recorded.'}
+   if(page==='Inventory'){render();message('#inventory-status','Inventory transaction recorded.');const feedback=$('#commercial-status');if(feedback)feedback.textContent='Transaction recorded.';
+    $(ToolkitInventoryCommerce.types.includes(command.type)?'#commercial-status':'#inventory-status')?.focus()}
   }
  };
  ToolkitInventoryView.wire(inventoryOptions);

@@ -27,20 +27,23 @@
   }
   function openLegacy() {
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open('business-numbers-toolkit-v3', 1);
+      const legacyVersion = new URLSearchParams(location.search).get('legacy') === '2' ? 2 : 1;
+      const req = indexedDB.open('business-numbers-toolkit-v3', legacyVersion);
       req.onupgradeneeded = event => {
         if (event.oldVersion !== 0) {
           req.transaction.abort();
           return;
         }
         req.result.createObjectStore('active', {keyPath: 'id'});
-        req.result.createObjectStore('snapshots', {keyPath: 'id'});
+        const recovery = req.result.createObjectStore('snapshots', {keyPath: 'id'});
+        recovery.add({id:'legacy-recovery',savedAt:'2026-01-01T00:00:00.000Z',
+          payload:JSON.stringify({profile:{name:'Archived fixture'},records:[{id:'legacy-archive'}]})});
         req.transaction.objectStore('active').add({id: 'current', savedAt: '2026-01-01T00:00:00.000Z',
           payload: JSON.stringify({profile: {name: 'Browser fixture'}, records: [{id: 'legacy'}]})});
       };
       req.onsuccess = () => {
         req.result.close();
-        // A v1 customer database must never be used by this harness.
+        // Existing databases are excluded from the disposable fixture.
         if (!req.fixture) reject(Error('Use a fresh browser profile and localhost origin'));
         else resolve();
       };
@@ -64,14 +67,20 @@
       const form = doc.querySelector('#inventory-command');
       return form && !form.querySelector('button').disabled && form;
     });
-    check('v1 IndexedDB upgraded with legacy records intact', (await ToolkitStorage.readActive()).data.records[0].id === 'legacy');
+    check('IndexedDB upgraded with legacy records intact', (await ToolkitStorage.readActive()).data.records[0].id === 'legacy');
+
+    check('legacy snapshot metadata and payload survive the index migration',
+      (await ToolkitStorage.readHistory()).some(row => row.id === 'legacy-recovery') &&
+      (await ToolkitStorage.inspect('legacy-recovery')).data.records[0].id === 'legacy-archive');
 
     async function submit(type, fields, useForm = doc.querySelector('#inventory-command')) {
       const controls = useForm.elements;
       controls.namedItem('type').value = type;
       controls.namedItem('type').dispatchEvent(new Event('change', {bubbles: true}));
-      for (const [name, value] of Object.entries({actorId: 'test operator', ...fields}))
+      for (const [name, value] of Object.entries({actorId: 'test operator', ...fields})) {
         controls.namedItem(name).value = value;
+        controls.namedItem(name).dispatchEvent(new Event('change', {bubbles:true}));
+      }
       controls.namedItem('status').dispatchEvent(new Event('change', {bubbles: true}));
       controls.namedItem('confirmed').checked = true;
       useForm.requestSubmit();
@@ -124,11 +133,16 @@
     check('supplier receipt reaches inventory and leaves one outstanding',
       doc.querySelector('#commercial-orders').textContent.includes('received 1 · outstanding 1') &&
       doc.querySelector('#inventory-report').textContent.includes('Receiving1 / 0 / 1'));
-    await commercial('supplierInvoice',{poId:supplier,receiptId:receipt,invoice:'INV-TEST',quantity:'1',amount:'2.50'});
-    await commercial('commercialPayment',{poId:supplier,invoice:'INV-TEST',paymentRef:'PAY-TEST',amount:'2'});
+    const invoice = await commercial('supplierInvoice',{poId:supplier,receiptId:receipt,invoice:'INV-TEST',quantity:'1',amount:'2.50'});
+    const payment = await commercial('commercialPayment',{poId:supplier,invoice:'INV-TEST',paymentRef:'PAY-TEST',amount:'2'});
     check('invoice variance and linked payment are shown separately',
       doc.querySelector('#commercial-orders').textContent.includes('cost variance 1/2') &&
       doc.querySelector('#commercial-orders').textContent.includes('PAY-TEST · paid USD 2'));
+    await commercial('reverseSupplierPayment',{poId:supplier,reverses:payment,reason:'Wrong payment reference'});
+    await commercial('reverseSupplierInvoice',{poId:supplier,reverses:invoice,reason:'Incorrect amount'});
+    await commercial('supplierInvoice',{poId:supplier,receiptId:receipt,invoice:'INV-TEST',quantity:'1',amount:'2',replaces:invoice});
+    check('supplier corrections retain original records and post one replacement',
+      doc.querySelector('#commercial-orders').textContent.match(/· reversed/g)?.length === 2);
     const customer = await commercial('customerPO',{...terms,party:'customer-1',reference:'INCOMING-1'});
     await commercial('convertCustomerPO',{poId:customer,salesRef:'SALES-1'});
     await submit('reserve',{sku:'A',location:'Receiving',quantity:'1',order:'SALES-1',customer:'customer-1'});
@@ -138,6 +152,31 @@
     const issued = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).issuedSnapshot;
     check('packing slip snapshot saves fulfilled quantities without pricing',
       issued.lines[0].quantity.numerator === '1' && !Object.hasOwn(issued.lines[0],'total'));
+
+    const planner = doc.querySelector('#inventory-purchase-plan'), planFields = planner.elements;
+    planFields.namedItem('requirements').value = 'C-1 | PO-1 | A | A | 1\ncustomer-1 | SALES-1 | A | A | 1';
+    planFields.namedItem('offers').value = 'A | supplier-1 | 3 | 5 | 1 | 0.5';
+    planFields.namedItem('budget').value = '5';
+    planFields.namedItem('funds').value = '4';
+    planner.requestSubmit();
+    const results = doc.querySelector('#purchase-plan-result');
+    check('shared purchasing plan rounds stock shortages and shows funding', results.textContent.includes('funding needed'));
+    results.querySelector('button').click();
+    check('purchasing plan hands exact pack pricing into supplier draft',
+      doc.querySelector('#inventory-commerce').elements.namedItem('lines').value.includes('| 3 |'));
+
+    await submit('item',{newSku:'WEIGHT',name:'Weighted material',unit:'unit',kind:'raw material',policy:'weightedAverage'});
+    await submit('receive',{sku:'WEIGHT',location:'Estimate',quantity:'2',unitCost:'3',status:'estimated'});
+    const firstEstimate = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).id;
+    await submit('receive',{sku:'WEIGHT',location:'Estimate',quantity:'2',unitCost:'5',status:'estimated'});
+    await submit('actualCost',{sku:'WEIGHT',location:'Estimate',receiptId:firstEstimate,unitCost:'4',reason:'Invoice matched'});
+    check('receipt revaluation leaves the other estimate active',
+      doc.querySelector('#inventory-report').textContent.includes('Estimate4 / 0 / 4 unit on hand / reserved / availableUSD 18 · estimated'));
+    const secondEstimate = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-2).id;
+    await submit('actualCost',{sku:'WEIGHT',location:'Estimate',receiptId:secondEstimate,unitCost:'5',reason:'Invoice matched'});
+    await submit('policy',{sku:'WEIGHT',policy:'FIFO',reason:'Prospective valuation policy'});
+    check('on-hand FIFO conversion preserves reconciled book value',
+      doc.querySelector('#inventory-report').textContent.includes('Estimate4 / 0 / 4 unit on hand / reserved / availableUSD 18'));
 
     const command = {id: 'storage-cut', type: 'consume', sku: 'A', location: 'Home', quantity: '0.25',
       confirmed: true, actorId: 'test operator'};

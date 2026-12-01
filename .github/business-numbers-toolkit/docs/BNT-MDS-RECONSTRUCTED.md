@@ -1,6 +1,8 @@
 # Business Numbers Toolkit reconstructed development specification
 
-**Status: working reconstruction. Founder ratification has not been established. Release HOLD.**
+**Status: working reconstruction. Founder ratification has not been established. Release HOLD.
+
+Working draft revision 2. The development branch maintains implementation and validation evidence separately in the traceability matrix. Original identifiers recovered from governing sources remain as written.**
 
 The product is **The Business Numbers Toolkit**. Its descriptor is **Costing • Pricing • Profitability • Planning**. Its tagline is **Know what it costs. Know what to charge. Know what you actually make.**
 
@@ -45,7 +47,7 @@ Sources: [Financial data model](BNT-FINANCIAL-DATA-MODEL.md), [order and purchas
 
 ## Acceptance and unrecovered requirements
 
-- Run native positive, negative, boundary and regression tests. Exercise the app, storage failures, migrations, backup and recovery, financial outputs and offline behavior. Validate physical iPhone/iPad Safari, Android Chrome, Windows Chrome/Edge/Firefox, macOS Safari/Chrome/Firefox, Chromebook and supported Linux browsers. Distinguish browser automation and emulation from physical devices and assistive-technology testing.
+- Run native positive, negative, boundary and regression tests. Exercise the app, storage failures, migrations, backup and recovery, financial outputs and offline behavior. Validate physical iPhone/iPad Safari, Android Chrome, Windows Chrome/Edge/Firefox, macOS Safari/Chrome/Firefox, Chromebook and supported Linux browsers. Distinguish browser automation and emulation from physical devices and assistive-technology testing. Use the [Founder acceptance procedure](BNT-FOUNDER-ACCEPTANCE.md) for the latter.
 - The standalone original Master Development Specification and its complete original requirement IDs and ratification history were absent from fetched repository history. The amendments recover STD-021–027. Earlier normative text, approved policy defaults, jurisdiction and tax policies, and any approval history absent from the supplied sources remain unrecovered.
 - The governing Northstar contracts, FyscalOS receiver requirements, merchant credentials and approved Payhip product mappings, final commercial terms and release authorization require external evidence. No acceptance or approval is inferred from this reconstruction.
 

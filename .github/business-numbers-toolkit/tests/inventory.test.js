@@ -80,7 +80,7 @@ test('rejects invalid date, identity, duplicate, negative stock and unauthorized
 test('policy changes are dated and only take effect at zero stock', () => {
   const {add, receive, view} = setup();
   receive('1', '2');
-  assert.throws(() => add('policy', {policy: 'weightedAverage'}), /zero stock/);
+  assert.throws(() => add('policy', {policy: 'weightedAverage'}), /policy change reason/);
   add('consume', {quantity: '1'});
   add('policy', {policy: 'weightedAverage'});
   assert.equal(view('2026-01-01T00:00:04Z').items[0].policy, 'FIFO');
@@ -232,4 +232,34 @@ test('12,001 journal entries replay and reconcile without rereading the ledger o
   assert.deepEqual(result.balances[0].onHand,exact('0'));
   assert.deepEqual(result.balances[0].value,exact('0'));
   assert.deepEqual(result.movements.at(-1).totalCost,exact('333','800'));
+});
+
+test('receipt-specific weighted revaluation keeps other estimates and apportions transfers exactly', () => {
+  const {add,receive,view}=setup('weightedAverage');
+  const first=receive('4','2','estimated').transactions.at(-1);
+  const second=receive('2','8','estimated').transactions.at(-1);
+  add('transfer',{toLocation:'B',quantity:'3'});
+  add('actualCost',{receiptId:first.id,status:'actual',unitCost:'3',reason:'Invoice matched'});
+  assert.deepEqual(view().balances.map(b=>b.value),[exact('14'),exact('12')]);
+  assert.equal(view().estimatedReceipts.filter(receipt=>receipt.location==='A')[0].receiptId,second.id);
+  assert.throws(()=>add('actualCost',{receiptId:first.id,status:'actual',unitCost:'3',reason:'Duplicate'}),/No remaining/);
+  add('actualCost',{location:'B',receiptId:first.id,status:'actual',unitCost:'3',reason:'Transferred balance'});
+  assert.deepEqual(view().balances.map(b=>b.value),[exact('14'),exact('14')]);
+});
+
+test('on-hand policy changes carry booked value and preserve lots, reservations and historical costs', () => {
+  const {add,receive,view}=setup();
+  const receipt=receive('2','2','estimated').transactions.at(-1);
+  receive('2','4');
+  add('reserve',{quantity:'1',orderedQuantity:'1',order:'PO',customer:'A'});
+  add('policy',{policy:'weightedAverage',reason:'Effective-date approval'});
+  assert.throws(()=>add('policy',{policy:'FIFO',reason:'Return to FIFO'}),/provisional/);
+  add('actualCost',{receiptId:receipt.id,unitCost:'3',status:'actual',reason:'Verified invoice'});
+  add('policy',{policy:'FIFO',reason:'Return to FIFO'});
+  const balance=view().balances[0];
+  assert.deepEqual(balance.value,exact('14'));
+  assert.deepEqual(balance.reserved,exact('1'));
+  assert.deepEqual(view('2026-01-01T00:00:04Z').balances[0].value,exact('12'));
+  add('fulfill',{quantity:'1',order:'PO',customer:'A'});
+  assert.deepEqual(view().movements.at(-1).totalCost,exact('7','2'));
 });

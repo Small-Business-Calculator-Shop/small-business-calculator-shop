@@ -1,7 +1,7 @@
 'use strict';
 window.ToolkitStorage=(()=>{
  const DB_NAME='business-numbers-toolkit-v3';
- const DB_VERSION=2;
+ const DB_VERSION=3;
  const ACTIVE='active';
  const HISTORY='snapshots';
  const MAX_HISTORY=12;
@@ -22,6 +22,8 @@ window.ToolkitStorage=(()=>{
     const db=req.result;
     if(!db.objectStoreNames.contains(HISTORY))db.createObjectStore(HISTORY,{keyPath:'id'});
     if(!db.objectStoreNames.contains(ACTIVE))db.createObjectStore(ACTIVE,{keyPath:'id'});
+    const history=req.transaction.objectStore(HISTORY);
+    if(!history.indexNames.contains('savedAt'))history.createIndex('savedAt','savedAt');
    };
    req.onsuccess=()=>resolve(req.result);
    req.onerror=()=>reject(req.error||Error('Could not open the local database.'));
@@ -41,18 +43,31 @@ window.ToolkitStorage=(()=>{
    return entry?decode(entry,'active record'):null;
   }finally{db.close()}
  }
+ function historyEntries(store){
+  return new Promise((resolve,reject)=>{
+   const entries=[],cursor=store.index('savedAt').openKeyCursor(null,'prev');
+   cursor.onerror=()=>reject(cursor.error);
+   cursor.onsuccess=()=>{
+    const entry=cursor.result;
+    if(!entry)return resolve(entries);
+    entries.push({id:entry.primaryKey,savedAt:entry.key});
+    entry.continue();
+   };
+  });
+ }
  async function readHistory(){
   const db=await open();try{
-   const entries=await request(db.transaction(HISTORY,'readonly').objectStore(HISTORY).getAll());
-   return entries.sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt))||String(b.id).localeCompare(String(a.id))).map(x=>({id:x.id,savedAt:x.savedAt}));
+   return await historyEntries(db.transaction(HISTORY,'readonly').objectStore(HISTORY));
   }finally{db.close()}
  }
  async function inspect(id){
   const db=await open();try{
    const s=db.transaction(HISTORY,'readonly').objectStore(HISTORY);
-   let entry;
-   if(id)entry=await request(s.get(id));
-   else{const entries=await request(s.getAll());entry=entries.sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt))||String(b.id).localeCompare(String(a.id)))[0]}
+   const entry=id?await request(s.get(id)):await new Promise((resolve,reject)=>{
+    const cursor=s.index('savedAt').openCursor(null,'prev');
+    cursor.onerror=()=>reject(cursor.error);
+    cursor.onsuccess=()=>resolve(cursor.result?.value);
+   });
    return entry?{id:entry.id,...decode(entry,'recovery snapshot')}:null;
   }finally{db.close()}
  }
@@ -78,10 +93,13 @@ window.ToolkitStorage=(()=>{
      const savedAt=new Date().toISOString(),id=Date.now()+'-'+Math.random().toString(36).slice(2);
      active.put({id:'current',payload,savedAt,revision:id});
      history.put({id,payload,savedAt,revision:id});
-     const getAll=history.getAll();
-     getAll.onsuccess=()=>{
-      const entries=getAll.result.sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt))||String(b.id).localeCompare(String(a.id)));
-      for(const stale of entries.filter(entry=>entry.id!==id).slice(MAX_HISTORY-1))history.delete(stale.id);
+     const cursor=history.index('savedAt').openKeyCursor(null,'prev');
+     let kept=0;
+     cursor.onsuccess=()=>{
+      const entry=cursor.result;
+      if(!entry)return;
+      if(entry.primaryKey!==id&&++kept>=MAX_HISTORY)history.delete(entry.primaryKey);
+      entry.continue();
      };
      result={id,savedAt,revision:id,data};
     }catch(e){failure=e;tx.abort()}
