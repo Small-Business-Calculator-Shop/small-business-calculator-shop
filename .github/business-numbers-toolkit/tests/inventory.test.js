@@ -139,3 +139,27 @@ test('orders can backorder at zero stock and later reserve and fulfill across lo
   assert.deepEqual(view().orders[0].fulfilled.exact(), exact('3'));
   assert.deepEqual(view().balances.map(b => b.value), [exact('0'), exact('3')]);
 });
+
+test('FIFO missing cost completion values only remaining stock and keeps earlier costs incomplete', () => {
+  const {add, receive, view} = setup();
+  const lotId = receive('3', null, 'missing').transactions.at(-1).id;
+  add('consume', {quantity: '1'});
+  add('completeCost', {quantity: '', lotId, unitCost: '5', status: 'actual', reason: 'Invoice received'});
+  assert.equal(view().movements[0].totalCost, null);
+  assert.equal(view('2026-01-01T00:00:03Z').balances[0].value, null);
+  assert.deepEqual(view().balances[0].value, exact('10'));
+  add('consume', {quantity: '1'});
+  assert.deepEqual(view().movements.at(-1).totalCost, exact('5'));
+});
+
+test('moving average completes the remaining proportional missing cost after a transfer', () => {
+  const {add, receive, view} = setup('weightedAverage');
+  receive('2', '3');
+  receive('1', null, 'missing');
+  add('transfer', {quantity: '1', toLocation: 'B'});
+  add('completeCost', {location: 'B', unitCost: '6', status: 'estimated', reason: 'Accrual'});
+  assert.deepEqual(view().balances[1].value, exact('4'));
+  assert.equal(view().balances[1].estimated, true);
+  assert.equal(view().balances[0].value, null);
+  assert.equal(view().movements[0].totalCost, null);
+});

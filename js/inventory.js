@@ -111,6 +111,25 @@
       return;
     }
     const line = {sku, location: label(cmd.location, 'location'), unit: item.unit, currency: item.currency};
+    if (type === 'completeCost') {
+      label(cmd.reason, 'cost correction reason');
+      const cost = Q.parse(cmd.unitCost);
+      if (cost.n < 0n || !['actual', 'estimated'].includes(cmd.status)) throw Error('Invalid cost correction');
+      const current = work.pools[key(line)];
+      if (!current?.missing.n) throw Error('There is no outstanding missing cost at this location');
+      let quantity = current.missing;
+      if (item.policy === 'FIFO') {
+        const lot = work.lots.find(l => l.id === cmd.lotId && key(l) === key(line) && l.status === 'missing');
+        if (!lot || !(quantity = Q.parse(lot.quantity)).n) throw Error('Choose a remaining FIFO lot with missing cost');
+        lot.unitCost = cmd.unitCost;
+        lot.status = cmd.status;
+      }
+      const value = quantity.mul(cost);
+      pool(work, line, zero, value, zero.sub(quantity), cmd.status === 'estimated' ? quantity : zero);
+      work.movements.push({id, type, currency: item.currency, knownCost: value.exact(),
+        totalCost: value.exact(), estimated: cmd.status === 'estimated'});
+      return;
+    }
     if (type === 'target') {
       const minimum = Q.parse(cmd.quantity);
       if (minimum.n < 0n) throw Error('Stock target cannot be negative');
@@ -233,7 +252,7 @@
           ...m, id: cmd.id + (index ? ':' + index : ''), reverses: m.id
         }))]};
       } else {
-        if (![...inbound, ...outbound, 'item', 'policy', 'target', 'order', 'reserve', 'release', 'production'].includes(cmd.type))
+        if (![...inbound, ...outbound, 'item', 'policy', 'target', 'completeCost', 'order', 'reserve', 'release', 'production'].includes(cmd.type))
           throw Error('Unsupported inventory transaction');
         beforeLast = clone(work);
         apply(work, cmd);

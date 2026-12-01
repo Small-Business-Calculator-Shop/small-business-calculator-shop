@@ -8,7 +8,7 @@ window.ToolkitInventoryView = (() => {
     consume: 'Consume stock', produce: 'Receive finished output without linked inputs', production: 'Produce from materials', transfer: 'Transfer stock',
     adjustIn: 'Increase stock', adjustOut: 'Decrease stock', order: 'Record stock order', reserve: 'Reserve for order',
     release: 'Release reservation', fulfill: 'Fulfill order', reverse: 'Reverse latest stock movement',
-    policy: 'Change valuation policy', target: 'Set stock target'
+    policy: 'Change valuation policy', target: 'Set stock target', completeCost: 'Complete missing valuation'
   };
   function status(order) {
     if (!order.requested.sub(order.fulfilled).n) return 'Fulfilled';
@@ -94,6 +94,8 @@ window.ToolkitInventoryView = (() => {
       + field('toLocation', 'Destination location', input('toLocation', 'maxlength="160"'))
       + field('quantity', 'Quantity', input('quantity', 'inputmode="decimal"'))
       + field('status', 'Cost status', select('status', [['actual','Actual'],['estimated','Estimated'],['missing','Missing']]))
+      + field('lotId', 'FIFO lot with missing cost', select('lotId', stock.lots.filter(l => l.status === 'missing' && l.quantity !== '0')
+        .map(l => [l.id, l.sku + ' · ' + l.location + ' · ' + l.quantity + ' ' + l.unit + ' · ' + l.id])))
       + field('unitCost', 'Cost per stock unit', input('unitCost', 'inputmode="decimal"'))
       + field('inputs', 'Materials used (one SKU, location, quantity per line)', '<textarea name="inputs" rows="4"></textarea>')
       + field('reason', 'Reason', input('reason', 'maxlength="160"'))
@@ -120,6 +122,7 @@ window.ToolkitInventoryView = (() => {
     if (!form) return;
     const type = form.elements.namedItem('type');
     const feedback = document.querySelector('#inventory-status'), button = form.querySelector('button');
+    const items = ToolkitInventory.snapshot(inventory).items;
     const costed = ['opening','receive','produce','adjustIn'];
     const order = ['order','reserve','release','fulfill'];
     function fields() {
@@ -127,6 +130,11 @@ window.ToolkitInventoryView = (() => {
       if (current === 'item') ['newSku','name','kind','unit','currency','policy'].forEach(x => names.add(x));
       else if (current === 'order') ['sku','orderedQuantity'].forEach(x => names.add(x));
       else if (current === 'policy') ['sku','policy'].forEach(x => names.add(x));
+      else if (current === 'completeCost') {
+        ['sku','location','status','unitCost'].forEach(x => names.add(x));
+        const sku = form.elements.namedItem('sku').value;
+        if (items.find(item => item.sku === sku)?.policy === 'FIFO') names.add('lotId');
+      }
       else if (current !== 'reverse') ['sku','location','quantity'].forEach(x => names.add(x));
       if (costed.includes(current)) {
         names.add('status');
@@ -136,7 +144,10 @@ window.ToolkitInventoryView = (() => {
       if (current === 'reserve') names.add('orderedQuantity');
       if (current === 'production') names.add('inputs');
       if (current === 'transfer') names.add('toLocation');
-      if (['adjustIn','adjustOut','reverse'].includes(current)) names.add('reason');
+      const missingOption = form.elements.namedItem('status').querySelector('[value="missing"]');
+      missingOption.disabled = current === 'completeCost';
+      if (current === 'completeCost' && missingOption.selected) form.elements.namedItem('status').value = 'actual';
+      if (['adjustIn','adjustOut','reverse','completeCost'].includes(current)) names.add('reason');
       for (const group of form.querySelectorAll('[data-field]')) {
         group.hidden = !names.has(group.dataset.field);
         const control = group.querySelector('input, select, textarea');

@@ -71,10 +71,11 @@
       controls.namedItem('type').dispatchEvent(new Event('change', {bubbles: true}));
       for (const [name, value] of Object.entries({actorId: 'test operator', ...fields}))
         controls.namedItem(name).value = value;
+      controls.namedItem('status').dispatchEvent(new Event('change', {bubbles: true}));
       controls.namedItem('confirmed').checked = true;
       useForm.requestSubmit();
       await waitFor(() => !useForm.isConnected || !useForm.querySelector('button').disabled);
-      check('UI saves ' + type, doc.querySelector('#inventory-status').textContent.includes('recorded'));
+      check('UI saves ' + type, !useForm.isConnected && doc.querySelector('#inventory-status').textContent.includes('recorded'));
     }
     await submit('item', {newSku: 'A', name: 'Test stock', unit: 'unit', policy: 'weightedAverage'}, form);
     await submit('receive', {sku: 'A', location: 'Home', quantity: '2', unitCost: '4'});
@@ -92,6 +93,14 @@
     await submit('production', {sku: 'B', location: 'Shop', quantity: '3', inputs: 'A, Home, 0.25'});
     check('production consumes available input and capitalizes exact cost',
       doc.querySelector('#inventory-report').textContent.includes('Finished stock (B) · Shop3 / 0 / 3 unit on hand / reserved / availableUSD 1'));
+
+    await submit('receive', {sku: 'B', location: 'Other', quantity: '1', status: 'missing'});
+    check('a missing cost is visible as incomplete', doc.querySelector('#inventory-report').textContent.includes('total incomplete'));
+    const unpriced = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1);
+    await submit('completeCost', {sku: 'B', location: 'Other', unitCost: '2', status: 'actual',
+      lotId: unpriced.id, reason: 'Invoice received'});
+    check('dated cost completion values remaining stock',
+      doc.querySelector('#inventory-report').textContent.includes('Other1 / 0 / 1 unit on hand / reserved / availableUSD 2'));
 
     const command = {id: 'storage-cut', type: 'consume', sku: 'A', location: 'Home', quantity: '0.25',
       confirmed: true, actorId: 'test operator'};
@@ -130,6 +139,63 @@
     const restored = JSON.parse(JSON.stringify((await ToolkitStorage.inspect(before.revision)).data));
     await ToolkitStorage.save(restored, current.revision);
     check('recovery restores inventory and legacy records', JSON.stringify((await ToolkitStorage.readActive()).data) === JSON.stringify(before.data));
+
+    const win = frame.contentWindow;
+    const createObjectURL = win.URL.createObjectURL;
+    const anchorClick = win.HTMLAnchorElement.prototype.click;
+    const confirm = win.confirm;
+    let downloaded;
+    try {
+      win.URL.createObjectURL = blob => { downloaded = blob; return createObjectURL.call(win.URL, blob); };
+      // Capture the generated files without adding entries to the browser download history.
+      win.HTMLAnchorElement.prototype.click = function () {};
+      win.confirm = () => true;
+      doc.querySelector('#inventory-download').click();
+      const inventoryReport = JSON.parse(await waitFor(() => downloaded).then(blob => blob.text()));
+      check('inventory download contains exact valuation and journal cutoff',
+        inventoryReport.format === 'business-numbers-toolkit-inventory-report' &&
+        inventoryReport.lastTransactionId === restored.inventory.transactions.at(-1).id &&
+        inventoryReport.balances.some(balance => balance.sku === 'B' && balance.value.numerator === '1'));
+
+      downloaded = undefined;
+      doc.querySelector('[data-page="Settings"]').click();
+      doc.querySelector('#backup').click();
+      const backupBlob = await waitFor(() => downloaded);
+      const backup = JSON.parse(await backupBlob.text());
+      check('full backup file contains inventory and legacy records',
+        backup.data.inventory.transactions.length === restored.inventory.transactions.length &&
+        backup.data.records[0].id === 'legacy');
+      // The harness directly exercised storage above, so refresh this tab's optimistic revision.
+      frame.contentWindow.location.reload();
+      const docAfterReload = await waitFor(() => {
+        const candidate = frame.contentDocument;
+        return candidate !== doc && candidate?.querySelector('[data-page="Settings"]') && candidate;
+      });
+      docAfterReload.querySelector('[data-page="Inventory"]').click();
+      await waitFor(() => {
+        const button = docAfterReload.querySelector('#inventory-command button');
+        return button && !button.disabled;
+      });
+      docAfterReload.querySelector('[data-page="Settings"]').click();
+      frame.contentWindow.confirm = () => true;
+      const restoreInput = docAfterReload.querySelector('#restore');
+      const files = new DataTransfer();
+      files.items.add(new File([JSON.stringify(backup)], 'inventory-backup.json', {type: 'application/json'}));
+      restoreInput.files = files.files;
+      const revision = (await ToolkitStorage.readActive()).revision;
+      restoreInput.dispatchEvent(new frame.contentWindow.Event('change', {bubbles: true}));
+      const saved = await waitFor(async () => {
+        const active = await ToolkitStorage.readActive();
+        return active.revision !== revision && active;
+      });
+      check('application restores the downloaded inventory backup file',
+        JSON.stringify(saved.data.inventory) === JSON.stringify(restored.inventory) &&
+        saved.data.records[0].id === 'legacy');
+    } finally {
+      win.URL.createObjectURL = createObjectURL;
+      win.HTMLAnchorElement.prototype.click = anchorClick;
+      win.confirm = confirm;
+    }
 
     const registration = await navigator.serviceWorker.ready;
     const cache = await caches.match(new URL('js/inventory.js', document.baseURI));
