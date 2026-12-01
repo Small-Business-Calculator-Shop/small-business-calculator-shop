@@ -2,6 +2,8 @@
 
 Draft; source inventory: BNT-INDUSTRY-REGISTRY. IDs are proposed stable identifiers, not evidence of implementation. Universal IDs preserve original RPT-001–024 via a separate legacy crosswalk still required; new namespace RPT-U and RPT-I avoids collisions. Each row inherits mandatory sections: scope, snapshot/date/currency, applicable results, assumptions/completeness, action summary. External quote uses customer-safe allowlist (scope, quantities, charges, terms, relevant caveats) instead of internal financial sections. Group contract candidates and section families below are not final per-report dependency bindings. Acceptance for every ID: snapshot parity, missing-data warning, no unrelated fields, six paper formats, privacy and historical reproducibility. No report is release-ready until exact field bindings and executable tests exist.
 
+See the [individual report reconciliation](BNT-REPORT-BINDINGS.md) for runtime bindings and outstanding approval or evidence gaps.
+
 ## Universal
 | ID | Report |
 |---|---|

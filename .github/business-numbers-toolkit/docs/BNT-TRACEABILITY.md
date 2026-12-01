@@ -30,3 +30,13 @@ The baseline and staging history contain the integrated static PWA and the remed
 Formal engineering disposition and next-module scope are tracked in the [inventory acceptance review](BNT-INVENTORY-FORMAL-REVIEW.md). The [specification reconciliation](BNT-SPECIFICATION-RECONCILIATION.md) records recovered identifiers and source gaps.
 
 The December 1, 2026 Founder directive supersedes the earlier inventory-only engineering disposition for the expanded scope. See the [consolidated workflow remediation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md) for verified coverage and open engineering items, and the [ratified additions 028–030](BNT-DEVELOPMENT-STANDARDS-028-030.md).
+
+## Consolidated evidence after 8af81b4
+
+| Requirement | Evidence | Closure |
+|---|---|---|
+| BNT-STD-024, BNT-SPEC-001–019 and CAL-001–040 | [Configuration and contract reconciliation](BNT-SPECIFICATION-RECONCILIATION.md), native workflow fixtures | Partial workflows. Detailed submodels and dependencies remain open. |
+| BNT-STD-027 and BNT-STD-030 | [275 individual report rows](BNT-REPORT-BINDINGS.md), [browser fixture](../tests/browser-acceptance.cjs) | 18 report bindings. Remaining per-ID verification, visual and privacy acceptance stay open. |
+| BNT-STD-028 and help | [Directive reconciliation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md#follow-up-after-8af81b4), offline help and workflow field controls | Full dependent workflow coverage and field/guidance audit stay open. |
+| BNT-STD-029 | [Timing protocol](BNT-MANUAL-EFFORT-BASELINE.md), browser task register and timing validation test | Observed independent timing and remaining automation stay open. |
+| Issued documents and independent offline devices | [Numbering decision](BNT-OFFLINE-NUMBERING-DECISION.md) | Founder policy disposition pending. |

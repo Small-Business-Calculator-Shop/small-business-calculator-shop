@@ -14,32 +14,35 @@ This is review evidence for the [controlled working draft](BNT-MDS-RECONSTRUCTED
 | STD-025 | Calculate every mathematically valid result with available information. Distinguish missing, explicit zero, estimated, actual and not applicable. Propagate missing dependencies and directional caveats to results, saved records, comparisons and exports. Never invent values. Withhold only mathematically undefined outputs. Recalculate on entry. Status: complete, estimated, incomplete, incomplete and estimated, not calculable. | Recovered from amendments. Product-level verification and ratification remain open. |
 | STD-026 | For applicable controls, direct currency, percentage and slider entry synchronize through a shared calculation. Most recent valid entry controls; no slider quantization of typed values. Preserve decimal precision, currency minor units and valid values beyond exploratory slider bounds. Define denominator and handle zero/undefined conversions. Exact quantities for nonmonetary controls. Changes remain drafts until saved. | Recovered from amendments. Product-level verification and ratification remain open. |
 | STD-027 | Industry and submodel reporting suites inherit applicable universal reports and add specialized reports. Inventories are minima. Shared registry/composition engine, not separate PDF generators. Mandatory caveats cannot be deselected. Customer quotations exclude internal cost/margin by default. US Letter, Legal, A4 each portrait/landscape; structured tables, repeated headers, shaded totals, pagination, readable charts, direct PDF download, branding, record/date/section selection, saved preferences. | Recovered from amendments. Product-level verification and ratification remain open. |
+| BNT-STD-028 | Applicable actions initiate dependent calculations, retrieval, validation, updates and recommendations while eliminating duplicate entry. | Track commercial scope and evidence in the [consolidated remediation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md). |
+| BNT-STD-029 | Repeatable automation, including the 95% effort-weighted target, is recovered from the later directive. | The [observed timing protocol](BNT-MANUAL-EFFORT-BASELINE.md) separates task counts, measured manual effort and external acceptance. |
+| BNT-STD-030 | Professional report preview/download parity and six paper formats are recovered from the later directive. | See the [individual report reconciliation](BNT-REPORT-BINDINGS.md). Complete registry acceptance remains open. |
 
 ## Industry configurations
 
-The registry defines minimum coverage. The [industry mapping](BNT-INDUSTRY-CALCULATION-MAPPING.md) links each configuration to calculation IDs, proposed specialized formulas and fixtures. Inherited inventory components do not establish complete industry acceptance.
+The registry defines minimum coverage. The [industry mapping](BNT-INDUSTRY-CALCULATION-MAPPING.md) links each configuration to calculation IDs, specialized formulas and fixtures. Each configuration has an executable workflow with numerical fixtures. Individual report coverage appears below. Full approved submodels, inherited workflows and acceptance remain open.
 
 | ID | Configuration | Review status |
 |---|---|---|
-| BNT-SPEC-001 | Manufacturing & Makers | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-002 | Restaurants & Food | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-003 | Catering & Private Chefs | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-004 | Beauty & Personal Services | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-005 | Professional Services | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-006 | Construction & Trades | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-007 | Retail & Wholesale | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-008 | Education & Training | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-009 | Equipment & Asset Rentals | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-010 | Vacation Rentals | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-011 | Residential Rentals | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-012 | Commercial Property | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-013 | Transportation & Delivery | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-014 | Agriculture & Farming | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-015 | Digital & Creative | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-016 | Custom Models | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-017 | Mixed Operations | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-018 | Startup & Feasibility | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
-| BNT-SPEC-019 | MSME Growth & Expansion | Registry and mapping recovered. Specialized workflow, reports and acceptance remain open. |
+| BNT-SPEC-001 | Manufacturing & Makers | Registry and multi-input workflow verified. Bound report RPT-I-001-005. Full submodels and acceptance remain open. |
+| BNT-SPEC-002 | Restaurants & Food | Registry and multi-input workflow verified. Bound report RPT-I-002-002. Full submodels and acceptance remain open. |
+| BNT-SPEC-003 | Catering & Private Chefs | Registry and multi-input workflow verified. Bound report RPT-I-003-001. Full submodels and acceptance remain open. |
+| BNT-SPEC-004 | Beauty & Personal Services | Registry and multi-input workflow verified. Bound report RPT-I-004-010. Full submodels and acceptance remain open. |
+| BNT-SPEC-005 | Professional Services | Registry and multi-input workflow verified. Bound report RPT-I-005-006. Full submodels and acceptance remain open. |
+| BNT-SPEC-006 | Construction & Trades | Registry and multi-input workflow verified. Bound report RPT-I-006-002. Full submodels and acceptance remain open. |
+| BNT-SPEC-007 | Retail & Wholesale | Registry and multi-input workflow verified. Bound report RPT-I-007-011. Full submodels and acceptance remain open. |
+| BNT-SPEC-008 | Education & Training | Registry and multi-input workflow verified. Bound report RPT-I-008-011. Full submodels and acceptance remain open. |
+| BNT-SPEC-009 | Equipment & Asset Rentals | Registry and multi-input workflow verified. Bound report RPT-I-009-003. Full submodels and acceptance remain open. |
+| BNT-SPEC-010 | Vacation Rentals | Registry and multi-input workflow verified. Bound report RPT-I-010-007. Full submodels and acceptance remain open. |
+| BNT-SPEC-011 | Residential Rentals | Registry and multi-input workflow verified. Bound report RPT-I-011-003. Full submodels and acceptance remain open. |
+| BNT-SPEC-012 | Commercial Property | Registry and multi-input workflow verified. Bound report RPT-I-012-003. Full submodels and acceptance remain open. |
+| BNT-SPEC-013 | Transportation & Delivery | Registry and multi-input workflow verified. Bound report RPT-I-013-002. Full submodels and acceptance remain open. |
+| BNT-SPEC-014 | Agriculture & Farming | Registry and multi-input workflow verified. Bound report RPT-I-014-005. Full submodels and acceptance remain open. |
+| BNT-SPEC-015 | Digital & Creative | Registry and multi-input workflow verified. Bound report RPT-I-015-006. Full submodels and acceptance remain open. |
+| BNT-SPEC-016 | Custom Models | Registry and multi-input workflow verified. Bound report RPT-I-016-001. Full submodels and acceptance remain open. |
+| BNT-SPEC-017 | Mixed Operations | Registry and multi-input workflow verified. Bound report RPT-I-017-003. Full submodels and acceptance remain open. |
+| BNT-SPEC-018 | Startup & Feasibility | Registry and multi-input workflow verified. Registry report bindings pending. Full submodels and acceptance remain open. |
+| BNT-SPEC-019 | MSME Growth & Expansion | Registry and multi-input workflow verified. Bound report RPT-I-019-007. Full submodels and acceptance remain open. |
 
 ## Shared calculation contracts
 

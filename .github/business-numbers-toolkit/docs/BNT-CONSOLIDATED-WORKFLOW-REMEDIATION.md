@@ -45,7 +45,7 @@ This increment adds all 19 registered industry selections and one named measure 
 | 24–25 Automation and rollout | CI records the identities of successful application checks across the three engines and reports coverage against a repeatable-task register. | The register and tests do not yet close all repeatable scenarios. The 95% effort target requires a full observed manual-time denominator and corresponding automated coverage. |
 | 26–27 Release and reporting | Draft PR #3 and this traceability are maintained. | Release stays HOLD, and no Founder retest is requested while engineering remains open. |
 
-To report repeatable-task coverage, set `BNT_BROWSER_EVIDENCE` to a JSON output path when invoking `browser-acceptance.cjs`. Run `remediation-automation.cjs` with that evidence path. Supply a second JSON file mapping each exact task name to measured manual minutes to calculate effort-weighted coverage. Automated runtimes and native test counts are not manual-effort observations.
+To report repeatable-task coverage, set `BNT_BROWSER_EVIDENCE` to a JSON output path when invoking `browser-acceptance.cjs`. Run `remediation-automation.cjs` with that evidence path. Supply the raw timing JSON and exact evidence commit described in the [timing protocol](BNT-MANUAL-EFFORT-BASELINE.md) to calculate effort-weighted coverage. Automated runtimes and native test counts are not manual-effort observations.
 
 ## Follow-up after 9333ffe
 
@@ -58,3 +58,17 @@ To report repeatable-task coverage, set `BNT_BROWSER_EVIDENCE` to a JSON output 
 | Independent-offline numbering | [Numbering recommendation](BNT-OFFLINE-NUMBERING-DECISION.md) evaluates device series, single issuer, disjoint blocks and opaque IDs, including recovery and import conflicts. | Statutory sequence rules and issuer authorization need Founder disposition before a numbering change. |
 
 The engineering state remains open. The draft does not authorize Founder retesting, advancement to Financial Engine, merge or release.
+
+## Follow-up after 8af81b4
+
+| Requirement | Engineering evidence | Remaining disposition |
+|---|---|---|
+| BNT-STD-024 and CAL-001–040 | The 19 configuration workflows retain their exact-result fixtures. The [specification reconciliation](BNT-SPECIFICATION-RECONCILIATION.md) links each configuration to its verified subset and preserves the contract IDs. | Additional submodels, workflow data retrieval, financial classifications, incomplete-value handling and general contract verification remain open. Recover the approved detailed source inventory or reconcile a controlled replacement before declaring complete coverage. |
+| BNT-STD-027 and BNT-STD-030 | The [report reconciliation](BNT-REPORT-BINDINGS.md) includes every registered ID. Eighteen internal reports have explicit workflow inputs, outputs and shared screen/PDF snapshots. | 257 report IDs still lack verified report-level coverage. Per-report approvals and the original universal-report crosswalk are missing. Validate mandatory caveats, period selection, chart requirements, layout, privacy and derived/exported data as each report is closed. |
+| Contextual help | Tailored help covers every input in the 19 industry workflows. The support view restores glossary, learning guides and examples to the single offline search and indexes the industry help. | Single-measure, transaction validation, application-wide field and guidance-level verification remain open. |
+| BNT-STD-029 | The register documents the increase from 34 to 35 tasks. Timing intake derives medians from raw observations and rejects duplicate or incomplete records. | Four registered tasks remain uncovered at full scope. Broader registry coverage may identify further eligible tasks. Independent timed execution is outstanding, so effort-weighted coverage is unmeasured. |
+| Document numbering | The [numbering proposal](BNT-OFFLINE-NUMBERING-DECISION.md) documents policy versioning, namespace scope, atomic issuance, restored-device authority, import conflicts and jurisdiction findings from the EU, UK, Jamaica and US. | Founder disposition is required on initial jurisdictions, document classes, authorized issuers, recovery and applicable legal rules. |
+
+Physical-device, human screen-reader and commercial acceptance remain on HOLD. The full source texts for BNT-STD-001–020, complete ratified submodel specifications and approved per-report dependency definitions remain unrecovered from the available sources. Retain the reconstructed MDS as a controlled working draft.
+
+Local verification for this increment recorded 259 native passes under a 64 MiB V8 old-space limit and 99 browser evidence checks each in Chromium, Firefox and WebKit. The browser suite checked parity of report titles, section/table headings and fixture values plus PDF page dimensions for 18 reports across six formats, saved report reload, offline glossary and examples, migration, recovery and keyboard/accessibility. Thirty-one of 35 registered tasks meet the cross-engine criterion (88.57% by task count). The effort-weighted target cannot be evaluated without the independent timings.

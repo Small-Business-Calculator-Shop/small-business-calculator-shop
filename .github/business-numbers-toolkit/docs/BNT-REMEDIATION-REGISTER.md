@@ -92,3 +92,7 @@ External acceptance remains open for physical devices and human screen-reader op
 Formal engineering disposition and next-module scope are tracked in the [inventory acceptance review](BNT-INVENTORY-FORMAL-REVIEW.md). The [specification reconciliation](BNT-SPECIFICATION-RECONCILIATION.md) records recovered identifiers and source gaps.
 
 The December 1, 2026 Founder directive supersedes the earlier inventory-only engineering disposition for the expanded scope. See the [consolidated workflow remediation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md) for verified coverage and open engineering items, and the [ratified additions 028–030](BNT-DEVELOPMENT-STANDARDS-028-030.md).
+
+## Report registry and offline support follow-up
+
+The [individual report reconciliation](BNT-REPORT-BINDINGS.md) tracks 275 IDs, including 18 internal report implementations and 257 open report-level verifications. The [consolidated remediation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md#follow-up-after-8af81b4) records industry submodels, glossary/help, automation, source recovery and legal numbering gates. Commercial acceptance remains HOLD.

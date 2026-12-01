@@ -40,21 +40,52 @@ const tasks=[
  ['viewport accessibility and keyboard','keyboard and axe checks at two viewport widths']
 ];
 
-const [, , evidencePath, timingsPath]=process.argv;
-if(!evidencePath)throw Error('Provide the browser evidence JSON path.');
-const evidence=JSON.parse(fs.readFileSync(evidencePath,'utf8'));
-const engines=['chromium','firefox','webkit'];
-const rows=tasks.map(([task,...checks])=>({
- task,automated:checks.length>0&&engines.every(name=>checks.every(check=>evidence[name]?.includes(check)))
-}));
-const verified=rows.filter(row=>row.automated).length;
-console.log(JSON.stringify({eligibleTasks:rows.length,verifiedAcrossEngines:verified,
- taskCoveragePercent:Number((100*verified/rows.length).toFixed(2)), uncovered:rows.filter(row=>!row.automated).map(row=>row.task)},null,2));
-if(timingsPath){
- const timings=JSON.parse(fs.readFileSync(timingsPath,'utf8'));
- assert(rows.every(row=>Number.isFinite(timings[row.task])&&timings[row.task]>0),'Provide observed manual effort in minutes for every repeatable task.');
- const total=rows.reduce((sum,row)=>sum+timings[row.task],0);
- const automated=rows.reduce((sum,row)=>sum+(row.automated?timings[row.task]:0),0);
- console.log(JSON.stringify({observedManualMinutes:total,automatedEquivalentMinutes:automated,
-   effortCoveragePercent:100*automated/total,targetMet:automated/total>=0.95},null,2));
-}else console.log('Repeatable effort coverage pending an observed manual baseline. Task coverage is not effort coverage.');
+function effortCoverage(rows, timingRecord){
+ const {commit,observations}=timingRecord;
+ assert.match(commit||'',/^[a-f0-9]{40}$/,'Use the full commit SHA for the manual timing revision.');
+ assert(Array.isArray(observations),'Provide the raw independent operator observations.');
+ const byTask=new Map(rows.map(({task})=>[task,[]]));
+ const seen=new Set();
+ for(const record of observations){
+  const {task,runId,operatorRole,browser,environment,date,elapsedSeconds}=record;
+  assert(byTask.has(task),'Unknown manual task: '+task);
+  assert([runId,operatorRole,browser,environment].every(value=>typeof value==='string'&&value.trim()),'Missing run provenance for '+task);
+  const key=JSON.stringify([task,runId]);
+  assert(!seen.has(key),'Duplicate run observation: '+task+' '+runId);
+  seen.add(key);
+  assert(typeof date==='string'&&/^\d{4}-\d{2}-\d{2}T.*Z$/.test(date)&&Number.isFinite(Date.parse(date)),'Use a UTC timestamp for '+task);
+  assert(Number.isFinite(elapsedSeconds)&&elapsedSeconds>0,'Use observed positive elapsed seconds for '+task);
+  byTask.get(task).push(elapsedSeconds);
+ }
+ let total=0,automated=0;
+ for(const {task,automated:covered} of rows){
+  const values=byTask.get(task).sort((a,b)=>a-b);
+  assert(values.length>=3,'Provide at least three observations for '+task);
+  const median=(values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2;
+  total+=median;
+  if(covered)automated+=median;
+ }
+ return {commit,observedManualMinutes:total/60,automatedEquivalentMinutes:automated/60,
+  effortCoveragePercent:100*automated/total,measuredTargetReached:automated/total>=0.95};
+}
+
+function main(evidencePath,timingsPath){
+ if(!evidencePath)throw Error('Provide the browser evidence JSON path.');
+ const evidence=JSON.parse(fs.readFileSync(evidencePath,'utf8'));
+ const engines=['chromium','firefox','webkit'];
+ const rows=tasks.map(([task,...checks])=>({
+  task,automated:checks.length>0&&engines.every(name=>checks.every(check=>evidence[name]?.includes(check)))
+ }));
+ const verified=rows.filter(row=>row.automated).length;
+ console.log(JSON.stringify({eligibleTasks:rows.length,verifiedAcrossEngines:verified,
+  taskCoveragePercent:Number((100*verified/rows.length).toFixed(2)), uncovered:rows.filter(row=>!row.automated).map(row=>row.task)},null,2));
+ if(timingsPath){
+  const timingRecord=JSON.parse(fs.readFileSync(timingsPath,'utf8'));
+  const head=process.env.BNT_EVIDENCE_COMMIT;
+  assert(head&&head===timingRecord.commit,'Set BNT_EVIDENCE_COMMIT to the exact revision verified by the browser evidence.');
+  console.log(JSON.stringify(effortCoverage(rows,timingRecord),null,2));
+ }else console.log('Repeatable effort coverage pending an observed manual baseline. Task coverage is not effort coverage.');
+}
+
+if(require.main===module)main(...process.argv.slice(2));
+module.exports={effortCoverage};

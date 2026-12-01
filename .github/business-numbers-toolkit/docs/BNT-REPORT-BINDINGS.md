@@ -1,0 +1,283 @@
+# Individual report reconciliation
+
+Controlled working draft. Bound means the identified inputs and outputs are executable in the Industry view. Registry rows without approved field and section definitions remain unverified, including any similarly named features. Audience designations come from the registry. Universal audience is provisional. Contract candidates come from the registry group and do not establish approved per-report mappings.
+
+All bound reports use one snapshot for onscreen presentation and PDF generation. The shared sections are business, industry, specification and currency, entered inputs, calculated results, decision guidance and scope note. Unverified rows still require report-specific sections and bindings, approved contract mapping, privacy verification, parity and six-paper evidence.
+
+| ID | Report | Status | Audience | Calculation dependency | Sections and data bindings | Verification |
+|---|---|---|---|---|---|---|
+| RPT-U-001 | feasibility | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-002 | capital | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-003 | funding | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-004 | working capital | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-005 | runway | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-006 | cost | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-007 | price | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-008 | profit | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-009 | break-even | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-010 | owner pay | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-011 | labor | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-012 | hiring | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-013 | marketing | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-014 | mix | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-015 | capacity | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-016 | supplier | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-017 | variance | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-018 | scenarios | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-019 | recovery | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-020 | expansion | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-021 | health | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-022 | risk | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-023 | missing information | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-024 | consolidated | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-001 | formula costing | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-002 | batch cost | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-003 | yield | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-004 | material and packaging requirements | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-005 | shopping list | Bound | Internal | maker workflow. Group candidates 001–006,018–020,036 | Inputs: Finished demand, Free finished stock, Sellable batch yield, Material per batch, Free material stock, Units per supplier pack. Results: Material demand, Packs to purchase. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-001-006 | inventory | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-007 | order profitability | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-008 | waste | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-009 | supplier packs | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-010 | equipment | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-011 | portfolio | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-012 | wholesale | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-013 | capacity | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-014 | shared cost impact | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-015 | make-buy | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-001 | recipe | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-002 | portion | Bound | Internal | food workflow. Group candidates 002–009,014,035 | Inputs: Ingredient cost, Sellable portions. Results: Ingredient cost per portion. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-002-003 | menu profitability | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-004 | menu engineering | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-005 | food percentage | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-006 | beverage | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-007 | raw-cooked yield | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-008 | waste | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-009 | grocery | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-010 | kitchen labor | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-011 | takeaway | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-012 | delivery | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-013 | daily break-even | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-014 | seating | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-015 | complimentary meals | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-016 | menu adjustment | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-001 | event cost | Bound | Internal | catering workflow. Group candidates 004–015,020–021,026 | Inputs: Fixed event cost, Guests, Variable cost per guest. Results: Event cost. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-003-002 | per guest | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-003 | packages | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-004 | quote | Unverified | Customer-safe | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-005 | grocery | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-006 | equipment | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-007 | staffing | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-008 | gratuity | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-009 | service charge | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-010 | inclusive price | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-011 | funding | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-012 | guest sensitivity | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-013 | buffet-plated | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-014 | transport | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-015 | multi-event | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-016 | cancellation | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-001 | service cost | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-002 | appointment profit | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-003 | hourly earnings | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-004 | consumables | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-005 | chair rental | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-006 | commission | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-007 | tips | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-008 | packages | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-009 | no-show | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-010 | capacity | Bound | Internal | services workflow. Group candidates 003–012,026,039 | Inputs: Available minutes, Total cycle minutes per appointment. Results: Appointment capacity. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-004-011 | retail | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-012 | equipment | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-013 | portfolio | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-001 | hourly rate | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-002 | daily rate | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-003 | capacity | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-004 | nonbillable time | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-005 | project | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-006 | retainer | Bound | Internal | professional workflow. Group candidates 004–009,014–016,032,039 | Inputs: Earned retainer, Actual engagement hours, Engagement cost, Target contribution. Results: Effective hourly rate, Engagement contribution, Required hourly rate. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-005-007 | fixed-price | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-008 | subcontract | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-009 | scope change | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-010 | effective hourly | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-011 | client portfolio | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-012 | quote | Unverified | Customer-safe | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-013 | workload | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-001 | job estimate | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-002 | takeoff | Bound | Internal | trades workflow. Group candidates 001–006,018–021,036 | Inputs: Measured area, Material per area, Loss allowance percentage, Cost per material unit. Results: Material takeoff, Estimated material cost. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-006-003 | purchasing | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-004 | labor | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-005 | equipment | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-006 | subcontract | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-007 | mobilization | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-008 | contingency | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-009 | quote | Unverified | Customer-safe | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-010 | change order | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-011 | funding | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-012 | job profit | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-013 | multi-job | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-014 | overruns | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-001 | landed cost | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-002 | retail | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-003 | wholesale | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-004 | inventory investment | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-005 | turnover | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-006 | replenishment | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-007 | merchandise | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-008 | clearance | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-009 | returns | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-010 | marketplace fees | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-011 | bundles | Bound | Internal | retail workflow. Group candidates 001–013,018–020,037 | Inputs: Bundle revenue, Component landed cost, Other variable cost, Refunds, Recoverable returned inventory cost. Results: Net revenue, Net variable cost, Bundle contribution. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-007-012 | supplier | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-013 | duty | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-014 | category | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-008-001 | development | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-008-002 | participant | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-008-003 | enrollment break-even | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-008-004 | class | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-008-005 | quote | Unverified | Customer-safe | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-008-006 | instructor | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-008-007 | materials | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-008-008 | venue | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-008-009 | online-in-person | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-008-010 | group-individual | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-008-011 | capacity | Bound | Internal | education workflow. Group candidates 004–009,014,024 | Inputs: Seats, Instructor capacity, Resource capacity. Results: Enrollment capacity. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-008-012 | recovery | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-009-001 | acquisition | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-009-002 | rate | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-009-003 | utilization | Bound | Internal | equipment workflow. Group candidates 024–025,027,039 | Inputs: Paid rental periods, Available periods. Results: Utilization. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-009-004 | asset profit | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-009-005 | maintenance | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-009-006 | replacement | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-009-007 | deposit | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-009-008 | damage | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-009-009 | delivery | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-009-010 | purchase-lease | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-009-011 | payback | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-009-012 | portfolio | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-001 | acquisition | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-002 | furnishing | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-003 | nightly rate | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-004 | occupancy | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-005 | seasonal | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-006 | cleaning fee | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-007 | turnover | Bound | Internal | vacation workflow. Group candidates 007–009,024,027–031 | Inputs: Occupied nights, Available nights, Booked stays, Cost per turnover. Results: Turnover cost. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-010-008 | supplies | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-009 | platform | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-010 | management | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-011 | profitability | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-012 | break-even occupancy | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-013 | minimum rate | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-014 | cash flow | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-015 | short-long comparison | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-016 | cap rate | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-017 | cash-on-cash | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-018 | portfolio | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-001 | acquisition | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-002 | rent | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-003 | vacancy | Bound | Internal | residential workflow. Group candidates 007–009,028–031 | Inputs: Scheduled rent, Vacancy percentage, Collection loss percentage. Results: Expected collected rent. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-011-004 | mortgage | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-005 | principal-interest | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-006 | NOI | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-007 | repairs | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-008 | capital reserve | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-009 | turnover | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-010 | deposits | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-011 | cash flow | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-012 | DSCR | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-013 | cap rate | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-014 | cash-on-cash | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-015 | unit | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-016 | portfolio | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-001 | acquisition | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-002 | lease rate | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-003 | area rate | Bound | Internal | commercial workflow. Group candidates 005,007–009,028–031 | Inputs: Rent, Leased area. Results: Rent per area. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-012-004 | expense recovery | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-005 | CAM | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-006 | improvements | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-007 | rent-free | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-008 | escalation | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-009 | vacancy | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-010 | concentration | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-011 | profitability | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-012 | DSCR | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-013 | portfolio | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-013-001 | acquisition | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-013-002 | distance cost | Bound | Internal | transport workflow. Group candidates 001–009,024,033,039 | Inputs: Loaded distance, Empty distance, Attributable trip cost. Results: Total distance, Cost per distance. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-013-003 | trip | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-013-004 | rate | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-013-005 | fuel sensitivity | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-013-006 | driver | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-013-007 | maintenance | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-013-008 | empty return | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-013-009 | utilization | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-013-010 | replacement | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-013-011 | contract | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-013-012 | fleet | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-014-001 | startup | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-014-002 | crop | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-014-003 | livestock | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-014-004 | cycle | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-014-005 | harvest | Bound | Internal | agriculture workflow. Group candidates 001–006,018–020,036 | Inputs: Gross harvest, Postharvest loss percentage, Attributable harvest cost, Price per saleable unit. Results: Saleable harvest, Cost per saleable unit, Harvest contribution. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-014-006 | land cost | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-014-007 | irrigation | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-014-008 | feed | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-014-009 | seasonal | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-014-010 | loss | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-014-011 | equipment | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-014-012 | channels | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-014-013 | portfolio | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-015-001 | development | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-015-002 | pricing | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-015-003 | hosting | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-015-004 | platform | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-015-005 | licensing | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-015-006 | royalties | Bound | Internal | digital workflow. Group candidates 007–015,024,034,040 | Inputs: Eligible sales, Royalty percentage. Results: Royalty revenue. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-015-007 | subscription | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-015-008 | CAC | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-015-009 | LTV | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-015-010 | break-even | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-015-011 | recovery | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-015-012 | portfolio | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-015-013 | channels | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-016-001 | configurable cost | Bound | Internal | custom workflow. Group candidates applicable | Inputs: Attributable cost, Sellable outputs. Results: Cost per output. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-016-002 | pricing | Unverified | Internal | Group candidates applicable | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-016-003 | resource | Unverified | Internal | Group candidates applicable | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-016-004 | scenario | Unverified | Internal | Group candidates applicable | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-016-005 | profitability and consolidated reports | Unverified | Internal | Group candidates applicable | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-017-001 | combined profitability | Unverified | Internal | Group candidates 005,007–009,018–020,035,038 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-017-002 | activity comparison | Unverified | Internal | Group candidates 005,007–009,018–020,035,038 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-017-003 | overhead | Bound | Internal | mixed workflow. Group candidates 005,007–009,018–020,035,038 | Inputs: Shared cost pool, First activity allocation percentage, Second activity allocation percentage. Results: First allocation, Second allocation, Unallocated balance. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-017-004 | resources | Unverified | Internal | Group candidates 005,007–009,018–020,035,038 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-017-005 | shopping | Unverified | Internal | Group candidates 005,007–009,018–020,035,038 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-017-006 | diversification | Unverified | Internal | Group candidates 005,007–009,018–020,035,038 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-017-007 | labor | Unverified | Internal | Group candidates 005,007–009,018–020,035,038 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-017-008 | cost impact | Unverified | Internal | Group candidates 005,007–009,018–020,035,038 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-017-009 | segment | Unverified | Internal | Group candidates 005,007–009,018–020,035,038 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-017-010 | investment | Unverified | Internal | Group candidates 005,007–009,018–020,035,038 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-001 | concept | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-002 | startup capital | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-003 | pre-opening | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-004 | funding | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-005 | working capital | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-006 | runway | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-007 | minimum launch | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-008 | financing | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-009 | sales targets | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-010 | owner income | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-011 | risk | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-012 | readiness | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-001 | expansion | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-002 | location | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-003 | hiring | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-004 | outsource | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-005 | make-buy | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-006 | equipment | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-007 | capacity | Bound | Internal | growth workflow. Group candidates 021–025,032,036,040 | Inputs: Demand, Labor capacity, Equipment capacity. Results: Feasible incremental units. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
+| RPT-I-019-008 | scale | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-009 | product line | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-010 | market | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-011 | wholesale | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-012 | funding | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-013 | scenarios | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-014 | readiness | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |

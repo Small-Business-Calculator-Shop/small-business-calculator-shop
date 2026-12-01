@@ -55,3 +55,48 @@ for(const [id,input,expected] of workflowFixtures){
   assert(report.action);
  });
 }
+
+const registrySource=fs.readFileSync('.github/business-numbers-toolkit/docs/BNT-REPORT-REGISTRY.md','utf8');
+const reportAudit=fs.readFileSync('.github/business-numbers-toolkit/docs/BNT-REPORT-BINDINGS.md','utf8');
+const registered=window.ToolkitRegisteredIndustryReports;
+const reportRows=[...registrySource.matchAll(/^\| (RPT-[UI]-[\d-]+) \| ([^|]+?) \|(?: ([^|]+?) \|)?$/gm)];
+test('report audit contains every registered ID exactly once and records audience and evidence',()=>{
+ assert.equal(reportRows.length,275);
+ const audited=[...reportAudit.matchAll(/^\| (RPT-[UI]-[\d-]+) \| ([^|]+?) \| ([^|]+?) \| ([^|]+?) \|/gm)];
+ assert.deepEqual(audited.map(row=>row[1]),reportRows.map(row=>row[1]));
+ for(const [index,row] of audited.entries()){
+  const [,id,name,status,audience]=row;
+  assert.equal(name,reportRows[index][2]);
+  assert.equal(audience,reportRows[index][3]||'Internal, provisional');
+  if(status==='Bound'){
+   assert.equal(audience,'Internal',id);
+   assert(registered.definition(id).fields.length>0);
+  }else{
+   assert.equal(status,'Unverified');
+   assert.throws(()=>registered.definition(id),/registered analysis/);
+  }
+ }
+});
+for(const [industry,input,expected] of workflowFixtures){
+ for(const report of registered.forIndustry(industry)){
+  test(report.id+' binds exact workflow outputs without requiring unrelated inputs',()=>{
+   const inputs=Array.from(report.inputIndexes,index=>input[index]);
+   const result=registered.calculate(report.id,inputs);
+   assert.deepEqual(JSON.stringify(result.results.map(row=>row.value)),
+    JSON.stringify(report.outputIndexes.map(index=>Q.parse(expected[index]).exact())));
+   assert.equal(result.fields.length,inputs.length);
+   assert.throws(()=>registered.calculate(report.id,[]),/every input/);
+   assert.throws(()=>registered.calculate(report.id,inputs.map((value,index)=>index===0?'':value)),/every input/);
+  });
+ }
+}
+
+test('each industry workflow has a worked example and tailored help for every workflow input',()=>{
+ for(const [industry,workflow] of Object.entries(window.ToolkitIndustryWorkflows.spec)){
+  const [example,...guidance]=window.ToolkitIndustryGuides[industry];
+  assert.match(example,/\d/,industry);
+  assert.equal(guidance.length,workflow[1].length,industry);
+  assert.equal(new Set(guidance).size,guidance.length,industry);
+  assert(guidance.every(value=>value.length>30),industry);
+ }
+});

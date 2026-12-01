@@ -44,7 +44,12 @@ async function verify(name, engine) {
     await page.locator('#industry-form select[name="mode"]').selectOption('workflow');
     for(const id of industryIds){
       await selector.selectOption(id);
-      for(const input of await page.locator('[data-industry-input]').all())await input.fill('2');
+      const inputs=page.locator('[data-industry-input]');
+      const toggles=page.locator('#industry-inputs .help-toggle');
+      assert.equal(await inputs.count(),await toggles.count());
+      await toggles.first().click();
+      assert((await page.locator('#industry-inputs .field-explanation:visible').textContent()).length>30);
+      for(const input of await inputs.all())await input.fill('2');
       await page.getByRole('button',{name:'Calculate',exact:true}).first().click();
       assert.equal(await page.locator('#industry-report').getByText('Decision guidance',{exact:true}).isVisible(),true);
     }
@@ -57,10 +62,80 @@ async function verify(name, engine) {
     await page.locator('#industry-saved').selectOption(saved);
     assert(await page.locator('#industry-report').getByText('Decision guidance',{exact:true}).isVisible());
     checks.push('industry workflow snapshot survives reload and keeps report sections');
+    await page.evaluate(() => {
+      const click=HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click=function(){
+        if(/^RPT-I-[0-9-]+\.pdf$/.test(this.download)&&this.href.startsWith('blob:')){
+          window.registeredPDF=fetch(this.href).then(response=>response.text());
+        }else click.call(this);
+      };
+    });
+    await page.locator('#industry-form select[name="mode"]').selectOption('registered');
+    await page.addScriptTag({path:axe});
+    const industryAccessibility=await page.evaluate(()=>window.axe.run('#app',{
+      runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
+    }));
+    assert.deepEqual(industryAccessibility.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[]);
+    const paperSizes={a4:[595,842],letter:[612,792],legal:[612,1008]};
+    const testedReports=[];
+    for(const id of industryIds){
+      await selector.selectOption(id);
+      const options=await page.locator('#industry-form select[name="report"] option').evaluateAll(nodes=>nodes.map(node=>node.value));
+      for(const reportId of options){
+        testedReports.push(reportId);
+        await page.locator('#industry-form select[name="report"]').selectOption(reportId);
+        for(const input of await page.locator('[data-industry-input]').all())await input.fill(id==='agriculture'?'2':'3');
+        await page.getByRole('button',{name:'Calculate',exact:true}).click();
+        const visible=page.locator('#industry-report');
+        await visible.getByText(reportId+' · Internal',{exact:true}).waitFor();
+        const expected=await visible.locator('h2, h3, thead th, tbody td, tbody th').allTextContents();
+        for(const [size,points] of Object.entries(paperSizes)){
+          for(const direction of ['portrait','landscape']){
+            await page.locator('#industry-paper').selectOption(size+'-'+direction);
+            await page.evaluate(()=>{window.registeredPDF=null;});
+            await page.locator('#industry-download').click();
+            await page.waitForFunction(()=>window.registeredPDF!==null);
+            const pdf=await page.evaluate(()=>window.registeredPDF);
+            const dimensions=direction==='landscape'?[...points].reverse():points;
+            assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'),reportId);
+            const mapping=new Map([...pdf.matchAll(/^<([0-9A-F]{4})> <([0-9A-F]+)>$/gm)].map(([,cid,value])=>[
+              cid,String.fromCharCode(...value.match(/.{4}/g).map(code=>parseInt(code,16)))
+            ]));
+            const lines=[...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(([,value])=>value.match(/.{4}/g).map(cid=>mapping.get(cid)).join(''));
+            for(const entry of expected)assert(lines.includes(entry),reportId+' '+size+' '+direction+' '+entry);
+          }
+        }
+      }
+    }
+    assert.equal(new Set(testedReports).size,18);
+    checks.push('18 registered reports reconcile onscreen and PDF results in all six formats');
+    const registeredText=await page.locator('#industry-report').innerText();
+    const registeredSaved=page.locator('#industry-saved');
+    await page.getByRole('button',{name:'Save analysis snapshot',exact:true}).click();
+    await page.getByText('Analysis snapshot saved.',{exact:true}).waitFor();
+    const registeredSnapshot=await registeredSaved.inputValue();
+    await page.reload();
+    await page.getByRole('button',{name:'Industry',exact:true}).click();
+    await registeredSaved.selectOption(registeredSnapshot);
+    assert.equal(await page.locator('#industry-report').innerText(),registeredText);
+    checks.push('registered industry report preserves its full saved snapshot');
+
+
 
     checks.push('all 19 industry measures render through the app','keyboard and axe checks at two viewport widths');
     await context.setOffline(true);
     await page.reload();
+    await page.getByRole('button',{name:'Help',exact:true}).click();
+    await page.locator('#supportSearch').fill('postharvest losses');
+    await page.locator('#support-industry-agriculture').waitFor();
+    await page.locator('#support-industry-agriculture summary').click();
+    await page.locator('#support-industry-agriculture').getByText(/900 saleable units/).waitFor();
+    await page.locator('#supportSearch').fill('discount rate');
+    await page.locator('#support-field-discountRate').waitFor();
+    await page.locator('#support-field-discountRate summary').click();
+    await page.locator('#support-field-discountRate').getByText(/USD 20.00 to USD 18.00/).waitFor();
+    checks.push('industry field controls and searchable worked examples are available offline');
+
     await page.getByRole('button', {name:'Inventory',exact:true}).click();
     await page.locator('#inventory-report').getByText('Partially fulfilled').first().waitFor();
     const persisted = await page.evaluate(async () => {

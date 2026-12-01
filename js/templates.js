@@ -126,6 +126,158 @@ window.ToolkitIndustryWorkflows = (() => {
  return {spec,calculate};
 })();
 
+// Registry bindings reuse the industry calculators and expose only report inputs.
+window.ToolkitRegisteredIndustryReports = (() => {
+ const workflows=window.ToolkitIndustryWorkflows;
+ const bindings={
+  'RPT-I-001-005':['maker','Shopping list',[0,1,2,3,4,5],[2,3]],
+  'RPT-I-002-002':['food','Ingredient cost per portion',[0,1],[0]],
+  'RPT-I-003-001':['catering','Event cost',[0,1,2],[0]],
+  'RPT-I-004-010':['services','Appointment capacity',[0,1],[0]],
+  'RPT-I-005-006':['professional','Retainer economics',[0,1,2,3],[0,1,2]],
+  'RPT-I-006-002':['trades','Material takeoff',[0,1,2,3],[0,1]],
+  'RPT-I-007-011':['retail','Bundle contribution and returns',[0,1,2,3,4],[0,1,2]],
+  'RPT-I-008-011':['education','Enrollment capacity',[0,1,2],[0]],
+  'RPT-I-009-003':['equipment','Rental utilization',[0,1],[0],{3:'1'}],
+  'RPT-I-010-007':['vacation','Turnover cost',[0,1,2,3],[1]],
+  'RPT-I-011-003':['residential','Vacancy-adjusted rent',[0,1,2],[0]],
+  'RPT-I-012-003':['commercial','Rent per area',[0,1],[0]],
+  'RPT-I-013-002':['transport','Trip distance cost',[0,1,2],[0,1]],
+  'RPT-I-014-005':['agriculture','Saleable harvest economics',[0,1,2,3],[0,1,2]],
+  'RPT-I-015-006':['digital','Royalties',[0,1],[0]],
+  'RPT-I-016-001':['custom','Cost per output',[0,1],[0]],
+  'RPT-I-017-003':['mixed','Shared overhead allocation',[0,1,2],[0,1,2]],
+  'RPT-I-019-007':['growth','Expansion capacity',[0,1,2],[0]]
+ };
+ function definition(id){
+  if(!Object.hasOwn(bindings,id))throw Error('Choose a registered analysis.');
+  const [industry,title,inputIndexes,outputIndexes,defaults={}]=bindings[id];
+  const workflow=workflows.spec[industry];
+  return {id,industry,title,inputIndexes,outputIndexes,defaults,
+   fields:inputIndexes.map(index=>workflow[1][index]),results:outputIndexes.map(index=>workflow[2][index])};
+ }
+ function calculate(id,inputs){
+  const report=definition(id);
+  if(inputs.length!==report.fields.length)throw Error('Enter every input for this report.');
+  const fullInputs=workflows.spec[report.industry][1].map((_,index)=>report.defaults[index]||'0');
+  report.inputIndexes.forEach((index,position)=>{fullInputs[index]=inputs[position];});
+  const data=workflows.calculate(report.industry,fullInputs);
+  return {...data,title:report.title,fields:report.fields,results:report.outputIndexes.map(index=>data.results[index])};
+ }
+ function forIndustry(industry){return Object.keys(bindings).map(definition).filter(item=>item.industry===industry);}
+ return {definition,calculate,forIndustry};
+})();
+
+window.ToolkitIndustryGuides = {
+ maker:['For 200 finished units and 20 available, plan for 180. A yield of 60 gives three batches. At three material units per batch, nine are needed. With none in stock and four per pack, order three packs.',
+  'Units customers or production orders require. Higher demand can increase the number of whole batches.',
+  'Sellable units available after reservations. Including reserved stock will understate production.',
+  'Good units from one batch after losses. A lower yield can increase the required batches.',
+  'Material units consumed by one batch. Use the same unit as material stock and supplier packs.',
+  'Usable material on hand after other commitments. Only this stock offsets the material requirement.',
+  'Material units contained in one supplier pack. Purchases round up to whole packs.'],
+ food:['An ingredient bill of 60 for 20 sellable portions gives an ingredient cost of 3 per portion.',
+  'Total ingredients used in the recipe. Use the business currency and include waste already costed.',
+  'Portions available for sale after preparation losses. A lower yield increases cost per portion.',
+  'Price charged for one portion, on the same tax basis as the costs. It sets the starting point for contribution.',
+  'Other costs that vary per portion, such as packaging. Exclude ingredients already entered.',
+  'Number of portions sold during the period. This scales total contribution.'],
+ catering:['Fixed costs of 300 and 100 guests at 8 each produce an event cost of 1,100.',
+  'Costs incurred regardless of guest count, such as venue hire. These are included once.',
+  'Attendees the event must serve. This count determines the variable event cost.',
+  'Costs that rise with each guest, such as meals. Exclude the costs already entered as fixed.',
+  'Earned charges from the agreement before separately entered service charges. Double counting inflates event contribution.',
+  'Service charges earned by the business. Check the contract and local treatment before including them as revenue.',
+  'Tips collected on behalf of staff. They stay separate from earned event revenue.'],
+ services:['420 available minutes divided by 70 minutes per appointment allows six appointments.',
+  'Minutes available after breaks and non-service obligations. Overstating time leads to overbooking.',
+  'Minutes needed for the whole appointment including setup and cleanup. Longer cycles reduce appointment capacity.',
+  'Revenue earned per completed appointment. Use the same basis as the entered costs.',
+  'Supplies and other costs that change with the appointment count. These reduce contribution.'],
+ professional:['A retainer of 1,200 over 30 hours earns 40 per hour. With costs of 600, contribution is 600.',
+  'Retainer revenue earned for the engagement. Exclude advances still held for future work.',
+  'Actual time spent delivering the retainer. More hours lower the effective rate.',
+  'Costs attributable to the retainer. They reduce engagement contribution.',
+  'Contribution the engagement should earn beyond its costs. This raises the required hourly rate.'],
+ trades:['100 square units at 0.2 material units per square unit requires 20 units before any loss allowance.',
+  'Measured area requiring material. Use the area unit underlying the material rate.',
+  'Material units needed per area unit. Verify the estimate or supplier specification.',
+  'Percentage added for cutting or expected losses. Enter 10 for ten percent.',
+  'Price for one unit of material. Use the same material unit as the takeoff.',
+  'Additional revenue agreed for the changed work. It is separate from the original quote.',
+  'Additional cost incurred because of the changed work. This reduces the contribution of that change.'],
+ retail:['A bundle sold for 30 with component cost of 12 and other variable cost of 8 contributes 10 before refunds.',
+  'Original bundle revenue before refunds. Enter it for the same bundle scope as the costs.',
+  'Landed cost of bundle components including attributable acquisition costs. Use the journal value where available.',
+  'Other costs linked to selling the bundle. Exclude costs already included in landed cost.',
+  'Customer amounts refunded for these sales. Refunds reduce bundle revenue.',
+  'Original carrying cost of returned goods fit for resale. This reduces net cost and cannot exceed component cost.'],
+ education:['20 seats, instructor capacity of 15 and resource capacity of 18 allow 15 enrollments.',
+  'Usable seats for the class. Exclude seats that cannot be offered.',
+  'Participants the instructor can supervise. The smallest of the three limits determines enrollment.',
+  'Participants supportable with available equipment or facilities. Use the current class configuration.',
+  'Earned price per participant. Apply discounts first if they affect expected revenue.',
+  'Incremental consumables and other cost per participant. Exclude fixed class costs.'],
+ equipment:['25 paid rental periods divided by 100 available periods is 25% utilization.',
+  'Periods rented and paid. Match the period unit used for availability.',
+  'Periods the equipment could have been rented. A zero denominator prevents utilization calculation.',
+  'Amount to reserve toward replacement. Use the expected replacement funding requirement.',
+  'Paid periods over which to accumulate the reserve. Fewer periods increase the reserve per period.'],
+ vacation:['Eight stays at 40 per turnover cost 320 even if guests occupy more than eight nights.',
+  'Nights occupied by guests. This bounds the number of stays entered.',
+  'Nights offered for booking. Use the same property and interval as occupied nights.',
+  'Distinct bookings that need turnover. Use stays because each stay creates a cleaning event.',
+  'Average cleaning and reset cost between stays. It scales with the number of turnovers.',
+  'Booking revenue earned for the period. Subtracting turnover leaves revenue available for other expenses.'],
+ residential:['Rent of 2,000, vacancy of 10% and collection loss of 5% produces expected collections of 1,710.',
+  'Rent due with full occupancy and collection. This is the starting point for the vacancy deduction.',
+  'Share of potential rent lost through vacancy. Enter 10 for ten percent.',
+  'Share of occupied rent expected to go uncollected. Apply it to the rent remaining after vacancy.',
+  'Operating expenses for the same period. Financing costs are assessed separately from operating income.'],
+ commercial:['Rent of 3,000 for 100 units of leased area is 30 per area unit.',
+  'Rent for the selected property and period. Use the period you want the area rate to represent.',
+  'Space measured under the lease. Use a consistent area unit when comparing rates.',
+  'Eligible operating costs pooled for lease recovery. Check exclusions against the lease.',
+  'Percentage of the eligible pool allocated to the tenant. Enter 50 for one half.',
+  'Operating expenses for the same property and period. This helps distinguish operating surplus from rent.'],
+ transport:['An 80-unit cost across 80 loaded and 20 empty distance units gives a cost of 0.80 per distance unit.',
+  'Distance driven with cargo. Use the same distance unit as the empty leg.',
+  'Travel without cargo, including positioning and return legs. Omitting this distance distorts the rate.',
+  'Trip-attributable costs, such as fuel and driver expense. Use the currency of trip revenue.',
+  'Revenue earned for the trip. It is used to determine contribution after trip cost.'],
+ agriculture:['A gross harvest of 1,000 and loss of 10% gives 900 saleable units. Costs of 450 are 0.50 per saleable unit.',
+  'Units harvested before postharvest losses. Use the same unit as the selling price.',
+  'Expected share lost to grading, spoilage or handling. Enter 10 for ten percent.',
+  'Costs directly attributable to growing and harvesting the output. These are allocated to the saleable units.',
+  'Price earned for one saleable unit. Higher prices increase harvest contribution.'],
+ digital:['Eligible sales of 1,000 at an 8% royalty give 80 in royalty revenue.',
+  'Sales eligible for royalty under the contract. Check exclusions and the statement period.',
+  'Contractual share of eligible sales. Enter 8 for eight percent.',
+  'Paid subscription periods earned. Exclude prepaid periods with service still outstanding.',
+  'Earned amount per paid period. Use the same currency as sales.'],
+ custom:['Attributable costs of 20 across eight sellable outputs gives 2.50 per output.',
+  'Costs attributable to producing the output. Include each cost once.',
+  'Completed outputs fit for sale. Fewer outputs spread the same cost across fewer units.',
+  'Revenue per sellable output. Compare it with the calculated unit cost.'],
+ mixed:['A shared pool of 100 allocated 60% and 40% is fully assigned, with zero unallocated.',
+  'Shared costs to divide between activities. Exclude costs already attributed directly.',
+  'Share assigned to the first activity using a documented basis. Enter 60 for sixty percent.',
+  'Share assigned to the second activity. The combined percentages must stay within 100.'],
+ startup:['Opening cash of 1,000 plus receipts of 500 less payments of 800 leaves 700, which is 100 below an 800 reserve.',
+  'Cash available at the first date of the planning period. Exclude unavailable funds.',
+  'Cash expected in that period. Use collection dates when the period differs from invoice dates.',
+  'Cash expected to be paid in that period. Include the payments due within it.',
+  'Cash balance needed at the end of the period. This sets the threshold for the shortfall.'],
+ growth:['Demand of 100, labor capacity of 50 and equipment capacity of 60 limit expansion to 50 additional units.',
+  'Additional units expected to sell. Use incremental demand for the selected period.',
+  'Additional units supported by available labor. Match the period and unit of demand.',
+  'Additional units equipment can support. The smallest constraint limits feasible sales.',
+  'Expected revenue for one additional unit. Use the business currency.',
+  'Costs that increase per additional unit. They determine the contribution each additional sale provides.',
+  'Added fixed operating costs for the same period. These reduce incremental operating surplus.',
+  'Investment required for the expansion. The capital outlay is shown separately from operating costs.']
+};
+
 window.ToolkitIndustryResultText = (row,currency) => {
  const kernel=window.BNTFinancialKernel;
  if(['money','m'].includes(row.format))return kernel.money(row.value,currency);

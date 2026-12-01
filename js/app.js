@@ -155,7 +155,7 @@ function addInlineHelp(){
   const caption=[...label.childNodes].filter(node=>node.nodeType===3).map(node=>node.textContent.trim()).filter(Boolean).join(' ');
   if(!caption)return;
   const key=el.dataset.line||el.dataset.planField||el.dataset.price||el.name||el.id;
-  const definition=helpByField[el.id]?.[1]||helpByData[el.dataset.k]||workflowFieldHelp[key];
+  const definition=helpByField[el.id]?.[1]||helpByData[el.dataset.k]||workflowFieldHelp[key]||el.dataset.helpText;
   const help=definition||(el.type==='date'?'Use the date from the related record. Check the applicable reporting period.'
    :el.inputMode==='decimal'||el.type==='number'?'Enter a number in the unit shown. Review the source document if the figure is uncertain.'
    :el.type==='checkbox'?'Review this option before saving. Clear it when this action should not apply.'
@@ -231,8 +231,9 @@ function industry(){
  const choices=Object.entries(ToolkitTemplates);
  return `<section class="card"><h2>Industry calculations</h2><p>Calculate an industry measure from the inputs you provide.</p>
  <form id="industry-form"><label>Industry<select name="industry">${choices.map(([id,item])=>'<option value="'+esc(id)+'">'+esc(item.name)+'</option>').join('')}</select></label>
- <label>Analysis<select name="mode"><option value="measure">Single measure</option><option value="workflow">Industry workflow</option></select></label>
- <div id="industry-inputs" class="grid"></div><button type="submit">Calculate</button></form>
+ <label>Analysis<select name="mode"><option value="measure">Single measure</option><option value="workflow">Industry workflow</option><option value="registered">Registered industry report</option></select></label>
+ <label id="industry-registration" hidden>Report<select name="report"></select></label>
+ <p id="industry-availability" role="status" hidden></p><div id="industry-inputs" class="grid"></div><button type="submit">Calculate</button></form>
  <label>Saved industry analyses<select id="industry-saved"><option value="">Choose a saved analysis</option>${(Array.isArray(state.industryReports)?state.industryReports:[]).map(report=>'<option value="'+esc(report.id)+'">'+esc(report.title+' · '+report.date)+'</option>').join('')}</select></label>
  <article class="report-paper" id="industry-report" hidden></article>
  <div id="industry-actions" class="row" hidden>
@@ -255,16 +256,31 @@ function wire(inventoryProjection){
  const industryForm=$('#industry-form');
  if(industryForm){
   const select=industryForm.elements.namedItem('industry'), mode=industryForm.elements.namedItem('mode');
+  const registry=ToolkitRegisteredIndustryReports, reportSelect=industryForm.elements.namedItem('report');
   const result=$('#industry-report'), actions=$('#industry-actions'), download=$('#industry-download');
   const paper=$('#industry-paper'), saved=$('#industry-saved'), saveButton=$('#industry-save');
   let active;
   try{paper.value=localStorage.getItem('bnt-report-paper')||'a4-portrait';}catch{}
   paper.onchange=()=>{try{localStorage.setItem('bnt-report-paper',paper.value);}catch{}};
   function fields(){
-   const workflow=mode.value==='workflow';
-   const definition=workflow?ToolkitIndustryWorkflows.spec[select.value]:ToolkitIndustryMeasures.definitions[select.value];
-   const labels=definition[workflow?1:2];
-   $('#industry-inputs').innerHTML=labels.map(label=>'<label>'+esc(label)+'<input data-industry-input inputmode="decimal" required></label>').join('');
+   const registered=mode.value==='registered';
+   const reports=registered?registry.forIndustry(select.value):[];
+   $('#industry-registration').hidden=!registered;
+   const previous=reportSelect.value;
+   reportSelect.innerHTML=reports.map(report=>'<option value="'+esc(report.id)+'">'+esc(report.title)+'</option>').join('');
+   if(reports.some(report=>report.id===previous))reportSelect.value=previous;
+   const report=reports.find(item=>item.id===reportSelect.value);
+   const workflow=mode.value==='workflow', unavailable=registered&&!report;
+   const labels=registered?(report?.fields||[]):workflow?ToolkitIndustryWorkflows.spec[select.value][1]:ToolkitIndustryMeasures.definitions[select.value][2];
+   const guide=ToolkitIndustryGuides[select.value];
+   const availability=$('#industry-availability');
+   availability.hidden=!unavailable;
+   availability.textContent=unavailable?'A registered report is pending verification for this industry.':'';
+   industryForm.querySelector('button[type="submit"]').disabled=unavailable;
+   $('#industry-inputs').innerHTML=labels.map((label,index)=>{
+    const help=workflow||report?guide[1+(report?report.inputIndexes[index]:index)]:'';
+    return '<label>'+esc(label)+'<input data-industry-input data-help-text="'+esc(help)+'" inputmode="decimal" required></label>';
+   }).join('');
    result.hidden=true;actions.hidden=true;download.hidden=true;active=null;
   }
   function display(report, existing){
@@ -272,7 +288,7 @@ function wire(inventoryProjection){
    result.innerHTML=ToolkitPDF.reportHTML(report);
    saveButton.disabled=existing;
   }
-  select.onchange=fields;mode.onchange=fields;
+  select.onchange=fields;mode.onchange=fields;reportSelect.onchange=fields;
   saved.onchange=()=>{
    const report=(state.industryReports||[]).find(item=>item.id===saved.value);
    if(report)display(report,true);
@@ -284,21 +300,24 @@ function wire(inventoryProjection){
     const inputs=$$('[data-industry-input]').map(input=>input.value);
     const workflow=mode.value==='workflow', currency=state.profile.currency;
     const base=ToolkitIndustryMeasures.definitions[select.value];
-    const data=workflow?ToolkitIndustryWorkflows.calculate(select.value,inputs):{
+    const reportId=mode.value==='registered'?reportSelect.value:null;
+   const data=reportId?registry.calculate(reportId,inputs):workflow?ToolkitIndustryWorkflows.calculate(select.value,inputs):{
      title:base[1],fields:base[2],action:'Review the inputs before using this measure in a decision.',results:[ToolkitIndustryMeasures.calculate(select.value,inputs)]
     };
     const format=row=>ToolkitIndustryResultText(row,currency);
-    display({id:uid(),date:new Date().toISOString(),title:data.title,sections:[
+    const date=new Date().toISOString();
+    display({id:uid(),date,title:data.title,sections:[
      {text:(state.profile.name||'Business')+' · '+ToolkitTemplates[select.value].name+' · BNT-SPEC-'+base[0]+' · '+currency},
+     ...(reportId?[{text:reportId+' · Internal'},{text:'Snapshot date (UTC) '+date.slice(0,10)}]:[]),
      {text:'Entered inputs',heading:true},{headers:['Input','Value'],rows:data.fields.map((label,index)=>[label,inputs[index]])},
      {text:'Calculated results',heading:true},{headers:['Measure','Value'],rows:data.results.map(row=>[row.label,format(row)])},
      {text:'Decision guidance',heading:true},{text:data.action},{text:'Results depend on the quantities and amounts entered.'}
-    ],source:{industry:select.value,mode:mode.value,currency,inputs,results:data.results}},false);
+    ],source:{industry:select.value,mode:mode.value,...(reportId?{reportId}:{}),currency,inputs,results:data.results}},false);
    }catch(error){result.textContent=error.message;actions.hidden=true;download.hidden=true;active=null;}
   };
   download.onclick=async()=>{
    if(!active)return;
-   try{await ToolkitPDF.download(active.title,[],'industry-analysis.pdf',paper.value,{sections:active.sections});}
+   try{await ToolkitPDF.download(active.title,[],(active.source?.reportId||'industry-analysis')+'.pdf',paper.value,{sections:active.sections});}
    catch(error){message('#industry-status',error.message,'error');}
   };
   $('#industry-print').onclick=()=>{
