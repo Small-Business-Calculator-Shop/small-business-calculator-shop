@@ -199,6 +199,60 @@ async function verify(name, engine) {
     });
     assert.equal(persisted, true);
     checks.push('offline browser reload and transaction persistence');
+    await page.evaluate(async()=>{
+      const {data,revision}=await ToolkitStorage.readActive();
+      const record={id:'source-activity',name:'Fixture batch',currency:'USD',yield:2,price:10,hours:2,rate:3,other:0,
+        materials:[],packaging:[],customCosts:[{amount:4,quantity:1}],overhead:2,wastePercent:0,date:'2026-12-01'};
+      await ToolkitStorage.save({...data,profile:{...data.profile,currency:'EUR'},records:[record,{...record,id:'legacy-report',currency:undefined}],
+        prices:[{id:'source-pricing',recordId:record.id,productName:record.name,currency:'USD',margin:50,target:12,regularPrice:10,date:'2026-12-01'}],
+        scenarios:[{id:'source-scenario',recordId:record.id,productName:record.name,currency:'USD',costChange:0,priceChange:-20,volume:2,
+          current:8,next:4,difference:-4,date:'2026-12-01'}]},revision);
+    });
+    await page.reload();
+    await page.getByRole('button',{name:'Reports',exact:true}).click();
+    await page.evaluate(()=>{
+      const click=HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click=function(){
+        if(this.download.endsWith('.pdf')&&this.href.startsWith('blob:')){
+          window.sourcePDF=fetch(this.href).then(response=>response.text());
+        }else click.call(this);
+      };
+    });
+    for(const [kind,id,value] of [
+      ['cost','RPT-U-006','USD 12.00'],['price','RPT-U-007','USD 12.00'],
+      ['labor','RPT-U-011','USD 6.00'],['plan','RPT-U-018','-USD 4.00']
+    ]){
+      await page.locator('#reportType').selectOption(kind);
+      await page.locator('#reportRecord').selectOption('0');
+      await page.locator('#runReport').click();
+      const report=page.locator('#printReport');
+      assert(await report.getByText(id,{exact:true}).isVisible(),id);
+      assert(await report.getByText(value,{exact:true}).first().isVisible(),id);
+      assert(!(await report.innerText()).includes('EUR'),id);
+      for(const [size,points] of Object.entries(paperSizes)){
+        for(const direction of ['portrait','landscape']){
+          await page.locator('#report-paper').selectOption(size+'-'+direction);
+          await page.evaluate(()=>{window.sourcePDF=null;});
+          await page.locator('#downloadPDF').click();
+          await page.waitForFunction(()=>window.sourcePDF!==null);
+          const pdf=await page.evaluate(()=>window.sourcePDF);
+          const dimensions=direction==='landscape'?[...points].reverse():points;
+          assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'),id);
+          const charMap=new Map([...pdf.matchAll(/^<([0-9A-F]{4})> <([0-9A-F]+)>$/gm)].map(([,cid,hex])=>[
+            cid,String.fromCharCode(...hex.match(/.{4}/g).map(code=>parseInt(code,16)))
+          ]));
+          const lines=[...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(([,hex])=>hex.match(/.{4}/g).map(cid=>charMap.get(cid)).join(''));
+          assert(lines.includes(id)&&lines.includes(value),id+' independent value in '+size+' '+direction);
+        }
+      }
+    }
+    await page.locator('#reportType').selectOption('cost');
+    await page.locator('#reportRecord').selectOption('1');
+    await page.locator('#runReport').click();
+    const legacyReport=await page.locator('#printReport').innerText();
+    assert(legacyReport.includes('Currency was not recorded')&&!legacyReport.includes('EUR'));
+    checks.push('saved activity and decision reports preserve source currency and reconcile six offline PDF formats');
+
     return {checks, summary:name + ' ' + browser.version() + ': ' + outcome + '; keyboard, axe WCAG, industry UI and offline read/write passed'};
   } finally { await browser.close(); }
 }

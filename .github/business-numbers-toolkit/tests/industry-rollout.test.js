@@ -72,7 +72,7 @@ test('report audit contains every registered ID exactly once and records audienc
    assert.equal(audience,'Internal',id);
    assert(registered.definition(id).fields.length>0);
   }else{
-   assert.equal(status,id==='RPT-I-001-006'?'Source-bound':'Unverified');
+   assert.equal(status,['RPT-I-001-006','RPT-U-006','RPT-U-007','RPT-U-011','RPT-U-018'].includes(id)?'Source-bound':'Unverified');
    assert.throws(()=>registered.definition(id),/registered analysis/);
   }
  }
@@ -221,7 +221,8 @@ test('individual acceptance records cover the entire registry and distinguish op
    assert(record.includes('Partial / implemented subset'),id);
    assert(record.includes('Inputs '+fixture[0].join(', ')+'. Expected and actual '+fixture[1].join(', ')),id);
    assert(record.includes('engineering and Founder acceptance pending'),id);
-  }else assert(record.includes(id==='RPT-I-001-006'?'authoritative inventory ledger':'Open specification / unbound'),id);
+  }else assert(record.includes(id==='RPT-I-001-006'?'authoritative inventory ledger':
+   ['RPT-U-006','RPT-U-007','RPT-U-011','RPT-U-018'].includes(id)?'authoritative saved records':'Open specification / unbound'),id);
  }
 });
 
@@ -235,4 +236,14 @@ test('CAL-022 checks strict reserve breaches, opening shortfalls and horizon bou
  assert.equal(project('500','500',['0','100']).firstBreach,null);
  assert.throws(()=>project('500','500',[]),/forecast periods/);
  assert.throws(()=>registered.calculate('RPT-I-018-006',['500','500','1,,2']),/decimal string/);
+});
+
+test('baseline remediation batches account for all 238 report IDs with current binding status',()=>{
+ const plan=fs.readFileSync('.github/business-numbers-toolkit/docs/BNT-REPORT-IMPLEMENTATION-BATCHES.md','utf8');
+ const rows=[...plan.matchAll(/^\| (RPT-[UI]-[\d-]+) \| [^|]+ \| [^|]+ \| [^|]+ \| (Unverified|Source-bound|Bound) \|$/gm)];
+ assert.equal(rows.length,238);
+ assert.equal(new Set(rows.map(([,id])=>id)).size,238);
+ const audited=new Map([...reportAudit.matchAll(/^\| (RPT-[UI]-[\d-]+) \| [^|]+ \| ([^|]+?) \|/gm)].map(([,id,status])=>[id,status]));
+ for(const [,id,status] of rows)assert.equal(status,audited.get(id),id);
+ for(const [id,status] of audited)if(status==='Unverified')assert(rows.some(([,entry])=>entry===id),id);
 });

@@ -403,3 +403,5 @@ Candidate calculation contracts: 021–025,032,036,040. Section families: baseli
 Use the [individual acceptance register](BNT-REPORT-ACCEPTANCE-REGISTER.md) for stage and evidence. Binding and report acceptance are recorded separately.
 
 [Legacy report crosswalk and disposition](BNT-LEGACY-REPORT-CROSSWALK.md).
+
+The [coordinated implementation batches](BNT-REPORT-IMPLEMENTATION-BATCHES.md) track the 238 reports unbound at baseline fb1a0d8, with shared source and engine candidates and current status.

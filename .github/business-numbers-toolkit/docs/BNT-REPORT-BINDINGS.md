@@ -11,19 +11,19 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-U-003 | funding | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-004 | working capital | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-005 | runway | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-U-006 | cost | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-U-007 | price | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-006 | cost | Source-bound | Internal, provisional | CAL-001–006 | Saved activity amounts and included cost classifications, batch and unit cost | Independent authoritative-record and six-mode offline PDF fixtures. |
+| RPT-U-007 | price | Source-bound | Internal, provisional | CAL-009 and saved target-margin decisions | Saved source ID, recorded currency, target margin and target/regular prices | Independent authoritative-record and six-mode offline PDF fixtures. |
 | RPT-U-008 | profit | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-009 | break-even | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-010 | owner pay | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-U-011 | labor | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-011 | labor | Source-bound | Internal, provisional | CAL-004 (recorded hours and rate subset) | Saved activity hours, rate and batch labor amount | Independent authoritative-record and six-mode offline PDF fixtures. |
 | RPT-U-012 | hiring | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-013 | marketing | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-014 | mix | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-015 | capacity | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-016 | supplier | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-017 | variance | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-U-018 | scenarios | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-018 | scenarios | Source-bound | Internal, provisional | CAL-017 | Saved source ID, recorded currency, baseline, projection and difference | Independent authoritative-record and six-mode offline PDF fixtures. |
 | RPT-U-019 | recovery | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-020 | expansion | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-021 | health | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |

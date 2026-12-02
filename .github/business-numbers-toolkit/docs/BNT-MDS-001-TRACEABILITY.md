@@ -100,19 +100,19 @@ This index covers the identifiable requirements in the available source sets. An
 | RPT-U-003 | funding | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-004 | working capital | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-005 | runway | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-U-006 | cost | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-U-007 | price | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-U-006 | cost | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-U-007 | price | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-008 | profit | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-009 | break-even | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-010 | owner pay | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-U-011 | labor | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-U-011 | labor | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-012 | hiring | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-013 | marketing | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-014 | mix | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-015 | capacity | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-016 | supplier | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-017 | variance | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-U-018 | scenarios | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-U-018 | scenarios | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-019 | recovery | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-020 | expansion | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-U-021 | health | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
@@ -481,3 +481,7 @@ FD-06, FD-09 and BNT-STD-009/027/028/029/030 trace to the [report integrity stan
 [Legacy disposition](BNT-LEGACY-REPORT-CROSSWALK.md), [regulated scope](BNT-REGULATORY-SCOPE.md) and [BNT-STD-017 controlled requirements](BNT-STD-017-SECURITY-AND-RECOVERY.md) record source, dependency and verification boundaries.
 
 [Clause-level evidence and open gates for FD-10–14](BNT-FD-10-14-TRACEABILITY.md).
+
+## Source report batches and project boundaries
+
+FD-06/13 and BNT-STD-028/030/032 trace to the [implementation batches](BNT-REPORT-IMPLEMENTATION-BATCHES.md), [source bindings](BNT-REPORT-BINDINGS.md) and [independent acceptance evidence](BNT-REPORT-ACCEPTANCE-REGISTER.md). FD-04/05, FD-08.14/17/18, FD-14 and BNT-STD-017 trace to the [cross-project dependency register](BNT-CROSS-PROJECT-DEPENDENCY-REGISTER.md). Require exact contract evidence before marking integration complete.

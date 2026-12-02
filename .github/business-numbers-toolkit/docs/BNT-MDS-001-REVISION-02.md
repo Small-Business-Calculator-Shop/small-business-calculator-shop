@@ -41,3 +41,7 @@ The [Report Functional Integrity and Acceptance Standard](BNT-REPORT-FUNCTIONAL-
 The [pre-ratification change register](BNT-PRE-RATIFICATION-CHANGE-REGISTER.md) records the corrective directives, remaining specification decisions and engineering gates. Apply [BNT-STD-017 security and recovery](BNT-STD-017-SECURITY-AND-RECOVERY.md), registered [BNT-STD-031](BNT-STD-031.md) and the [dated regulatory scope](BNT-REGULATORY-SCOPE.md).
 
 The [December 2 Founder directive](sources/FOUNDER-APPROVED-FD-01-14-IMPLEMENTATION.txt) records all 14 approved dispositions. [FD-10–14 traceability and acceptance](BNT-FD-10-14-TRACEABILITY.md) distinguishes controlled implementation, verified scope and open dependencies. Final consolidated specification ratification remains pending.
+
+## Consolidated ratification submission
+
+Submit this controlled Revision 02 to the Founder for final specification ratification. FD-01–14 and registered BNT-STD-001–032 retain their recorded approval and provenance. Final consolidated ratification remains pending. Review the [implementation batches](BNT-REPORT-IMPLEMENTATION-BATCHES.md), [cross-project dependencies](BNT-CROSS-PROJECT-DEPENDENCY-REGISTER.md) and [remediation evidence](BNT-REMEDIATION-REGISTER.md). Engineering acceptance is separately gated. Commercial release and Founder product testing remain HOLD.

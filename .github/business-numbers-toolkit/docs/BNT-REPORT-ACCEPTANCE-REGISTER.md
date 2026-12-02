@@ -5,7 +5,7 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 - **Open specification** means the catalog identity, audience and group scope are available. Exact purpose, applicable submodels, sources, methodology, triggers, filters, periods, required outputs and policy remain open where the binding ledger has no report-specific definition. No executable result is claimed.
 - **Implemented subset** means the binding ledger specifies the current inputs, metrics, audience and calculation dependency. The reports in this subset take entered values and show a UTC snapshot date. Authoritative source retrieval, period/filter policy, automatic update triggers and decision thresholds remain open. Snapshot preservation has shared regression coverage. Missing required inputs currently stop calculation. Per-output provisional behavior remains open where applicable. Currency display uses the selected currency with calculation precision retained. Transaction tax and conversion policy and required rounding semantics still need per-report specifications. Contents are internal and PDF text and geometry have shared automated coverage.
 - **Baseline only** compares the exact value from the independent fixture to the native result, then checks the rendered values in offline HTML and PDF. The first-missing-input case is exercised for each binding. Any other applicable scenario is open unless independently evidenced. Results agree with the listed baseline for the tested build. PDF text and media box checks do not close clipping, repeated header, pagination, Unicode visual or alignment acceptance.
-- **Shared open defects and evidence gaps for implemented rows** include incomplete full specifications, insufficient applicable edge and multi-source scenarios, no demonstrated authoritative cross-report reconciliation, incomplete action/interpretation checks, and incomplete layout and human review. Function, presentation, integration, engineering and Founder acceptance remain open for every row. The 238 unbound reports also need completed specifications, implementation and independent fixtures.
+- **Shared open defects and evidence gaps for implemented rows** include incomplete full specifications, insufficient applicable edge and multi-source scenarios, no demonstrated authoritative cross-report reconciliation, incomplete action/interpretation checks, and incomplete layout and human review. Function, presentation, integration, engineering and Founder acceptance remain open for every row. The 234 unbound reports also need completed specifications, implementation and independent fixtures.
 
 | Report ID | Business scope | Audience | Specification / implementation | Calculation evidence | Format and regression evidence | Integration / acceptance |
 |---|---|---|---|---|---|---|
@@ -14,19 +14,19 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-U-003 | funding | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-004 | working capital | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-005 | runway | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-U-006 | cost | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-U-007 | price | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-U-006 | cost | Internal, provisional | Partial / authoritative saved records | Independent fixture. Saved activity amounts and included cost classifications, batch and unit cost | Exact source/currency and six offline paper checks | Open / engineering and Founder acceptance pending |
+| RPT-U-007 | price | Internal, provisional | Partial / authoritative saved records | Independent fixture. Saved source ID, recorded currency, target margin and target/regular prices | Exact source/currency and six offline paper checks | Open / engineering and Founder acceptance pending |
 | RPT-U-008 | profit | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-009 | break-even | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-010 | owner pay | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-U-011 | labor | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-U-011 | labor | Internal, provisional | Partial / authoritative saved records | Independent fixture. Saved activity hours, rate and batch labor amount | Exact source/currency and six offline paper checks | Open / engineering and Founder acceptance pending |
 | RPT-U-012 | hiring | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-013 | marketing | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-014 | mix | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-015 | capacity | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-016 | supplier | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-017 | variance | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-U-018 | scenarios | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-U-018 | scenarios | Internal, provisional | Partial / authoritative saved records | Independent fixture. Saved source ID, recorded currency, baseline, projection and difference | Exact source/currency and six offline paper checks | Open / engineering and Founder acceptance pending |
 | RPT-U-019 | recovery | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-020 | expansion | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-021 | health | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
