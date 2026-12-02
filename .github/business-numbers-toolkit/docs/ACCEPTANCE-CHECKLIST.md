@@ -38,3 +38,5 @@
 - [ ] Support resolution rate measured rather than assumed
 
 The [report acceptance plan](BNT-REPORT-ACCEPTANCE-PLAN.md) provides report-specific gates, offline checks and cross-report reconciliation evidence.
+
+Apply registered [BNT-STD-031](BNT-STD-031.md), [security and recovery](BNT-STD-017-SECURITY-AND-RECOVERY.md) and [jurisdiction evidence](BNT-REGULATORY-SCOPE.md). Scope every acceptance result to the exact revision and record tested breadth and open cases separately.

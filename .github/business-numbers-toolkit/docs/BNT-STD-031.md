@@ -1,6 +1,6 @@
 # Engineering Completion, Acceptance and Release Governance
 
-**Proposed permanent identifier BNT-STD-031.** The governing requirements were approved in FD-09. The identifier is proposed until registered. The current Toolkit standards register and available repository history show no assigned BNT-STD-031. Preserve BNT-STD-014 and BNT-STD-028–030. This clause consolidates the evidence and stage gate and leaves those standards in force.
+**Registered standard BNT-STD-031.** Governing requirements were approved in FD-09. The Toolkit register and available repository history showed no prior assignment before registration under the pre-ratification corrective directive. Preserve BNT-STD-014 and BNT-STD-028–030. This clause consolidates stage and release evidence.
 
 1. Close all applicable engineering limitations with traceable evidence before advancing a stage. Run applicable financial, functional, regression, integration, storage, reporting, licensing, authentication, security, accessibility, regulatory and interoperability verification. Consolidate CI.
 2. Preserve BNT-STD-029. Substantiate at least 95% automation of repeatable test effort with independent observed manual-time evidence and verified automation. Task and test counts are separate metrics.

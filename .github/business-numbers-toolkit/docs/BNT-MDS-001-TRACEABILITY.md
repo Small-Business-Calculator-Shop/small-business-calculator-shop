@@ -34,6 +34,7 @@ This index covers the identifiable requirements in the available source sets. An
 | BNT-STD-028 | [Available source](BNT-DEVELOPMENT-STANDARDS-028-030.md) | Ratified. [Verification disposition](BNT-SPECIFICATION-RECONCILIATION.md#development-standards). |
 | BNT-STD-029 | [Available source](BNT-DEVELOPMENT-STANDARDS-028-030.md) | Ratified. [Verification disposition](BNT-SPECIFICATION-RECONCILIATION.md#development-standards). |
 | BNT-STD-030 | [Available source](BNT-DEVELOPMENT-STANDARDS-028-030.md) | Ratified. [Verification disposition](BNT-SPECIFICATION-RECONCILIATION.md#development-standards). |
+| BNT-STD-031 | Engineering Completion, Acceptance and Release Governance | FD-09 approved; [registered standard](BNT-STD-031.md). Physical, security and effort evidence remains open. |
 | BNT-SPEC-001 | Manufacturing & Makers | [Reconstructed dependencies](BNT-MDS-SUBMODEL-DEPENDENCIES.md) and [workflow evidence](BNT-SPECIFICATION-RECONCILIATION.md#industry-configurations). |
 | BNT-SPEC-002 | Restaurants & Food | [Reconstructed dependencies](BNT-MDS-SUBMODEL-DEPENDENCIES.md) and [workflow evidence](BNT-SPECIFICATION-RECONCILIATION.md#industry-configurations). |
 | BNT-SPEC-003 | Catering & Private Chefs | [Reconstructed dependencies](BNT-MDS-SUBMODEL-DEPENDENCIES.md) and [workflow evidence](BNT-SPECIFICATION-RECONCILIATION.md#industry-configurations). |
@@ -475,3 +476,5 @@ This index covers the identifiable requirements in the available source sets. An
 ## Report integrity directive
 
 FD-06, FD-09 and BNT-STD-009/027/028/029/030 trace to the [report integrity standard](BNT-REPORT-FUNCTIONAL-INTEGRITY-STANDARD.md) and its [individual records](BNT-REPORT-ACCEPTANCE-REGISTER.md). BNT-STD-032 is proposed for registration.
+
+[Legacy disposition](BNT-LEGACY-REPORT-CROSSWALK.md), [regulated scope](BNT-REGULATORY-SCOPE.md) and [BNT-STD-017 controlled requirements](BNT-STD-017-SECURITY-AND-RECOVERY.md) record source, dependency and verification boundaries.

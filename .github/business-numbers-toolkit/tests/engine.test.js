@@ -1,4 +1,5 @@
 'use strict';
+const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
@@ -14,3 +15,30 @@ assert.equal(engine.breakEven({price:10,variableCost:12,fixedCosts:100}),null);
 const calc=engine.analyze({yield:5,price:20,wastePercent:0,overhead:5,customCosts:[{amount:2,quantity:2}]},()=>({materials:10,packaging:5,labor:6,other:0}));
 assert.equal(calc.total,30);assert.equal(calc.unit,6);
 console.log('PASS: templates, custom costs, break-even, sales targets, and costing');
+
+test('CAL-013 computes the unrounded discount and rejects out-of-range rates',()=>{
+ const {Q,discountAmount,settle}=require('../../../js/financial-kernel');
+ const parse=Q.parse;
+ const discount=discountAmount(parse('19.99'),parse('0.125'));
+ assert.deepEqual(discount.exact(),parse('2.49875').exact());
+ assert.deepEqual(settle(discount,2).exact(),parse('2.50').exact());
+ assert.deepEqual(discountAmount(parse('19.99'),parse('0')).exact(),parse('0').exact());
+ assert.deepEqual(discountAmount(parse('19.99'),parse('1')).exact(),parse('19.99').exact());
+ assert.throws(()=>discountAmount(parse('19.99'),parse('1.01')),/cannot exceed/);
+ assert.throws(()=>discountAmount(parse('19.99'),parse('-0.01')),/nonnegative/);
+});
+
+test('CAL-011 preserves the exact target denominator before price settlement',()=>{
+ const {targetPrice}=require('../../../js/financial-kernel');
+ const actual=value=>({status:'actual',value});
+ const inputs={cost:actual('6'),fixedFee:actual('0.30'),margin:actual('0.5'),feeRate:actual('0.03')};
+ assert.deepEqual(targetPrice(inputs).value,{numerator:'630',denominator:'47'});
+ assert.equal(targetPrice({...inputs,feeRate:actual('0.5')}).status,'notCalculable');
+});
+
+test('CAL-026 settlements reconcile the independent three-way tip fixture',()=>{
+ const {Q,allocateSettlement}=require('../../../js/financial-kernel');
+ const weights=['1','1','1'].map(Q.parse);
+ const shares=allocateSettlement(Q.parse('10'),weights,2);
+ assert.deepEqual(shares.map(share=>share.exact()),['3.34','3.33','3.33'].map(amount=>Q.parse(amount).exact()));
+});

@@ -143,3 +143,7 @@ This increment passed 316 local native tests and recorded 104 successful checks 
 REM-009/011 track [275 per-ID acceptance records](BNT-REPORT-ACCEPTANCE-REGISTER.md). The previously bound 35 reports have independent baseline fixtures. The other 240 remain open for full specification and implementation. Source-driven and cross-report reconciliation, full financial edge cases, visual acceptance and engineering acceptance remain open.
 
 Local validation passed 353 native tests and recorded 105 successful checks in each of Chromium, Firefox and WebKit. All 35 implemented report fixtures matched independently computed baseline values in the UI and six offline PDF configurations per report and browser. No report advanced to engineering acceptance. The test register remains 31 of 35 by task count. The observed manual-time baseline remains outstanding.
+
+## Revision 02 corrective increment
+
+See the [change register](BNT-PRE-RATIFICATION-CHANGE-REGISTER.md) for evidence and remaining decision and engineering scope. BNT-STD-031 is registered. Legacy report mappings, production integration, full named submodels, jurisdiction-level acceptance and independently observed manual timing remain open.

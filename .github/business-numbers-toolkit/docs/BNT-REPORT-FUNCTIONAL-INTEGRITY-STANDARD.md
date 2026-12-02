@@ -1,6 +1,6 @@
 # Report Functional Integrity and Acceptance Standard
 
-Controlled Founder directive. Proposed registration **BNT-STD-032**, checked against the current Toolkit register, repository history and the separate BNT-STD-031 proposal. Use the directive title as the controlling identifier until permanent registration is confirmed. Authority derives from FD-06, FD-09 and BNT-STD-009, 027, 028, 029 and 030. This standard applies to all current and future reports. Commercial release remains HOLD.
+Controlled Founder directive. Proposed registration **BNT-STD-032**, checked against the current Toolkit register, repository history and registered BNT-STD-031. Use the directive title as the controlling identifier until permanent registration is confirmed. Authority derives from FD-06, FD-09 and BNT-STD-009, 027, 028, 029 and 030. This standard applies to all current and future reports. Commercial release remains HOLD.
 
 ## Report specification contract
 

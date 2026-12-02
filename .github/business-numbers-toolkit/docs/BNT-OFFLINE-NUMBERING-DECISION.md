@@ -46,6 +46,7 @@ Classify quotations, packing slips, delivery notes and purchase orders as intern
 - Import into a staging area. Compare canonical snapshot hashes for matching internal IDs and index the approved statutory key for independently issued numbers. An exact match is idempotent. Quarantine different snapshots sharing an ID, different IDs sharing a statutory key, unknown authorizations and unmapped legacy series. Freeze affected series until an authorized resolution is recorded. Keep both source copies and their original numbers for review. Where two documents were already issued, use the authorized correction procedure.
 - Validate the proposed design against simultaneous issuance, a resumed old backup, a clone with stale authority, conflicting imports, a failed atomic write, prefix changes, voids, exhausted sequences, and retrieval of old issued documents after a policy upgrade.
 
+Toolkit device count is closed under FD-08.18. Alternative concurrent-issuer scenarios apply only outside Toolkit operation.
 Founder disposition is needed on launch jurisdictions, registered entities and taxable transaction classes. Confirm locally permitted series, statutory receipt and correction treatment, and the operating procedure for restoration and issuing-device replacement. This design has no mandatory cloud dependency and remains a working draft.
 
 ## Founder disposition matrix

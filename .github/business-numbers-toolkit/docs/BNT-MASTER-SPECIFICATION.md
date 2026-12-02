@@ -1,6 +1,6 @@
 # Business Numbers Toolkit master specification register
 
-Controlled working register revision 05. See [BNT-MDS-001 Revision 02](BNT-MDS-001-REVISION-02.md) for the proposed specification and [Founder dispositions](BNT-FOUNDER-DISPOSITION.md) for pending decisions. Commercial acceptance HOLD. The register indexes evidence by requirement ID and preserves the distinction between source authority, implementation and acceptance. The requested BNT-MDS-001 Revision 01 dated November 30, 2026 remains unrecovered. Revision 05 records the restored standard subjects and FD-08.17.
+Controlled working register revision 06. See [BNT-MDS-001 Revision 02](BNT-MDS-001-REVISION-02.md) for the proposed specification and [Founder dispositions](BNT-FOUNDER-DISPOSITION.md) for pending decisions. Commercial acceptance HOLD. The register indexes evidence by requirement ID and preserves the distinction between source authority, implementation and acceptance. The requested BNT-MDS-001 Revision 01 dated November 30, 2026 remains unrecovered. Revision 05 records the restored standard subjects and FD-08.17.
 
 | Register revision | Change | Authority |
 |---|---|---|
@@ -54,6 +54,8 @@ Controlled working register revision 05. See [BNT-MDS-001 Revision 02](BNT-MDS-0
 | BNT-STD-028 | [Supplied remediation directive and repository additions](BNT-DEVELOPMENT-STANDARDS-028-030.md). | [Requirements and implementation reconciliation](BNT-SPECIFICATION-RECONCILIATION.md). |
 | BNT-STD-029 | [Supplied remediation directive and repository additions](BNT-DEVELOPMENT-STANDARDS-028-030.md). | [Requirements and implementation reconciliation](BNT-SPECIFICATION-RECONCILIATION.md). |
 | BNT-STD-030 | [Supplied remediation directive and repository additions](BNT-DEVELOPMENT-STANDARDS-028-030.md). | [Requirements and implementation reconciliation](BNT-SPECIFICATION-RECONCILIATION.md). |
+
+Registered BNT-STD-031 implements approved FD-09. See the [registered text](BNT-STD-031.md).
 
 ## Industry, calculation and report requirements
 
