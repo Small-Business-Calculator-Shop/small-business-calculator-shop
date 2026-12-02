@@ -196,3 +196,31 @@ for(const id of ['RPT-I-002-013','RPT-I-008-003','RPT-I-015-010']){
   }
  });
 }
+
+const financialFixtures=require('./report-financial-fixtures.cjs');
+test('every bound report has independent complete and missing-input coverage',()=>{
+ const bound=[...reportAudit.matchAll(/^\| (RPT-[UI]-[\d-]+) \| [^|]+ \| Bound \|/gm)].map(([,id])=>id);
+ assert.deepEqual(Object.keys(financialFixtures).sort(),bound.sort());
+});
+for(const [id,[inputs,expected,formats]] of Object.entries(financialFixtures)){
+ test(id+' verifies the independently calculated baseline',()=>{
+  const actual=registered.calculate(id,inputs).results;
+  assert.deepEqual(Array.from(actual,row=>row.value),expected.map(value=>Q.parse(value).exact()));
+  assert.equal(Array.from(actual,row=>row.format).join(''),formats);
+  assert.throws(()=>registered.calculate(id,['',...inputs.slice(1)]),/every input/);
+ });
+}
+
+test('individual acceptance records cover the entire registry and distinguish open gates',()=>{
+ const acceptance=fs.readFileSync('.github/business-numbers-toolkit/docs/BNT-REPORT-ACCEPTANCE-REGISTER.md','utf8');
+ const rows=[...acceptance.matchAll(/^\| (RPT-[UI]-[\d-]+) \| .+$/gm)];
+ assert.deepEqual(rows.map(([,id])=>id),reportRows.map(([,id])=>id));
+ for(const [record,id] of rows){
+  const fixture=financialFixtures[id];
+  if(fixture){
+   assert(record.includes('Partial / implemented subset'),id);
+   assert(record.includes('Inputs '+fixture[0].join(', ')+'. Expected and actual '+fixture[1].join(', ')),id);
+   assert(record.includes('engineering and Founder acceptance pending'),id);
+  }else assert(record.includes('Open specification / unbound'),id);
+ }
+});

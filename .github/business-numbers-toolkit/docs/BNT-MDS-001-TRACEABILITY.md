@@ -471,3 +471,7 @@ This index covers the identifiable requirements in the available source sets. An
 |---|---|---|
 | FD-08.17 | Single-business, single-user Toolkit licensing and exclusive FyscalOS organizational scope | Founder approved December 1, 2026. [Product boundary](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [Northstar crosswalk](BNT-NORTHSTAR-LICENSING-CROSSWALK.md). Local identity and isolation are covered. Installation authorization and receiver acceptance remain open; FD-08.18 supersedes concurrent-device provisions. |
 | FD-08.18 | One device, standalone access, no-fee replacement and synchronization boundary | Founder approved December 1, 2026. [Architecture and acceptance](BNT-FD-08-18-LICENSING-ARCHITECTURE.md). Local recovery issuance hold implemented. Signed device replacement and receiver verification remain open. |
+
+## Report integrity directive
+
+FD-06, FD-09 and BNT-STD-009/027/028/029/030 trace to the [report integrity standard](BNT-REPORT-FUNCTIONAL-INTEGRITY-STANDARD.md) and its [individual records](BNT-REPORT-ACCEPTANCE-REGISTER.md). BNT-STD-032 is proposed for registration.

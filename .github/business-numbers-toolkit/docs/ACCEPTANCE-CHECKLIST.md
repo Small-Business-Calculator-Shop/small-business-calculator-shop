@@ -36,3 +36,5 @@
 - [ ] Diagnostics do not transmit business records without consent
 - [ ] Escalation tested for payment, calculations, and data-loss cases
 - [ ] Support resolution rate measured rather than assumed
+
+The [report acceptance plan](BNT-REPORT-ACCEPTANCE-PLAN.md) provides report-specific gates, offline checks and cross-report reconciliation evidence.

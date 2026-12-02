@@ -399,3 +399,5 @@ Candidate calculation contracts: 021–025,032,036,040. Section families: baseli
 
 ## Coverage
 24 universal and 251 specialized entries from the current registry. This is a minimum inventory, not exhaustive market research. Outstanding: legacy crosswalk, individual calculation dependencies, field/section contracts, report implementation, tests, jurisdictional review and Northstar reconciliation.
+
+Use the [individual acceptance register](BNT-REPORT-ACCEPTANCE-REGISTER.md) for stage and evidence. Binding and report acceptance are recorded separately.

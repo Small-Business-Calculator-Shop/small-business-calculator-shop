@@ -137,3 +137,9 @@ Local validation passed 310 native tests and recorded 104 checks in each of Chro
 d249361 completed consolidated CI successfully. [CI evidence](https://github.com/Small-Business-Calculator-Shop/small-business-calculator-shop/actions/runs/46807144359). FD-09 identifies BNT-STD-031 as proposed. FD-06 extends the shared CAL-014 break-even calculation to three scoped reports. FD-08.18 replaces independent-device number coordination in the automation register with the still-open owner and issuer handover task. The task denominator remains 35 and the observed effort denominator remains unavailable.
 
 This increment passed 316 local native tests and recorded 104 successful checks in each of Chromium, Firefox and WebKit. The browser run exercised all 35 bound report IDs across the six paper configurations. Another 240 registry records remain open. The task count is 31/35. The effort-weighted target requires observed independent manual timings.
+
+## Report integrity reassessment
+
+REM-009/011 track [275 per-ID acceptance records](BNT-REPORT-ACCEPTANCE-REGISTER.md). The previously bound 35 reports have independent baseline fixtures. The other 240 remain open for full specification and implementation. Source-driven and cross-report reconciliation, full financial edge cases, visual acceptance and engineering acceptance remain open.
+
+Local validation passed 353 native tests and recorded 105 successful checks in each of Chromium, Firefox and WebKit. All 35 implemented report fixtures matched independently computed baseline values in the UI and six offline PDF configurations per report and browser. No report advanced to engineering acceptance. The test register remains 31 of 35 by task count. The observed manual-time baseline remains outstanding.

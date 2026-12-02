@@ -35,3 +35,5 @@ See the [approved product boundary](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [North
 The [FD-08.18 licensing architecture](BNT-FD-08-18-LICENSING-ARCHITECTURE.md) controls replacement and synchronization. Revision 02 is prepared for pre-ratification review. Engineering and commercial acceptance remain separate.
 
 The [consolidated disposition register](BNT-FOUNDER-DISPOSITION-REGISTER.md), [FD-09 standard and proposed identifier](BNT-STD-031-PROPOSAL.md), and [required external contracts](BNT-EXTERNAL-CONTRACT-REQUIREMENTS.md) are part of the review packet.
+
+The [Report Functional Integrity and Acceptance Standard](BNT-REPORT-FUNCTIONAL-INTEGRITY-STANDARD.md) and [report acceptance plan](BNT-REPORT-ACCEPTANCE-PLAN.md) govern all reports under FD-06 and FD-09.

@@ -103,6 +103,10 @@ async function verify(name, engine) {
       runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
     }));
     assert.deepEqual(industryAccessibility.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[]);
+    const independent=require('./report-financial-fixtures.cjs');
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    const normalizeText=text=>text.replace(/\s+/g,' ');
     const paperSizes={a4:[595,842],letter:[612,792],legal:[612,1008]};
     const testedReports=[];
     for(const id of industryIds){
@@ -111,10 +115,19 @@ async function verify(name, engine) {
       for(const reportId of options){
         testedReports.push(reportId);
         await page.locator('#industry-form select[name="report"]').selectOption(reportId);
-        for(const input of await page.locator('[data-industry-input]').all())await input.fill(id==='agriculture'?'2':'3');
+        const [inputs,values,formats]=independent[reportId];
+        const fields=await page.locator('[data-industry-input]').all();
+        assert.equal(fields.length,inputs.length,reportId);
+        for(const [index,input] of fields.entries())await input.fill(inputs[index]);
         await page.getByRole('button',{name:'Calculate',exact:true}).click();
         const visible=page.locator('#industry-report');
         await visible.getByText(reportId+' · Internal',{exact:true}).waitFor();
+        const financial=values.map((value,index)=>{
+          const style={m:'currency',q:'decimal',p:'percent'}[formats[index]];
+          return normalizeText(new Intl.NumberFormat('en-US',{style,currency:'USD',currencyDisplay:'code',maximumFractionDigits:style==='currency'?2:4}).format(Number(value)));
+        });
+        const onscreen=await visible.locator('table').last().locator('tbody td').allTextContents();
+        assert.deepEqual(onscreen.map(normalizeText),financial,reportId+' expected independent financial results');
         const expected=await visible.locator('h2, h3, thead th, tbody td, tbody th').allTextContents();
         const notes=await visible.locator('p').allTextContents();
         for(const [size,points] of Object.entries(paperSizes)){
@@ -131,6 +144,7 @@ async function verify(name, engine) {
             ]));
             const lines=[...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(([,value])=>value.match(/.{4}/g).map(cid=>mapping.get(cid)).join(''));
             const continuous=lines.join(' ').replace(/\s+/g,' ');
+            for(const result of financial)assert(lines.map(normalizeText).includes(result),reportId+' independent PDF financial result '+result);
             for(const entry of expected)assert(lines.includes(entry),reportId+' '+size+' '+direction+' '+entry);
             for(const note of notes)assert(continuous.includes(note.replace(/\s+/g,' ')),reportId+' '+size+' '+direction+' '+note);
           }
@@ -140,7 +154,8 @@ async function verify(name, engine) {
     const ledger=fs.readFileSync(require('node:path').join(__dirname,'../docs/BNT-REPORT-BINDINGS.md'),'utf8');
     const expectedReportIds=[...ledger.matchAll(/^\| (RPT-I-[\d-]+) \| [^|]+ \| Bound \|/gm)].map(([,id])=>id);
     assert.deepEqual(testedReports.sort(),expectedReportIds.sort());
-    checks.push('all bound industry reports reconcile onscreen and PDF results in all six formats');
+    checks.push('all bound industry reports reconcile onscreen and PDF results in all six formats',
+      'all bound reports match independent financial fixtures onscreen and in offline PDFs');
     const registeredText=await page.locator('#industry-report').innerText();
     const registeredSaved=page.locator('#industry-saved');
     await page.getByRole('button',{name:'Save analysis snapshot',exact:true}).click();
