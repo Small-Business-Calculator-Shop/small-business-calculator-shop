@@ -79,7 +79,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-003-016 | cancellation | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-004-001 | service cost | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-004-002 | appointment profit | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-004-003 | hourly earnings | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-003 | hourly earnings | Bound | Internal | CAL-039 | Inputs: Defined earnings after applicable costs, Total work hours. Results: Effective earnings per hour. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-004-004 | consumables | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-004-005 | chair rental | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-004-006 | commission | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
@@ -90,7 +90,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-004-011 | retail | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-004-012 | equipment | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-004-013 | portfolio | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-005-001 | hourly rate | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-001 | hourly rate | Bound | Internal | CAL-032 | Inputs: Period operating costs, Target surplus, Billable hours. Results: Required rate per billable hour. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-005-002 | daily rate | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-005-003 | capacity | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-005-004 | nonbillable time | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
@@ -121,7 +121,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-007-002 | retail | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-007-003 | wholesale | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-007-004 | inventory investment | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-007-005 | turnover | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-007-005 | turnover | Bound | Internal | CAL-037 | Inputs: Period cost of goods sold, Average inventory at cost. Results: Inventory turns. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-007-006 | replenishment | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-007-007 | merchandise | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-007-008 | clearance | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
@@ -158,7 +158,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-010-001 | acquisition | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-010-002 | furnishing | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-010-003 | nightly rate | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-010-004 | occupancy | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-004 | occupancy | Bound | Internal | CAL-027 | Inputs: Occupied nights, Nights available for booking. Results: Occupancy. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-010-005 | seasonal | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-010-006 | cleaning fee | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-010-007 | turnover | Bound | Internal | vacation workflow. Group candidates 007–009,024,027–031 | Inputs: Occupied nights, Available nights, Booked stays, Cost per turnover. Results: Turnover cost. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
@@ -171,14 +171,14 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-010-014 | cash flow | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-010-015 | short-long comparison | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-010-016 | cap rate | Bound | Internal | CAL-029 | Inputs: Annual net operating income, Property value. Results: Capitalization rate. | Exact contract fixture and six-paper screen/PDF checks. |
-| RPT-I-010-017 | cash-on-cash | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-017 | cash-on-cash | Bound | Internal | CAL-031 | Inputs: Annual pre-tax cash flow after debt service, Invested cash. Results: Cash-on-cash return. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-010-018 | portfolio | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-011-001 | acquisition | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-011-002 | rent | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-011-003 | vacancy | Bound | Internal | residential workflow. Group candidates 007–009,028–031 | Inputs: Scheduled rent, Vacancy percentage, Collection loss percentage. Results: Expected collected rent. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
 | RPT-I-011-004 | mortgage | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-011-005 | principal-interest | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-011-006 | NOI | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-006 | NOI | Bound | Internal | CAL-028 | Inputs: Earned property revenue, Property operating expenses. Results: Net operating income. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-011-007 | repairs | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-011-008 | capital reserve | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-011-009 | turnover | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
@@ -186,7 +186,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-011-011 | cash flow | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-011-012 | DSCR | Bound | Internal | CAL-030 | Inputs: Period net operating income, Period debt service. Results: Debt service coverage ratio. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-011-013 | cap rate | Bound | Internal | CAL-029 | Inputs: Annual net operating income, Property value. Results: Capitalization rate. | Exact contract fixture and six-paper screen/PDF checks. |
-| RPT-I-011-014 | cash-on-cash | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-014 | cash-on-cash | Bound | Internal | CAL-031 | Inputs: Annual pre-tax cash flow after debt service, Invested cash. Results: Cash-on-cash return. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-011-015 | unit | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-011-016 | portfolio | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-012-001 | acquisition | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
@@ -256,9 +256,9 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-017-009 | segment | Unverified | Internal | Group candidates 005,007–009,018–020,035,038 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-017-010 | investment | Unverified | Internal | Group candidates 005,007–009,018–020,035,038 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-018-001 | concept | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-018-002 | startup capital | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-002 | startup capital | Bound | Internal | CAL-023 | Inputs: Preopening expenses, Capital purchases, Initial stock, Incremental working capital, Contingency. Results: Startup capital required. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-018-003 | pre-opening | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-018-004 | funding | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-004 | funding | Bound | Internal | CAL-021 | Inputs: Cash required, Eligible funding available. Results: Unfunded cash requirement. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-018-005 | working capital | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-018-006 | runway | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-018-007 | minimum launch | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |

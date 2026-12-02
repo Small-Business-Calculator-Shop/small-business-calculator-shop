@@ -31,6 +31,20 @@ async function verify(name, engine) {
       assert.deepEqual(accessibility.violations.map(v => ({id:v.id, nodes:v.nodes.map(n=>n.target)})), []);
     }
     assert.equal(await page.locator('#inventory-command').isVisible(), true);
+    const reservationPolicy=page.locator('#commercial-reservation-default');
+    const reserve=page.locator('#inventory-commerce [name="reserveAvailable"]');
+    assert(await reserve.isChecked());
+    await reservationPolicy.selectOption('manual');
+    assert.equal(await reserve.isChecked(),false);
+    await page.reload();
+    await page.getByRole('button',{name:'Inventory',exact:true}).click();
+    assert.equal(await reservationPolicy.inputValue(),'manual');
+    await page.locator('#inventory-commerce [name="type"]').selectOption('convertCustomerPO');
+    assert.equal(await reserve.isChecked(),false);
+    await reserve.check();
+    assert.equal(await reservationPolicy.inputValue(),'manual');
+    checks.push('reservation default survives reload and allows a per-order override');
+
     await page.getByRole('button',{name:'Industry',exact:true}).click();
     const selector=page.locator('#industry-form select[name=industry]');
     const industryIds=await selector.locator('option').evaluateAll(nodes=>nodes.map(node=>node.value));

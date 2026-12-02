@@ -149,7 +149,31 @@ window.ToolkitRegisteredIndustryReports = (() => {
   'RPT-I-017-003':['mixed','Shared overhead allocation',[0,1,2],[0,1,2]],
   'RPT-I-019-007':['growth','Expansion capacity',[0,1,2],[0]]
  };
- const ratioContracts={
+ const reportContracts={
+  'CAL-021':{title:"Launch funding gap",fields:["Cash required", "Eligible funding available"],
+   help:["Enter required cash for the launch scope and date.", "Enter confirmed funding available by that date. Count each source once."],
+   result:"Unfunded cash requirement",format:"m",action:"Compare the gap with achievable scope reductions or confirmed funding.",calculate:([required,funding])=>required.sub(funding).n>0n?required.sub(funding):funding.sub(funding),nonnegative:[0, 1]},
+  'CAL-023':{title:"Startup capital",fields:["Preopening expenses", "Capital purchases", "Initial stock", "Incremental working capital", "Contingency"],
+   help:["Enter the expenses before opening.", "Enter the cost of assets to be acquired.", "Enter the cost of opening stock. Count stock once.", "Enter additional cash tied up in operations. Exclude opening stock entered separately.", "Enter the allowance for unforeseen launch needs."],
+   result:"Startup capital required",format:"m",action:"Review the assumptions before matching required capital to funding.",calculate:(values)=>values.reduce((total,value)=>total.add(value)),nonnegative:[0, 1, 2, 3, 4]},
+  'CAL-027':{title:"Rental occupancy",fields:["Occupied nights", "Nights available for booking"],
+   help:["Count occupied nights in the reporting period.", "Enter nights offered for booking in the same period. Exclude unavailable nights."],
+   result:"Occupancy",format:"p",action:"Compare occupancy over equivalent available periods and disclose changes in availability.",calculate:([occupied,available])=>{if(occupied.sub(available).n>0n)throw Error('Occupied nights cannot exceed available nights.');return occupied.div(available);},nonnegative:[0, 1],denominator:1},
+  'CAL-028':{title:"Net operating income",fields:["Earned property revenue", "Property operating expenses"],
+   help:["Enter earned revenue for the reporting period. Exclude refundable deposits.", "Enter operating expenses for the same period. Exclude debt service, capital expenditures and depreciation."],
+   result:"Net operating income",format:"m",action:"Use operating income before financing when comparing property performance.",calculate:([revenue,expenses])=>revenue.sub(expenses),nonnegative:[0, 1]},
+  'CAL-031':{title:"Cash-on-cash return",fields:["Annual pre-tax cash flow after debt service", "Invested cash"],
+   help:["Enter annual cash flow after debt service and before taxes. Use a consistent policy for reserve transfers.", "Enter actual cash invested. Exclude financed amounts."],
+   result:"Cash-on-cash return",format:"p",action:"Compare returns using the same annual basis and disclose reserve treatment."},
+  'CAL-032':{title:"Required billable rate",fields:["Period operating costs", "Target surplus", "Billable hours"],
+   help:["Enter total operating costs for the planning period.", "Enter the intended surplus after those costs.", "Enter chargeable hours for the same period. Exclude nonbillable time."],
+   result:"Required rate per billable hour",format:"m",action:"Review whether the market rate and achievable billable hours cover the target.",calculate:([costs,surplus,hours])=>costs.add(surplus).div(hours),nonnegative:[0, 1, 2],denominator:2},
+  'CAL-037':{title:"Inventory turnover",fields:["Period cost of goods sold", "Average inventory at cost"],
+   help:["Enter cost of goods sold for the reporting period.", "Enter average inventory at carrying cost in the same period and currency."],
+   result:"Inventory turns",format:"q",action:"Compare turns using consistent valuation methods and comparable reporting periods.",nonnegative:[0, 1]},
+  'CAL-039':{title:"Effective hourly earnings",fields:["Defined earnings after applicable costs", "Total work hours"],
+   help:["Enter amount remaining after the costs defined for this comparison. Losses can be entered as negative.", "Enter all hours spent including preparation and administration."],
+   result:"Effective earnings per hour",format:"m",action:"Use equivalent cost and time definitions when comparing activities."},
   'CAL-029':{title:'Capitalization rate',fields:['Annual net operating income','Property value'],
    help:['Enter annual property income less operating expenses. Exclude financing and capital expenditure.',
     'Enter the positive property value used for the comparison. Higher valuation lowers the capitalization rate.'],
@@ -164,6 +188,15 @@ window.ToolkitRegisteredIndustryReports = (() => {
    result:'Acquisition cost per customer',format:'m',action:'Compare acquisition cost against attributable customer contribution before increasing spend.'}
  };
  const contractReports={
+  'RPT-I-007-005':['retail','CAL-037'],
+  'RPT-I-010-004':['vacation','CAL-027'],
+  'RPT-I-010-017':['vacation','CAL-031'],
+  'RPT-I-011-006':['residential','CAL-028'],
+  'RPT-I-011-014':['residential','CAL-031'],
+  'RPT-I-018-002':['startup','CAL-023'],
+  'RPT-I-018-004':['startup','CAL-021'],
+  'RPT-I-005-001':['professional','CAL-032'],
+  'RPT-I-004-003':['services','CAL-039'],
   'RPT-I-010-016':['vacation','CAL-029'],
   'RPT-I-011-012':['residential','CAL-030'],
   'RPT-I-011-013':['residential','CAL-029'],
@@ -173,7 +206,7 @@ window.ToolkitRegisteredIndustryReports = (() => {
  function definition(id){
   if(Object.hasOwn(contractReports,id)){
    const [industry,contract]=contractReports[id];
-   const model=ratioContracts[contract];
+   const model=reportContracts[contract];
    return {id,industry,contract,...model,results:[model.result]};
   }
   if(!Object.hasOwn(bindings,id))throw Error('Choose a registered analysis.');
@@ -187,13 +220,18 @@ window.ToolkitRegisteredIndustryReports = (() => {
   if(inputs.length!==report.fields.length)throw Error('Enter every input for this report.');
   if(report.contract){
    if(inputs.some(value=>typeof value!=='string'||!value.trim()))throw Error('Enter every input for this report.');
-   const [numerator,denominator]=inputs.map(value=>window.BNTFinancialKernel.Q.parse(value));
-   if(denominator.n<=0n)throw Error(report.fields[1]+' must be greater than zero.');
-   if(report.contract==='CAL-034'){
-    if(numerator.n<0n)throw Error('Acquisition spend must not be negative.');
-    if(denominator.d!==1n)throw Error('Enter a whole number of new customers.');
+   const values=inputs.map(value=>window.BNTFinancialKernel.Q.parse(value));
+   const denominatorIndex=report.calculate?report.denominator:1;
+   if(denominatorIndex!==undefined&&values[denominatorIndex].n<=0n)throw Error(report.fields[denominatorIndex]+' must be greater than zero.');
+   for(const index of report.nonnegative||[]){
+    if(values[index].n<0n)throw Error(report.fields[index]+' must not be negative.');
    }
-   return {...report,results:[{label:report.result,format:report.format,value:numerator.div(denominator).exact()}]};
+   if(report.contract==='CAL-034'){
+    if(values[0].n<0n)throw Error('Acquisition spend must not be negative.');
+    if(values[1].d!==1n)throw Error('Enter a whole number of new customers.');
+   }
+   const result=report.calculate?report.calculate(values):values[0].div(values[1]);
+   return {...report,results:[{label:report.result,format:report.format,value:result.exact()}]};
   }
   const fullInputs=workflows.spec[report.industry][1].map((_,index)=>report.defaults[index]||'0');
   report.inputIndexes.forEach((index,position)=>{fullInputs[index]=inputs[position];});

@@ -163,3 +163,26 @@ test('unavailable registered reports cannot fall through to a generic measure',(
  assert.throws(()=>snapshotter.snapshot({industry:'startup',mode:'registered'}),/Choose a registered industry report/);
  assert.throws(()=>snapshotter.snapshot({industry:'constructor',mode:'measure'}),/Choose a supported industry/);
 });
+
+for(const [id,inputs,expected] of [
+ ['RPT-I-007-005',['1200','300'],'4'],
+ ['RPT-I-010-004',['20','25'],'0.8'],
+ ['RPT-I-010-017',['3600','40000'],'0.09'],
+ ['RPT-I-011-006',['2000','700'],'1300'],
+ ['RPT-I-011-014',['-3600','40000'],'-0.09'],
+ ['RPT-I-018-002',['500','2500','1500','3000','750'],'8250'],
+ ['RPT-I-018-004',['8000','6000'],'2000'],
+ ['RPT-I-018-004',['6000','8000'],'0'],
+ ['RPT-I-005-001',['3000','2000','100'],'50'],
+ ['RPT-I-004-003',['100','5'],'20']
+]){
+ test(id+' matches the independent contract fixture '+inputs.join('/'),()=>{
+  assert.deepEqual(registered.calculate(id,inputs).results[0].value,Q.parse(expected).exact());
+  assert.throws(()=>registered.calculate(id,inputs.map((v,i)=>i?v:'')),/every input/);
+ });
+}
+test('specialized reports enforce occupancy and valid time denominators',()=>{
+ assert.throws(()=>registered.calculate('RPT-I-010-004',['26','25']),/cannot exceed/);
+ assert.throws(()=>registered.calculate('RPT-I-005-001',['3000','2000','0']),/greater than zero/);
+ assert.throws(()=>registered.calculate('RPT-I-018-002',['-1','0','0','0','0']),/must not be negative/);
+});

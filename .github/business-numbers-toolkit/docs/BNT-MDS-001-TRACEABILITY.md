@@ -4,26 +4,26 @@ This index covers the identifiable requirements in the available source sets. An
 
 | Requirement | Source or description | Authority and implementation evidence |
 |---|---|---|
-| BNT-STD-001 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-002 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-003 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-004 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-005 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-006 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-007 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-008 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-009 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-010 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-011 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-012 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-013 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-014 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-015 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-016 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-017 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-018 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-019 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
-| BNT-STD-020 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards). |
+| BNT-STD-001 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-002 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-003 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-004 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-005 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-006 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-007 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-008 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-009 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-010 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-011 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-012 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-013 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-014 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-015 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-016 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-017 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-018 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-019 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-020 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
 | BNT-STD-021 | [Available source](BNT-MDS-001-AMENDMENTS.md) | Repository amendment. [Verification disposition](BNT-SPECIFICATION-RECONCILIATION.md#development-standards). |
 | BNT-STD-022 | [Available source](BNT-MDS-001-AMENDMENTS.md) | Repository amendment. [Verification disposition](BNT-SPECIFICATION-RECONCILIATION.md#development-standards). |
 | BNT-STD-023 | [Available source](BNT-MDS-001-AMENDMENTS.md) | Repository amendment. [Verification disposition](BNT-SPECIFICATION-RECONCILIATION.md#development-standards). |
@@ -166,7 +166,7 @@ This index covers the identifiable requirements in the available source sets. An
 | RPT-I-003-016 | cancellation | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-004-001 | service cost | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-004-002 | appointment profit | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-004-003 | hourly earnings | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-004-003 | hourly earnings | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-004-004 | consumables | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-004-005 | chair rental | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-004-006 | commission | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
@@ -177,7 +177,7 @@ This index covers the identifiable requirements in the available source sets. An
 | RPT-I-004-011 | retail | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-004-012 | equipment | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-004-013 | portfolio | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-005-001 | hourly rate | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-005-001 | hourly rate | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-005-002 | daily rate | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-005-003 | capacity | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-005-004 | nonbillable time | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
@@ -208,7 +208,7 @@ This index covers the identifiable requirements in the available source sets. An
 | RPT-I-007-002 | retail | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-007-003 | wholesale | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-007-004 | inventory investment | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-007-005 | turnover | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-007-005 | turnover | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-007-006 | replenishment | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-007-007 | merchandise | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-007-008 | clearance | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
@@ -245,7 +245,7 @@ This index covers the identifiable requirements in the available source sets. An
 | RPT-I-010-001 | acquisition | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-010-002 | furnishing | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-010-003 | nightly rate | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-010-004 | occupancy | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-010-004 | occupancy | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-010-005 | seasonal | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-010-006 | cleaning fee | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-010-007 | turnover | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
@@ -258,14 +258,14 @@ This index covers the identifiable requirements in the available source sets. An
 | RPT-I-010-014 | cash flow | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-010-015 | short-long comparison | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-010-016 | cap rate | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-010-017 | cash-on-cash | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-010-017 | cash-on-cash | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-010-018 | portfolio | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-011-001 | acquisition | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-011-002 | rent | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-011-003 | vacancy | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-011-004 | mortgage | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-011-005 | principal-interest | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-011-006 | NOI | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-011-006 | NOI | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-011-007 | repairs | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-011-008 | capital reserve | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-011-009 | turnover | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
@@ -273,7 +273,7 @@ This index covers the identifiable requirements in the available source sets. An
 | RPT-I-011-011 | cash flow | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-011-012 | DSCR | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-011-013 | cap rate | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-011-014 | cash-on-cash | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-011-014 | cash-on-cash | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-011-015 | unit | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-011-016 | portfolio | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-012-001 | acquisition | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
@@ -343,9 +343,9 @@ This index covers the identifiable requirements in the available source sets. An
 | RPT-I-017-009 | segment | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-017-010 | investment | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-018-001 | concept | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-018-002 | startup capital | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-018-002 | startup capital | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-018-003 | pre-opening | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-018-004 | funding | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-018-004 | funding | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-018-005 | working capital | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-018-006 | runway | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-018-007 | minimum launch | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |

@@ -187,7 +187,10 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('documentKind','Document type',select('documentKind',ToolkitInventoryCommerce.customerKinds.map(x=>[x,x])))
       + '</div><label><input name="confirmed" required type="checkbox"> Confirm this commercial transaction</label>'
       + '<button class="primary" type="submit">Save commercial transaction</button></form>'
-      + '<p id="commercial-status" role="status" tabindex="-1"></p><label id="commercial-document-settings">Document paper format<select id="commercial-paper">'
+      + '<p id="commercial-status" role="status" tabindex="-1"></p>'
+      + '<label>Default stock reservation for converted orders<select id="commercial-reservation-default">'
+      + options([['automatic','Reserve available stock'],['manual','Reserve manually']]) + '</select></label>'
+      + '<label id="commercial-document-settings">Document paper format<select id="commercial-paper">'
       + options(paper) + '</select></label><div id="commercial-orders">' + orders + '</div><section id="commercial-preview" hidden></section></section>' + renderFormulations(stock) + renderPlan(state.profile.currency,stock,state.contacts??[]);
   }
   function wire({ready, submit, projection, profile, contacts, inventory, downloadPDF}) {
@@ -196,6 +199,15 @@ window.ToolkitInventoryCommerceView = (() => {
     const stock = projection, orders = stock.commercial;
     const controls = name => form.elements.namedItem(name), feedback = document.querySelector('#commercial-status');
     const button = form.querySelector('button[type=submit]');
+    const reservationDefault = document.querySelector('#commercial-reservation-default');
+    const reservationKey = 'bnt-commercial-reservation-default';
+    try{if(localStorage.getItem(reservationKey)==='manual')reservationDefault.value='manual';}catch{}
+    const applyReservationDefault = () => {controls('reserveAvailable').checked=reservationDefault.value==='automatic';};
+    applyReservationDefault();
+    reservationDefault.addEventListener('change',()=>{
+      applyReservationDefault();
+      try{localStorage.setItem(reservationKey,reservationDefault.value);}catch{}
+    });
     const lineContainer=form.querySelector('#order-line-rows');
     const addRow=(value={})=>{
       lineContainer.insertAdjacentHTML('beforeend',lineEditor(stock.items,value));

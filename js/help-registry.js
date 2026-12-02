@@ -102,6 +102,8 @@ const transactions={
   mode:'Select a single measure, a multi-input workflow or a bound report. Reports can be saved with their entered assumptions.',
   report:'Choose the specialized report that matches the decision you need to make. Each report requests its own required inputs.',
   'industry-saved':'Reopen a saved analysis to view its original inputs, results and currency.',
+  'commercial-reservation-default':'Choose whether new conversions start with available stock reserved. Review or override the choice before confirming each conversion.',
+  reserveAvailable:'Select this to allocate available stock for the converted order. It sets stock aside without deducting it.',
   'inventory-as-of':'Choose the effective cutoff for movements included in the stock calculation. Leave blank to include current movements.',
   'inventory-known-by':'Choose the recorded-time cutoff. Later corrections are omitted even when their effective dates precede the movement cutoff.',
   'audit-search':'Find journal entries by wording or reference. Combine this with a date, item or party filter to narrow the result.',

@@ -12,7 +12,7 @@ const tasks=[
  ['missing cost disclosure and correction','a missing cost is visible as incomplete','dated cost completion values remaining stock'],
  ['supplier PO and partial receipt','supplier receipt reaches inventory and leaves one outstanding'],
  ['supplier correction and payment','supplier corrections retain original records and post one replacement'],
- ['customer PO and automatic reservation','Founder workflow reserves two units without deducting stock or revaluing'],
+ ['customer PO and automatic reservation','Founder workflow reserves two units without deducting stock or revaluing','reservation default survives reload and allows a per-order override'],
  ['linked contact and address reuse','Founder contact is linked and address is synchronized'],
  ['customer invoice and private-cost exclusion','direct invoice includes two ordered units valued at USD 20'],
  ['price-free packing slip','direct packing slip uses reserved units and excludes pricing'],
