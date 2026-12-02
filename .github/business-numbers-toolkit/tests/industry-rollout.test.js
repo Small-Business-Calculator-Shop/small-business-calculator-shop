@@ -262,7 +262,7 @@ test('Founder audit indexes each preserved source line and every standard and di
  }
  for(let i=1;i<=32;i++)assert(audit.includes('| '+String(i).padStart(3,'0')+' |'));
  for(let i=1;i<=14;i++)assert(audit.includes('| FD-'+String(i).padStart(2,'0')+' |'));
- for(let i=1;i<=18;i++)assert(audit.includes('| 08.'+i+' |'));
+ for(let i=1;i<=18;i++)assert(audit.includes('| FD-08.'+i+' |'));
  const statuses=[...reportAudit.matchAll(/^\| RPT-[UI]-[\d-]+ \| [^|]+ \| (Bound|Source-bound|Unverified) \|/gm)].map(([,status])=>status);
  assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[36,5,234]);
 });
