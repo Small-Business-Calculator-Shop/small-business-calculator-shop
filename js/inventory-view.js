@@ -186,6 +186,8 @@ window.ToolkitInventoryView = (() => {
       + '<button class="primary" type="submit">Record transaction</button></form>'
       + '<p id="inventory-status" role="status" tabindex="-1"></p></section>'
       + '<section class="card"><h2>Inventory report</h2>'
+      + '<p>Inventory · RPT-I-001-006 · Internal</p>'
+      + '<label>Report stock item<select id="inventory-report-sku">'+options([['','All stock items'],...stock.items.map(i=>[i.sku,i.name+' · '+i.sku])])+'</select></label>'
       + '<label>As of (UTC)<input id="inventory-as-of" type="datetime-local" step="1"></label>'
       + '<label>Known by (recorded UTC)<input id="inventory-known-by" type="datetime-local" step="1"></label>'
       + '<button class="secondary" id="inventory-download" type="button">Download inventory snapshot</button>'
@@ -208,7 +210,7 @@ window.ToolkitInventoryView = (() => {
       + '<details><summary>Backup and recovery</summary><p>Use Settings to export a backup before replacing data. Recovery points are stored in this browser and can be lost if its site data is deleted.</p></details></div></section>';
   }
 
-  function wire({ready, submit, inventory, download, downloadPDF, profile, projection}) {
+  function wire({ready, submit, inventory, download, downloadPDF, profile, projection, reportSelection}) {
     const form = document.querySelector('#inventory-command');
     if (!form) return;
     const type = form.elements.namedItem('type');
@@ -331,41 +333,69 @@ window.ToolkitInventoryView = (() => {
     });
     const cutoff = document.querySelector('#inventory-as-of');
     const knownBy = document.querySelector('#inventory-known-by');
+    const skuFilter = document.querySelector('#inventory-report-sku');
     const utc = control => control.value ? control.value + (control.value.length === 16 ? ':00Z' : 'Z') : undefined;
     const asOf = () => utc(cutoff);
+    if(reportSelection){
+      cutoff.value=reportSelection.effective;
+      knownBy.value=reportSelection.recorded;
+      if([...skuFilter.options].some(option=>option.value===reportSelection.sku))skuFilter.value=reportSelection.sku;
+    }
+    const output = document.querySelector('#inventory-report');
+    let reportValid = false;
+    function selectedStock(stock){
+      const sku=skuFilter.value;
+      if(!sku)return stock;
+      const bySku=rows=>rows.filter(row=>row.sku===sku);
+      // Journal projections include older cost adjustments without SKU on the movement.
+      const commands=new Map(inventory.transactions.map(command=>[command.id,command]));
+      const sourceSku=row=>row.sku??commands.get(row.id)?.sku;
+      return {...stock,items:bySku(stock.items),balances:bySku(stock.balances),orders:bySku(stock.orders),
+        targets:bySku(stock.targets),movements:stock.movements.filter(row=>sourceSku(row)===sku),
+        valuationAudit:stock.valuationAudit.filter(row=>sourceSku(row)===sku)};
+    }
+    const modelTitle=()=>[profile.name||'The Business Numbers Toolkit','RPT-I-001-006 · Internal',
+      'Reporting date '+new Date().toLocaleDateString(), skuFilter.value?'Stock item '+skuFilter.value:'All stock items',
+      asOf()?'Effective through '+asOf():'Current inventory',utc(knownBy)?'Recorded through '+utc(knownBy):'All recorded transactions'];
     document.querySelector('#inventory-audit-download')?.addEventListener('click', () => download(inventory, 'business-numbers-toolkit-inventory-journal.json'));
     function refreshReport() {
-      const date = asOf();
-      const output = document.querySelector('#inventory-report');
-      try { output.innerHTML = modelTitle().map(line=>'<p>'+escape(line)+'</p>').join('')+
-        report(ToolkitInventory.snapshot(inventory, date, {recordedAsOf: utc(knownBy)})); }
-      catch (error) { output.textContent = error.message; }
+      reportValid=false;
+      try {
+        const historical=asOf()||utc(knownBy);
+        const stock=historical?ToolkitInventory.snapshot(inventory,asOf(),{recordedAsOf:utc(knownBy),compact:true}):projection;
+        output.innerHTML=modelTitle().map(line=>'<p>'+escape(line)+'</p>').join('')+report(selectedStock(stock));
+        reportValid=true;
+      }catch(error){output.textContent=error.message;}
+    }
+    function reportSections(){
+      if(!reportValid)throw Error('Resolve the inventory report error before exporting.');
+      return ToolkitPDF.reportSections(output);
     }
     const paper=document.querySelector('#inventory-paper');
     try{paper.value=localStorage.getItem('bnt-inventory-paper')||'a4-portrait';}catch{}
     paper.addEventListener('change',()=>{try{localStorage.setItem('bnt-inventory-paper',paper.value);}catch{}});
-    const modelTitle=()=>[profile.name||'The Business Numbers Toolkit', 'Reporting date '+new Date().toLocaleDateString(),
-      asOf()?'Effective through '+asOf():'Current inventory', utc(knownBy)?'Recorded through '+utc(knownBy):'All recorded transactions'];
     document.querySelector('#inventory-pdf').onclick=async()=>{
       try{
-        const sections=ToolkitPDF.reportSections(document.querySelector('#inventory-report'));
-        await downloadPDF('Inventory report',modelTitle(),'inventory-report.pdf',paper.value,{sections});
+        const sections=reportSections();
+        await downloadPDF('Inventory report',[],'inventory-report.pdf',paper.value,{sections});
       }catch(error){feedback.textContent=error.message;}
     };
     document.querySelector('#inventory-print').onclick=()=>{
-      const output=document.querySelector('#inventory-report');
+      if(!reportValid)return;
       output.classList.add('bnt-print-report');
       window.addEventListener('afterprint',()=>output.classList.remove('bnt-print-report'),{once:true});
       window.print();
     };
     cutoff.addEventListener('change', refreshReport);
     knownBy.addEventListener('change', refreshReport);
+    skuFilter.addEventListener('change', refreshReport);
+    refreshReport();
     document.querySelector('#inventory-download').addEventListener('click', () => {
       try {
-        const date = asOf(), recordedAsOf = utc(knownBy), stock = ToolkitInventory.snapshot(inventory, date, {recordedAsOf});
+        const date = asOf(), recordedAsOf = utc(knownBy), stock = selectedStock(ToolkitInventory.snapshot(inventory, date, {recordedAsOf}));
         const report = {
           format: 'business-numbers-toolkit-inventory-report', schemaVersion: 1,
-          sections:ToolkitPDF.reportSections(document.querySelector('#inventory-report')),
+          reportId:'RPT-I-001-006',sku:skuFilter.value||null,sections:reportSections(),
           asOf: date ?? null, recordedAsOf: recordedAsOf ?? null, exportedAt: new Date().toISOString(),
           lastTransactionId: inventory.transactions.filter(t => (!date || t.effectiveAt <= date) && (!recordedAsOf || t.recordedAt <= recordedAsOf)).at(-1)?.id ?? null,
           items: stock.items, balances: stock.balances, movements: stock.movements, valuationAudit:stock.valuationAudit,

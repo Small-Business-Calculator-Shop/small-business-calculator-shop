@@ -124,7 +124,7 @@ This index covers the identifiable requirements in the available source sets. An
 | RPT-I-001-003 | yield | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-001-004 | material and packaging requirements | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-001-005 | shopping list | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-001-006 | inventory | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-001-006 | inventory | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-001-007 | order profitability | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-001-008 | waste | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-001-009 | supplier packs | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
@@ -349,7 +349,7 @@ This index covers the identifiable requirements in the available source sets. An
 | RPT-I-018-003 | pre-opening | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-018-004 | funding | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-018-005 | working capital | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-018-006 | runway | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-018-006 | runway | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-018-007 | minimum launch | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-018-008 | financing | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-018-009 | sales targets | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |

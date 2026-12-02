@@ -10,3 +10,9 @@ The canonical Northstar register and durable-authority reference were accessible
 | Jurisdictional and commercial configuration authority | Reviewed country and effective-date rules, launch entities and document classifications, allowed series/cutover rules, rate sources, Payhip mappings, pricing/refund and upgrade decisions. | Approved jurisdiction source pack and authorized commercial configuration records. These decisions are separate from the receiver schema and from core engineering. |
 
 Continue calculation, reporting, help, local ledger and recovery remediation while the integration sources remain pending.
+
+## Authorized repository recheck
+
+Inspected the accessible Northstar and MyFyscalOS heads without modifying either repository. Northstar remains at `fc471b80fa9fa9e854d7a7c6475f1de5b1371502`. Its tree contains the Master Standards Register and the durable-authority reference and tests. The accessible tree did not supply production signing, identity, key recovery or issuer-handover schemas or fixtures. MyFyscalOS remains at `8cfad6d5172013023ce301a9f3a06ff228046e2a`. Its Phase 22 OpenAPI documents scoped registration, staging, duplicate review and authoritative posting. The accessible tree did not identify the separate FyscalOS Toolkit receiver.
+
+Resolution requires authorized read access to the Northstar production versioned schemas, signature/trust-root and key/recovery vectors, and the actual FyscalOS receiver repository with versioned request/response, entitlement, Business ID, journal, deduplication, rollback and reconciliation fixtures. A nonproduction acceptance environment is needed to exercise signed activation, replacement, issuer handover and idempotent receiver import. No production credentials are requested.

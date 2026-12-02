@@ -49,6 +49,18 @@ function cost(inputs,expected=Object.keys(inputs)){const keys=[...new Set([...ex
 function settle(value,minorUnits,mode="halfEven"){if(!(value instanceof Q)||!Number.isInteger(minorUnits)||minorUnits<0||minorUnits>6||!["halfEven","halfAway"].includes(mode))throw TypeError("invalid settlement policy");const scale=10n**BigInt(minorUnits),n=value.n<0n?-value.n:value.n,scaled=n*scale;let q=scaled/value.d;const rem=scaled%value.d;if(rem*2n>value.d||(rem*2n===value.d&&(mode==="halfAway"||q%2n===1n)))q++;return new Q(value.n<0n?-q:q,scale);}
 function margin(inputs){return evaluate(required(inputs,["revenue","cost"]),v=>positive(v.revenue).sub(nonnegative(v.cost)).div(v.revenue));}
 function targetPrice(inputs){return evaluate(required(inputs,["cost","fixedFee","margin","feeRate"]),v=>{nonnegative(v.margin);nonnegative(v.feeRate);return nonnegative(v.cost).add(nonnegative(v.fixedFee)).div(positive(one.sub(v.margin).sub(v.feeRate)));});}
+function cashRunway(opening,reserve,flows){
+ nonnegative(reserve);
+ if(!Array.isArray(flows)||!flows.length||flows.length>120)throw RangeError('Enter 1 through 120 forecast periods.');
+ let closing=opening;
+ let firstBreach=opening.sub(reserve).n<0n?0:null;
+ const balances=flows.map((flow,index)=>{
+  closing=closing.add(flow);
+  if(firstBreach===null&&closing.sub(reserve).n<0n)firstBreach=index+1;
+  return closing.exact();
+ });
+ return {firstBreach,balances,closing:closing.exact()};
+}
 function discountAmount(base,rate){
  nonnegative(base);nonnegative(rate);
  if(rate.sub(one).n>0n)throw RangeError('Discount rate cannot exceed 100%.');
@@ -76,5 +88,5 @@ function allocateSettlement(total,weights,minorUnits,mode="halfEven"){
  for(const row of ranked){if(remaining===0n)break;row.base++;remaining--;}
  return rows.map(row=>new Q(row.base*sign,scale));
 }
-const api={Q,decimal,money,evaluate,cost,margin,targetPrice,discountAmount,taxOnBase,settle,allocateSettlement};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
+const api={Q,decimal,money,evaluate,cost,margin,targetPrice,cashRunway,discountAmount,taxOnBase,settle,allocateSettlement};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

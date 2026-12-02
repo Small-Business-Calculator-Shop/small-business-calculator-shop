@@ -162,6 +162,22 @@ window.ToolkitRegisteredIndustryReports = (() => {
   'CAL-021':{title:"Launch funding gap",fields:["Cash required", "Eligible funding available"],
    help:["Enter required cash for the launch scope and date.", "Enter confirmed funding available by that date. Count each source once."],
    result:"Unfunded cash requirement",format:"m",action:"Compare the gap with achievable scope reductions or confirmed funding.",calculate:([required,funding])=>required.sub(funding).n>0n?required.sub(funding):funding.sub(funding),nonnegative:[0, 1]},
+  'CAL-022':{title:'Monthly cash runway',fields:['Opening cash','Minimum reserve','Monthly net cash flows, comma separated'],
+   help:['Enter the opening balance before the first forecast month.',
+    'Enter the minimum operating cash reserve. Equality does not breach the reserve.',
+    'List each monthly net flow in chronological order, for example -1000, -1500, -300. Use a period as the decimal separator. Enter zero for a month with no movement.'],
+   result:'First month below minimum reserve',textInputs:[2],
+   run(inputs){
+    const {Q,cashRunway}=window.BNTFinancialKernel;
+    const flows=inputs[2].split(',').map(value=>Q.parse(value.trim()));
+    const forecast=cashRunway(Q.parse(inputs[0]),Q.parse(inputs[1]),flows);
+    const breach=forecast.firstBreach;
+    return {action:breach===null?'No reserve breach appears within the entered monthly horizon. Recheck dated flows before committing cash.'
+      :breach===0?'Opening cash is already below the reserve. Review immediate funding or deferrable outflows.'
+      :'Review eligible funding and adjust outflows before the first month below reserve.',
+     results:[{label:this.result,format:'q',value:breach===null?null:new Q(BigInt(breach)).exact()}],
+     forecast};
+   }},
   'CAL-023':{title:"Startup capital",fields:["Preopening expenses", "Capital purchases", "Initial stock", "Incremental working capital", "Contingency"],
    help:["Enter the expenses before opening.", "Enter the cost of assets to be acquired.", "Enter the cost of opening stock. Count stock once.", "Enter additional cash tied up in operations. Exclude opening stock entered separately.", "Enter the allowance for unforeseen launch needs."],
    result:"Startup capital required",format:"m",action:"Review the assumptions before matching required capital to funding.",calculate:(values)=>values.reduce((total,value)=>total.add(value)),nonnegative:[0, 1, 2, 3, 4]},
@@ -207,6 +223,7 @@ window.ToolkitRegisteredIndustryReports = (() => {
   'RPT-I-011-014':['residential','CAL-031'],
   'RPT-I-018-002':['startup','CAL-023'],
   'RPT-I-018-004':['startup','CAL-021'],
+  'RPT-I-018-006':['startup','CAL-022'],
   'RPT-I-005-001':['professional','CAL-032'],
   'RPT-I-004-003':['services','CAL-039'],
   'RPT-I-010-016':['vacation','CAL-029'],
@@ -232,6 +249,7 @@ window.ToolkitRegisteredIndustryReports = (() => {
   if(inputs.length!==report.fields.length)throw Error('Enter every input for this report.');
   if(report.contract){
    if(inputs.some(value=>typeof value!=='string'||!value.trim()))throw Error('Enter every input for this report.');
+   if(report.run)return {...report,...report.run(inputs)};
    const values=inputs.map(value=>window.BNTFinancialKernel.Q.parse(value));
    const denominatorIndex=report.calculate?report.denominator:1;
    if(denominatorIndex!==undefined&&values[denominatorIndex].n<=0n)throw Error(report.fields[denominatorIndex]+' must be greater than zero.');
@@ -366,6 +384,7 @@ window.ToolkitIndustryGuides = {
 
 window.ToolkitIndustryResultText = (row,currency) => {
  const kernel=window.BNTFinancialKernel;
+ if(row.value===null)return 'No breach in forecast horizon';
  if(['money','m'].includes(row.format))return kernel.money(row.value,currency);
  const value=Number(row.value.numerator)/Number(row.value.denominator);
  return new Intl.NumberFormat('en',{style:['percent','p'].includes(row.format)?'percent':'decimal',maximumFractionDigits:4}).format(value);

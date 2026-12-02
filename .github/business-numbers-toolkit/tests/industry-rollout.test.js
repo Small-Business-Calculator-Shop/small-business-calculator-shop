@@ -72,7 +72,7 @@ test('report audit contains every registered ID exactly once and records audienc
    assert.equal(audience,'Internal',id);
    assert(registered.definition(id).fields.length>0);
   }else{
-   assert.equal(status,'Unverified');
+   assert.equal(status,id==='RPT-I-001-006'?'Source-bound':'Unverified');
    assert.throws(()=>registered.definition(id),/registered analysis/);
   }
  }
@@ -221,6 +221,18 @@ test('individual acceptance records cover the entire registry and distinguish op
    assert(record.includes('Partial / implemented subset'),id);
    assert(record.includes('Inputs '+fixture[0].join(', ')+'. Expected and actual '+fixture[1].join(', ')),id);
    assert(record.includes('engineering and Founder acceptance pending'),id);
-  }else assert(record.includes('Open specification / unbound'),id);
+  }else assert(record.includes(id==='RPT-I-001-006'?'authoritative inventory ledger':'Open specification / unbound'),id);
  }
+});
+
+test('CAL-022 checks strict reserve breaches, opening shortfalls and horizon boundaries',()=>{
+ const {cashRunway}=window.BNTFinancialKernel;
+ const project=(opening,reserve,flows)=>cashRunway(Q.parse(opening),Q.parse(reserve),flows.map(Q.parse));
+ const expected=project('3000','500',['-1000','-1500','-300']);
+ assert.equal(expected.firstBreach,3);
+ assert.deepEqual(expected.balances,['2000','500','200'].map(value=>Q.parse(value).exact()));
+ assert.equal(project('499','500',['100']).firstBreach,0);
+ assert.equal(project('500','500',['0','100']).firstBreach,null);
+ assert.throws(()=>project('500','500',[]),/forecast periods/);
+ assert.throws(()=>registered.calculate('RPT-I-018-006',['500','500','1,,2']),/decimal string/);
 });

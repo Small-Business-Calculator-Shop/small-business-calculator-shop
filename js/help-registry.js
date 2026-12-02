@@ -104,6 +104,7 @@ const transactions={
   'industry-saved':'Reopen a saved analysis to view its original inputs, results and currency.',
   'commercial-reservation-default':'Choose whether new conversions start with available stock reserved. Review or override the choice before confirming each conversion.',
   reserveAvailable:'Select this to allocate available stock for the converted order. It sets stock aside without deducting it.',
+  'inventory-report-sku':'Choose one stock item to scope balances, orders and replenishment. The same scope applies to the PDF and inventory data download.',
   'inventory-as-of':'Choose the effective cutoff for movements included in the stock calculation. Leave blank to include current movements.',
   'inventory-known-by':'Choose the recorded-time cutoff. Later corrections are omitted even when their effective dates precede the movement cutoff.',
   'audit-search':'Find journal entries by wording or reference. Combine this with a date, item or party filter to narrow the result.',

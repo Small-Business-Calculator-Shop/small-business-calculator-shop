@@ -28,3 +28,7 @@ The earliest registry commit `96deeba` references RPT-001–024 as a range and e
 | RPT-022 | Unrecovered | Reserve ID; historical identity and functional scope unavailable. Obtain the original specification or a binding description to assess equivalence. |
 | RPT-023 | Unrecovered | Reserve ID; historical identity and functional scope unavailable. Obtain the original specification or a binding description to assess equivalence. |
 | RPT-024 | Unrecovered | Reserve ID; historical identity and functional scope unavailable. Obtain the original specification or a binding description to assess equivalence. |
+
+## FD-12 equivalence screen
+
+Rechecked the first registry commit and later history. The original allocation names current RPT-U and RPT-I records and explicitly leaves the prior range unmapped. The new RPT-I-001-006 inventory and RPT-I-018-006 runway implementations identify two current business functions. Neither supplies the missing legacy meaning for any numbered RPT-001–024 record. Preserve all 24 historical references. A safe prospective alias requires the historical purpose, audience and calculation/snapshot requirements, followed by a comparison against a current versioned report and regression fixture. A discovered materially different report stays distinct.

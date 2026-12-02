@@ -104,13 +104,26 @@
     check('production consumes available input and capitalizes exact cost',
       doc.querySelector('#inventory-report').textContent.includes('Carrying valueUSD 1.00Cost statusActual'));
 
+    const stockFilter=doc.querySelector('#inventory-report-sku');
+    stockFilter.value='B';
+    stockFilter.dispatchEvent(new Event('change',{bubbles:true}));
     await submit('receive', {sku: 'B', location: 'Other', quantity: '1', status: 'missing'});
+    check('scoped inventory report refreshes from an authorized ledger change',
+      doc.querySelector('#inventory-report-sku').value==='B' &&
+      doc.querySelector('#inventory-report').textContent.includes('Known carrying value USD 1.00') &&
+      !doc.querySelector('#inventory-report').textContent.includes('Test stock'));
+
     check('a missing cost is visible as incomplete', doc.querySelector('#inventory-report').textContent.includes('Incomplete · known value shown'));
     const unpriced = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1);
     await submit('completeCost', {sku: 'B', location: 'Other', unitCost: '2', status: 'actual',
       lotId: unpriced.id, reason: 'Invoice received'});
     check('dated cost completion values remaining stock',
       doc.querySelector('#inventory-report').textContent.includes('Carrying valueUSD 2.00Cost statusActual'));
+    check('cost correction updates scoped total without double counting',
+      doc.querySelector('#inventory-report').textContent.includes('Total carrying value USD 3.00'));
+    doc.querySelector('#inventory-report-sku').value='';
+    doc.querySelector('#inventory-report-sku').dispatchEvent(new Event('change',{bubbles:true}));
+
 
     async function commercial(type, values, direct) {
       const form = doc.querySelector('#inventory-commerce'), controls = form.elements;
@@ -367,6 +380,31 @@
         inventoryReport.format === 'business-numbers-toolkit-inventory-report' &&
         inventoryReport.lastTransactionId === restored.inventory.transactions.at(-1).id &&
         inventoryReport.balances.some(balance => balance.sku === 'B' && balance.value.numerator === '1'));
+      const reportSKU=doc.querySelector('#inventory-report-sku');
+      reportSKU.value='B';
+      reportSKU.dispatchEvent(new Event('change',{bubbles:true}));
+      downloaded=undefined;
+      doc.querySelector('#inventory-download').click();
+      const scopedInventory=JSON.parse(await waitFor(()=>downloaded).then(blob=>blob.text()));
+      check('scoped inventory export preserves authority and excludes other stock',
+        scopedInventory.reportId==='RPT-I-001-006'&&scopedInventory.sku==='B'&&
+        scopedInventory.balances.length>0&&scopedInventory.balances.every(balance=>balance.sku==='B')&&
+        scopedInventory.items.length===1&&scopedInventory.items[0].sku==='B'&&
+        !JSON.stringify(scopedInventory.sections).includes('Test stock'));
+      const geometries={'a4-portrait':'595 842','a4-landscape':'842 595',
+        'letter-portrait':'612 792','letter-landscape':'792 612',
+        'legal-portrait':'612 1008','legal-landscape':'1008 612'};
+      for(const [format,geometry] of Object.entries(geometries)){
+        downloaded=undefined;
+        doc.querySelector('#inventory-paper').value=format;
+        doc.querySelector('#inventory-pdf').click();
+        const pdf=await waitFor(()=>downloaded).then(blob=>blob.text());
+        if(!pdf.includes('/MediaBox [0 0 '+geometry+']'))throw Error('Incorrect inventory PDF geometry '+format);
+      }
+      check('scoped inventory report renders all six PDF paper geometries',true);
+      reportSKU.value='';
+      reportSKU.dispatchEvent(new Event('change',{bubbles:true}));
+
 
       downloaded = undefined;
       doc.querySelector('#commercial-paper').value = 'letter-landscape';

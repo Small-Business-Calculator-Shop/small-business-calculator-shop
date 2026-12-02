@@ -35,7 +35,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-001-003 | yield | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-001-004 | material and packaging requirements | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-001-005 | shopping list | Bound | Internal | maker workflow. Group candidates 001–006,018–020,036 | Inputs: Finished demand, Free finished stock, Sellable batch yield, Material per batch, Free material stock, Units per supplier pack. Results: Material demand, Packs to purchase. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
-| RPT-I-001-006 | inventory | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-006 | inventory | Source-bound | Internal | CAL-018, inventory valuation and journal reconstruction | Inventory tab; authoritative stock by SKU, effective and recorded UTC, valuation and availability, order and replenishment sections | Browser ledger-change, exact correction, scoped data export and six PDF geometry fixtures. |
 | RPT-I-001-007 | order profitability | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-001-008 | waste | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-001-009 | supplier packs | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
@@ -260,7 +260,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-018-003 | pre-opening | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-018-004 | funding | Bound | Internal | CAL-021 | Inputs: Cash required, Eligible funding available. Results: Unfunded cash requirement. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-018-005 | working capital | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-018-006 | runway | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-006 | runway | Bound | Internal | CAL-022 | Inputs: Opening cash, Minimum reserve, Monthly net cash flows in chronological order. Outputs: first month below reserve and closing cash by month. | Independent native and six-paper offline screen/PDF checks. |
 | RPT-I-018-007 | minimum launch | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-018-008 | financing | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-018-009 | sales targets | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |

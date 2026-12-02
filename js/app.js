@@ -199,7 +199,7 @@ function industry(){
  <button id="industry-save" type="button">Save analysis snapshot</button><p id="industry-status" role="status"></p></div></section>`;
 }
 const views={Home:home,'My Business':business,Cost:cost,Price:price,Sell:sell,Plan:plan,Reports:reports,'Business Health':health,Industry:industry,Contacts:contacts,Help:help,Settings:settings};
-function render(){let inventoryProjection;document.documentElement.style.setProperty('--accent',state.theme||'#245b4a');$('#nav').innerHTML=pages.map(p=>`<button type="button" data-page="${p}" ${page===p?'aria-current="page"':''} class="${page===p?'active':''}">${p}</button>`).join('');$('#app').innerHTML=(storageError?alert(storageError,'error'):'')+(page==='Inventory'&&state.issuanceRecoveryHold?alert('Document issuance is paused until the issuing sequence is verified. You can still use inventory and review existing documents.','warning'):'')+(page==='Inventory'?ToolkitInventoryView.render(state,stock=>{inventoryProjection=stock}):views[page]());$$('#nav button').forEach(b=>b.onclick=()=>{page=b.dataset.page;render()});wire(inventoryProjection);addInlineHelp()}
+function render(){let inventoryProjection;const reportSelection=page==='Inventory'&&$('#inventory-report-sku')?{sku:$('#inventory-report-sku').value,effective:$('#inventory-as-of').value,recorded:$('#inventory-known-by').value}:null;document.documentElement.style.setProperty('--accent',state.theme||'#245b4a');$('#nav').innerHTML=pages.map(p=>`<button type="button" data-page="${p}" ${page===p?'aria-current="page"':''} class="${page===p?'active':''}">${p}</button>`).join('');$('#app').innerHTML=(storageError?alert(storageError,'error'):'')+(page==='Inventory'&&state.issuanceRecoveryHold?alert('Document issuance is paused until the issuing sequence is verified. You can still use inventory and review existing documents.','warning'):'')+(page==='Inventory'?ToolkitInventoryView.render(state,stock=>{inventoryProjection=stock}):views[page]());$$('#nav button').forEach(b=>b.onclick=()=>{page=b.dataset.page;render()});wire(inventoryProjection,reportSelection);addInlineHelp()}
 function collect(type){return $$('.cost-row.'+type).map(el=>Object.fromEntries($$in(el,'[data-k]').map(f=>[f.dataset.k,f.value]))).filter(r=>[r.name,r.buyQty,r.paid,r.used].some(v=>String(v||'').trim()!==''))}
 const $$in=(el,s)=>[...el.querySelectorAll(s)];
 function message(id,text,kind='ok'){const el=$(id);if(el)el.innerHTML=alert(text,kind)}
@@ -208,7 +208,7 @@ function requireProduct(){let r=chosen();if(!r)throw Error(state.records.length?
 function showResult(html){$('#output').innerHTML=html}
 function saveDecisionButton(kind,payload){const el=$('#saveDecision');if(!el)return;el.onclick=async()=>{const ok=await saveItem(state[kind],{id:uid(),date:new Date().toLocaleDateString(),...payload});message('#decisionStatus',ok?'Decision saved and verified.':storageError,ok?'ok':'error');if(ok){el.disabled=true;el.textContent='Saved'}}}
 function sellFields(){const d=$('#decision').value;$('#sellFields').innerHTML=({discount:'<label>Discount percentage<input id="offer" type="number" value="10" step="any"></label>',wholesale:'<label>Wholesale price per unit<input id="offer" type="number" step="any"></label><label>Order quantity<input id="qty" type="number" min="1" value="12"></label>',budget:'<label>Customer budget per unit<input id="offer" type="number" step="any"></label>',shipping:'<label>Shipping cost absorbed per order<input id="offer" type="number" step="any"></label><label>Units in order<input id="qty" type="number" min="1" value="1"></label>',fee:'<label>Fee percentage<input id="offer" type="number" value="3" step="any"></label>',promotion:'<label>Special offer price per unit<input id="offer" type="number" step="any"></label>'})[d]}
-function wire(inventoryProjection){
+function wire(inventoryProjection,reportSelection){
  const industryForm=$('#industry-form');
  if(industryForm){
   const select=industryForm.elements.namedItem('industry'), mode=industryForm.elements.namedItem('mode');
@@ -235,7 +235,7 @@ function wire(inventoryProjection){
    industryForm.querySelector('button[type="submit"]').disabled=unavailable;
    $('#industry-inputs').innerHTML=labels.map((label,index)=>{
     const help=report?.help?.[index]||(workflow||report?guide[1+(report?report.inputIndexes[index]:index)]:'');
-    return '<label>'+esc(label)+'<input data-industry-input data-help-text="'+esc(help)+'" inputmode="decimal" required></label>';
+    return '<label>'+esc(label)+'<input data-industry-input data-help-text="'+esc(help)+'" inputmode="'+(report?.textInputs?.includes(index)?'text':'decimal')+'" required></label>';
    }).join('');
    result.hidden=true;actions.hidden=true;download.hidden=true;active=null;
   }
@@ -290,7 +290,7 @@ function wire(inventoryProjection){
  const inventoryOptions={
   profile:state.profile,
   contacts:state.contacts,
-  projection:inventoryProjection,
+  projection:inventoryProjection,reportSelection,
   ready:storageReady,
   inventory:state.inventory ?? {version:1,transactions:[]},
   downloadPDF:(...args)=>ToolkitPDF.download(...args),

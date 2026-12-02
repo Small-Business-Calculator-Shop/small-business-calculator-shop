@@ -20,13 +20,16 @@ window.ToolkitIndustryReports = (() => {
     const source = {
       version: 1, specificationId, industry, mode, currency, inputs: [...inputs], results: data.results,
       ...(reportId ? {reportId, audience: 'internal'} : {}),
-      ...(data.contract ? {contractId: data.contract} : {})
+      ...(data.contract ? {contractId: data.contract} : {}),
+      ...(data.forecast ? {forecast: data.forecast} : {})
     };
     const sections = [
       {text: [businessName || 'Business', ToolkitTemplates[industry].name, specificationId, currency].join(' · ')},
       ...(reportId ? [{text: reportId + ' · Internal'}, {text: 'Snapshot date (UTC) ' + date.slice(0, 10)}] : []),
       {text: 'Entered inputs', heading: true},
       {headers: ['Input','Value'], rows: data.fields.map((label, index) => [label, inputs[index]])},
+      ...(data.forecast ? [{text:'Projected monthly balances',heading:true},
+        {headers:['Month','Closing cash'],rows:data.forecast.balances.map((value,index)=>[String(index+1),ToolkitIndustryResultText({format:'m',value},currency)])}] : []),
       {text: 'Calculated results', heading: true},
       {headers: ['Measure','Value'], rows: data.results.map(row => [row.label, ToolkitIndustryResultText(row, currency)])},
       {text: 'Decision guidance', heading: true},

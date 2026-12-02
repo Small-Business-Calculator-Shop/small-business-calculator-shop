@@ -5,7 +5,7 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 - **Open specification** means the catalog identity, audience and group scope are available. Exact purpose, applicable submodels, sources, methodology, triggers, filters, periods, required outputs and policy remain open where the binding ledger has no report-specific definition. No executable result is claimed.
 - **Implemented subset** means the binding ledger specifies the current inputs, metrics, audience and calculation dependency. The reports in this subset take entered values and show a UTC snapshot date. Authoritative source retrieval, period/filter policy, automatic update triggers and decision thresholds remain open. Snapshot preservation has shared regression coverage. Missing required inputs currently stop calculation. Per-output provisional behavior remains open where applicable. Currency display uses the selected currency with calculation precision retained. Transaction tax and conversion policy and required rounding semantics still need per-report specifications. Contents are internal and PDF text and geometry have shared automated coverage.
 - **Baseline only** compares the exact value from the independent fixture to the native result, then checks the rendered values in offline HTML and PDF. The first-missing-input case is exercised for each binding. Any other applicable scenario is open unless independently evidenced. Results agree with the listed baseline for the tested build. PDF text and media box checks do not close clipping, repeated header, pagination, Unicode visual or alignment acceptance.
-- **Shared open defects and evidence gaps for implemented rows** include incomplete full specifications, insufficient applicable edge and multi-source scenarios, no demonstrated authoritative cross-report reconciliation, incomplete action/interpretation checks, and incomplete layout and human review. Function, presentation, integration, engineering and Founder acceptance remain open for every row. The 240 unbound reports also need completed specifications, implementation and independent fixtures.
+- **Shared open defects and evidence gaps for implemented rows** include incomplete full specifications, insufficient applicable edge and multi-source scenarios, no demonstrated authoritative cross-report reconciliation, incomplete action/interpretation checks, and incomplete layout and human review. Function, presentation, integration, engineering and Founder acceptance remain open for every row. The 238 unbound reports also need completed specifications, implementation and independent fixtures.
 
 | Report ID | Business scope | Audience | Specification / implementation | Calculation evidence | Format and regression evidence | Integration / acceptance |
 |---|---|---|---|---|---|---|
@@ -38,7 +38,7 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-I-001-003 | yield | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-001-004 | material and packaging requirements | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-001-005 | shopping list | Internal | Partial / implemented subset | Baseline only. Inputs 200, 20, 60, 3, 0, 4. Expected and actual 9, 3 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-001-006 | inventory | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-001-006 | inventory | Internal | Partial / authoritative inventory ledger | Source fixture: production carrying cost USD 1.00, missing receipt remains incomplete, actual correction raises total to USD 3.00 | SKU and cutoffs scope exports; applicable correction, six PDF geometries | Partial / engineering and Founder acceptance pending |
 | RPT-I-001-007 | order profitability | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-001-008 | waste | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-001-009 | supplier packs | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
@@ -263,7 +263,7 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-I-018-003 | pre-opening | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-018-004 | funding | Internal | Partial / implemented subset | Baseline only. Inputs 8000, 6000. Expected and actual 2000 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-018-005 | working capital | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-018-006 | runway | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-018-006 | runway | Internal | Partial / implemented subset | Baseline only. Inputs 3000, 500, -1000, -1500, -300. Expected and actual 3 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-018-007 | minimum launch | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-018-008 | financing | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-018-009 | sales targets | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
@@ -284,3 +284,9 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-I-019-012 | funding | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-019-013 | scenarios | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-019-014 | readiness | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+
+## Source-driven and forecast evidence scope
+
+RPT-I-001-006 now uses authoritative inventory journal projections with a SKU filter, effective cutoff and recorded cutoff. Current scope is preserved across authorized inventory writes. JSON export includes exact balances and source journal cutoff. PDF uses the scoped onscreen sections. The production/cost-correction sequence independently expects 1.00 known carrying value, then 3.00 actual after correction. Full financial/report integrations and PDF layout verification remain open.
+
+RPT-I-018-006 calculates the first strict reserve breach across the entered monthly horizon. A breach at opening is month zero. A no-breach result names the horizon rather than presenting zero. Display monthly closing cash and preserve a forecast snapshot with decision guidance. Authoritative dated source retrieval and missing-flow provisional behavior remain open.
