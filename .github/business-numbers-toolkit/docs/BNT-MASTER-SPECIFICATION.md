@@ -1,6 +1,6 @@
 # Business Numbers Toolkit master specification register
 
-Controlled working register revision 07. See [BNT-MDS-001 Revision 02](BNT-MDS-001-REVISION-02.md) for the proposed specification and [Founder dispositions](BNT-FOUNDER-DISPOSITION.md) for pending decisions. Commercial acceptance HOLD. The register indexes evidence by requirement ID and preserves the distinction between source authority, implementation and acceptance. The requested BNT-MDS-001 Revision 01 dated November 30, 2026 remains unrecovered. Revision 07 records FD-10–14 and the December 2 Founder directive.
+Controlled master register revision 08. [BNT-MDS-001 Revision 02](BNT-MDS-001-REVISION-02.md) is authoritative and ratified. Use the [open-items register](BNT-OPEN-ITEMS-REGISTER.md) for current decisions. Commercial acceptance HOLD. The register indexes evidence by requirement ID and preserves the distinction between source authority, implementation and acceptance. The requested BNT-MDS-001 Revision 01 dated November 30, 2026 remains unrecovered. Revision 08 records formal Founder ratification effective December 2, 2026.
 
 | Register revision | Change | Authority |
 |---|---|---|
@@ -10,7 +10,8 @@ Controlled working register revision 07. See [BNT-MDS-001 Revision 02](BNT-MDS-0
 | 04 | Recorded the Founder disposition on Revision 01 and linked the new specification draft and expanded matrix | Controlled working register. |
 | 05 | Restored original subjects BNT-STD-001–020 and recorded FD-08.17 | Founder-supplied subject mapping and explicit FD-08.17 approval. Original Revision 01 wording remains unrecovered. |
 | 06 | Registered BNT-STD-031 and reconciled pre-ratification requirements | FD-09 and corrective directive. |
-| 07 | Registered 032, approved reconstructed 001–020 prospectively and recorded FD-10–14 | December 2 Founder directive. Consolidated ratification remains pending. |
+| 07 | Registered 032, approved reconstructed 001–020 prospectively and recorded FD-10–14 | December 2 Founder directive. Consolidated ratification was pending at this historical checkpoint. |
+| 08 | Recorded formal ratification of BNT-MDS-001 Revision 02. Preserved FD-01–14, STD-001–032 and historical source boundaries. | Arlene Green, Founder, effective December 2, 2026. [Founder ratification directive](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md). Engineering and release gates remain HOLD. |
 
 ## Evidence recovery
 
@@ -21,6 +22,7 @@ Controlled working register revision 07. See [BNT-MDS-001 Revision 02](BNT-MDS-0
 |---|---|
 | [Master Implementation Directive](sources/FOUNDER-MASTER-IMPLEMENTATION-DIRECTIVE.txt) | `eefa886b151b6aa776aa8adecae0034b50bee63464f0c8ba4d9102dfd3f801de` |
 | [Inventory and Commercial Workflow Remediation](sources/FOUNDER-INVENTORY-AND-COMMERCIAL-REMEDIATION.txt) | `757d0386748dca492afdddd74cb7907d03f9b6227d69727f0bc4d458ec41a6f3` |
+| [Founder ratification directive](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md) | `a07337eee91cae821441cba49cabbf75897cc0b8fa9a64d82d7c9ecc176d9858` |
 
 ## Development standards
 

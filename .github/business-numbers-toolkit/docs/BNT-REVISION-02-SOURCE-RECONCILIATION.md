@@ -1,5 +1,7 @@
 # Revision 02 source reconciliation
 
+Historical checkpoint. Revision 02 was ratified effective December 2, 2026. See the [Founder ratification directive](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md) and the [current open-items register](BNT-OPEN-ITEMS-REGISTER.md).
+
 - **Restored subjects and identifiers.** The December 1 Founder directive establishes BNT-STD-001 through BNT-STD-020 and their exact subject names. The controlled clauses follow those mappings. Earlier candidate slot assignments are superseded.
 - **Reconstructed wording.** The original November 30 Revision 01 normative wording remains unavailable. The clauses labeled reconstructed combine established directive requirements and repo evidence under the restored subjects. FD-08.17 and FD-08.18 are explicitly approved dispositions. Approval is limited to their documented scope.
 - **Preserved standards.** BNT-STD-021 through BNT-STD-027 remain incorporated from the available baseline amendments. Ratified BNT-STD-028, BNT-STD-029 and BNT-STD-030 retain their existing wording and authority, including the clarification that dependent automation cannot silently authorize posting, issuance or other consequential actions.
@@ -9,4 +11,4 @@
 - **Open discrepancies and dependencies.** The source-backed requirements for activation, identity, encrypted storage, offline Bluetooth/passkeys, signed device replacement, document classifications and receiver migration remain requirements. Some lack governing contracts or accepted implementation and remain open. See [external contracts](BNT-EXTERNAL-CONTRACT-REQUIREMENTS.md).
 - **Evidence and release.** The historic designation as submitted for ratification is superseded by this pre-ratification review packet. No formal ratification or product acceptance is requested by the packet. FD-09 is approved; BNT-STD-031 is its registered identifier. CI pass, engineering closure, ratification, human acceptance and release authorization are distinct. Commercial release remains HOLD.
 
-The December 2 Founder approval records FD-10–14. FD-11 approves reconstructed 001–020 prospectively and preserves recovered historical subject identities. FD-10 registers BNT-STD-032. FD-12 authorizes defensible prospective mappings where functional equivalence is established. Consolidated master ratification remains pending.
+The December 2 Founder approval records FD-10–14. FD-11 approves reconstructed 001–020 prospectively and preserves recovered historical subject identities. FD-10 registers BNT-STD-032. FD-12 authorizes defensible prospective mappings where functional equivalence is established. Consolidated ratification was pending at that checkpoint and was subsequently recorded in the master register.

@@ -1,5 +1,7 @@
 # Consolidated Founder disposition register
 
+Revision 02 was ratified effective December 2, 2026. See the [Founder ratification directive](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md) and the [current open-items register](BNT-OPEN-ITEMS-REGISTER.md).
+
 The December 1, 2026 directive approves FD-01 through FD-09. The December 2 directive confirms approval of all FD-01 through FD-14 and all approved FD-08 amendments. Approval governs implementation. Engineering acceptance, master-specification ratification and commercial release are separate. The following identifiers follow the approved directive. Earlier planning labels in the draft Founder decision package were provisional.
 
 | ID | Approved scope | Implementation and outstanding evidence |

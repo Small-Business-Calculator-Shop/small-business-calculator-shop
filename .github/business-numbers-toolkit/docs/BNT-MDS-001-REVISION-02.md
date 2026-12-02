@@ -1,6 +1,8 @@
 # BNT-MDS-001 Revision 02
 
-**Draft for Founder ratification. Commercial acceptance HOLD.**
+**Authoritative and ratified by Arlene Green, Founder, effective December 2, 2026. Engineering acceptance, Founder product testing, development-stage advancement, PR merge, production deployment and commercial release remain HOLD.**
+
+The [Founder ratification directive](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md) ratified the submitted volume identified by the Founder as “BNT-MDS-001-Revision-02 7.docx.” The [repository submission](https://github.com/Small-Business-Calculator-Shop/small-business-calculator-shop/blob/4a215402801511b39ecb61fec5ebaf4fe163b935/.github/business-numbers-toolkit/docs/review/BNT-MDS-001-Revision-02.docx) remains preserved as the review baseline. This controlled copy records the authorization without changing the ratified requirements.
 
 Revision 01 dated November 30, 2026 was identified by the Founder as a Draft for Founder Ratification. Its text is unavailable. This revision consolidates the sources identified below. The revision number belongs to the Master Development Specification. The separate master register has its own revision history.
 
@@ -8,7 +10,7 @@ Revision 01 dated November 30, 2026 was identified by the Founder as a Draft for
 
 The [master register](BNT-MASTER-SPECIFICATION.md) records source origin, checksums, missing identifiers and approval evidence. The [requirement matrix](BNT-MDS-001-TRACEABILITY.md) supplies the individual requirement index. The original [Master Implementation Directive](sources/FOUNDER-MASTER-IMPLEMENTATION-DIRECTIVE.txt) and [Inventory and Commercial Remediation Directive](sources/FOUNDER-INVENTORY-AND-COMMERCIAL-REMEDIATION.txt) remain verbatim source records. Their requirements apply according to the latest Founder directives. The ratified requirements BNT-STD-028–030 are incorporated verbatim by reference to their source and retain their authority independently of ratification of this revision. BNT-STD-021–027 are incorporated from the available amendments with their documented provenance. The original wording of BNT-STD-001–020 is unresolved. The consolidated Founder directive restored their original subjects. FD-08.17 and superseding FD-08.18 are approved and incorporated into BNT-STD-011–013. One authorized device, one authoritative database and secure no-fee replacement govern the Toolkit. FD-11 approves the [twenty reconstructed standards](BNT-MDS-001-CANDIDATE-STANDARDS.md) prospectively with preservation and change control. FD-10 registers BNT-STD-032. Functional requirements from other sources retain their own identifiers and authority.
 
-Apply this precedence within an approval's scope. Preserve explicit Founder ratifications and directives, then source requirements already established in the available specifications. Where those sources do not define a field, algorithm, policy, or approval, record a reconstructed candidate or gap. Record proposed additions separately. Ratification must identify the revision, authorizing party and any exclusions. Ratifying the document does not close engineering, operational or release gates.
+Apply this precedence within an approval's scope. Preserve explicit Founder ratifications and directives, then source requirements already established in the available specifications. Where those sources do not define a field, algorithm, policy, or approval, record a reconstructed candidate or gap. Record proposed additions separately. Subsequent specification amendments require formal change control and recorded authority. Ratifying the document does not close engineering, operational or release gates.
 
 ## Baseline product and engineering requirements
 
@@ -32,7 +34,7 @@ Use the [approved disposition register](BNT-FOUNDER-DISPOSITION-REGISTER.md) for
 
 See the [approved product boundary](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [Northstar integration crosswalk](BNT-NORTHSTAR-LICENSING-CROSSWALK.md).
 
-The [FD-08.18 licensing architecture](BNT-FD-08-18-LICENSING-ARCHITECTURE.md) controls replacement and synchronization. This consolidated Revision 02 is submitted for specification ratification only. Engineering and commercial acceptance remain separate.
+The [FD-08.18 licensing architecture](BNT-FD-08-18-LICENSING-ARCHITECTURE.md) controls replacement and synchronization. Engineering and commercial acceptance remain separate.
 
 The [consolidated disposition register](BNT-FOUNDER-DISPOSITION-REGISTER.md), [FD-09 registered standard](BNT-STD-031.md), and [required external contracts](BNT-EXTERNAL-CONTRACT-REQUIREMENTS.md) are part of the review packet.
 
@@ -40,11 +42,11 @@ The [Report Functional Integrity and Acceptance Standard](BNT-REPORT-FUNCTIONAL-
 
 The [pre-ratification change register](BNT-PRE-RATIFICATION-CHANGE-REGISTER.md) preserves the corrective directives and the findings at that checkpoint. Apply [BNT-STD-017 security and recovery](BNT-STD-017-SECURITY-AND-RECOVERY.md), registered [BNT-STD-031](BNT-STD-031.md) and the [dated regulatory scope](BNT-REGULATORY-SCOPE.md).
 
-The [December 2 Founder directive](sources/FOUNDER-APPROVED-FD-01-14-IMPLEMENTATION.txt) records all 14 approved dispositions. [FD-10–14 traceability and acceptance](BNT-FD-10-14-TRACEABILITY.md) distinguishes controlled implementation, verified scope and open dependencies. Final consolidated specification ratification remains pending.
+The [December 2 Founder directive](sources/FOUNDER-APPROVED-FD-01-14-IMPLEMENTATION.txt) records all 14 approved dispositions. [FD-10–14 traceability and acceptance](BNT-FD-10-14-TRACEABILITY.md) distinguishes controlled implementation, verified scope and open dependencies. The later Founder ratification establishes the authority of the consolidated Revision 02.
 
-## Consolidated ratification submission
+## Recorded Founder ratification
 
-Submit this controlled Revision 02 to the Founder for final specification ratification. FD-01–14 and registered BNT-STD-001–032 retain their recorded approval and provenance. Final consolidated ratification remains pending. Review the [implementation batches](BNT-REPORT-IMPLEMENTATION-BATCHES.md), [cross-project dependencies](BNT-CROSS-PROJECT-DEPENDENCY-REGISTER.md) and [remediation evidence](BNT-REMEDIATION-REGISTER.md). Engineering acceptance is separately gated. Commercial release and Founder product testing remain HOLD.
+Arlene Green ratified the consolidated specification effective December 2, 2026. FD-01–14 and BNT-STD-001–032 retain their approval and provenance. The master register records this change in authority. Review the [implementation batches](BNT-REPORT-IMPLEMENTATION-BATCHES.md), [cross-project dependencies](BNT-CROSS-PROJECT-DEPENDENCY-REGISTER.md) and [remediation evidence](BNT-REMEDIATION-REGISTER.md). Engineering acceptance is separately gated. Commercial release and Founder product testing remain HOLD.
 
 The [formal audit](BNT-PRE-RATIFICATION-AUDIT.md) separates normative source disposition from implementation and acceptance evidence. The [source clause index](BNT-FOUNDER-SOURCE-CLAUSE-INDEX.md) retains exact source references.
 

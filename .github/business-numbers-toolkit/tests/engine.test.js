@@ -58,3 +58,18 @@ test('FD-14 shared tax arithmetic reconciles inclusive and exclusive same-base r
  assert.deepEqual(taxOnBase(parse('100'),[parse('0')]).totalTax.exact(),parse('0').exact());
  assert.throws(()=>taxOnBase(parse('100'),[parse('-0.05')]),/Invalid tax rates/);
 });
+
+test('ordered compound taxes reconcile exclusive and inclusive amounts independently',()=>{
+ const {Q,taxOnBase}=require('../../../js/financial-kernel');
+ const rates=['0.10','0.05','0.02'].map(Q.parse);
+ const compound=[false,true,false];
+ // Tax on 100 is 10, then 5% of 110, then 2% of the original 100.
+ for(const [value,inclusive] of [['100',false],['117.50',true]]){
+  const result=taxOnBase(Q.parse(value),rates,{compound,inclusive});
+  assert.deepEqual(result.net.exact(),Q.parse('100').exact());
+  assert.deepEqual(result.gross.exact(),Q.parse('117.50').exact());
+  assert.deepEqual(result.totalTax.exact(),Q.parse('17.50').exact());
+  assert.deepEqual(result.shares.map(share=>share.exact()),['10','5.50','2'].map(value=>Q.parse(value).exact()));
+ }
+ assert.throws(()=>taxOnBase(Q.parse('100'),rates,{compound:[true]}),/Invalid compound tax flags/);
+});

@@ -2,6 +2,71 @@
 
 Each nonblank source line is indexed in its preserved order. Includes governing text, headings, examples and historical context. A link identifies what was checked for scope and precedence. It carries no implementation or acceptance status. See the [formal audit](BNT-PRE-RATIFICATION-AUDIT.md) for findings, authority transitions, governing records and verified evidence.
 
+## FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md
+
+Formal ratification effective December 2, 2026. Acceptance and release restrictions are preserved.
+
+SHA-256 `a07337eee91cae821441cba49cabbf75897cc0b8fa9a64d82d7c9ecc176d9858`. Indexed 44 nonblank source lines.
+
+- [L1](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L1) # FORMAL FOUNDER RATIFICATION — BNT-MDS-001 REVISION 02
+- [L3](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L3) **Effective December 2, 2026**
+- [L5](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L5) I hereby formally ratify BNT-MDS-001 Revision 02, as submitted in the latest consolidated Founder ratification volume, BNT-MDS-001-Revision-02 7.docx.
+- [L7](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L7) This ratification establishes Revision 02 as the authoritative Master Development Specification for The Business Numbers Toolkit.
+
+### 1. Specification authority
+
+- [L9](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L9) ## 1. Specification authority
+- [L11](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L11) - Preserve all 14 approved Founder dispositions.
+- [L12](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L12) - Preserve all 32 governing standards.
+- [L13](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L13) - Preserve all previously approved requirements, amendments, product boundaries and security controls.
+- [L14](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L14) - Maintain formal change control over subsequent specification amendments.
+- [L15](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L15) - Preserve historical source records and documented reconstruction limitations.
+
+### 2. Governance implementation
+
+- [L17](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L17) ## 2. Governance implementation
+- [L19](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L19) - Record formal Founder ratification in the master specification, master register, revision history and requirements traceability matrix.
+- [L20](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L20) - Close OPEN-F01 as ratified.
+- [L21](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L21) - Update all affected governance records to reflect the ratified status.
+- [L22](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L22) - Produce the final controlled, ratified Revision 02 document for Founder records.
+
+### 3. Engineering continuation
+
+- [L24](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L24) ## 3. Engineering continuation
+- [L26](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L26) Proceed immediately with comprehensive engineering remediation under the ratified specification.
+- [L28](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L28) Resolve all outstanding limitations, including:
+- [L30](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L30) - Industry and submodel functional completeness.
+- [L31](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L31) - Calculation contract implementation and validation.
+- [L32](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L32) - Individual report functional integrity and acceptance.
+- [L33](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L33) - Regulatory implementation and validation.
+- [L34](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L34) - Northstar security, licensing and recovery integration.
+- [L35](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L35) - FyscalOS interoperability.
+- [L36](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L36) - Standalone offline operation.
+- [L37](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L37) - Cross-platform compatibility and accessibility.
+- [L38](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L38) - Automated testing and independently measured STD-029 compliance.
+- [L40](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L40) Continue independent engineering work while resolving external dependencies. Escalate only genuine blockers and decisions requiring Founder authorization.
+
+### 4. Acceptance and release restrictions
+
+- [L42](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L42) ## 4. Acceptance and release restrictions
+- [L44](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L44) Specification ratification does not constitute engineering acceptance, product acceptance or commercial release authorization.
+- [L46](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L46) The following remain on HOLD:
+- [L48](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L48) - Engineering acceptance.
+- [L49](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L49) - Founder product testing.
+- [L50](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L50) - Advancement to the next development stage.
+- [L51](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L51) - Pull request merge.
+- [L52](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L52) - Production deployment.
+- [L53](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L53) - Commercial release.
+- [L55](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L55) Do not modify protected branches.
+
+### 5. Standing development instruction
+
+- [L57](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L57) ## 5. Standing development instruction
+- [L59](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L59) Remediate ALL outstanding limitations before advancing to the next development stage.
+- [L61](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L61) Consolidate implementation and testing to conserve GitHub Actions minutes. Continue autonomously within the approved development environment. Report only substantive verified milestones, genuine blockers and decisions requiring Founder authorization.
+- [L63](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L63) **Ratified by:** Arlene Green — Founder
+- [L65](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L65) **Date:** December 2, 2026
+- [L67](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md#L67) **END OF FOUNDER-AUTHORIZED DIRECTIVE**
 ## FOUNDER-APPROVED-FD-01-14-IMPLEMENTATION.txt
 
 December 2 direction; controlling subject to explicit approved amendments.

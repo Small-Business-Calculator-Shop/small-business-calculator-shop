@@ -253,7 +253,8 @@ test('Founder audit indexes each preserved source line and every standard and di
  const index=fs.readFileSync(docs+'BNT-FOUNDER-SOURCE-CLAUSE-INDEX.md','utf8');
  const audit=fs.readFileSync(docs+'BNT-PRE-RATIFICATION-AUDIT.md','utf8');
  const sources=[...index.matchAll(/^## (FOUNDER-.+)$/gm)].map(([,file])=>file);
- assert.equal(sources.length,5);
+ assert.equal(sources.length,6);
+ assert(sources.includes('FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md'));
  for(const file of sources){
   const body=fs.readFileSync(docs+'sources/'+file,'utf8');
   const links=[...index.matchAll(/^- \[L(\d+)\]\(sources\/([^#]+)#L\d+\)/gm)]

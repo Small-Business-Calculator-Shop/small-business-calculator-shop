@@ -1,6 +1,8 @@
 # FD-10–14 clause traceability and acceptance
 
-Founder approved December 2, 2026. [Verbatim source](sources/FOUNDER-APPROVED-FD-01-14-IMPLEMENTATION.txt). A partial result is limited to the measured scenario. Final Revision 02 ratification, engineering acceptance, Founder testing, advancement and commercial release remain pending or on HOLD as applicable.
+Revision 02 was ratified effective December 2, 2026. See the [Founder ratification directive](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md) and the [current open-items register](BNT-OPEN-ITEMS-REGISTER.md).
+
+Founder approved December 2, 2026. [Verbatim source](sources/FOUNDER-APPROVED-FD-01-14-IMPLEMENTATION.txt). A partial result is limited to the measured scenario. Engineering acceptance, Founder testing, advancement and commercial release remain HOLD.
 
 | Clause | Approved requirement | Current evidence or open dependency |
 |---|---|---|

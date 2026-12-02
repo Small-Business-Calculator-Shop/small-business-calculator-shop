@@ -1,5 +1,7 @@
 # Staging candidate — verification and limitations
 
+Revision 02 was ratified effective December 2, 2026. See the [Founder ratification directive](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md) and the [current open-items register](BNT-OPEN-ITEMS-REGISTER.md).
+
 ## Present in this build
 - Offline PWA shell with application assets, manifest, service worker, and 192/512 installation icons.
 - IndexedDB as primary storage, legacy localStorage migration, compatibility mirror, queued writes, complete JSON backup/restore, and up to 12 validated recovery snapshots.

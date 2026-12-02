@@ -6,6 +6,7 @@ This index covers the identifiable requirements in the available source sets. An
 
 | Requirement | Source or description | Authority and implementation evidence |
 |---|---|---|
+| OPEN-F01 / BNT-MDS-001 Rev. 02 | Formal specification ratification | Closed by Arlene Green, Founder, effective December 2, 2026. [Founder ratification directive](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md). Engineering acceptance and release remain HOLD. |
 | BNT-STD-001 | Universal Industry Adaptability | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
 | BNT-STD-002 | Comprehensive Cost Integrity | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
 | BNT-STD-003 | Financial Calculation Accuracy | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |

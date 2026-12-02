@@ -66,15 +66,24 @@ function discountAmount(base,rate){
  if(rate.sub(one).n>0n)throw RangeError('Discount rate cannot exceed 100%.');
  return base.mul(rate);
 }
-// Universal, same-base tax arithmetic. Legal applicability is a separate policy.
-function taxOnBase(amount,rates,{inclusive=false,minorUnits=2}={}){
+// Universal tax arithmetic. Each compound flag includes all preceding taxes in that tax base.
+// Legal applicability and ordering belong to the caller’s policy.
+function taxOnBase(amount,rates,{inclusive=false,minorUnits=2,compound=[]}={}){
  nonnegative(amount);
  if(!Array.isArray(rates)||rates.some(rate=>!(rate instanceof Q)||rate.n<0n))
   throw TypeError('Invalid tax rates.');
- const sum=rates.reduce((total,rate)=>total.add(rate),zero);
+ if(!Array.isArray(compound)||(compound.length!==0&&compound.length!==rates.length)||
+    [...compound].some(flag=>typeof flag!=='boolean'))
+  throw TypeError('Invalid compound tax flags.');
+ let sum=zero;
+ const effectiveRates=rates.map((rate,index)=>{
+  const effectiveRate=compound[index]?one.add(sum).mul(rate):rate;
+  sum=sum.add(effectiveRate);
+  return effectiveRate;
+ });
  const base=inclusive?amount.div(one.add(sum)):amount;
  const totalTax=settle(base.mul(sum),minorUnits);
- const shares=sum.n?allocateSettlement(totalTax,rates,minorUnits):rates.map(()=>zero);
+ const shares=sum.n?allocateSettlement(totalTax,effectiveRates,minorUnits):rates.map(()=>zero);
  return {net:inclusive?amount.sub(totalTax):amount,totalTax,shares,
   gross:inclusive?amount:amount.add(totalTax)};
 }

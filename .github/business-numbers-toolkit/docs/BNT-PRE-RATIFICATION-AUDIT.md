@@ -1,5 +1,7 @@
 # Formal BNT-MDS-001 Revision 02 pre-ratification audit
 
+Historical checkpoint. Revision 02 was ratified effective December 2, 2026. See the [Founder ratification directive](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md) and the [current open-items register](BNT-OPEN-ITEMS-REGISTER.md).
+
 Current dispositions are maintained in the [Revision 02 open-items register](BNT-OPEN-ITEMS-REGISTER.md).
 
 **Scope** FD-01–14, approved FD-08 subclauses and supplemental amendments, and BNT-STD-001–032. **Disposition** corrected specification for final Founder ratification. Engineering acceptance remains open and commercial release remains HOLD.
