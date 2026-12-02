@@ -34,6 +34,10 @@ jobs:
       - name: Execute consolidated native tests
         run: node --test .github/business-numbers-toolkit/prototype/*.test.js .github/business-numbers-toolkit/tests/*.test.js
       - name: Execute isolated browser and accessibility tests
+        env:
+          # The hosted container already isolates this loopback-only test run.
+          MOZ_DISABLE_CONTENT_SANDBOX: '1'
+          MOZ_DISABLE_SOCKET_PROCESS_SANDBOX: '1'
         run: |
           npm install --prefix "$RUNNER_TEMP/bnt-browser" playwright@1.65.1 axe-core@4.14.1 http-server@14.1.1
           "$RUNNER_TEMP/bnt-browser/node_modules/.bin/http-server" . -a 127.0.0.1 -p 8765 -c-1 &
