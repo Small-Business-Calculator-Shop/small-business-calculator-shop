@@ -419,7 +419,7 @@
       });
       check('application restores the downloaded inventory backup file',
         JSON.stringify(saved.data.inventory) === JSON.stringify(restored.inventory) &&
-        saved.data.records[0].id === 'legacy');
+        saved.data.records[0].id === 'legacy' && !saved.data.issuanceRecoveryHold);
     } finally {
       win.URL.createObjectURL = createObjectURL;
       win.HTMLAnchorElement.prototype.click = anchorClick;
@@ -436,6 +436,32 @@
     check('same-browser recovery retains retired document numbers',
       newQuote.data.inventory.transactions.at(-1).issuedSnapshot.id!==number&&
       newQuote.data.numberingRegistry.documents.includes(number));
+
+    const preReplacementDoc=frame.contentDocument;
+    frame.contentWindow.location.reload();
+    const replacementDoc=await waitFor(()=> {
+      const candidate=frame.contentDocument;
+      return candidate!==preReplacementDoc&&candidate?.querySelector('[data-page="Settings"]')&&candidate;
+    });
+    replacementDoc.querySelector('[data-page="Settings"]').click();
+    frame.contentWindow.confirm=()=>true;
+    const replacementFile=new DataTransfer();
+    replacementFile.items.add(new File([JSON.stringify({format:'business-numbers-toolkit-backup',schemaVersion:2,
+      data:newQuote.data,originSeal:'0'.repeat(64)})],'replacement.json',{type:'application/json'}));
+    const backupInput=replacementDoc.querySelector('#restore');
+    backupInput.files=replacementFile.files;
+    backupInput.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+    const replacement=await waitFor(async()=>{
+      const active=await ToolkitStorage.readActive();
+      return active.data.issuanceRecoveryHold&&active;
+    });
+    let issuanceBlocked=false;
+    try{await ToolkitStorage.inventoryTransaction({...quote,id:'blocked-replacement-quote'},replacement.revision);}
+    catch(error){issuanceBlocked=error.message.includes('issuance is paused');}
+    check('unverified replacement backup cannot resume document issuance',
+      issuanceBlocked&&(await ToolkitStorage.readActive()).revision===replacement.revision);
+    const persistedHold=await ToolkitStorage.save(newQuote.data,replacement.revision);
+    check('ordinary saves cannot clear the issuance recovery hold',persistedHold.data.issuanceRecoveryHold);
 
     const registration = await navigator.serviceWorker.ready;
     const cache = await caches.match(new URL('js/inventory.js', document.baseURI));

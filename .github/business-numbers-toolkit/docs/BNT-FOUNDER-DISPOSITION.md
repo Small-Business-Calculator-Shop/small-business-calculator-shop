@@ -29,6 +29,10 @@ The following are proposed decision record IDs. They do not change the existing 
 
 ## FD-08.17 approved licensing boundary
 
-Founder approved December 1, 2026. This approval is recorded in BNT-STD-011, BNT-STD-012 and BNT-STD-013. Toolkit licenses cover one business and one user, with multiple authorized personal installations and separate purchases for other businesses and feature entitlements. FyscalOS owns centralized administration, teams and enterprise capabilities. See the [boundary register](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [Northstar integration crosswalk](BNT-NORTHSTAR-LICENSING-CROSSWALK.md).
+Founder approved December 1, 2026. This approval is recorded in BNT-STD-011, BNT-STD-012 and BNT-STD-013. Toolkit licenses cover one business and one user, with a single authorized device at a time under FD-08.18 and separate purchases for other businesses and feature entitlements. FyscalOS owns centralized administration, teams and enterprise capabilities. See the [boundary register](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [Northstar integration crosswalk](BNT-NORTHSTAR-LICENSING-CROSSWALK.md).
 
-The number of authorized personal installations remains pending. Signed entitlement and installation authority and a verified FyscalOS receiver are required for engineering acceptance. The approval does not ratify the entire master specification or authorize commercial release.
+FD-08.18 resolves Toolkit concurrent installation count at one. Signed entitlement and installation authority and a verified FyscalOS receiver are required for engineering acceptance. The approval does not ratify the entire master specification or authorize commercial release.
+
+## FD-08.18 approved replacement policy
+
+One authorized device, one authoritative database, no inter-device synchronization, and no-fee replacement under FD-04/05 are mandatory. [Architecture and acceptance](BNT-FD-08-18-LICENSING-ARCHITECTURE.md) governs replacement and recovery limitations. FyscalOS retains coordinated multi-device operation.

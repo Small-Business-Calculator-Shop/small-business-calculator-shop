@@ -124,4 +124,10 @@ Local verification recorded 265 native passes with a 64 MiB old-space limit and 
 
 ## FD-08.17 licensing boundary
 
-REM-012/013 and FD-08.17 track the [approved boundary](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [Northstar integration package](BNT-NORTHSTAR-LICENSING-CROSSWALK.md). Toolkit-side stable Business IDs and foreign-business import rejection are implemented. Signed entitlement activation, installation identity and replacement, and verified successor migration remain open. Founder disposition of the personal installation count remains open. Engineering acceptance and release remain HOLD.
+REM-012/013 and FD-08.17 track the [approved boundary](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [Northstar integration package](BNT-NORTHSTAR-LICENSING-CROSSWALK.md). Toolkit-side stable Business IDs and foreign-business import rejection are implemented. Signed entitlement activation, installation identity and replacement, and verified successor migration remain open. The original open installation count was superseded by FD-08.18. Engineering acceptance and release remain HOLD.
+
+## FD-08.18 single-device replacement
+
+FD-08.18 supersedes the open installation-count entry above. The Toolkit has one authorized device and one authoritative database, with no synchronization. [Recovery controls](BNT-FD-08-18-LICENSING-ARCHITECTURE.md) now distinguish verified local backup origin from unknown replacement history and preserve a commercial issuance hold. The canonical Northstar registry and accessible MyFyscalOS contracts were reviewed in the [crosswalk](BNT-NORTHSTAR-LICENSING-CROSSWALK.md). Signed license migration, verified replacement authority, encrypted storage, physical acceptance and the actual FyscalOS receiver remain open. Commit 5b6132b completed [CI successfully](https://github.com/Small-Business-Calculator-Shop/small-business-calculator-shop/actions/runs/46804904951).
+
+Local validation passed 310 native tests and recorded 104 checks in each of Chromium, Firefox and WebKit, including sealed same-browser backup restoration, rejection of issuance after an unverified restore, sticky recovery holds and continued offline inventory writes.

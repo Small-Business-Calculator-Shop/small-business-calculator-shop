@@ -465,4 +465,9 @@ This index covers the identifiable requirements in the available source sets. An
 | REMEDIATION §26 | Governance and Release Controls | [Founder directive, line 759](sources/FOUNDER-INVENTORY-AND-COMMERCIAL-REMEDIATION.txt#L759) and [reconciliation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md). |
 | REMEDIATION §27 | Required Completion Report | [Founder directive, line 772](sources/FOUNDER-INVENTORY-AND-COMMERCIAL-REMEDIATION.txt#L772) and [reconciliation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md). |
 
-| FD-08.17 | Single-business, single-user Toolkit licensing and exclusive FyscalOS organizational scope | Founder approved December 1, 2026. [Product boundary](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [Northstar crosswalk](BNT-NORTHSTAR-LICENSING-CROSSWALK.md). Local identity and isolation are covered. Installation authorization and receiver acceptance remain open. |
+## Founder-approved licensing amendments
+
+| Requirement | Scope | Disposition and verification |
+|---|---|---|
+| FD-08.17 | Single-business, single-user Toolkit licensing and exclusive FyscalOS organizational scope | Founder approved December 1, 2026. [Product boundary](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [Northstar crosswalk](BNT-NORTHSTAR-LICENSING-CROSSWALK.md). Local identity and isolation are covered. Installation authorization and receiver acceptance remain open; FD-08.18 supersedes concurrent-device provisions. |
+| FD-08.18 | One device, standalone access, no-fee replacement and synchronization boundary | Founder approved December 1, 2026. [Architecture and acceptance](BNT-FD-08-18-LICENSING-ARCHITECTURE.md). Local recovery issuance hold implemented. Signed device replacement and receiver verification remain open. |

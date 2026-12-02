@@ -9,6 +9,7 @@ window.ToolkitStorage=(()=>{
   if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Saved data is not an object.');
   if(!data.profile||typeof data.profile!=='object'||Array.isArray(data.profile))throw Error('Saved business profile is missing.');
   for(const key of ['records','prices','offers','scenarios','customCategories'])if(!Array.isArray(data[key]??[]))throw Error('Saved '+key+' list is invalid.');
+  if(data.issuanceRecoveryHold!==undefined&&typeof data.issuanceRecoveryHold!=='boolean')throw Error('Invalid document issuance recovery status.');
   const reports=data.industryReports??[];
   if(!Array.isArray(reports)||reports.length>500||reports.some(report=>!report||typeof report.title!=='string'
    ||typeof report.id!=='string'||typeof report.date!=='string'||!Array.isArray(report.sections)||report.sections.some(section=>
@@ -106,12 +107,42 @@ window.ToolkitStorage=(()=>{
   return Object.fromEntries(Object.entries(families).map(([key,values])=>[key,[...values]]));
  }
  function carryNumbers(data,entry){
-  const own=numberingRegistry(data);
-  let previous;
-  try{previous=numberingRegistry(entry?JSON.parse(entry.payload):null)}catch{previous=numberingRegistry(null)}
+  let prior;
+  try{prior=entry?JSON.parse(entry.payload):null}catch{}
+  const own=numberingRegistry(data),previous=numberingRegistry(prior);
   for(const key of Object.keys(own))own[key]=[...new Set([...previous[key],...own[key]])];
+  if(prior?.issuanceRecoveryHold)data={...data,issuanceRecoveryHold:true};
   if(Object.values(own).some(values=>values.length))return {...data,numberingRegistry:own};
   return data;
+ }
+
+ // Keep this non-exportable key outside business snapshots and backup files.
+ // It proves local backup origin, never entitlement or replacement authority.
+ async function backupKey(create){
+  const keyId='backup-origin-key';
+  const candidate=create?await crypto.subtle.generateKey({name:'HMAC',hash:'SHA-256'},false,['sign','verify']):null;
+  const db=await open();
+  try{
+   const tx=db.transaction(ACTIVE,create?'readwrite':'readonly'),done=txDone(tx);
+   const store=tx.objectStore(ACTIVE);
+   const record=await request(store.get(keyId));
+   if(!record&&candidate)store.add({id:keyId,key:candidate});
+   await done;
+   return record?.key??candidate;
+  }finally{db.close()}
+ }
+ const backupBytes=data=>new TextEncoder().encode('BNT backup origin v1\n'+JSON.stringify(data));
+ async function sealBackup(data){
+  const key=await backupKey(true);
+  const bytes=new Uint8Array(await crypto.subtle.sign('HMAC',key,backupBytes(data)));
+  return Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('');
+ }
+ async function isLocalBackup(data,seal){
+  if(typeof seal!=='string'||!/^[a-f0-9]{64}$/.test(seal))return false;
+  const key=await backupKey(false);
+  if(!key)return false;
+  const bytes=Uint8Array.from(seal.match(/../g),pair=>parseInt(pair,16));
+  return crypto.subtle.verify('HMAC',key,bytes,backupBytes(data));
  }
  async function write(update,expectedRevision){
   const db=await open();
@@ -152,6 +183,10 @@ window.ToolkitStorage=(()=>{
   const candidate=JSON.parse(JSON.stringify(command));
   return write(entry=>{
    const {data}=decode(entry,'active record');
+   if(data.issuanceRecoveryHold&&(
+    ['convertCustomerPO','issueSupplierPO','issueCustomerDocument'].includes(candidate.type)||
+    (candidate.type==='supplierPO'&&candidate.autoNumber&&!candidate.reference)
+   ))throw Error('Document issuance is paused until the issuing sequence is verified. Other Toolkit work remains available.');
    const contacts=data.contacts??[];
    let linked=contacts;
    if(['customerPO','supplierPO'].includes(candidate.type)&&candidate.createContact===true){
@@ -185,5 +220,5 @@ window.ToolkitStorage=(()=>{
    await txDone(tx);
   }finally{db.close()}
  }
- return {save,inventoryTransaction,readActive,readRevision,readHistory,inspect,recover,clear,validateData};
+ return {save,inventoryTransaction,sealBackup,isLocalBackup,readActive,readRevision,readHistory,inspect,recover,clear,validateData};
 })();
