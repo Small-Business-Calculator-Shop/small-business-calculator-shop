@@ -20,7 +20,12 @@ jobs:
   consolidated:
     if: github.head_ref == 'bnt-inventory-integration' || github.ref == 'refs/heads/bnt-development-baseline' || github.ref == 'refs/heads/bnt-inventory-integration'
     runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
     timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,14 +35,14 @@ jobs:
         run: node --test .github/business-numbers-toolkit/prototype/*.test.js .github/business-numbers-toolkit/tests/*.test.js
       - name: Execute isolated browser and accessibility tests
         run: |
-          npm install --prefix "$RUNNER_TEMP/bnt-browser" playwright@1.65.1 axe-core@4.14.1
-          "$RUNNER_TEMP/bnt-browser/node_modules/.bin/playwright" install --with-deps chromium firefox webkit
-          python3 -m http.server 8765 --bind 127.0.0.1 &
+          npm install --prefix "$RUNNER_TEMP/bnt-browser" playwright@1.65.1 axe-core@4.14.1 http-server@14.1.1
+          "$RUNNER_TEMP/bnt-browser/node_modules/.bin/http-server" . -a 127.0.0.1 -p 8765 -c-1 &
           server=$!
           trap 'kill "$server"' EXIT
           for attempt in {1..20}; do
             if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then break; fi
             sleep 0.2
           done
+          curl -fsS http://127.0.0.1:8765/index.html >/dev/null
           BNT_BROWSER_EVIDENCE="$RUNNER_TEMP/bnt-browser-evidence.json" NODE_PATH="$RUNNER_TEMP/bnt-browser/node_modules" node .github/business-numbers-toolkit/tests/browser-acceptance.cjs
           node .github/business-numbers-toolkit/tests/remediation-automation.cjs "$RUNNER_TEMP/bnt-browser-evidence.json"
