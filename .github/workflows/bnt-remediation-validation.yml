@@ -39,8 +39,11 @@ jobs:
           MOZ_DISABLE_CONTENT_SANDBOX: '1'
           MOZ_DISABLE_SOCKET_PROCESS_SANDBOX: '1'
         run: |
-          npm install --prefix "$RUNNER_TEMP/bnt-browser" playwright@1.65.1 axe-core@4.14.1 http-server@14.1.1
-          "$RUNNER_TEMP/bnt-browser/node_modules/.bin/http-server" . -a 127.0.0.1 -p 8765 -c-1 &
+          bnt_browser_dir="$(mktemp -d)"
+          chmod 755 "$bnt_browser_dir"
+          npm install --prefix "$bnt_browser_dir" playwright@1.65.1 axe-core@4.14.1 http-server@14.1.1
+          install -o pwuser -m 0644 /dev/null "$bnt_browser_dir/evidence.json"
+          "$bnt_browser_dir/node_modules/.bin/http-server" . -a 127.0.0.1 -p 8765 -c-1 &
           server=$!
           trap 'kill "$server"' EXIT
           for attempt in {1..20}; do
@@ -48,5 +51,7 @@ jobs:
             sleep 0.2
           done
           curl -fsS http://127.0.0.1:8765/index.html >/dev/null
-          BNT_BROWSER_EVIDENCE="$RUNNER_TEMP/bnt-browser-evidence.json" NODE_PATH="$RUNNER_TEMP/bnt-browser/node_modules" node .github/business-numbers-toolkit/tests/browser-acceptance.cjs
-          node .github/business-numbers-toolkit/tests/remediation-automation.cjs "$RUNNER_TEMP/bnt-browser-evidence.json"
+          runuser -u pwuser -- env BNT_BROWSER_EVIDENCE="$bnt_browser_dir/evidence.json" \
+            NODE_PATH="$bnt_browser_dir/node_modules" PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+            "$(command -v node)" .github/business-numbers-toolkit/tests/browser-acceptance.cjs
+          node .github/business-numbers-toolkit/tests/remediation-automation.cjs "$bnt_browser_dir/evidence.json"
