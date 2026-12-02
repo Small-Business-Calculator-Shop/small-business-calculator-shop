@@ -1,5 +1,7 @@
 # Cross-project dependency register
 
+Current dispositions are maintained in the [Revision 02 open-items register](BNT-OPEN-ITEMS-REGISTER.md).
+
 The Toolkit remains standalone. Each dependency gates the named integration only. See the [inspected source and authority record](BNT-NORTHSTAR-LICENSING-CROSSWALK.md) and [contract requirements](BNT-EXTERNAL-CONTRACT-REQUIREMENTS.md).
 
 | Requirement and accountable system | Required contract or schema | Required acceptance fixtures and evidence | Resolution |

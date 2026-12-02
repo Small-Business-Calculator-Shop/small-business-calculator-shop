@@ -1,4 +1,6 @@
 # Mandatory remediation register
+
+Current dispositions are maintained in the [Revision 02 open-items register](BNT-OPEN-ITEMS-REGISTER.md).
 Gate: HOLD. No next build until every outstanding limitation is resolved and verified. No production or staging changes. Founder directive: OK means remediate all outstanding limitations first.
 | ID | Deficiency | Status | Closure evidence |
 |---|---|---|---|
@@ -169,3 +171,9 @@ Local validation passed 360 native tests and 110 cross-browser checks each in Ch
 ## Formal pre-ratification audit and report precision
 
 The [formal audit](BNT-PRE-RATIFICATION-AUDIT.md) separates governing clauses, superseded records, scope and verification. CI passed on 6d53d14. The audited successor passed 361 local native tests and 111 Chromium, Firefox and WebKit checks each, including isolated exact labor calculation without usable yield. The report inventory remains 41 bound and 234 unbound, with full engineering acceptance open. No production external dependency or effort-weighted timing gate was closed by this increment.
+
+## Final pre-ratification verification
+
+The source directives and preserved Standards 021–030 were unchanged from the formal-audit baseline `c7c432f`, which passed [consolidated CI](https://github.com/Small-Business-Calculator-Shop/small-business-calculator-shop/actions/runs/46909366814). The final review used full identifiers for FD-08 subclauses, reconciled the operative report and industry registries under STD-032 and FD-13, and consolidated pending dispositions under the authoritative open-items register. The Word volume was checked for Open XML package integrity and all 14 Founder dispositions, 18 FD-08 subclauses, 32 standards, 40 calculation identifiers and 275 current report IDs.
+
+REM-011 and STD-032.3/7/10: the saved pricing report now compares stored decimal values arithmetically and identifies unavailable comparison inputs. The independent browser fixture checks a target of USD 12 and a regular price of USD 9 stored as decimal text, plus an absent regular price. Pricing guidance uses the same sections onscreen and for downloads. Local verification passed 361 native tests at the 64 MiB V8 old-space limit and recorded 112 checks per engine in Chromium, Firefox and WebKit. Report binding counts and acceptance status are unchanged. See OPEN-E02 for scope still open.

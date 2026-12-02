@@ -26,9 +26,9 @@ Apply this precedence within an approval's scope. Preserve explicit Founder rati
 
 ## Reconstruction and ratification scope
 
-The working reconstruction supplies requirement wording where original sources are missing. Proposed submodel dependency selections, the unresolved report contracts and legacy crosswalk, jurisdiction policies, issuer design and non-recovered approval defaults remain individually identifiable. The names of registry reports and group-level candidate calculation lists establish an inventory, with missing exact mappings still open. Existing verified implementations remain available through their verified scopes.
+The working reconstruction supplies requirement wording where original sources are missing. Proposed submodel dependency selections, the unresolved report contracts and legacy crosswalk, jurisdiction policies, issuer design and unrecovered source detail remain individually identifiable. The 19 configurations, 40 calculation contracts and 275 report definitions establish minima. The report ledger identifies 36 manual bindings, five saved-source bindings and 234 unbound reports. No report has complete engineering acceptance. All 24 legacy IDs remain reserved. FD-12 authorizes prospectively reconciling an ID when its equivalence is evidenced. Existing verified implementations remain available through their verified scopes.
 
-Use the [approved disposition register](BNT-FOUNDER-DISPOSITION-REGISTER.md) and the [audit decision list](BNT-PRE-RATIFICATION-AUDIT.md#external-evidence-and-founder-decisions) for current approval and unresolved decisions. The [earlier deliberation](BNT-FOUNDER-DISPOSITION.md) is historical. Engineering continues on established requirements while those decisions remain pending. See the [remediation register](BNT-REMEDIATION-REGISTER.md) for incomplete and partially verified work. Keep the HOLD gate through all applicable acceptance checks and explicit release authorization.
+Use the [approved disposition register](BNT-FOUNDER-DISPOSITION-REGISTER.md) for decisions already made and the [authoritative open-items register](BNT-OPEN-ITEMS-REGISTER.md) for outstanding engineering limitations, external dependencies, acceptance prerequisites and Founder decisions. The formal audit and corrective change register preserve dated findings. The [earlier deliberation](BNT-FOUNDER-DISPOSITION.md) is historical. Engineering continues on established requirements while those decisions remain pending. See the [remediation register](BNT-REMEDIATION-REGISTER.md) for incomplete and partially verified work. Keep the HOLD gate through all applicable acceptance checks and explicit release authorization.
 
 See the [approved product boundary](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [Northstar integration crosswalk](BNT-NORTHSTAR-LICENSING-CROSSWALK.md).
 
@@ -38,7 +38,7 @@ The [consolidated disposition register](BNT-FOUNDER-DISPOSITION-REGISTER.md), [F
 
 The [Report Functional Integrity and Acceptance Standard](BNT-REPORT-FUNCTIONAL-INTEGRITY-STANDARD.md) and [report acceptance plan](BNT-REPORT-ACCEPTANCE-PLAN.md) govern all reports under FD-06 and FD-09.
 
-The [pre-ratification change register](BNT-PRE-RATIFICATION-CHANGE-REGISTER.md) records the corrective directives, remaining specification decisions and engineering gates. Apply [BNT-STD-017 security and recovery](BNT-STD-017-SECURITY-AND-RECOVERY.md), registered [BNT-STD-031](BNT-STD-031.md) and the [dated regulatory scope](BNT-REGULATORY-SCOPE.md).
+The [pre-ratification change register](BNT-PRE-RATIFICATION-CHANGE-REGISTER.md) preserves the corrective directives and the findings at that checkpoint. Apply [BNT-STD-017 security and recovery](BNT-STD-017-SECURITY-AND-RECOVERY.md), registered [BNT-STD-031](BNT-STD-031.md) and the [dated regulatory scope](BNT-REGULATORY-SCOPE.md).
 
 The [December 2 Founder directive](sources/FOUNDER-APPROVED-FD-01-14-IMPLEMENTATION.txt) records all 14 approved dispositions. [FD-10–14 traceability and acceptance](BNT-FD-10-14-TRACEABILITY.md) distinguishes controlled implementation, verified scope and open dependencies. Final consolidated specification ratification remains pending.
 
@@ -47,3 +47,7 @@ The [December 2 Founder directive](sources/FOUNDER-APPROVED-FD-01-14-IMPLEMENTAT
 Submit this controlled Revision 02 to the Founder for final specification ratification. FD-01–14 and registered BNT-STD-001–032 retain their recorded approval and provenance. Final consolidated ratification remains pending. Review the [implementation batches](BNT-REPORT-IMPLEMENTATION-BATCHES.md), [cross-project dependencies](BNT-CROSS-PROJECT-DEPENDENCY-REGISTER.md) and [remediation evidence](BNT-REMEDIATION-REGISTER.md). Engineering acceptance is separately gated. Commercial release and Founder product testing remain HOLD.
 
 The [formal audit](BNT-PRE-RATIFICATION-AUDIT.md) separates normative source disposition from implementation and acceptance evidence. The [source clause index](BNT-FOUNDER-SOURCE-CLAUSE-INDEX.md) retains exact source references.
+
+## Controlled annexes
+
+The Word review volume incorporates the standards, clause evidence, source directives, report and industry registries, per-ID report and calculation acceptance requirements, data model, inventory and commercial workflows, regulatory and interoperability requirements, release controls and the authoritative open-items register. Historical annexes retain their source status. Apply current approvals and precedence from this chapter.

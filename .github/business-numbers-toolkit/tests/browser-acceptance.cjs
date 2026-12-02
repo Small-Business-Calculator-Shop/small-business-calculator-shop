@@ -204,7 +204,8 @@ async function verify(name, engine) {
       const record={id:'source-activity',name:'Fixture batch',currency:'USD',yield:2,price:10,hours:2,rate:3,other:0,
         materials:[],packaging:[],customCosts:[{amount:4,quantity:1}],overhead:2,wastePercent:0,date:'2026-12-01'};
       await ToolkitStorage.save({...data,profile:{...data.profile,currency:'EUR'},records:[record,{...record,id:'legacy-report',currency:undefined},{...record,id:'labor-only',yield:0,hours:'3',rate:'12.345'}],
-        prices:[{id:'source-pricing',recordId:record.id,productName:record.name,currency:'USD',margin:50,target:12,regularPrice:10,date:'2026-12-01'}],
+        prices:[{id:'source-pricing',recordId:record.id,productName:record.name,currency:'USD',margin:50,target:'12',regularPrice:'9',date:'2026-12-01'},
+          {id:'source-pricing-missing',recordId:record.id,currency:'USD',target:'12'}],
         scenarios:[{id:'source-scenario',recordId:record.id,productName:record.name,currency:'USD',costChange:0,priceChange:-20,volume:2,
           current:8,next:4,difference:-4,date:'2026-12-01'}]},revision);
     });
@@ -229,6 +230,7 @@ async function verify(name, engine) {
       assert(await report.getByText(id,{exact:true}).isVisible(),id);
       assert(await report.getByText(value,{exact:true}).first().isVisible(),id);
       assert(!(await report.innerText()).includes('EUR'),id);
+      if(kind==='price') assert(await report.getByText('The saved regular price falls below the target.',{exact:false}).isVisible());
       for(const [size,points] of Object.entries(paperSizes)){
         for(const direction of ['portrait','landscape']){
           await page.locator('#report-paper').selectOption(size+'-'+direction);
@@ -246,6 +248,11 @@ async function verify(name, engine) {
         }
       }
     }
+    await page.locator('#reportType').selectOption('price');
+    await page.locator('#reportRecord').selectOption('1');
+    await page.locator('#runReport').click();
+    assert(await page.locator('#printReport').getByText('Record both prices before comparing',{exact:false}).isVisible());
+    checks.push('saved pricing guidance compares decimal prices numerically and identifies missing prices');
     await page.locator('#reportType').selectOption('cost');
     await page.locator('#reportRecord').selectOption('1');
     await page.locator('#runReport').click();

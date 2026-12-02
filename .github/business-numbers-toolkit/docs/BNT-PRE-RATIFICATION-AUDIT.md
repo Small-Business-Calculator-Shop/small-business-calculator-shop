@@ -1,5 +1,7 @@
 # Formal BNT-MDS-001 Revision 02 pre-ratification audit
 
+Current dispositions are maintained in the [Revision 02 open-items register](BNT-OPEN-ITEMS-REGISTER.md).
+
 **Scope** FD-01–14, approved FD-08 subclauses and supplemental amendments, and BNT-STD-001–032. **Disposition** corrected specification for final Founder ratification. Engineering acceptance remains open and commercial release remains HOLD.
 
 The [source clause index](BNT-FOUNDER-SOURCE-CLAUSE-INDEX.md) preserves order, line references and source hashes for both consolidated directives, the supplemental FD-08.17/18 transcription and the prior master and inventory directives. Its 1,916 nonblank lines include normative text, headings, examples and historical findings. The [individual FD-10–14 clause matrix](BNT-FD-10-14-TRACEABILITY.md) maps all 70 numbered report, reconciliation, industry and regulatory clauses to evidence or an open gate. Original Revision 01 normative wording remains unavailable. Original subjects were recovered, and the reconstructed 001–020 language was approved prospectively under FD-11.
@@ -27,24 +29,24 @@ The [source clause index](BNT-FOUNDER-SOURCE-CLAUSE-INDEX.md) preserves order, l
 
 | Clause | Controlling requirement and evidence boundary |
 |---|---|
-| 08.1 | Perpetual standalone architecture, no subscriptions, mandatory internet, expiration or remote dependencies. Offline fixtures are partial; long-lived install and licensing remain open. |
-| 08.2 | Modular calculator, industry and full Toolkit entitlements, shared architecture and upgrades preserve data. Guidance modes are display preferences. Storefront independence remains a production contract gate. |
-| 08.3 | Signed Business/user/installation entitlements and secure one-time activation, no invasive device identifiers. Atomic activation/replacement and authorization fixtures pending. |
-| 08.4 | Independent local access despite external outages. Existing offline use is partial. Authentication-path resilience remains unverified. |
-| 08.5 | Separate authentication, entitlement, installation, data encryption and issuance authority. Production integration pending. |
-| 08.6 | Genuine offline Bluetooth QR-passkey flow, verified challenges and protected private factors, independent alternatives. Browser simulation is insufficient evidence. |
-| 08.7 | User-set minimum 16 characters, generated exactly 16 random characters, maximum at least 128, secure hashing and approved UX. Production credential implementation and tests pending. |
-| 08.8 | Native password-manager interoperability with the approved private-device advisory. Device-backed validation pending. |
-| 08.9 | Independent factor enrollment, verified channels and protected recovery and business/installation-specific single-use authorization. Separate decryption-key recovery. Northstar contracts pending. |
-| 08.10 | Prior verification/notification, cancellation and expiry, follow-up audit and abuse controls. Notification/recovery service evidence pending. |
-| 08.11 | No privileged bypass or hidden access. Encryption, least privilege, audit and security checks under Northstar. Production control and abuse cases pending. |
-| 08.12 | Customer data ownership, encrypted and validated recovery. Existing local backups and holds are partial. Identity and data-key recovery remain separate. |
-| 08.13 | Reconcile governing Northstar registry without inventing ratified IDs. Inspected canonical register and reference; production schemas and vectors remain unavailable. |
-| 08.14 | Authorized FyscalOS receiver with validated identity, entitlement, history and idempotency. MyFyscalOS reference provides design evidence only. |
-| 08.15 | Price, refund/fraud and major-upgrade policies remain deferred. FD-08.18 closes the historical installation count item. |
-| 08.16 | Disclose offline persistence, disconnected revocation, piracy limits, remote communications and irretrievable recovery material loss. No universal guarantees inferred. |
-| 08.17 | One business/user and modular paid entitlements. Separate business licenses and exclusive FyscalOS organization features remain in force. Concurrent personal installations are historical only. |
-| 08.18 | One device, one authoritative database, controlled no-fee replacement, no Toolkit synchronization or periodic verification. Signed replacement and trusted issuing-authority transfer remain open. |
+| FD-08.1 | Perpetual standalone architecture, no subscriptions, mandatory internet, expiration or remote dependencies. Offline fixtures are partial; long-lived install and licensing remain open. |
+| FD-08.2 | Modular calculator, industry and full Toolkit entitlements, shared architecture and upgrades preserve data. Guidance modes are display preferences. Storefront independence remains a production contract gate. |
+| FD-08.3 | Signed Business/user/installation entitlements and secure one-time activation, no invasive device identifiers. Atomic activation/replacement and authorization fixtures pending. |
+| FD-08.4 | Independent local access despite external outages. Existing offline use is partial. Authentication-path resilience remains unverified. |
+| FD-08.5 | Separate authentication, entitlement, installation, data encryption and issuance authority. Production integration pending. |
+| FD-08.6 | Genuine offline Bluetooth QR-passkey flow, verified challenges and protected private factors, independent alternatives. Browser simulation is insufficient evidence. |
+| FD-08.7 | User-set minimum 16 characters, generated exactly 16 random characters, maximum at least 128, secure hashing and approved UX. Production credential implementation and tests pending. |
+| FD-08.8 | Native password-manager interoperability with the approved private-device advisory. Device-backed validation pending. |
+| FD-08.9 | Independent factor enrollment, verified channels and protected recovery and business/installation-specific single-use authorization. Separate decryption-key recovery. Northstar contracts pending. |
+| FD-08.10 | Prior verification/notification, cancellation and expiry, follow-up audit and abuse controls. Notification/recovery service evidence pending. |
+| FD-08.11 | No privileged bypass or hidden access. Encryption, least privilege, audit and security checks under Northstar. Production control and abuse cases pending. |
+| FD-08.12 | Customer data ownership, encrypted and validated recovery. Existing local backups and holds are partial. Identity and data-key recovery remain separate. |
+| FD-08.13 | Reconcile governing Northstar registry without inventing ratified IDs. Inspected canonical register and reference; production schemas and vectors remain unavailable. |
+| FD-08.14 | Authorized FyscalOS receiver with validated identity, entitlement, history and idempotency. MyFyscalOS reference provides design evidence only. |
+| FD-08.15 | Price, refund/fraud and major-upgrade policies remain deferred. FD-08.18 closes the historical installation count item. |
+| FD-08.16 | Disclose offline persistence, disconnected revocation, piracy limits, remote communications and irretrievable recovery material loss. No universal guarantees inferred. |
+| FD-08.17 | One business/user and modular paid entitlements. Separate business licenses and exclusive FyscalOS organization features remain in force. Concurrent personal installations are historical only. |
+| FD-08.18 | One device, one authoritative database, controlled no-fee replacement, no Toolkit synchronization or periodic verification. Signed replacement and trusted issuing-authority transfer remain open. |
 
 The [source transcription of FD-08.17/18](sources/FOUNDER-FD-08-17-18-AMENDMENTS.md) preserves the superseded clauses as historical evidence. [STD-017 controlled requirements](BNT-STD-017-SECURITY-AND-RECOVERY.md), the [product boundary](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [FD-08.18 architecture](BNT-FD-08-18-LICENSING-ARCHITECTURE.md) govern current scope.
 

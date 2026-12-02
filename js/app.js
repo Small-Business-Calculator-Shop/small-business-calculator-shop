@@ -126,7 +126,11 @@ function reportDocument(type,item){
  }
  if(type==='price'){
   sections.push(measures([['Target gross margin',percent(item.margin)],['Target selling price',cash(item.target)],['Regular selling price',cash(item.regularPrice)]]));
-  sections.push({text:item.target>item.regularPrice?'The saved regular price falls below the target. Review price or included cost before using it.':'Verify the saved cost basis and any fees before adopting the target price.'});
+  const target=storedDecimal(item.target),regular=storedDecimal(item.regularPrice);
+  const guidance=!target||!regular?'Record both prices before comparing the regular price with the target.'
+   :target.sub(regular).n>0n?'The saved regular price falls below the target. Review price or included cost before using it.'
+   :'Verify the saved cost basis and any fees before adopting the target price.';
+  sections.push({text:guidance});
  }
  if(type==='sell')sections.push(measures([['Decision',sellTypes.find(x=>x[0]===item.decision)?.[1]||item.decision],
   ['Entered offer',['discount','fee'].includes(item.decision)?percent(item.offer):cash(item.offer)],['Order quantity',item.qty??1],

@@ -1,5 +1,7 @@
 # BNT-MDS-001 Revision 02 requirement traceability
 
+Use the [Revision 02 open-items register](BNT-OPEN-ITEMS-REGISTER.md) for current dispositions and the linked requirement records for exact scope and evidence.
+
 This index covers the identifiable requirements in the available source sets. An evidence link can identify implemented scope, a named gap or both. Unrecovered text and candidate dependencies carry no inferred approval. Review detail at the listed canonical source.
 
 | Requirement | Source or description | Authority and implementation evidence |
