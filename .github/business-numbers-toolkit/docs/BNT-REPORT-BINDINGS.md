@@ -57,7 +57,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-002-010 | kitchen labor | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-002-011 | takeaway | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-002-012 | delivery | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-002-013 | daily break-even | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-013 | daily break-even | Bound | Internal | CAL-014 | Inputs: Fixed costs for the period, Contribution per unit. Results: Minimum whole units. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-002-014 | seating | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-002-015 | complimentary meals | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-002-016 | menu adjustment | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
@@ -133,7 +133,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-007-014 | category | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-008-001 | development | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-008-002 | participant | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-008-003 | enrollment break-even | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-008-003 | enrollment break-even | Bound | Internal | CAL-014 | Inputs: Fixed costs for the period, Contribution per unit. Results: Minimum whole units. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-008-004 | class | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-008-005 | quote | Unverified | Customer-safe | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-008-006 | instructor | Unverified | Internal | Group candidates 004–009,014,024 | Report-specific requirements pending | Per-ID evidence pending |
@@ -236,7 +236,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-015-007 | subscription | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-015-008 | CAC | Bound | Internal | CAL-034 | Inputs: Attributable acquisition spend, New customers. Results: Acquisition cost per customer. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-015-009 | LTV | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-015-010 | break-even | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-015-010 | break-even | Bound | Internal | CAL-014 | Inputs: Fixed costs for the period, Contribution per unit. Results: Minimum whole units. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-015-011 | recovery | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-015-012 | portfolio | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-015-013 | channels | Unverified | Internal | Group candidates 007–015,024,034,040 | Report-specific requirements pending | Per-ID evidence pending |

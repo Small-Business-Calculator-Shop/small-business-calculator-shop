@@ -1,5 +1,7 @@
 # Founder disposition package
 
+For current approved FD numbering and status use the [consolidated disposition register](BNT-FOUNDER-DISPOSITION-REGISTER.md). The initial decision rows below record earlier proposals and supporting deliberation.
+
 **Pending decision. Commercial acceptance HOLD.** Record the chosen option, exact scope, supporting approval evidence and any exclusions against the relevant requirement IDs.
 
 | Decision | Recommendation and evidence | Alternatives and consequences |

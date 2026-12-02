@@ -150,6 +150,15 @@ window.ToolkitRegisteredIndustryReports = (() => {
   'RPT-I-019-007':['growth','Expansion capacity',[0,1,2],[0]]
  };
  const reportContracts={
+  'CAL-014':{title:'Break-even volume',fields:['Fixed costs for the period','Contribution per unit'],
+   help:['Enter fixed costs for the selected period, excluding amounts already counted in unit contribution.',
+    'Enter net revenue per unit less its variable cost. Use the same currency and product mix throughout.'],
+   result:'Minimum whole units',format:'q',action:'Compare the required sales with capacity and demand for the same period.',
+   nonnegative:[0],calculate:([fixed,contribution])=>{
+    if(contribution.n<=0n)throw Error('Break-even is not finite when unit contribution is zero or negative.');
+    const units=fixed.div(contribution);
+    return window.BNTFinancialKernel.Q.parse(((units.n+units.d-1n)/units.d).toString());
+   }},
   'CAL-021':{title:"Launch funding gap",fields:["Cash required", "Eligible funding available"],
    help:["Enter required cash for the launch scope and date.", "Enter confirmed funding available by that date. Count each source once."],
    result:"Unfunded cash requirement",format:"m",action:"Compare the gap with achievable scope reductions or confirmed funding.",calculate:([required,funding])=>required.sub(funding).n>0n?required.sub(funding):funding.sub(funding),nonnegative:[0, 1]},
@@ -188,6 +197,9 @@ window.ToolkitRegisteredIndustryReports = (() => {
    result:'Acquisition cost per customer',format:'m',action:'Compare acquisition cost against attributable customer contribution before increasing spend.'}
  };
  const contractReports={
+  'RPT-I-002-013':['food','CAL-014','Daily menu break-even'],
+  'RPT-I-008-003':['education','CAL-014','Enrollment break-even'],
+  'RPT-I-015-010':['digital','CAL-014','Digital product break-even'],
   'RPT-I-007-005':['retail','CAL-037'],
   'RPT-I-010-004':['vacation','CAL-027'],
   'RPT-I-010-017':['vacation','CAL-031'],
@@ -205,9 +217,9 @@ window.ToolkitRegisteredIndustryReports = (() => {
  };
  function definition(id){
   if(Object.hasOwn(contractReports,id)){
-   const [industry,contract]=contractReports[id];
+   const [industry,contract,title]=contractReports[id];
    const model=reportContracts[contract];
-   return {id,industry,contract,...model,results:[model.result]};
+   return {id,industry,contract,...model,title:title??model.title,results:[model.result]};
   }
   if(!Object.hasOwn(bindings,id))throw Error('Choose a registered analysis.');
   const [industry,title,inputIndexes,outputIndexes,defaults={}]=bindings[id];

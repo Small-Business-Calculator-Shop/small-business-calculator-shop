@@ -32,4 +32,6 @@ Use the [Founder disposition package](BNT-FOUNDER-DISPOSITION.md) for decisions 
 
 See the [approved product boundary](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [Northstar integration crosswalk](BNT-NORTHSTAR-LICENSING-CROSSWALK.md).
 
-The [FD-08.18 licensing architecture](BNT-FD-08-18-LICENSING-ARCHITECTURE.md) controls replacement and synchronization. Revision 02 is submitted for formal ratification. Engineering and commercial acceptance remain separate.
+The [FD-08.18 licensing architecture](BNT-FD-08-18-LICENSING-ARCHITECTURE.md) controls replacement and synchronization. Revision 02 is prepared for pre-ratification review. Engineering and commercial acceptance remain separate.
+
+The [consolidated disposition register](BNT-FOUNDER-DISPOSITION-REGISTER.md), [FD-09 standard and proposed identifier](BNT-STD-031-PROPOSAL.md), and [required external contracts](BNT-EXTERNAL-CONTRACT-REQUIREMENTS.md) are part of the review packet.

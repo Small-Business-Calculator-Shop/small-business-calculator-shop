@@ -186,3 +186,13 @@ test('specialized reports enforce occupancy and valid time denominators',()=>{
  assert.throws(()=>registered.calculate('RPT-I-005-001',['3000','2000','0']),/greater than zero/);
  assert.throws(()=>registered.calculate('RPT-I-018-002',['-1','0','0','0','0']),/must not be negative/);
 });
+
+for(const id of ['RPT-I-002-013','RPT-I-008-003','RPT-I-015-010']){
+ test(id+' calculates finite break-even using exact units',()=>{
+  assert.deepEqual(registered.calculate(id,['300.01','6']).results[0].value,Q.parse('51').exact());
+  assert.deepEqual(registered.calculate(id,['0','6']).results[0].value,Q.parse('0').exact());
+  for(const contribution of ['0','-1']){
+   assert.throws(()=>registered.calculate(id,['300',contribution]),/not finite/);
+  }
+ });
+}

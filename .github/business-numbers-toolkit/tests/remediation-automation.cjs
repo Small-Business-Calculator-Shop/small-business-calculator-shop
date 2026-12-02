@@ -20,7 +20,7 @@ const tasks=[
  ['shopping consolidation and supplier draft','purchasing plan hands exact pack pricing into supplier draft'],
  ['saved formulation through purchase plan','formulation is saved through the production form','purchasing retrieves the saved formulation and rounds production batches'],
  ['same-browser document numbering','same-browser recovery retains retired document numbers','unverified replacement backup cannot resume document issuance','ordinary saves cannot clear the issuance recovery hold'],
- ['number coordination across independent devices'],
+ ['verified owner and issuance-authority handover to a replacement device'],
  ['installment schedule end-to-end','installment schedule reconciles and applies payment in the commercial screen'],
  ['multiple SKU prices and discounts end-to-end','customer-specific multi-SKU wholesale pricing and discount reconcile in the UI'],
  ['customer return and customer-order cancellation end-to-end','commercial return and cancellation reconcile without losing document or reservation history'],

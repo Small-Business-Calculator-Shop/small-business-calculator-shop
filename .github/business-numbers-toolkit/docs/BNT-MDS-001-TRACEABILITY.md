@@ -144,7 +144,7 @@ This index covers the identifiable requirements in the available source sets. An
 | RPT-I-002-010 | kitchen labor | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-002-011 | takeaway | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-002-012 | delivery | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-002-013 | daily break-even | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-002-013 | daily break-even | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-002-014 | seating | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-002-015 | complimentary meals | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-002-016 | menu adjustment | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
@@ -220,7 +220,7 @@ This index covers the identifiable requirements in the available source sets. An
 | RPT-I-007-014 | category | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-008-001 | development | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-008-002 | participant | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-008-003 | enrollment break-even | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-008-003 | enrollment break-even | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-008-004 | class | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-008-005 | quote | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-008-006 | instructor | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
@@ -323,7 +323,7 @@ This index covers the identifiable requirements in the available source sets. An
 | RPT-I-015-007 | subscription | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-015-008 | CAC | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-015-009 | LTV | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
-| RPT-I-015-010 | break-even | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
+| RPT-I-015-010 | break-even | Bound subset. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-015-011 | recovery | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-015-012 | portfolio | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
 | RPT-I-015-013 | channels | Individual definition and verification open. [Binding, dependencies and evidence](BNT-REPORT-BINDINGS.md). |
