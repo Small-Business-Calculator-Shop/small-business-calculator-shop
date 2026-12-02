@@ -1,6 +1,6 @@
 # Business Numbers Toolkit master specification register
 
-Controlled working register revision 04. See [BNT-MDS-001 Revision 02](BNT-MDS-001-REVISION-02.md) for the proposed specification and [Founder dispositions](BNT-FOUNDER-DISPOSITION.md) for pending decisions. Commercial acceptance HOLD. The register indexes evidence by requirement ID and preserves the distinction between source authority, implementation and acceptance. The requested BNT-MDS-001 Revision 01 dated November 30, 2026 remains unrecovered. Revision 03 is the register revision.
+Controlled working register revision 05. See [BNT-MDS-001 Revision 02](BNT-MDS-001-REVISION-02.md) for the proposed specification and [Founder dispositions](BNT-FOUNDER-DISPOSITION.md) for pending decisions. Commercial acceptance HOLD. The register indexes evidence by requirement ID and preserves the distinction between source authority, implementation and acceptance. The requested BNT-MDS-001 Revision 01 dated November 30, 2026 remains unrecovered. Revision 05 records the restored standard subjects and FD-08.17.
 
 | Register revision | Change | Authority |
 |---|---|---|
@@ -8,6 +8,7 @@ Controlled working register revision 04. See [BNT-MDS-001 Revision 02](BNT-MDS-0
 | 02 | Consolidated available requirements and gaps | [Working reconstruction](BNT-MDS-RECONSTRUCTED.md). Ratification unestablished. |
 | 03 | Added source archive, individually tracked legacy gaps and explicit approval status | Controlled working register. Ratification pending. |
 | 04 | Recorded the Founder disposition on Revision 01 and linked the new specification draft and expanded matrix | Controlled working register. |
+| 05 | Restored original subjects BNT-STD-001–020 and recorded FD-08.17 | Founder-supplied subject mapping and explicit FD-08.17 approval. Original Revision 01 wording remains unrecovered. |
 
 ## Evidence recovery
 
@@ -23,26 +24,26 @@ Controlled working register revision 04. See [BNT-MDS-001 Revision 02](BNT-MDS-0
 
 | Requirement | Source and approval status | Implementation evidence |
 |---|---|---|
-| BNT-STD-001 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-002 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-003 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-004 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-005 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-006 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-007 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-008 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-009 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-010 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-011 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-012 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-013 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-014 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-015 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-016 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-017 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-018 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-019 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
-| BNT-STD-020 | Original text and approval record unrecovered. | Verification against this original identifier is blocked. |
+| BNT-STD-001 | Universal Industry Adaptability. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-002 | Comprehensive Cost Integrity. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-003 | Financial Calculation Accuracy. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-004 | Financial Comprehension. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-005 | Monetary Impact and Interactive Sliders. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-006 | Inventory and Shared Resource Integrity. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-007 | Historical Financial Integrity. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-008 | Actionable Decision Support. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-009 | Professional Reporting. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-010 | Data Ownership and Portability. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-011 | Modular Commercial Products. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-012 | Licensing and Product Entitlements. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-013 | FyscalOS Product Boundary. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-014 | Commercial Acceptance and Release. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-015 | Currency and International Adaptability. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-016 | Accessibility and Cross-Platform Compatibility. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-017 | Security, Privacy and Data Recovery. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-018 | Self-Service Learning and Support. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-019 | Financial Assumptions and Data Provenance. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
+| BNT-STD-020 | Industry-Specific Regulatory Adaptability. Founder-restored original subject. | [Controlled clause](BNT-MDS-001-CANDIDATE-STANDARDS.md). Original wording remains unrecovered. |
 | BNT-STD-021 | [Repository amendment; original approval record unavailable](BNT-MDS-001-AMENDMENTS.md). | [Requirements and implementation reconciliation](BNT-SPECIFICATION-RECONCILIATION.md). |
 | BNT-STD-022 | [Repository amendment; original approval record unavailable](BNT-MDS-001-AMENDMENTS.md). | [Requirements and implementation reconciliation](BNT-SPECIFICATION-RECONCILIATION.md). |
 | BNT-STD-023 | [Repository amendment; original approval record unavailable](BNT-MDS-001-AMENDMENTS.md). | [Requirements and implementation reconciliation](BNT-SPECIFICATION-RECONCILIATION.md). |

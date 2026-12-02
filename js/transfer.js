@@ -22,12 +22,30 @@ window.ToolkitTransfer=(()=>{
    return clean;
   });
  }
+ function businessId(profile){
+  if(!Object.hasOwn(profile,'businessId'))return null;
+  const id=profile.businessId;
+  if(typeof id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id))
+   throw Error('Invalid Business ID.');
+  return id;
+ }
+ function forBusiness(imported,active){
+  const incomingId=businessId(imported.profile), activeId=businessId(active.profile);
+  const established=Boolean(active.profile.name||active.entitlements||active.numberingRegistry||
+   active.inventory?.transactions?.length||
+   ['records','prices','offers','scenarios','contacts','industryReports'].some(key=>active[key]?.length));
+  if(established&&incomingId&&activeId&&incomingId!==activeId)
+   throw Error('This data belongs to a different business. Use its separate Toolkit installation.');
+  const id=incomingId||activeId;
+  return {...imported,profile:{...imported.profile,...(id?{businessId:id}:{})}};
+ }
  function parse(input){
   if(!input||typeof input!=='object'||Array.isArray(input)||input.format!=='fyscalos-toolkit-transfer'||![1,2].includes(input.schemaVersion))throw Error('Unsupported transfer format or version.');
   const profile=obj(input.business,'business profile');
+  businessId(profile);
   const clean={profile,records:array(input.activities,'activities'),prices:array(input.pricingDecisions,'pricing'),offers:array(input.sellingDecisions,'selling'),scenarios:array(input.planningScenarios,'planning'),customCategories:array(input.customCostCategories||[],'custom categories'),monthlyFixedCosts:money(input.monthlyFixedCosts,'monthly fixed costs'),monthlyGoal:money(input.monthlyGoal,'monthly goal'),contacts:contacts(input.contacts)};
   if(JSON.stringify(clean).length>15e6)throw Error('Transfer file exceeds the safe import size.');
   return clean;
  }
- return {parse,contacts};
+ return {parse,contacts,businessId,forBusiness};
 })();

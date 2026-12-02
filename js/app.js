@@ -8,6 +8,10 @@ const number=v=>Number(v), n=v=>Number.isFinite(Number(v))?Number(v):0;
 const uid=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
 let revision=null,state=empty(),storageError='',page='Home',editingId=null,editingContactId=null,storageReady=false,dbWriteQueue=Promise.resolve(),csvParsed=null,csvMapping={};
 function normalize(input){let base=empty(),p=input&&typeof input==='object'?input:{};return {...base,...p,profile:{...base.profile,...(p.profile||{})},records:Array.isArray(p.records)?p.records:[],prices:Array.isArray(p.prices)?p.prices:[],offers:Array.isArray(p.offers)?p.offers:[],scenarios:Array.isArray(p.scenarios)?p.scenarios:[],contacts:Array.isArray(p.contacts)?p.contacts:[],customCategories:Array.isArray(p.customCategories)?p.customCategories:[],experience:['guided','standard','advanced'].includes(p.experience)?p.experience:'guided',monthlyFixedCosts:Number(p.monthlyFixedCosts)||0,monthlyGoal:Number(p.monthlyGoal)||0}}
+function assignBusinessId(data){
+ if(!ToolkitTransfer.businessId(data.profile))data.profile.businessId=crypto.randomUUID();
+ return data;
+ }
 function queueWrite(write){
  const operation=dbWriteQueue.then(async()=>{const saved=await write();revision=saved.revision;return saved});
  dbWriteQueue=operation.catch(()=>{});
@@ -19,15 +23,24 @@ async function save(){
  try{const saved=await operation;try{localStorage.setItem(KEY,JSON.stringify(saved.data))}catch{}storageError='';return true}
  catch(e){storageError='IndexedDB save failed: '+e.message+'. Your prior saved copy is preserved; download a backup before retrying.';render();return false}
 }
-async function commitReplacement(data){const candidate=normalize(data),operation=queueWrite(()=>ToolkitStorage.save(candidate,revision));await operation;state=candidate;storageReady=true;storageError='';try{localStorage.setItem(KEY,JSON.stringify(candidate))}catch{}render()}
+async function commitReplacement(data){const candidate=assignBusinessId(ToolkitTransfer.forBusiness(normalize(data),state)),operation=queueWrite(()=>ToolkitStorage.save(candidate,revision));await operation;state=candidate;storageReady=true;storageError='';try{localStorage.setItem(KEY,JSON.stringify(candidate))}catch{}render()}
 async function bootStorage(){
  try{
   revision=await ToolkitStorage.readRevision();
   const active=await ToolkitStorage.readActive();
-  if(active){revision=active.revision;state=normalize(active.data);storageReady=true;try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}return}
+  if(active){revision=active.revision;state=normalize(active.data);
+   if(!ToolkitTransfer.businessId(state.profile)){
+    try{await queueWrite(()=>ToolkitStorage.save(assignBusinessId(state),revision));}
+    catch(error){
+     const latest=await ToolkitStorage.readActive();
+     if(!latest||!ToolkitTransfer.businessId(latest.data.profile))throw error;
+     state=normalize(latest.data);revision=latest.revision;
+    }
+   }
+   storageReady=true;try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}return}
   let raw=null;try{raw=localStorage.getItem(KEY)}catch{}
-  if(raw){const legacy=normalize(JSON.parse(raw));ToolkitStorage.validateData(legacy);await queueWrite(()=>ToolkitStorage.save(legacy,revision));state=legacy;storageReady=true;storageError='Existing browser data was migrated into the local database.';try{localStorage.setItem(KEY,JSON.stringify(legacy))}catch{}return}
-  state=empty();await queueWrite(()=>ToolkitStorage.save(state,revision));storageReady=true;
+  if(raw){const legacy=assignBusinessId(normalize(JSON.parse(raw)));ToolkitStorage.validateData(legacy);await queueWrite(()=>ToolkitStorage.save(legacy,revision));state=legacy;storageReady=true;storageError='Existing browser data was migrated into the local database.';try{localStorage.setItem(KEY,JSON.stringify(legacy))}catch{}return}
+  state=assignBusinessId(empty());await queueWrite(()=>ToolkitStorage.save(state,revision));storageReady=true;
  }catch(e){storageReady=false;storageError='IndexedDB needs attention: '+e.message+'. Existing browser data has not been overwritten. Use a backup or a recovery snapshot in Settings.';try{const raw=localStorage.getItem(KEY);if(raw)state=normalize(JSON.parse(raw))}catch{} }
  finally{render()}
 }
@@ -383,7 +396,7 @@ try{await ToolkitPDF.download(title,[],title.toLowerCase().replace(/[^a-z0-9]+/g
 const updateHelp=()=>{if($('#helpResults'))$('#helpResults').innerHTML=helpResults($('#helpQuery')?.value||'',$('#helpCategory')?.value||'All topics')};$('#helpQuery')?.addEventListener('input',updateHelp);$('#helpCategory')?.addEventListener('change',updateHelp);
 $('#saveTheme')?.addEventListener('click',async()=>{const prev=state.theme;state.theme=$('#theme').value;if(!await save()){state.theme=prev;message('#themeStatus',storageError,'error')}else{document.documentElement.style.setProperty('--accent',state.theme);message('#themeStatus','Theme saved.')}});
 $('#portableExport')?.addEventListener('click',()=>{try{downloadJson(portableExport(),'business-numbers-toolkit-transfer-v1.json');message('#exportStatus','Transfer file prepared. Keep it somewhere safe. Use the complete backup to transfer inventory history.')}catch(e){message('#exportStatus','Could not create the transfer file: '+e.message,'error')}});
-$('#transferImport')?.addEventListener('change',async e=>{try{const f=e.target.files?.[0];if(!f)return;if(f.size>15000000)throw Error('Transfer file is too large.');const data=JSON.parse(await f.text()),imported=ToolkitTransfer.parse(data);if(!confirm('Replace business profile, activities, decisions and contacts from this transfer? Inventory history will be retained. Download a complete backup first.'))return;await commitReplacement({...imported,...(state.inventory?{inventory:state.inventory}:{}),industryReports:state.industryReports??[]});message('#exportStatus','Toolkit data and contacts imported successfully.')}catch(err){message('#exportStatus','Import failed: '+err.message,'error')}});
+$('#transferImport')?.addEventListener('change',async e=>{try{const f=e.target.files?.[0];if(!f)return;if(f.size>15000000)throw Error('Transfer file is too large.');const data=JSON.parse(await f.text()),imported=ToolkitTransfer.forBusiness(ToolkitTransfer.parse(data),state);if(!confirm('Replace business profile, activities, decisions and contacts from this transfer? Inventory history will be retained. Download a complete backup first.'))return;await commitReplacement({...imported,...(state.inventory?{inventory:state.inventory}:{}),industryReports:state.industryReports??[],...(state.entitlements?{entitlements:state.entitlements}:{})});message('#exportStatus','Toolkit data and contacts imported successfully.')}catch(err){message('#exportStatus','Import failed: '+err.message,'error')}});
 $('#storageCheck')?.addEventListener('click',async()=>{try{const active=await ToolkitStorage.readActive(),history=await ToolkitStorage.readHistory();message('#settingsStatus',(active?'Active IndexedDB record verified. ':'No active IndexedDB record. ')+history.length+' recovery snapshot(s) available.',active?'ok':'warning')}catch(err){message('#settingsStatus','Database check failed: '+err.message,'error')}});
 $('#recoverDB')?.addEventListener('click',async()=>{try{const history=await ToolkitStorage.readHistory(),out=$('#recoveryHistory');if(!history.length)throw Error('No recovery snapshots are available.');out.innerHTML='<label>Choose a saved snapshot<select id="recoverySnapshot">'+history.map(x=>'<option value="'+esc(x.id)+'">'+esc(new Date(x.savedAt).toLocaleString())+'</option>').join('')+'</select></label><button class="primary" type="button" id="restoreSnapshot">Restore Selected Snapshot</button>';$('#restoreSnapshot').onclick=async()=>{try{const id=$('#recoverySnapshot').value,snapshot=await ToolkitStorage.inspect(id);if(!snapshot)throw Error('That recovery snapshot is no longer available.');if(!confirm('Replace current data with the snapshot from '+new Date(snapshot.savedAt).toLocaleString()+'? Download a backup first.'))return;await commitReplacement(snapshot.data)}catch(err){message('#settingsStatus','Recovery failed: '+err.message,'error')}}}catch(err){message('#settingsStatus','Recovery snapshots unavailable: '+err.message,'error')}});
 

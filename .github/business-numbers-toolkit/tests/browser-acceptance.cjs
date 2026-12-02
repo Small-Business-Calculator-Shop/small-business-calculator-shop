@@ -44,6 +44,19 @@ async function verify(name, engine) {
     await reserve.check();
     assert.equal(await reservationPolicy.inputValue(),'manual');
     checks.push('reservation default survives reload and allows a per-order override');
+    const initialBusinessId=await page.evaluate(async()=> (await ToolkitStorage.readActive()).data.profile.businessId);
+    assert.match(initialBusinessId,/^[0-9a-f-]{36}$/);
+    await page.getByRole('button',{name:'Settings',exact:true}).click();
+    const otherBusiness={
+      format:'fyscalos-toolkit-transfer',schemaVersion:1,business:{name:'Separate test business',businessId:'611ec61c-0fcf-4ee4-94bf-a1182bbf7298'},
+      activities:[],pricingDecisions:[],sellingDecisions:[],planningScenarios:[]
+    };
+    await page.locator('#transferImport').setInputFiles({name:'foreign-business.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(otherBusiness))});
+    await page.locator('#exportStatus').getByText(/belongs to a different business/).waitFor();
+    assert.equal(await page.evaluate(async()=> (await ToolkitStorage.readActive()).data.profile.businessId),initialBusinessId);
+    checks.push('business identity is persisted and foreign transfers leave existing data intact');
+
 
     await page.getByRole('button',{name:'Industry',exact:true}).click();
     const selector=page.locator('#industry-form select[name=industry]');

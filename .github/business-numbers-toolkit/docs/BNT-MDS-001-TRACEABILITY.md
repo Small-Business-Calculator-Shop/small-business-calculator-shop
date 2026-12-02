@@ -4,26 +4,26 @@ This index covers the identifiable requirements in the available source sets. An
 
 | Requirement | Source or description | Authority and implementation evidence |
 |---|---|---|
-| BNT-STD-001 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-002 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-003 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-004 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-005 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-006 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-007 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-008 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-009 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-010 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-011 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-012 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-013 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-014 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-015 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-016 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-017 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-018 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-019 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
-| BNT-STD-020 | Original wording unrecovered | [Individual source gap](BNT-MASTER-SPECIFICATION.md#development-standards) and [proposed replacement](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-001 | Universal Industry Adaptability | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-002 | Comprehensive Cost Integrity | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-003 | Financial Calculation Accuracy | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-004 | Financial Comprehension | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-005 | Monetary Impact and Interactive Sliders | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-006 | Inventory and Shared Resource Integrity | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-007 | Historical Financial Integrity | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-008 | Actionable Decision Support | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-009 | Professional Reporting | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-010 | Data Ownership and Portability | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-011 | Modular Commercial Products | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-012 | Licensing and Product Entitlements | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-013 | FyscalOS Product Boundary | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-014 | Commercial Acceptance and Release | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-015 | Currency and International Adaptability | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-016 | Accessibility and Cross-Platform Compatibility | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-017 | Security, Privacy and Data Recovery | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-018 | Self-Service Learning and Support | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-019 | Financial Assumptions and Data Provenance | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
+| BNT-STD-020 | Industry-Specific Regulatory Adaptability | Founder-restored original subject. [Controlled wording](BNT-MDS-001-CANDIDATE-STANDARDS.md). |
 | BNT-STD-021 | [Available source](BNT-MDS-001-AMENDMENTS.md) | Repository amendment. [Verification disposition](BNT-SPECIFICATION-RECONCILIATION.md#development-standards). |
 | BNT-STD-022 | [Available source](BNT-MDS-001-AMENDMENTS.md) | Repository amendment. [Verification disposition](BNT-SPECIFICATION-RECONCILIATION.md#development-standards). |
 | BNT-STD-023 | [Available source](BNT-MDS-001-AMENDMENTS.md) | Repository amendment. [Verification disposition](BNT-SPECIFICATION-RECONCILIATION.md#development-standards). |
@@ -464,3 +464,5 @@ This index covers the identifiable requirements in the available source sets. An
 | REMEDIATION §25 | Application-Wide Applicability | [Founder directive, line 749](sources/FOUNDER-INVENTORY-AND-COMMERCIAL-REMEDIATION.txt#L749) and [reconciliation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md). |
 | REMEDIATION §26 | Governance and Release Controls | [Founder directive, line 759](sources/FOUNDER-INVENTORY-AND-COMMERCIAL-REMEDIATION.txt#L759) and [reconciliation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md). |
 | REMEDIATION §27 | Required Completion Report | [Founder directive, line 772](sources/FOUNDER-INVENTORY-AND-COMMERCIAL-REMEDIATION.txt#L772) and [reconciliation](BNT-CONSOLIDATED-WORKFLOW-REMEDIATION.md). |
+
+| FD-08.17 | Single-business, single-user Toolkit licensing and exclusive FyscalOS organizational scope | Founder approved December 1, 2026. [Product boundary](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [Northstar crosswalk](BNT-NORTHSTAR-LICENSING-CROSSWALK.md). Local identity and isolation are covered. Installation authorization and receiver acceptance remain open. |

@@ -6,7 +6,7 @@ This is review evidence for the [controlled working draft](BNT-MDS-RECONSTRUCTED
 
 | IDs | Reconciliation | Disposition |
 |---|---|---|
-| STD-001–020 | The available registry and financial model reference the range. The original individual texts and approval records are unavailable. The Master Implementation Directive recovers functional scope without assigning it to individual missing IDs. | Founder to supply the originals or ratify a controlled replacement after identifying discrepancies. |
+| STD-001–020 | Founder supplied the original subject mapping on December 1, 2026. Original individual wording remains unrecovered. | [Mapped clauses](BNT-MDS-001-CANDIDATE-STANDARDS.md) distinguish reconstructed wording and approved FD-08.17. |
 | STD-021 | Support pre-startup, startup and established enterprises. Lifecycle stage and MSME size are independent; jurisdiction-specific definitions must not impose arbitrary feature limits. | Recovered from amendments. Product-level verification and ratification remain open. |
 | STD-022 | Feasibility, startup capital, funding gap, working capital, runway, break-even, owner compensation, financing and minimum viable launch. | Recovered from amendments. Product-level verification and ratification remain open. |
 | STD-023 | Expansion, hiring, equipment, capacity, scale, market entry and funding scenarios. | Recovered from amendments. Product-level verification and ratification remain open. |

@@ -116,8 +116,12 @@ Local verification recorded 265 native passes with a 64 MiB old-space limit and 
 
 ## Candidate standards and contract-backed reporting follow-up
 
-- REM-015 now links the [twenty proposed replacement standards](BNT-MDS-001-CANDIDATE-STANDARDS.md) and [individual Founder decisions](BNT-FOUNDER-DISPOSITION.md#individually-record-policy-decisions). Record decisions individually; the original identifier-to-topic mapping remains unresolved.
+- REM-015 now links the [twenty reconstructed standards](BNT-MDS-001-CANDIDATE-STANDARDS.md) and [individual Founder decisions](BNT-FOUNDER-DISPOSITION.md#individually-record-policy-decisions). Record decisions individually; the original wording remains unresolved.
 - REM-009/011 now include nine additional report bindings using eight shared contract definitions. The ledger tracks 32 bound reports and 243 open IDs. The new reports cover retail inventory turns, property occupancy, cash-on-cash and NOI, billable rates, personal services hourly earnings, and startup capital and funding.
 - REM-006 and remediation §9 now include a reusable device-local default for sales conversion reservations. Users can override it per order and the existing audited stock behavior remains in force. Wider inventory/commercial workflow coverage and independent-device numbering policy remain open.
 - Local verification recorded 310 native passes under a 64 MiB V8 old-space limit and 101 checks in each of Chromium, Firefox and WebKit. The parameterized runner checked headings, values, guidance and geometry for all 32 bound reports across six configurations. Task-count coverage is 31 of 35. Independent manual observations remain outstanding.
 - GitHub Actions [46773718607](https://github.com/Small-Business-Calculator-Shop/small-business-calculator-shop/actions/runs/46773718607) for `14f383c` completed with a cancelled conclusion. Native tests passed. Browser validation was interrupted at the job time limit while fetching Ubuntu dependencies. The successor workflow uses the pinned matching Playwright image to remove per-run installation of browser binaries and OS dependencies. The browser matrix and evidence gates still apply.
+
+## FD-08.17 licensing boundary
+
+REM-012/013 and FD-08.17 track the [approved boundary](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [Northstar integration package](BNT-NORTHSTAR-LICENSING-CROSSWALK.md). Toolkit-side stable Business IDs and foreign-business import rejection are implemented. Signed entitlement activation, installation identity and replacement, and verified successor migration remain open. Founder disposition of the personal installation count remains open. Engineering acceptance and release remain HOLD.
