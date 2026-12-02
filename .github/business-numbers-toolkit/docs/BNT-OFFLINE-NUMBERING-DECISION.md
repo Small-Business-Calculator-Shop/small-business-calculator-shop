@@ -49,7 +49,9 @@ Classify quotations, packing slips, delivery notes and purchase orders as intern
 Toolkit device count is closed under FD-08.18. Alternative concurrent-issuer scenarios apply only outside Toolkit operation.
 Founder disposition is needed on launch jurisdictions, registered entities and taxable transaction classes. Confirm locally permitted series, statutory receipt and correction treatment, and the operating procedure for restoration and issuing-device replacement. This design has no mandatory cloud dependency and remains a working draft.
 
-## Founder disposition matrix
+## Jurisdiction research and historical alternatives
+
+FD-08.18 supersedes the concurrent Toolkit device alternatives below. Interpret additional series only within the same authorized device, verified replacement/cutover or the separate FyscalOS product scope as applicable. This research provides no multi-device Toolkit permission.
 
 | Jurisdiction | Regulated class and rule | Configurable policy and offline limit | Founder disposition |
 |---|---|---|---|

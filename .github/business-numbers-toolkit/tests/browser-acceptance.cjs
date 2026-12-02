@@ -203,7 +203,7 @@ async function verify(name, engine) {
       const {data,revision}=await ToolkitStorage.readActive();
       const record={id:'source-activity',name:'Fixture batch',currency:'USD',yield:2,price:10,hours:2,rate:3,other:0,
         materials:[],packaging:[],customCosts:[{amount:4,quantity:1}],overhead:2,wastePercent:0,date:'2026-12-01'};
-      await ToolkitStorage.save({...data,profile:{...data.profile,currency:'EUR'},records:[record,{...record,id:'legacy-report',currency:undefined}],
+      await ToolkitStorage.save({...data,profile:{...data.profile,currency:'EUR'},records:[record,{...record,id:'legacy-report',currency:undefined},{...record,id:'labor-only',yield:0,hours:'3',rate:'12.345'}],
         prices:[{id:'source-pricing',recordId:record.id,productName:record.name,currency:'USD',margin:50,target:12,regularPrice:10,date:'2026-12-01'}],
         scenarios:[{id:'source-scenario',recordId:record.id,productName:record.name,currency:'USD',costChange:0,priceChange:-20,volume:2,
           current:8,next:4,difference:-4,date:'2026-12-01'}]},revision);
@@ -251,6 +251,11 @@ async function verify(name, engine) {
     await page.locator('#runReport').click();
     const legacyReport=await page.locator('#printReport').innerText();
     assert(legacyReport.includes('Currency was not recorded')&&!legacyReport.includes('EUR'));
+    await page.locator('#reportType').selectOption('labor');
+    await page.locator('#reportRecord').selectOption('2');
+    await page.locator('#runReport').click();
+    assert(await page.locator('#printReport').getByText('USD 37.04',{exact:true}).isVisible());
+    checks.push('labor reporting preserves exact inputs independently of unavailable yield');
     checks.push('saved activity and decision reports preserve source currency and reconcile six offline PDF formats');
 
     return {checks, summary:name + ' ' + browser.version() + ': ' + outcome + '; keyboard, axe WCAG, industry UI and offline read/write passed'};

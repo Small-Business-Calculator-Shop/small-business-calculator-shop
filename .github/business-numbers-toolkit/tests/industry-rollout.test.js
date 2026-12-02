@@ -247,3 +247,22 @@ test('baseline remediation batches account for all 238 report IDs with current b
  for(const [,id,status] of rows)assert.equal(status,audited.get(id),id);
  for(const [id,status] of audited)if(status==='Unverified')assert(rows.some(([,entry])=>entry===id),id);
 });
+
+test('Founder audit indexes each preserved source line and every standard and disposition',()=>{
+ const docs='.github/business-numbers-toolkit/docs/';
+ const index=fs.readFileSync(docs+'BNT-FOUNDER-SOURCE-CLAUSE-INDEX.md','utf8');
+ const audit=fs.readFileSync(docs+'BNT-PRE-RATIFICATION-AUDIT.md','utf8');
+ const sources=[...index.matchAll(/^## (FOUNDER-.+)$/gm)].map(([,file])=>file);
+ assert.equal(sources.length,5);
+ for(const file of sources){
+  const body=fs.readFileSync(docs+'sources/'+file,'utf8');
+  const links=[...index.matchAll(/^- \[L(\d+)\]\(sources\/([^#]+)#L\d+\)/gm)]
+   .filter(row=>row[2]===file).map(row=>Number(row[1]));
+  assert.deepEqual(links,body.split(/\r?\n/).flatMap((line,i)=>line.trim()?[i+1]:[]),file);
+ }
+ for(let i=1;i<=32;i++)assert(audit.includes('| '+String(i).padStart(3,'0')+' |'));
+ for(let i=1;i<=14;i++)assert(audit.includes('| FD-'+String(i).padStart(2,'0')+' |'));
+ for(let i=1;i<=18;i++)assert(audit.includes('| 08.'+i+' |'));
+ const statuses=[...reportAudit.matchAll(/^\| RPT-[UI]-[\d-]+ \| [^|]+ \| (Bound|Source-bound|Unverified) \|/gm)].map(([,status])=>status);
+ assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[36,5,234]);
+});

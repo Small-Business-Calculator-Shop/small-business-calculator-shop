@@ -80,11 +80,19 @@ function reportChoices(){const type=$('#reportType')?.value,el=$('#reportRecord'
 function reportDocument(type,item){
  const kind=reportKinds[type], title=kind?.[0]||'Business Summary';
  const currency=item?.currency;
+ const {Q,money,decimal}=BNTFinancialKernel;
+ const storedDecimal=value=>{
+  const text=String(value??'').trim();
+  if(/^[-+]?\d+(\.\d+)?$/.test(text))return Q.parse(text);
+  const number=Number(text);
+  if(!text||!Number.isFinite(number))return null;
+  return Q.parse(number.toFixed(12));
+ };
  const cash=value=>{
-  if(value===undefined||value===null||value===''||!Number.isFinite(Number(value)))return 'Unavailable';
-  if(typeof currency!=='string'||!/^[A-Z]{3}$/.test(currency))return String(value);
-  const valueText=String(Number(value));
-  return BNTFinancialKernel.money(BNTFinancialKernel.Q.parse(/e/i.test(valueText)?Number(value).toFixed(12):valueText),currency);
+  const exact=value instanceof Q?value:storedDecimal(value);
+  if(!exact)return 'Unavailable';
+  if(typeof currency!=='string'||!/^[A-Z]{3}$/.test(currency))return decimal(exact);
+  return money(exact,currency);
  };
  const percent=value=>value===undefined||value===null?'Unavailable':value+'%';
  const section=(headers,rows)=>({headers,rows:rows.map(row=>row.map(value=>String(value??'Unavailable')))});
@@ -111,8 +119,8 @@ function reportDocument(type,item){
   sections.push({text:c.remaining<0?'Review the selling price or included costs before taking orders.':'Check omitted costs before using the unit cost to set a price.'});
  }
  if(type==='labor'){
-  const recorded=item.hours!==undefined&&item.hours!==''&&item.rate!==undefined&&item.rate!=='';
-  const labor=recorded?calculate(item).labor:null;
+  const hours=storedDecimal(item.hours),rate=storedDecimal(item.rate);
+  const labor=hours&&rate&&hours.n>=0n&&rate.n>=0n?hours.mul(rate):null;
   sections.push(measures([['Recorded labor hours',item.hours],['Recorded hourly rate',cash(item.rate)],['Batch labor cost',cash(labor)]]));
   sections.push({text:'Uses the saved hours and rate. Review any payroll burden, overtime and fixed labor separately if they are outside the recorded rate.'});
  }

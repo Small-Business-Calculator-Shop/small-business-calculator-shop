@@ -28,11 +28,11 @@ Apply this precedence within an approval's scope. Preserve explicit Founder rati
 
 The working reconstruction supplies requirement wording where original sources are missing. Proposed submodel dependency selections, the unresolved report contracts and legacy crosswalk, jurisdiction policies, issuer design and non-recovered approval defaults remain individually identifiable. The names of registry reports and group-level candidate calculation lists establish an inventory, with missing exact mappings still open. Existing verified implementations remain available through their verified scopes.
 
-Use the [Founder disposition package](BNT-FOUNDER-DISPOSITION.md) for decisions requiring explicit approval. Engineering continues on established requirements while those decisions remain pending. See the [remediation register](BNT-REMEDIATION-REGISTER.md) for incomplete and partially verified work. Keep the HOLD gate through all applicable acceptance checks and explicit release authorization.
+Use the [approved disposition register](BNT-FOUNDER-DISPOSITION-REGISTER.md) and the [audit decision list](BNT-PRE-RATIFICATION-AUDIT.md#external-evidence-and-founder-decisions) for current approval and unresolved decisions. The [earlier deliberation](BNT-FOUNDER-DISPOSITION.md) is historical. Engineering continues on established requirements while those decisions remain pending. See the [remediation register](BNT-REMEDIATION-REGISTER.md) for incomplete and partially verified work. Keep the HOLD gate through all applicable acceptance checks and explicit release authorization.
 
 See the [approved product boundary](BNT-PRODUCT-BOUNDARY-REGISTER.md) and [Northstar integration crosswalk](BNT-NORTHSTAR-LICENSING-CROSSWALK.md).
 
-The [FD-08.18 licensing architecture](BNT-FD-08-18-LICENSING-ARCHITECTURE.md) controls replacement and synchronization. Revision 02 is prepared for pre-ratification review. Engineering and commercial acceptance remain separate.
+The [FD-08.18 licensing architecture](BNT-FD-08-18-LICENSING-ARCHITECTURE.md) controls replacement and synchronization. This consolidated Revision 02 is submitted for specification ratification only. Engineering and commercial acceptance remain separate.
 
 The [consolidated disposition register](BNT-FOUNDER-DISPOSITION-REGISTER.md), [FD-09 registered standard](BNT-STD-031.md), and [required external contracts](BNT-EXTERNAL-CONTRACT-REQUIREMENTS.md) are part of the review packet.
 
@@ -45,3 +45,5 @@ The [December 2 Founder directive](sources/FOUNDER-APPROVED-FD-01-14-IMPLEMENTAT
 ## Consolidated ratification submission
 
 Submit this controlled Revision 02 to the Founder for final specification ratification. FD-01–14 and registered BNT-STD-001–032 retain their recorded approval and provenance. Final consolidated ratification remains pending. Review the [implementation batches](BNT-REPORT-IMPLEMENTATION-BATCHES.md), [cross-project dependencies](BNT-CROSS-PROJECT-DEPENDENCY-REGISTER.md) and [remediation evidence](BNT-REMEDIATION-REGISTER.md). Engineering acceptance is separately gated. Commercial release and Founder product testing remain HOLD.
+
+The [formal audit](BNT-PRE-RATIFICATION-AUDIT.md) separates normative source disposition from implementation and acceptance evidence. The [source clause index](BNT-FOUNDER-SOURCE-CLAUSE-INDEX.md) retains exact source references.

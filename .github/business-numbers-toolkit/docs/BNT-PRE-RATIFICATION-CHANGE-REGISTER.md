@@ -1,6 +1,6 @@
 # Revision 02 pre-ratification corrective change register
 
-Controlled review copy. Commercial release HOLD. The operative specification and approved source requirements govern this register.
+Historical corrective increment with evidence retained for that tested revision. For current counts and decisions use the [formal audit](BNT-PRE-RATIFICATION-AUDIT.md). Controlled review copy. Commercial release HOLD. The operative specification and approved source requirements govern this register.
 
 | Directive | Source and governing standard | Change and acceptance criterion | Evidence or remaining decision |
 |---|---|---|---|
@@ -19,14 +19,14 @@ Controlled review copy. Commercial release HOLD. The operative specification and
 
 ## Remaining specification decisions
 
-- Supply original legacy identities or approve prospective mappings individually.
+- FD-12 later authorized safe prospective reconciliation. Supply historical subject or functional evidence before assigning any of the 24 still-unresolved aliases.
 - Confirm regulated launch entities, Member States, US states and sectors, tax rules and approved legal document classes and series.
 - Complete submodel exceptions, required source records and report membership against evidence. Record unresolved policies by scope.
 - FD-10 later resolved registration of BNT-STD-032. Reconcile remaining report requirements under FD-10 and FD-13.
 
 ## Remaining engineering limitations
 
-- Complete authoritative report retrieval, dependent updates, historical reconciliation, visual evidence and the 240 unbound reports.
+- Complete authoritative report retrieval, dependent updates, historical reconciliation, visual evidence and the remaining reports (240 unbound at this historical checkpoint).
 - Verify runtime and workflow coverage for all applicable formulas and edge cases, provisional results, resource commitments and regulatory controls.
 - Obtain production trust, security, device replacement and actual FyscalOS receiver contracts. Complete independent automation timing, device and human gates at the authorized stage.
 
