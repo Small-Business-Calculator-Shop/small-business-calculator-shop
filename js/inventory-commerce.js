@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
-  const {Q, decimal, allocateSettlement, discountAmount, settle} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
+  const {Q, decimal, allocateSettlement, discountAmount, taxOnBase, settle} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
   const zero = Q.parse('0');
   const text = (value, label) => {
     if (typeof value !== 'string' || !value.trim() || value.length > 500)
@@ -53,10 +53,10 @@
       if(row.discountRate&&row.discount)throw Error('Enter a fixed discount or a discount rate');
       if(row.taxRate&&row.tax)throw Error('Enter a fixed tax amount or a tax rate');
       const discount=row.discountRate?settle(discountAmount(gross,percent(row.discountRate,'discount rate')),minor):number(row.discount||'0','discount');
-      const tax=row.taxRate?settle(gross.sub(discount).mul(percent(row.taxRate,'tax rate')),minor):number(row.tax||'0','tax');
       if (supplier && quantity.div(pack).d !== 1n) throw Error('Supplier quantity must be a whole number of packs');
-      const subtotal = quantity.mul(price).sub(discount);
+      const subtotal = gross.sub(discount);
       if (subtotal.n < 0n) throw Error('Discount exceeds line cost');
+      const tax=row.taxRate?taxOnBase(subtotal,[percent(row.taxRate,'tax rate')],{minorUnits:minor}).totalTax:number(row.tax||'0','tax');
       return {id: String(index + 1), sku, description, unit, quantity, price, discount, tax, pack, required, subtotal, received: zero};
     });
     const shipping = number(cmd.shipping || '0', 'shipping'), duties = number(cmd.duties || '0', 'duties');

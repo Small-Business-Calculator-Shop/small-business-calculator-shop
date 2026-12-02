@@ -54,6 +54,18 @@ function discountAmount(base,rate){
  if(rate.sub(one).n>0n)throw RangeError('Discount rate cannot exceed 100%.');
  return base.mul(rate);
 }
+// Universal, same-base tax arithmetic. Legal applicability is a separate policy.
+function taxOnBase(amount,rates,{inclusive=false,minorUnits=2}={}){
+ nonnegative(amount);
+ if(!Array.isArray(rates)||rates.some(rate=>!(rate instanceof Q)||rate.n<0n))
+  throw TypeError('Invalid tax rates.');
+ const sum=rates.reduce((total,rate)=>total.add(rate),zero);
+ const base=inclusive?amount.div(one.add(sum)):amount;
+ const totalTax=settle(base.mul(sum),minorUnits);
+ const shares=sum.n?allocateSettlement(totalTax,rates,minorUnits):rates.map(()=>zero);
+ return {net:inclusive?amount.sub(totalTax):amount,totalTax,shares,
+  gross:inclusive?amount:amount.add(totalTax)};
+}
 function allocateSettlement(total,weights,minorUnits,mode="halfEven"){
  if(!Array.isArray(weights)||!weights.length||weights.some(w=>!(w instanceof Q)||w.n<0n))throw TypeError("invalid weights");
  const sum=weights.reduce((a,b)=>a.add(b),zero);positive(sum);
@@ -64,5 +76,5 @@ function allocateSettlement(total,weights,minorUnits,mode="halfEven"){
  for(const row of ranked){if(remaining===0n)break;row.base++;remaining--;}
  return rows.map(row=>new Q(row.base*sign,scale));
 }
-const api={Q,decimal,money,evaluate,cost,margin,targetPrice,discountAmount,settle,allocateSettlement};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
+const api={Q,decimal,money,evaluate,cost,margin,targetPrice,discountAmount,taxOnBase,settle,allocateSettlement};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

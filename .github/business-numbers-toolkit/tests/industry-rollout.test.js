@@ -152,11 +152,11 @@ test('Revision 02 tracks every known standard, calculation, industry, report and
  const matrix=fs.readFileSync(docs+'BNT-MDS-001-TRACEABILITY.md','utf8');
  const ids=[...matrix.matchAll(/^\| ((?:BNT-STD|BNT-SPEC|CAL|RPT(?:-[UI])?|REM)-[\d-]+) \|/gm)].map(([,id])=>id);
  assert.equal(new Set(ids).size,ids.length);
- for(const [prefix,count] of [['BNT-STD',31],['BNT-SPEC',19],['CAL',40],['RPT',24],['REM',16]]){
+ for(const [prefix,count] of [['BNT-STD',32],['BNT-SPEC',19],['CAL',40],['RPT',24],['REM',16]]){
   for(let index=1;index<=count;index++)assert(ids.includes(prefix+'-'+String(index).padStart(3,'0')));
  }
  for(const [,id] of reportRows)assert(ids.includes(id),id);
- assert.equal(ids.length,405);
+ assert.equal(ids.length,406);
 });
 
 test('unavailable registered reports cannot fall through to a generic measure',()=>{

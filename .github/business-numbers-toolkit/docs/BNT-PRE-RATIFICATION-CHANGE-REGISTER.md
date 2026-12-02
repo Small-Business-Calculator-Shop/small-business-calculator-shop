@@ -22,7 +22,7 @@ Controlled review copy. Commercial release HOLD. The operative specification and
 - Supply original legacy identities or approve prospective mappings individually.
 - Confirm regulated launch entities, Member States, US states and sectors, tax rules and approved legal document classes and series.
 - Complete submodel exceptions, required source records and report membership against evidence. Record unresolved policies by scope.
-- Confirm registration of the separately proposed report integrity identifier BNT-STD-032. The directive already governs implementation by title.
+- FD-10 later resolved registration of BNT-STD-032. Reconcile remaining report requirements under FD-10 and FD-13.
 
 ## Remaining engineering limitations
 

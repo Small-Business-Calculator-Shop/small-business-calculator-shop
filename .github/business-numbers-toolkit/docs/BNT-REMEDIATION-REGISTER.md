@@ -147,3 +147,9 @@ Local validation passed 353 native tests and recorded 105 successful checks in e
 ## Revision 02 corrective increment
 
 See the [change register](BNT-PRE-RATIFICATION-CHANGE-REGISTER.md) for evidence and remaining decision and engineering scope. BNT-STD-031 is registered. Legacy report mappings, production integration, full named submodels, jurisdiction-level acceptance and independently observed manual timing remain open.
+
+## December 2 FD-01–14 implementation review
+
+The [approved directive](sources/FOUNDER-APPROVED-FD-01-14-IMPLEMENTATION.txt), [consolidated disposition register](BNT-FOUNDER-DISPOSITION-REGISTER.md) and [FD-10–14 traceability](BNT-FD-10-14-TRACEABILITY.md) govern this increment. BNT-STD-032 is registered. FD-11 prospectively approves reconstructed 001–020 with change control. FD-12 authorizes safe prospective mappings subject to evidence. Legacy identifiers remain reserved where the report scope is missing.
+
+FD-14 shared same-base tax arithmetic was added and reused in the existing exclusive-rate commercial flow. Local verification passed 356 native tests and recorded 105 browser evidence checks per engine in Chromium, Firefox and WebKit. The preceding commit 64aed38 passed consolidated CI. There are no newly accepted reports or jurisdictions. Authoritative industry workflows and report completeness, production Northstar and actual FyscalOS contracts, regulated policy fixtures and independent effort timing all remain open. Commercial release remains HOLD.

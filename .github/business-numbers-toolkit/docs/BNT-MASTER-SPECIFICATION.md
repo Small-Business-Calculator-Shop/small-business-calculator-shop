@@ -1,6 +1,6 @@
 # Business Numbers Toolkit master specification register
 
-Controlled working register revision 06. See [BNT-MDS-001 Revision 02](BNT-MDS-001-REVISION-02.md) for the proposed specification and [Founder dispositions](BNT-FOUNDER-DISPOSITION.md) for pending decisions. Commercial acceptance HOLD. The register indexes evidence by requirement ID and preserves the distinction between source authority, implementation and acceptance. The requested BNT-MDS-001 Revision 01 dated November 30, 2026 remains unrecovered. Revision 05 records the restored standard subjects and FD-08.17.
+Controlled working register revision 07. See [BNT-MDS-001 Revision 02](BNT-MDS-001-REVISION-02.md) for the proposed specification and [Founder dispositions](BNT-FOUNDER-DISPOSITION.md) for pending decisions. Commercial acceptance HOLD. The register indexes evidence by requirement ID and preserves the distinction between source authority, implementation and acceptance. The requested BNT-MDS-001 Revision 01 dated November 30, 2026 remains unrecovered. Revision 07 records FD-10–14 and the December 2 Founder directive.
 
 | Register revision | Change | Authority |
 |---|---|---|
@@ -9,6 +9,8 @@ Controlled working register revision 06. See [BNT-MDS-001 Revision 02](BNT-MDS-0
 | 03 | Added source archive, individually tracked legacy gaps and explicit approval status | Controlled working register. Ratification pending. |
 | 04 | Recorded the Founder disposition on Revision 01 and linked the new specification draft and expanded matrix | Controlled working register. |
 | 05 | Restored original subjects BNT-STD-001–020 and recorded FD-08.17 | Founder-supplied subject mapping and explicit FD-08.17 approval. Original Revision 01 wording remains unrecovered. |
+| 06 | Registered BNT-STD-031 and reconciled pre-ratification requirements | FD-09 and corrective directive. |
+| 07 | Registered 032, approved reconstructed 001–020 prospectively and recorded FD-10–14 | December 2 Founder directive. Consolidated ratification remains pending. |
 
 ## Evidence recovery
 
@@ -55,7 +57,7 @@ Controlled working register revision 06. See [BNT-MDS-001 Revision 02](BNT-MDS-0
 | BNT-STD-029 | [Supplied remediation directive and repository additions](BNT-DEVELOPMENT-STANDARDS-028-030.md). | [Requirements and implementation reconciliation](BNT-SPECIFICATION-RECONCILIATION.md). |
 | BNT-STD-030 | [Supplied remediation directive and repository additions](BNT-DEVELOPMENT-STANDARDS-028-030.md). | [Requirements and implementation reconciliation](BNT-SPECIFICATION-RECONCILIATION.md). |
 
-Registered BNT-STD-031 implements approved FD-09. See the [registered text](BNT-STD-031.md).
+Registered BNT-STD-032 implements [FD-10](BNT-REPORT-FUNCTIONAL-INTEGRITY-STANDARD.md). Registered BNT-STD-031 implements approved FD-09. See the [registered text](BNT-STD-031.md).
 
 ## Industry, calculation and report requirements
 

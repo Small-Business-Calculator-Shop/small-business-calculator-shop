@@ -1,6 +1,6 @@
 # Report Functional Integrity and Acceptance Standard
 
-Controlled Founder directive. Proposed registration **BNT-STD-032**, checked against the current Toolkit register, repository history and registered BNT-STD-031. Use the directive title as the controlling identifier until permanent registration is confirmed. Authority derives from FD-06, FD-09 and BNT-STD-009, 027, 028, 029 and 030. This standard applies to all current and future reports. Commercial release remains HOLD.
+**Registered BNT-STD-032.** FD-10 approves registration and the clauses below, effective December 2, 2026. The standard applies to all current and future reports. Preserve BNT-STD-009 and 027–031. Commercial release remains HOLD.
 
 ## Report specification contract
 
@@ -28,3 +28,26 @@ Apply the same report definition and financial snapshot to preview and PDF. Veri
 8. **Founder accepted** records authorized human review where applicable and only after engineering closure.
 
 Maintain reusable parameterized fixtures, browser regression evidence and explicit remaining defects. Preserve the BNT-STD-029 95% effort-weighted requirement and the independent timing protocol. Gate Founder testing and release separately.
+
+## Registered requirements
+
+- 032.01 — Defined business purpose and intended audience.
+- 032.02 — Automatic retrieval from authoritative business records.
+- 032.03 — Validated calculations and independently verified expected results.
+- 032.04 — Financial reconciliation across applicable reports without discrepancies or double counting.
+- 032.05 — Automatic dependent updates following authorized changes.
+- 032.06 — Historical financial integrity and issued document immutability.
+- 032.07 — Explicit distinction between missing, estimated, actual, zero and inapplicable information.
+- 032.08 — Applicable currency, measurement, taxation and jurisdictional support.
+- 032.09 — Industry-specific functional completeness.
+- 032.10 — Understandable financial interpretations and actionable recommendations.
+- 032.11 — Applicable date, transaction, product, customer, supplier and activity filters.
+- 032.12 — Onscreen and downloadable report parity.
+- 032.13 — Letter, Legal and A4 in portrait and landscape orientations.
+- 032.14 — Offline report generation, calculations, recommendations and help.
+- 032.15 — Audience-specific confidentiality protection.
+- 032.16 — Accessibility, readability and cross-platform compatibility.
+- 032.17 — Individual report specifications and acceptance records.
+- 032.18 — Financial, functional, integration, presentation and regression validation.
+- 032.19 — Contribution to STD-029 testing automation requirements.
+- 032.20 — Prohibition against carrying unresolved applicable report deficiencies into commercial release.

@@ -42,3 +42,19 @@ test('CAL-026 settlements reconcile the independent three-way tip fixture',()=>{
  const shares=allocateSettlement(Q.parse('10'),weights,2);
  assert.deepEqual(shares.map(share=>share.exact()),['3.34','3.33','3.33'].map(amount=>Q.parse(amount).exact()));
 });
+
+test('FD-14 shared tax arithmetic reconciles inclusive and exclusive same-base rates',()=>{
+ const {Q,taxOnBase}=require('../../../js/financial-kernel');
+ const parse=Q.parse;
+ const rates=['0.05','0.10'].map(parse);
+ const exclusive=taxOnBase(parse('100'),rates);
+ const inclusive=taxOnBase(parse('115'),rates,{inclusive:true});
+ for(const result of [exclusive,inclusive]){
+  assert.deepEqual(result.net.exact(),parse('100').exact());
+  assert.deepEqual(result.totalTax.exact(),parse('15').exact());
+  assert.deepEqual(result.gross.exact(),parse('115').exact());
+  assert.deepEqual(result.shares.map(item=>item.exact()),['5','10'].map(value=>parse(value).exact()));
+ }
+ assert.deepEqual(taxOnBase(parse('100'),[parse('0')]).totalTax.exact(),parse('0').exact());
+ assert.throws(()=>taxOnBase(parse('100'),[parse('-0.05')]),/Invalid tax rates/);
+});

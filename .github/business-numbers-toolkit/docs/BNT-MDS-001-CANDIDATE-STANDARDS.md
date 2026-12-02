@@ -1,8 +1,8 @@
-# Revision 02 candidate standards for individual Founder disposition
+# Revision 02 reconstructed standards approved prospectively
 
-The consolidated Founder directive dated December 1, 2026 restores the original identifier-to-topic mapping. Original Revision 01 wording remains unrecovered. The assembled clauses carry their documented source and approval status. Existing Founder instructions continue to govern under their own authority. Accept, amend or defer each row separately. Acceptance would establish the Revision 02 text prospectively.
+The consolidated Founder directive dated December 1, 2026 restores the original identifier-to-topic mapping. Original Revision 01 wording remains unrecovered. The assembled clauses carry their documented source and approval status. Existing Founder instructions continue to govern under their own authority. FD-11 approves the reconstructed clauses prospectively on December 2, 2026, subject to preservation and formal change control. Reconcile subsequently recovered original material through that process.
 
-| Proposed ID | Complete proposed requirement | Supporting record |
+| Standard ID | Approved reconstructed requirement | Supporting record |
 |---|---|---|
 | BNT-STD-001 — Universal Industry Adaptability | Support all applicable industries, lifecycle stages and sizes using shared reusable contracts with industry-specific inputs and decisions. Preserve approved functionality and support mixed activities within one business without imposing arbitrary feature limits. | FD-01; BNT-STD-021 and 024 |
 | BNT-STD-002 — Comprehensive Cost Integrity | Include all applicable entered cost categories once. Separate variable, fixed, capital, financing, refundable deposits, taxes and staff gratuities. Use attributable expenses and usable quantity to calculate batch and unit cost. Preserve missing inputs and caveats. | Master module A; CAL-001–006; STD-025 |
