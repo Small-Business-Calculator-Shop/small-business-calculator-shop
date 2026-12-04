@@ -329,3 +329,50 @@ test('delivery references carry to the customer note and actual cost stays inter
  assert.equal(internal.profitability.deliveryContribution.numerator,'1');
  assert.equal(internal.profitability.contribution.numerator,'15');
 });
+
+test('compound taxes survive customer fulfillment, split invoicing, and payment',()=>{
+  const {post,view}=setup();
+  const poId=post('customerPO',{party:'customer',reference:'COMPOUND',currency:'USD',issuedOn:'2026-01-01',expectedTotal:'117.50',
+    lines:[{sku:'a',quantity:'2',price:'58.75',taxRates:'10, 5+, 2',taxBasis:'inclusive'}]});
+  const order=()=>view().commercial[0];
+  const exact=value=>value.exact();
+  assert.deepEqual(exact(order().lines[0].subtotal),{numerator:'100',denominator:'1'});
+  assert.deepEqual(exact(order().lines[0].tax),{numerator:'35',denominator:'2'});
+  post('convertCustomerPO',{poId,salesRef:'COMPOUND-SALE'});
+  post('receive',{location:'Main',quantity:'2',unitCost:'20',status:'actual'});
+  const stock={location:'Main',customer:'customer',order:'COMPOUND-SALE',quantity:'1'};
+  const issue=(documentKind,documentNumber)=>post('issueCustomerDocument',{poId,documentKind,documentNumber,businessName:'Fixture'});
+  post('reserve',stock);
+  post('fulfill',stock);
+  issue('packing slip','COMPOUND-PACK-1');
+  issue('invoice','COMPOUND-INV-1');
+  const original=order().documents[1];
+  assert.equal(order().documents[0].lines[0].taxDetails,undefined);
+  post('reserve',stock);
+  post('fulfill',stock);
+  issue('invoice','COMPOUND-INV-2');
+  post('commercialPayment',{poId,paymentRef:'compound-bank',amount:'117.50'});
+  assert.deepEqual(order().documents[1],original);
+  for(const document of order().documents.slice(1)){
+    assert.deepEqual(document.lines[0].total,{numerator:'235',denominator:'4'});
+    assert.deepEqual(document.lines[0].taxDetails.shares,[
+      {numerator:'5',denominator:'1'},{numerator:'11',denominator:'4'},{numerator:'1',denominator:'1'}
+    ]);
+  }
+});
+
+test('supplier compound taxes are included in landed cost only when selected',()=>{
+  const {post,view}=setup();
+  const fields={party:'vendor',reference:'COMPOUND-PO',currency:'USD',issuedOn:'2026-01-01',expectedTotal:'115.50',
+    lines:[{sku:'a',quantity:'2',price:'50',taxRates:'10, 5+',taxBasis:'exclusive'}]};
+  assert.throws(()=>post('supplierPO',{...fields,lines:[{...fields.lines[0],tax:'4'}]}),/one tax entry method/);
+  assert.throws(()=>post('supplierPO',{...fields,lines:[{...fields.lines[0],taxRates:'10+, 5'}]}),/later rate/);
+  assert.throws(()=>post('supplierPO',{...fields,expectedTotal:'115.00'}),/does not match/);
+  const poId=post('supplierPO',fields);
+  post('issueSupplierPO',{poId,documentNumber:'COMPOUND-PO-1',businessName:'Fixture'});
+  for(const [location,includeTax] of [['Recoverable',false],['Nonrecoverable',true]])
+    post('receiveSupplierPO',{poId,lineId:'1',delivery:location,quantity:'1',location,includeTax});
+  const balances=view().balances;
+  assert.deepEqual(balances.find(row=>row.location==='Recoverable').value,{numerator:'50',denominator:'1'});
+  assert.deepEqual(balances.find(row=>row.location==='Nonrecoverable').value,{numerator:'231',denominator:'4'});
+});

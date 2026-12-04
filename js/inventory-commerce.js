@@ -51,13 +51,32 @@
       };
       const minor=new Intl.NumberFormat('en',{style:'currency',currency:cmd.currency}).resolvedOptions().maximumFractionDigits;
       if(row.discountRate&&row.discount)throw Error('Enter a fixed discount or a discount rate');
-      if(row.taxRate&&row.tax)throw Error('Enter a fixed tax amount or a tax rate');
+      if([row.tax,row.taxRate,row.taxRates].filter(Boolean).length>1)throw Error('Choose one tax entry method');
       const discount=row.discountRate?settle(discountAmount(gross,percent(row.discountRate,'discount rate')),minor):number(row.discount||'0','discount');
       if (supplier && quantity.div(pack).d !== 1n) throw Error('Supplier quantity must be a whole number of packs');
       const subtotal = gross.sub(discount);
       if (subtotal.n < 0n) throw Error('Discount exceeds line cost');
-      const tax=row.taxRate?taxOnBase(subtotal,[percent(row.taxRate,'tax rate')],{minorUnits:minor}).totalTax:number(row.tax||'0','tax');
-      return {id: String(index + 1), sku, description, unit, quantity, price, discount, tax, pack, required, subtotal, received: zero};
+      let tax, taxDetails, net=subtotal;
+      if(row.taxRates){
+        if(typeof row.taxRates!=='string'||row.taxRates.length>160||
+            !['exclusive','inclusive'].includes(row.taxBasis))
+          throw Error('Select a price basis and enter the ordered tax rates');
+        const tokens=row.taxRates.split(',').map(rate=>rate.trim());
+        if(tokens.length>8||tokens.some(rate=>!/^\d+(?:\.\d+)?\+?$/.test(rate))||tokens[0].endsWith('+'))
+          throw Error('Enter up to eight tax percentages. Add + only to a later rate that includes earlier taxes.');
+        if(settle(subtotal,minor).sub(subtotal).n)throw Error('The discounted line amount must reconcile to currency minor units');
+        const inclusive=row.taxBasis==='inclusive';
+        const rates=tokens.map(rate=>percent(rate.replace(/\+$/,''),'tax rate'));
+        const result=taxOnBase(subtotal,rates,{minorUnits:minor,inclusive,compound:tokens.map(rate=>rate.endsWith('+'))});
+        tax=result.totalTax;
+        net=result.net;
+        taxDetails={source:'operator-entered',basis:row.taxBasis,rates:tokens,shares:result.shares.map(value=>value.exact())};
+      }else{
+        if(row.taxBasis)throw Error('Enter ordered tax rates for the selected price basis');
+        tax=row.taxRate?taxOnBase(subtotal,[percent(row.taxRate,'tax rate')],{minorUnits:minor}).totalTax:number(row.tax||'0','tax');
+      }
+      return {id: String(index + 1), sku, description, unit, quantity, price, discount, tax, pack, required,
+        subtotal:net,received:zero,...(taxDetails?{taxDetails}:{})};
     });
     const shipping = number(cmd.shipping || '0', 'shipping'), duties = number(cmd.duties || '0', 'duties');
     const total = lines.reduce((sum, line) => sum.add(line.subtotal).add(line.tax), shipping.add(duties));
@@ -163,9 +182,21 @@
         .reduce((sum,row) => sum.add(rational(row.quantity)),zero) : zero;
       const quantity = fulfills ? available.sub(already) : available.sub(returned);
       if (quantity.n < 0n) throw Error('Previously issued quantities exceed fulfilled quantities. Reconcile the affected document first.');
-      const total = line.subtotal.add(contributionModel?zero:line.tax).mul(quantity.div(line.quantity));
+      const fraction=quantity.div(line.quantity);
+      let total=line.subtotal.add(contributionModel?zero:line.tax).mul(fraction);
+      let taxDetails;
+      if(line.taxDetails&&!stockOnly&&!kind.startsWith('internal ')){
+        const minor=new Intl.NumberFormat('en',{style:'currency',currency:order.currency}).resolvedOptions().maximumFractionDigits;
+        const priorShare=fulfills?already.div(line.quantity):zero;
+        const apportioned=amount=>settle(amount.mul(priorShare.add(fraction)),minor).sub(settle(amount.mul(priorShare),minor));
+        const net=apportioned(line.subtotal);
+        const shares=line.taxDetails.shares.map(value=>apportioned(rational(value)));
+        const tax=shares.reduce((sum,share)=>sum.add(share),zero);
+        total=net.add(tax);
+        taxDetails={...line.taxDetails,shares:shares.map(value=>value.exact()),net:net.exact(),tax:tax.exact()};
+      }
       return {lineId: line.id, sku: line.sku, description: line.description, unit: line.unit, quantity: quantity.exact(),
-        ...(stockOnly ? {} : {unitPrice: line.price.exact(), total: total.exact()})};
+        ...(stockOnly ? {} : {unitPrice: line.price.exact(),total:total.exact(),...(taxDetails?{taxDetails}:{})})};
     }).filter(row => row.quantity.numerator !== '0' && (!stockOnly || row.sku));
     if (fulfills && !rows.length) throw Error(packingBasis ? 'Reserve stock before preparing a packing slip' : 'No fulfilled lines to document');
     const internal = kind.startsWith('internal ');

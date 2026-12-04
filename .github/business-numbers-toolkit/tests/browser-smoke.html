@@ -322,6 +322,13 @@
     const priced=ToolkitInventory.snapshot((await ToolkitStorage.readActive()).data.inventory).commercial.find(order=>order.id===pricedOrder);
     check('customer-specific multi-SKU wholesale pricing and discount reconcile in the UI',
       priced.lines[0].price.n===5n&&priced.lines[1].price.n===7n&&priced.lines[0].discount.n===5n&&priced.total.n===52n);
+    const compound=await commercial('supplierPO',{party:'supplier-1',reference:'COMPOUND-UI',currency:'USD',
+      issuedOn:'2026-01-01',expectedTotal:'115.50',lines:[{sku:'A',quantity:'2',price:'50',taxRates:'10, 5+',taxBasis:'exclusive'}]});
+    await commercial('issueSupplierPO',{poId:compound,documentNumber:'COMPOUND-UI-1',businessName:'Test Business'});
+    const compoundSnapshot=ToolkitInventory.snapshot((await ToolkitStorage.readActive()).data.inventory)
+      .commercial.find(order=>order.id===compound).documents[0];
+    check('operator-entered compound tax survives UI posting and issued supplier document replay',
+      compoundSnapshot.lines[0].taxDetails.shares[1].numerator==='11'&&compoundSnapshot.lines[0].taxDetails.shares[1].denominator==='2');
     const costHelp=doc.querySelector('#inventory-command label[data-field="unitCost"] .help-toggle');
     check('contextual help exists for transaction cost and describes the input',!!costHelp&&
       costHelp.closest('label').querySelector('.field-explanation').textContent.includes('cost per stock unit'));
@@ -416,14 +423,24 @@
       downloaded = undefined;
       doc.querySelector('[data-preview-doc="'+founderInvoice.id+'"]').click();
       doc.querySelector('[data-preview-download]').click();
-      const invoicePDF=await waitFor(()=>downloaded).then(blob=>blob.text());
-      const map=new Map([...invoicePDF.matchAll(/^<([0-9A-F]{4})> <([0-9A-F]+)>$/gm)].map(match=>[
-        match[1],String.fromCharCode(...match[2].match(/.{4}/g).map(code=>parseInt(code,16)))
-      ]));
-      const text=[...invoicePDF.matchAll(/<([0-9A-F]+)> Tj/g)].map(match=>
-        match[1].match(/.{4}/g).map(cid=>map.get(cid)||'').join('')).join(' ');
+      function pdfText(pdf){
+        const map=new Map([...pdf.matchAll(/^<([0-9A-F]{4})> <([0-9A-F]+)>$/gm)].map(match=>[
+          match[1],String.fromCharCode(...match[2].match(/.{4}/g).map(code=>parseInt(code,16)))
+        ]));
+        return [...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(match=>
+          match[1].match(/.{4}/g).map(cid=>map.get(cid)||'').join('')).join(' ');
+      }
+      const text=pdfText(await waitFor(()=>downloaded).then(blob=>blob.text()));
       check('invoice preview and PDF share the USD 20.00 total',text.includes('Total USD 20.00')
         &&doc.querySelector('#commercial-preview').textContent.includes('Total USD 20.00'));
+      downloaded=undefined;
+      doc.querySelector('[data-preview-doc="'+compoundSnapshot.id+'"]').click();
+      doc.querySelector('[data-preview-download]').click();
+      const compoundPDF=pdfText(await waitFor(()=>downloaded).then(blob=>blob.text()));
+      const compoundPreview=doc.querySelector('#commercial-preview').textContent;
+      check('compound tax and commercial total match in the issued preview and PDF',
+        ['Tax USD 15.50','5% compound · USD 5.50','Total USD 115.50']
+          .every(text=>compoundPDF.includes(text)&&compoundPreview.includes(text)));
       downloaded=undefined;
       doc.querySelector('[data-page="Settings"]').click();
       doc.querySelector('#backup').click();

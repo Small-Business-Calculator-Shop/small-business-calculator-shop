@@ -41,9 +41,9 @@ window.ToolkitInventoryCommerceView = (() => {
   const optional = new Set(['partyName','receivedOn','requestedOn','billing','shippingAddress','terms','notes',
     'shipping','duties','attachment','includeTax','replaces','documentNumber','salesRef','sameAddress','reserveAvailable','createContact','deliveryMethod','deliveryInstructions','numberPrefix','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost']);
 
-  const lineKeys=['sku','description','quantity','price','discount','tax','pack','unit','required','packPrice','discountRate','taxRate'];
+  const lineKeys=['sku','description','quantity','price','discount','tax','pack','unit','required','packPrice','discountRate','taxRate','taxRates','taxBasis'];
   const lineLabels=['Stock item','Description','Quantity','Unit price','Discount amount','Tax amount','Units per pack',
-    'Service unit','Shopping requirement','Price per pack','Discount percentage','Tax percentage'];
+    'Service unit','Shopping requirement','Price per pack','Discount percentage','Tax percentage','Ordered tax percentages','Ordered tax price basis'];
   const paymentTerms=['Payment in advance','Payment on delivery','Payment on collection','Deposit and balance',
     'Net 7 days','Net 15 days','Net 30 days','Net 45 days','Net 60 days','Net 90 days','Installment payments','Consignment','Custom terms'];
   const methods=['Customer collection','Local delivery','Courier','Postal service','Freight shipping','Digital delivery','Other','Not applicable'];
@@ -52,7 +52,9 @@ window.ToolkitInventoryCommerceView = (() => {
       const value=line[key] ?? '';
       return '<label data-line-label="'+key+'">'+lineLabels[index]+(key==='sku'
         ? '<select data-line="sku">'+options([['','Service or non-stock line'],...items.map(i=>[i.sku,i.name+' · '+i.sku])])+ '</select>'
-        : '<input data-line="'+key+'" value="'+esc(value)+'" '+(['description','unit'].includes(key)?'':'inputmode="decimal"')+'>')+'</label>';
+        : key==='taxBasis' ? '<select data-line="taxBasis">'+options([['','Select for ordered rates'],['exclusive','Prices exclude tax'],['inclusive','Prices include tax']])+'</select>'
+        : '<input data-line="'+key+'" value="'+esc(value)+'" '+(['description','unit','taxRates'].includes(key)?'':'inputmode="decimal"')+'>'
+          +(key==='taxRates'?'<small>Example: 10, 5+ applies 5% to the net amount plus the first tax. Enter rates you have verified for this transaction.</small>':''))+'</label>';
     }).join('')+'</div><output data-line-total></output><button type="button" data-remove-line class="secondary">Remove item</button></fieldset>';
   }
 
@@ -212,6 +214,7 @@ window.ToolkitInventoryCommerceView = (() => {
     const addRow=(value={})=>{
       lineContainer.insertAdjacentHTML('beforeend',lineEditor(stock.items,value));
       lineContainer.lastElementChild.querySelector('[data-line="sku"]').value=value.sku??'';
+      lineContainer.lastElementChild.querySelector('[data-line="taxBasis"]').value=value.taxBasis??'';
     };
     const setLines=rows=>{
       lineContainer.replaceChildren();
@@ -236,9 +239,9 @@ window.ToolkitInventoryCommerceView = (() => {
           duties:controls('duties').value,lines:lineValues()},supplier);
         [...lineContainer.children].forEach((row,index)=>{row.querySelector('output').textContent='Line total '+money(totals.lines[index],controls('currency').value)});
         form.querySelector('#order-total-preview').textContent='Calculated total '+money(totals.total,controls('currency').value);
-      }catch{
+      }catch(error){
         for(const row of lineContainer.children)row.querySelector('output').textContent='';
-        form.querySelector('#order-total-preview').textContent='Enter quantities and prices to calculate the order total.';
+        form.querySelector('#order-total-preview').textContent='Total unavailable. '+error.message;
       }
     }
     function update() {
@@ -550,6 +553,11 @@ window.ToolkitInventoryCommerceView = (() => {
         const displayed = doc.lines.reduce((sum,line)=>sum.add(settle(line.total)),
           settle(doc.shipping).add(settle(doc.duties)));
         const difference = settle(total.exact()).sub(displayed);
+        for(const line of doc.lines.filter(line=>line.taxDetails)){
+          const tax=line.taxDetails;
+          summary.push(line.description+' · Net '+format(tax.net,doc.currency)+' · Tax '+format(tax.tax,doc.currency));
+          tax.rates.forEach((rate,index)=>summary.push(rate.replace(/\+$/,'')+'%'+(rate.endsWith('+')?' compound':'')+' · '+format(tax.shares[index],doc.currency)));
+        }
         summary.push('Shipping ' + format(doc.shipping,doc.currency), 'Duties ' + format(doc.duties,doc.currency));
         if (difference.n) summary.push('Rounding adjustment ' + format(difference.exact(),doc.currency));
         summary.push('Total ' + format(total.exact(),doc.currency));
