@@ -203,7 +203,20 @@ async function verify(name, engine) {
       const {data,revision}=await ToolkitStorage.readActive();
       const record={id:'source-activity',name:'Fixture batch',currency:'USD',yield:2,price:10,hours:2,rate:3,other:0,
         materials:[],packaging:[],customCosts:[{amount:4,quantity:1}],overhead:2,wastePercent:0,date:'2026-12-01'};
-      await ToolkitStorage.save({...data,profile:{...data.profile,currency:'EUR'},records:[record,{...record,id:'legacy-report',currency:undefined},{...record,id:'labor-only',yield:0,hours:'3',rate:'12.345'}],
+      let inventory,sequence=0;
+      function post(type,input){
+        const id='report-journal-'+(++sequence);
+        inventory=ToolkitInventory.record(inventory,{id,type,actorId:'test operator',confirmed:true,...input},
+          '2026-12-01T00:00:0'+sequence+'Z');
+        return id;
+      }
+      post('item',{sku:'p',name:'Report stock',kind:'merchandise',currency:'USD',unit:'each',policy:'FIFO'});
+      const poId=post('supplierPO',{party:'Report vendor',reference:'REPORT-PO',currency:'USD',issuedOn:'2026-12-01',
+        expectedTotal:'20',lines:[{sku:'p',quantity:'2',price:'10'}]});
+      post('issueSupplierPO',{poId,documentNumber:'REPORT-ISSUED',businessName:'Fixture'});
+      const receiptId=post('receiveSupplierPO',{poId,lineId:'1',delivery:'report delivery',quantity:'1',location:'Main'});
+      post('supplierInvoice',{poId,receiptId,invoice:'REPORT-BILL',quantity:'1',amount:'12'});
+      await ToolkitStorage.save({...data,inventory,profile:{...data.profile,currency:'EUR'},records:[record,{...record,id:'legacy-report',currency:undefined},{...record,id:'labor-only',yield:0,hours:'3',rate:'12.345'}],
         prices:[{id:'source-pricing',recordId:record.id,productName:record.name,currency:'USD',margin:50,target:'12',regularPrice:'9',date:'2026-12-01'},
           {id:'source-pricing-missing',recordId:record.id,currency:'USD',target:'12'}],
         scenarios:[{id:'source-scenario',recordId:record.id,productName:record.name,currency:'USD',costChange:0,priceChange:-20,volume:2,
@@ -221,10 +234,12 @@ async function verify(name, engine) {
     });
     for(const [kind,id,value] of [
       ['cost','RPT-U-006','USD 12.00'],['price','RPT-U-007','USD 12.00'],
-      ['labor','RPT-U-011','USD 6.00'],['plan','RPT-U-018','-USD 4.00']
+      ['labor','RPT-U-011','USD 6.00'],['plan','RPT-U-018','-USD 4.00'],
+      ['supplier','RPT-U-016','USD 12.00'],['variance','RPT-U-017','Active booked variance USD 2.00']
     ]){
       await page.locator('#reportType').selectOption(kind);
-      await page.locator('#reportRecord').selectOption('0');
+      const supplierReport=['supplier','variance'].includes(kind);
+      await page.locator('#reportRecord').selectOption(supplierReport?'report-journal-2':'0');
       await page.locator('#runReport').click();
       const report=page.locator('#printReport');
       assert(await report.getByText(id,{exact:true}).isVisible(),id);
@@ -248,6 +263,7 @@ async function verify(name, engine) {
         }
       }
     }
+    checks.push('two supplier journal reports preserve independently reconciled totals in six offline PDF formats');
     await page.locator('#reportType').selectOption('price');
     await page.locator('#reportRecord').selectOption('1');
     await page.locator('#runReport').click();

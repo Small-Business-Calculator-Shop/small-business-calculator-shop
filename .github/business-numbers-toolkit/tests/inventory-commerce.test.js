@@ -376,3 +376,32 @@ test('supplier compound taxes are included in landed cost only when selected',()
   assert.deepEqual(balances.find(row=>row.location==='Recoverable').value,{numerator:'50',denominator:'1'});
   assert.deepEqual(balances.find(row=>row.location==='Nonrecoverable').value,{numerator:'231',denominator:'4'});
 });
+
+test('supplier reports reconcile receipts, corrections, payments and currencies from the journal',()=>{
+ const {post,view}=setup();
+ const poId=post('supplierPO',{...details,party:'vendor',reference:'REPORT-PO'});
+ post('issueSupplierPO',{poId,documentNumber:'REPORT-ISSUED',businessName:'Fixture'});
+ const receiptId=post('receiveSupplierPO',{poId,lineId:'1',delivery:'shipment',quantity:'2',location:'Main'});
+ const original=post('supplierInvoice',{poId,receiptId,invoice:'REPORT-BILL',quantity:'2',amount:'8'});
+ const {supplierReport}=require('../../../js/inventory-commerce');
+ const content=type=>supplierReport(type,view().commercial).sections;
+ assert(content('variance').some(section=>section.text==='Active booked variance USD 3.00'));
+ post('reverseSupplierInvoice',{poId,reverses:original,reason:'Supplier correction'});
+ post('supplierInvoice',{poId,receiptId,invoice:'REPORT-BILL',quantity:'2',amount:'6',replaces:original});
+ post('commercialPayment',{poId,paymentRef:'report-payment',invoice:'REPORT-BILL',amount:'2'});
+ post('commercialPayment',{poId,paymentRef:'report-deposit',amount:'1'});
+ post('item',{sku:'eu',name:'EU goods',kind:'merchandise',currency:'EUR',unit:'each',policy:'FIFO'});
+ const eur=post('supplierPO',{party:'vendor',reference:'EUR-PO',currency:'EUR',issuedOn:'2026-01-01',expectedTotal:'3',
+  lines:[{sku:'eu',quantity:'1',price:'3'}]});
+ post('issueSupplierPO',{poId:eur,documentNumber:'EUR-ISSUED',businessName:'Fixture'});
+ const settlement=content('supplier').filter(section=>section.rows);
+ assert.deepEqual(settlement[0].rows[0],['vendor · REPORT-PO','partially received','USD 5.00','USD 4.00']);
+ assert.deepEqual(settlement[1].rows[0],['vendor · REPORT-PO','USD 6.00','USD 2.00','USD 1.00']);
+ assert.equal(settlement[2].rows[0][2],'EUR 3.00');
+ const variance=content('variance');
+ assert(variance.some(section=>section.text==='Active booked variance USD 1.00'));
+ assert.deepEqual(variance.find(section=>section.rows).rows.map(row=>row.slice(2)),[
+  ['Reversed','USD 5.00','USD 8.00','USD 3.00'],['Active','USD 5.00','USD 6.00','USD 1.00']
+ ]);
+ assert(supplierReport('supplier',[]).sections.some(section=>section.text?.startsWith('No supplier orders')));
+});

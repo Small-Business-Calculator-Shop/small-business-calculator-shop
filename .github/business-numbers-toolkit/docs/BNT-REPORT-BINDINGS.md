@@ -21,8 +21,8 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-U-013 | marketing | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-014 | mix | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-015 | capacity | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-U-016 | supplier | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-U-017 | variance | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-016 | supplier | Source-bound | Internal, provisional | FD-03/06, STD-032, supplier journal | Current committed orders by supplier or selected PO and currency. Undelivered line value, active bookings, applied and unapplied payments, booked outstanding and recommendations. | Independent journal and six-format offline HTML/PDF fixtures. Full acceptance pending. |
+| RPT-U-017 | variance | Source-bound | Internal, provisional | FD-03/06, STD-032, supplier receipt and invoice matching | Active and reversed supplier booking rows, receipt cost, booked amount and variance. Exact active totals per currency and decision guidance. | Independent journal and six-format offline HTML/PDF fixtures. Full acceptance pending. |
 | RPT-U-018 | scenarios | Source-bound | Internal, provisional | CAL-017 | Saved source ID, recorded currency, baseline, projection and difference | Independent authoritative-record and six-mode offline PDF fixtures. |
 | RPT-U-019 | recovery | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-020 | expansion | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |

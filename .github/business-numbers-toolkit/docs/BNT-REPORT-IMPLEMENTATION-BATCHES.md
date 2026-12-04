@@ -22,7 +22,7 @@ Inventory journal, reservations, formulations, supplier lines and received lots.
 
 | Report ID | Purpose label | Industry group | Registry contract candidates | Current binding |
 |---|---|---|---|---|
-| RPT-U-016 | supplier | Universal | Universal crosswalk pending | Unverified |
+| RPT-U-016 | supplier | Universal | Supplier commercial journal | Source-bound |
 | RPT-I-001-004 | material and packaging requirements | 001 | Group candidates 001–006,018–020,036 | Unverified |
 | RPT-I-001-009 | supplier packs | 001 | Group candidates 001–006,018–020,036 | Unverified |
 | RPT-I-002-009 | grocery | 002 | Group candidates 002–009,014,035 | Unverified |
@@ -247,7 +247,7 @@ Activity inputs, materials, yield, failed stock, labor, and allocated overhead. 
 |---|---|---|---|---|
 | RPT-U-006 | cost | Universal | Universal crosswalk pending | Source-bound |
 | RPT-U-014 | mix | Universal | Universal crosswalk pending | Unverified |
-| RPT-U-017 | variance | Universal | Universal crosswalk pending | Unverified |
+| RPT-U-017 | variance | Universal | Supplier commercial journal | Source-bound |
 | RPT-I-001-001 | formula costing | 001 | Group candidates 001–006,018–020,036 | Unverified |
 | RPT-I-001-002 | batch cost | 001 | Group candidates 001–006,018–020,036 | Unverified |
 | RPT-I-001-003 | yield | 001 | Group candidates 001–006,018–020,036 | Unverified |

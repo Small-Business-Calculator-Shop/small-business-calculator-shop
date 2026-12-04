@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
-  const {Q, decimal, allocateSettlement, discountAmount, taxOnBase, settle} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
+  const {Q, decimal, money, allocateSettlement, discountAmount, taxOnBase, settle} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
   const zero = Q.parse('0');
   const text = (value, label) => {
     if (typeof value !== 'string' || !value.trim() || value.length > 500)
@@ -575,9 +575,73 @@
     return best?.price??(contact?.priceSku===sku&&contact.priceCurrency===currency?contact.unitPrice:'')??'';
   }
 
+  function supplierPosition(order){
+    const active=rows=>rows.filter(row=>!row.reversedBy);
+    const sum=(rows,field)=>rows.reduce((total,row)=>total.add(rational(row[field])),zero);
+    const invoices=active(order.invoices),payments=active(order.payments);
+    const invoiceReferences=new Set(invoices.map(row=>row.reference));
+    const applied=payments.filter(row=>invoiceReferences.has(row.invoice));
+    const undelivered=['issued','partially received'].includes(order.state)
+      ?order.lines.reduce((total,line)=>total.add(line.subtotal.add(line.tax)
+        .mul(line.quantity.sub(line.received).div(line.quantity))),zero):zero;
+    const billed=sum(invoices,'amount'),paid=sum(applied,'amount');
+    return {undelivered,billed,paid,unapplied:sum(payments,'amount').sub(paid),
+      payable:billed.sub(paid),matchedCost:sum(invoices,'inventoryCost'),variance:sum(invoices,'variance')};
+  }
+
+  const supplierReportTitles={supplier:'Supplier commitments and settlement',variance:'Supplier invoice cost variance'};
+  function supplierReport(type,orders){
+    if(!Object.hasOwn(supplierReportTitles,type))throw Error('Unknown supplier report');
+    const variance=type==='variance';
+    const sections=[
+      {text:(variance?'RPT-U-017':'RPT-U-016')},
+      {text:'Internal. Current effective and recorded journal state. Each row uses the purchase order currency.'},
+      {text:variance?'Active and reversed supplier invoice bookings':'Supplier order commitments and settlement',heading:true}
+    ];
+    const groups=new Map();
+    for(const order of orders.filter(order=>order.supplier)){
+      if(!groups.has(order.currency))groups.set(order.currency,[]);
+      groups.get(order.currency).push(order);
+    }
+    for(const [currency,list] of groups){
+      const cash=value=>money(value,currency);
+      const orderLabel=order=>(order.partyName||order.party)+' · '+order.reference;
+      const positions=list.map(order=>({order,position:supplierPosition(order)}));
+      const total=field=>positions.reduce((sum,row)=>sum.add(row.position[field]),zero);
+      sections.push({text:currency,heading:true});
+      if(variance){
+        const rows=list.flatMap(order=>order.invoices.map(invoice=>[orderLabel(order),invoice.reference+' · '+invoice.id,
+          invoice.reversedBy?'Reversed':'Active',cash(invoice.inventoryCost),cash(invoice.amount),cash(invoice.variance)]));
+        if(rows.length)sections.push({headers:['Supplier and PO','Invoice and booking','Status','Matched receipt cost','Booked amount','Variance'],rows});
+        else sections.push({text:'No supplier invoice bookings in this currency.'});
+        sections.push({text:'Active booked variance '+cash(total('variance'))},
+          {text:positions.some(({order})=>order.invoices.some(invoice=>!invoice.reversedBy&&rational(invoice.variance).n))
+            ?'Review nonzero active bookings against their receipts before approving settlement.'
+            :'Review any outstanding receipts awaiting invoices. No nonzero active variance is recorded.'});
+      }else{
+        const table=(headers,fields,showState=false)=>{
+          const rows=positions.map(({order,position})=>[orderLabel(order),...(showState?[order.state]:[]),
+            ...fields.map(field=>cash(position[field]))]);
+          rows.push(['Currency subtotal',...(showState?['']:[]),...fields.map(field=>cash(total(field)))]);
+          sections.push({headers,rows});
+        };
+        table(['Supplier and PO','State','Undelivered lines','Booked outstanding'],['undelivered','payable'],true);
+        table(['Supplier and PO','Booked','Applied payments','Unapplied payments'],['billed','paid','unapplied']);
+        if(total('unapplied').n)sections.push({text:'Reconcile unapplied payments against supplier statements before recording another payment.'});
+        if(positions.some(({position})=>position.payable.n>0n))sections.push({text:'Review outstanding bookings and verify payment due dates.'});
+        if(total('undelivered').n)sections.push({text:'Check expected delivery dates before committing additional funds.'});
+      }
+    }
+    if(!groups.size)sections.push({text:'No supplier orders recorded. Capture a supplier purchase order to begin.'});
+    sections.push({text:variance
+      ?'Variance equals booked amount less matched receipt cost. Reversed bookings are disclosed and excluded from the active total.'
+      :'Undelivered line commitments exclude order-level freight and duties. Unapplied payments do not reduce booked outstanding. No cross-currency total is calculated.'});
+    return {title:supplierReportTitles[type],sections};
+  }
+
   const types = ['saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
     'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
-  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice};
+  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;
 })(globalThis);

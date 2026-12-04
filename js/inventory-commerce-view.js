@@ -120,10 +120,9 @@ window.ToolkitInventoryCommerceView = (() => {
       const lines = order.lines.map(line => '<li>' + esc(line.id + ' · ' + line.description + ' · '
         + qty(line.quantity) + ' ' + line.unit + (order.supplier ? ' · received ' + qty(line.received)
           + ' · outstanding ' + qty(line.quantity.sub(line.received)) : '')) + '</li>').join('');
-      const remaining = order.lines.reduce((sum,line) => sum.add(line.subtotal.add(line.tax)
-        .mul(line.quantity.sub(line.received).div(line.quantity))), ToolkitInventory.read({numerator:'0',denominator:'1'}));
-      const commitment = order.supplier && ['issued','partially received'].includes(order.state)
-        ? '<span>Outstanding line commitment ' + esc(money(remaining.exact(),order.currency)) + '</span>' : '';
+      const position=order.supplier?ToolkitInventoryCommerce.supplierPosition(order):null;
+      const commitment = position && ['issued','partially received'].includes(order.state)
+        ? '<span>Outstanding line commitment ' + esc(money(position.undelivered.exact(),order.currency)) + '</span>' : '';
       const receipts = order.receipts.map(receipt => '<li>' + esc(receipt.delivery + ' · line ' + receipt.lineId
         + ' · inventory cost ' + money(receipt.cost,order.currency) + (receipt.invoice ? ' · invoice ' + receipt.invoice : '') + (receipt.reversedBy ? ' · reversed' : ''))
         + '</li>').join('');
@@ -136,8 +135,8 @@ window.ToolkitInventoryCommerceView = (() => {
       const sumActive = rows => rows.filter(row => !row.reversedBy).reduce((sum,row)=>sum.add(ToolkitInventory.read(row.amount)),
         ToolkitInventory.read({numerator:'0',denominator:'1'}));
       const booked = order.supplier && (order.invoices.length || order.payments.length)
-        ? '<span>' + esc('Net invoiced ' + money(sumActive(order.invoices).exact(),order.currency)
-          + ' · net paid ' + money(sumActive(order.payments).exact(),order.currency)) + '</span>' : '';
+        ? '<span>' + esc('Net invoiced ' + money(position.billed.exact(),order.currency)
+          + ' · net paid ' + money(position.paid.add(position.unapplied).exact(),order.currency)) + '</span>' : '';
       const pending=order.total.sub(sumActive(order.payments));
       const settlement=!order.supplier&&order.state==='converted' ? '<p>'+esc('Order less recorded payments '
         +money(pending.exact(),order.currency)+(order.depositAmount?' · required deposit '+money(order.depositAmount,order.currency):'')

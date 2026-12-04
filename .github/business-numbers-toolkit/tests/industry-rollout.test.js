@@ -72,7 +72,7 @@ test('report audit contains every registered ID exactly once and records audienc
    assert.equal(audience,'Internal',id);
    assert(registered.definition(id).fields.length>0);
   }else{
-   assert.equal(status,['RPT-I-001-006','RPT-U-006','RPT-U-007','RPT-U-011','RPT-U-018'].includes(id)?'Source-bound':'Unverified');
+   assert.equal(status,['RPT-I-001-006','RPT-U-006','RPT-U-007','RPT-U-011','RPT-U-016','RPT-U-017','RPT-U-018'].includes(id)?'Source-bound':'Unverified');
    assert.throws(()=>registered.definition(id),/registered analysis/);
   }
  }
@@ -222,6 +222,7 @@ test('individual acceptance records cover the entire registry and distinguish op
    assert(record.includes('Inputs '+fixture[0].join(', ')+'. Expected and actual '+fixture[1].join(', ')),id);
    assert(record.includes('engineering and Founder acceptance pending'),id);
   }else assert(record.includes(id==='RPT-I-001-006'?'authoritative inventory ledger':
+   ['RPT-U-016','RPT-U-017'].includes(id)?'authoritative supplier journal':
    ['RPT-U-006','RPT-U-007','RPT-U-011','RPT-U-018'].includes(id)?'authoritative saved records':'Open specification / unbound'),id);
  }
 });
@@ -265,5 +266,5 @@ test('Founder audit indexes each preserved source line and every standard and di
  for(let i=1;i<=14;i++)assert(audit.includes('| FD-'+String(i).padStart(2,'0')+' |'));
  for(let i=1;i<=18;i++)assert(audit.includes('| FD-08.'+i+' |'));
  const statuses=[...reportAudit.matchAll(/^\| RPT-[UI]-[\d-]+ \| [^|]+ \| (Bound|Source-bound|Unverified) \|/gm)].map(([,status])=>status);
- assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[36,5,234]);
+ assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[36,7,232]);
 });
