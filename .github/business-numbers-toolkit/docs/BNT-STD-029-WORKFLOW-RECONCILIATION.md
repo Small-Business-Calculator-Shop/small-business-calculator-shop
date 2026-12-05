@@ -4715,6 +4715,13 @@ The workflow ID identifies one observation when its full component sequence is p
 | RPT-I-007-004/letter-landscape/merchandise-pdf | RPT-I-007-004 / STD-032 | Component of a larger eligible workflow | RPT-I-007-004/merchandise-result | RPT-I-007-004/letter-landscape/merchandise-pdf |
 | RPT-I-007-004/legal-portrait/merchandise-pdf | RPT-I-007-004 / STD-032 | Component of a larger eligible workflow | RPT-I-007-004/merchandise-result | RPT-I-007-004/legal-portrait/merchandise-pdf |
 | RPT-I-007-004/legal-landscape/merchandise-pdf | RPT-I-007-004 / STD-032 | Component of a larger eligible workflow | RPT-I-007-004/merchandise-result | RPT-I-007-004/legal-landscape/merchandise-pdf |
+| RPT-U-023/data-quality-result | RPT-U-023 / STD-032 | Eligible repeatable testing | RPT-U-023/data-quality-result | RPT-U-023/data-quality-result |
+| RPT-U-023/a4-portrait/data-quality-pdf | RPT-U-023 / STD-032 | Component of a larger eligible workflow | RPT-U-023/data-quality-result | RPT-U-023/a4-portrait/data-quality-pdf |
+| RPT-U-023/a4-landscape/data-quality-pdf | RPT-U-023 / STD-032 | Component of a larger eligible workflow | RPT-U-023/data-quality-result | RPT-U-023/a4-landscape/data-quality-pdf |
+| RPT-U-023/letter-portrait/data-quality-pdf | RPT-U-023 / STD-032 | Component of a larger eligible workflow | RPT-U-023/data-quality-result | RPT-U-023/letter-portrait/data-quality-pdf |
+| RPT-U-023/letter-landscape/data-quality-pdf | RPT-U-023 / STD-032 | Component of a larger eligible workflow | RPT-U-023/data-quality-result | RPT-U-023/letter-landscape/data-quality-pdf |
+| RPT-U-023/legal-portrait/data-quality-pdf | RPT-U-023 / STD-032 | Component of a larger eligible workflow | RPT-U-023/data-quality-result | RPT-U-023/legal-portrait/data-quality-pdf |
+| RPT-U-023/legal-landscape/data-quality-pdf | RPT-U-023 / STD-032 | Component of a larger eligible workflow | RPT-U-023/data-quality-result | RPT-U-023/legal-landscape/data-quality-pdf |
 
 ## Procedure-ready grouped workflows
 
@@ -4857,3 +4864,4 @@ The workflow ID identifies one observation when its full component sequence is p
 - RPT-I-011-016/property-period-result includes 7 checkpoint(s).
 - RPT-I-012-013/property-period-result includes 7 checkpoint(s).
 - RPT-I-007-004/merchandise-result includes 7 checkpoint(s).
+- RPT-U-023/data-quality-result includes 7 checkpoint(s).

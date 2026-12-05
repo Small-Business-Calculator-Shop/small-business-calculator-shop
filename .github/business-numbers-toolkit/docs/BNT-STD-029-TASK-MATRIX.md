@@ -4715,3 +4715,10 @@ Candidate checkpoints and unresolved dispositions. These rows are not an approve
 | RPT-I-007-004/letter-landscape/merchandise-pdf | RPT-I-007-004 / STD-032 | Select letter-landscape, download PDF and compare the document to the historical onscreen report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-007-004/legal-portrait/merchandise-pdf | RPT-I-007-004 / STD-032 | Select legal-portrait, download PDF and compare the document to the historical onscreen report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-007-004/legal-landscape/merchandise-pdf | RPT-I-007-004 / STD-032 | Select legal-landscape, download PDF and compare the document to the historical onscreen report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-023/data-quality-result | RPT-U-023 / STD-032 | Generate the report and verify findings and source IDs against saved records. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-023/a4-portrait/data-quality-pdf | RPT-U-023 / STD-032 | Select a4-portrait, download PDF and compare with the onscreen report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-023/a4-landscape/data-quality-pdf | RPT-U-023 / STD-032 | Select a4-landscape, download PDF and compare with the onscreen report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-023/letter-portrait/data-quality-pdf | RPT-U-023 / STD-032 | Select letter-portrait, download PDF and compare with the onscreen report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-023/letter-landscape/data-quality-pdf | RPT-U-023 / STD-032 | Select letter-landscape, download PDF and compare with the onscreen report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-023/legal-portrait/data-quality-pdf | RPT-U-023 / STD-032 | Select legal-portrait, download PDF and compare with the onscreen report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-023/legal-landscape/data-quality-pdf | RPT-U-023 / STD-032 | Select legal-landscape, download PDF and compare with the onscreen report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |

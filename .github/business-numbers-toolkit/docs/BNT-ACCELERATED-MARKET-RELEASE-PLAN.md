@@ -115,3 +115,14 @@ The December 5 planning basis implies 4.22 remaining bindings per calendar day f
 ## Authoritative source and replacement checkpoint
 
 144 of 275 reports are bound and 131 remain unbound. The new merchandise investment report uses transaction replay. Eight of the 47 property reports have saved-period routes, including five focused analyses. Complete domain evidence and formal acceptance remain open. The runnable STD-029 subset has 139 workflows and a 417-observation minimum. At four available independent operators this represents approximately 34–35 grouped workflows per operator before secondary review. Independent effort and availability are unmeasured. Set review start dates against a pinned candidate and its exact evidence, while separate physical and Founder testing remain governed by their existing gates. The remaining bindings alone require about 3.20 per calendar day through January 15 or 2.30 through January 31 from December 5. Provider delivery and independent review gates leave both readiness dates unsupported.
+
+## Data-quality, coverage and verification checkpoint
+
+| Commercial area | Verified engineering change | Remaining disposition |
+|---|---|---|
+| Source reporting and exports | Missing financial information shows actionable currency, yield and valuation exceptions from live saved records. Residential and commercial coverage retain loan-schedule and correction evidence. | Full STD-032 and property-domain qualification open. |
+| Persistence and recovery | Previous candidate verified revision-pinned replacement and startup protection. Property category input now accepts only valid register categories. | Independent recovery and authority-dependent scenarios open. |
+| Licensing, activation, security and issuer authority | Standalone work and retained sequencing remain scoped to documented controls. | Northstar production conformance and independent review open. |
+| Distribution, interoperability and physical accessibility | Existing draft and release gates remain enforced. | Actual FyscalOS receiver, reproducible distribution and physical-device or human presentation checks remain open. |
+
+145 of 275 reports are bound and 130 remain unbound. Ten of 47 property reports have saved-period routes. 968 automated checkpoints group into 140 runnable workflows requiring at least 420 independent successful observations. A four-operator example allocates approximately 35 workflows each, followed by a separate reviewer. Exact operator and reviewer hours and sustained acceptance throughput remain unmeasured. Preparation can proceed on a pinned candidate before release approval. Only independently eligible workflows with complete prerequisites can enter observation scheduling. No full engineering acceptance or supported January readiness forecast is recorded.

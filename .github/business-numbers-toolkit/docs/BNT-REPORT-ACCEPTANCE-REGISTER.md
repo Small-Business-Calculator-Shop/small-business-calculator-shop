@@ -31,7 +31,7 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-U-020 | expansion | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-021 | health | Internal, provisional | Source-bound via authoritative saved records | Independent exact threshold and persisted monthly forecast fixtures | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-U-022 | risk | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-U-023 | missing information | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-U-023 | missing information | Internal, provisional | Partial / authoritative saved records | Original currency, sellable yield and inventory valuation exceptions. | Native and offline six-format evidence. | Engineering and Founder acceptance pending |
 | RPT-U-024 | consolidated | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-001-001 | formula costing | Internal | Partial / implemented subset | Inputs 105, 15, 30, 30, 60. Expected and actual 3 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-001-002 | batch cost | Internal | Partial / implemented subset | Inputs 125, 50, 100, 25. Expected and actual 300 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |

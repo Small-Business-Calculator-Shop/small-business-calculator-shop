@@ -24,3 +24,14 @@ Transfer-ready directives are maintained separately for the [Northstar productio
 December 5, 2026. Northstar Governance Framework advanced to `1ce65f3`. The change list includes governance metadata and research references for manifest rollback, asymmetric verification and recovery-authorized key transition. Those references do not supply the signed production Toolkit activation, recovery and issuing-authority contracts in OPEN-X01. The accessible MyFyscalOS head remains `8cfad6d` and the actual FyscalOS receiver contract and sandbox in OPEN-X02 remain unavailable. Both transfer directives remain current.
 
 Provider source recheck at the service and property reconciliation checkpoint. The accessible Northstar main head is `8260423`. The diff since `1ce65f3` supplies authority-integrity research and reference tests. The connected organization exposes Northstar Governance Framework and MyFyscalOS only. MyFyscalOS main remains `8cfad6d`. OPEN-X01 and OPEN-X02 require the production deliverables and independent evidence listed above.
+
+## January provider handoff checkpoints
+
+The latest planned finish for integrated provider conformance is January 6 for the January 15 target and January 20 for the January 31 target. Those dates are the outer bounds on delivery. The production interfaces, fixtures and sandbox access must arrive earlier by the integration and rerun lead time confirmed by Toolkit engineering and each provider owner. No confirmed lead time or provider delivery commitment is available.
+
+| Responsible owner | Intake package | Joint exit evidence |
+|---|---|---|
+| Northstar production licensing, recovery and issuing-authority owners | Immutable SDK/schema versions, public trust material and rotation, test identities and approved recovery/handover fixtures, activation and audit interfaces | Controlled activation, offline entitlements, recovery authorization, key-loss handling and disconnection/issuer sequence conformance. Toolkit engineering and the provider validate against the same production-contract revision. |
+| FyscalOS migration receiver owner | Actual receiver schema and approved sandbox, tenant and entitlement mapping, error/idempotency and reconciliation/rollback fixtures | Independent end-to-end reconciliation against the actual receiver, including conflict, corruption and atomic failure paths. |
+
+Engineering can prepare fixtures and validate unaffected offline workflows while intake is outstanding. An incomplete delivery or missed integrated-conformance cutoff keeps the corresponding January target unsupported.

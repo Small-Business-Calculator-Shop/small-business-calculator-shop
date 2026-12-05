@@ -51,6 +51,7 @@ const special={
  'RPT-U-009':'Saved planning forecast. Pending independent variable/fixed cost classification and demand basis review.',
  'RPT-U-011':'Saved labor assumptions. Pending loaded labor, statutory scope and actual-to-estimate reconciliation.',
  'RPT-U-018':'Saved scenarios. Pending complete scenario dependencies, update behavior and historical comparison scope.',
+ 'RPT-U-023':'Authoritative inventory journal and saved activities detect currency, sellable yield and valuation gaps. Full source scope and independent review open.',
  'RPT-U-021':'Saved monthly forecast. Pending complete financial scope and independent capacity and cost classifications.'
 };
 
@@ -69,7 +70,7 @@ function audit(){
    statuses[5]='P';
    statuses[10]='P';
   }
-  const propertySources=['RPT-I-010-011','RPT-I-010-014','RPT-I-011-006','RPT-I-011-011','RPT-I-012-011'];
+  const propertySources=['RPT-I-010-011','RPT-I-010-014','RPT-I-011-006','RPT-I-011-011','RPT-I-012-011','RPT-I-011-012','RPT-I-012-012'];
   const savedProperty=propertySources.includes(id);
   if(savedProperty){statuses[1]='P';statuses[3]='P';statuses[4]='P';}
   rows.push({id,title,audience,contract,statuses,scope:savedProperty?'Saved property periods and manual planning. Property and period filtering, UTC revision cutoff, exact portfolio reconciliation and shared output. Independent and statutory gates remain open.':manual

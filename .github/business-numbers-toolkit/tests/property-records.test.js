@@ -90,3 +90,20 @@ test('commercial income range keeps monthly facts distinct and filters the named
  assert.equal(result('2026-12-05').at(-1)[1],'USD 280.00');
  assert.throws(()=>report('commercialIncome',[original],{...scope,endMonth:'2026-10'}),/through month/);
 });
+
+test('scheduled debt coverage excludes paid amounts and preserves missing, zero and revised obligations',()=>{
+ for(const [kind,key] of [['residential','residentialCoverage'],['commercial','commercialCoverage']]){
+  const old=append([],{...draft,kind});
+  const updated=append([old],{...draft,kind,id:'corrected',correct:true,recordedAt:'2026-12-05T00:00:00.000Z',
+   amounts:{...amounts,debtScheduled:'20'}});
+  const zeroDebt=append([old,updated],{...draft,kind,property:'Pine',id:'zero-debt',amounts:{...amounts,debtScheduled:'0'}});
+  const table=cutoff=>report(key,[old,updated,zeroDebt],{month:'2026-12',basis:'actual',recordedThrough:cutoff})
+   .sections.find(section=>section.headers?.includes('Coverage')).rows;
+  assert.deepEqual(table('2026-12-04').at(-1),['Currency subtotal','USD 140.00','Incomplete','Unavailable']);
+  assert.deepEqual(table('2026-12-05'),[
+   ['Orchid','USD 70.00','USD 20.00','3.5×'],['Pine','USD 70.00','USD 0.00','Unavailable'],
+   ['Currency subtotal','USD 140.00','USD 20.00','7×']
+  ]);
+  assert.throws(()=>append([],{...draft,kind,amounts:{...amounts,debtScheduled:'-1'}}),/scheduled debt service/i);
+ }
+});

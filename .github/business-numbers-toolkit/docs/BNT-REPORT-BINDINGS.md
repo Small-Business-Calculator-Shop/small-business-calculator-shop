@@ -28,7 +28,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-U-020 | expansion | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-021 | health | Source-bound | Internal, provisional | CAL-008/014/015 | Saved monthly assumptions, goal units, capacity operating result, shortfall and decision guidance. | Independent snapshot and six-format offline fixtures. Full acceptance pending. |
 | RPT-U-022 | risk | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-U-023 | missing information | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-023 | missing information | Source-bound | Internal, provisional | Saved activity and inventory checks | Identifies missing original currency, invalid sellable yield, and incomplete or estimated inventory costs by source | Native and offline six-format fixtures. Full review open. |
 | RPT-U-024 | consolidated | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-001-001 | formula costing | Bound | Internal | CAL-006 scoped operations model | Formula unit cost. Formula cost per sellable unit. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-001-002 | batch cost | Bound | Internal | CAL-006 scoped operations model | Recorded manufacturing batch costs. Included batch cost. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |

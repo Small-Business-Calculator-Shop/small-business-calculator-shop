@@ -106,6 +106,16 @@ function procedures(){
    action:'Select '+format+', download PDF and compare the document to the historical onscreen report.',
    expected:'Page box '+width+' × '+height+' points, RPT-I-007-004 and USD 10.00.',test:browserTest});
  }
+ const qualityFixture='Disposable saved activity fixture containing legacy-report without original currency and labor-only with zero sellable yield.';
+ const qualitySetup='Open the saved activity fixture offline and select Missing financial information in Reports.';
+ rows.push({id:'RPT-U-023/data-quality-result',fixture:qualityFixture,setup:qualitySetup,
+  action:'Generate the report and verify findings and source IDs against saved records.',
+  expected:'RPT-U-023, original currency missing or invalid for legacy-report and positive sellable yield missing for labor-only.',test:browserTest});
+ for(const [format,[width,height]] of Object.entries(paperFormats)){
+  rows.push({id:'RPT-U-023/'+format+'/data-quality-pdf',fixture:qualityFixture,setup:qualitySetup,
+   action:'Select '+format+', download PDF and compare with the onscreen report.',
+   expected:'Page box '+width+' × '+height+' points and RPT-U-023, legacy-report and labor-only.',test:browserTest});
+ }
  return rows;
 }
 

@@ -474,6 +474,49 @@ async function verify(name, engine) {
         checks.push('RPT-I-007-004/'+format+'/merchandise-pdf');
       }
     }
+    await page.locator('#reportType').selectOption('dataQuality');
+    await page.locator('#runReport').click();
+    const dataQuality=page.locator('#printReport');
+    for(const expected of ['RPT-U-023','Original currency missing or invalid','Positive sellable yield missing'])
+      assert(await dataQuality.getByText(expected,{exact:true}).isVisible());
+    checks.push('RPT-U-023/data-quality-result');
+    for(const [size,points] of Object.entries(paperSizes)){
+      for(const direction of ['portrait','landscape']){
+        const format=size+'-'+direction;
+        await page.locator('#report-paper').selectOption(format);
+        await page.evaluate(()=>{window.sourcePDF=null;});
+        await page.locator('#downloadPDF').click();
+        await page.waitForFunction(()=>window.sourcePDF!==null);
+        const pdf=await page.evaluate(()=>window.sourcePDF);
+        const dimensions=direction==='landscape'?[...points].reverse():points;
+        assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'));
+        for(const expected of ['RPT-U-023','legacy-report','labor-only'])assert(pdfLines(pdf).includes(expected));
+        checks.push('RPT-U-023/'+format+'/data-quality-pdf');
+      }
+    }
+    for(const [selection,id,kind] of [['residentialCoverage','RPT-I-011-012','residential'],['commercialCoverage','RPT-I-012-012','commercial']]){
+      await page.locator('#reportType').selectOption('property-'+selection);
+      await page.locator('#runReport').click();
+      const output=page.locator('#printReport');
+      assert(await output.getByText(id,{exact:true}).isVisible());
+      assert(await output.getByText('Unavailable',{exact:true}).first().isVisible());
+      checks.push(id+'/missing-scheduled-debt');
+      await propertyForm.locator('[name="kind"]').selectOption(kind);
+      await propertyForm.locator('[name="correct"]').check();
+      await propertyForm.locator('[name="reference"]').fill('Loan schedule correction');
+      await propertyForm.locator('[name="debtScheduled"]').fill('35');
+      await propertyForm.getByRole('button',{name:'Save property period'}).click();
+      await output.getByText('2×',{exact:true}).first().waitFor();
+      for(const format of ['a4','letter','legal'].flatMap(size=>['portrait','landscape'].map(direction=>size+'-'+direction))){
+        await page.locator('#report-paper').selectOption(format);
+        await page.evaluate(()=>{window.sourcePDF=null;});
+        await page.locator('#downloadPDF').click();
+        await page.waitForFunction(()=>window.sourcePDF!==null);
+        const lines=pdfLines(await page.evaluate(()=>window.sourcePDF));
+        for(const expected of [id,'2×','USD 35.00','Loan schedule correction'])assert(lines.includes(expected),id+' '+format+' '+expected);
+      }
+      checks.push(id+'/scheduled-debt-coverage');
+    }
     const replacementRace=await page.evaluate(async()=>{
       const original=await ToolkitStorage.readActive();
       const append=queueWrite(()=>ToolkitStorage.appendRecord('scenarios',{id:'replacement-race'},revision));

@@ -309,7 +309,7 @@ Named submodel adapter, required primary evidence, authorized workflow, report a
 
 | Report ID | Purpose label | Industry group | Registry contract candidates | Current binding |
 |---|---|---|---|---|
-| RPT-U-023 | missing information | Universal | Universal crosswalk pending | Unverified |
+| RPT-U-023 | missing information | Universal | Saved activity and inventory diagnostic | Source-bound |
 | RPT-U-024 | consolidated | Universal | Universal crosswalk pending | Unverified |
 | RPT-I-016-003 | resource | 016 | Group candidates applicable | Unverified |
 | RPT-I-017-002 | activity comparison | 017 | Group candidates 005,007–009,018–020,035,038 | Unverified |
