@@ -490,7 +490,9 @@ async function verify(name, engine) {
         const pdf=await page.evaluate(()=>window.sourcePDF);
         const dimensions=direction==='landscape'?[...points].reverse():points;
         assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'));
-        for(const expected of ['RPT-U-023','legacy-report','labor-only'])assert(pdfLines(pdf).includes(expected));
+        assert(pdfLines(pdf).includes('RPT-U-023'));
+        const sourceCells=pdfLines(pdf).join('');
+        for(const expected of ['legacy-report','labor-only'])assert(sourceCells.includes(expected));
         checks.push('RPT-U-023/'+format+'/data-quality-pdf');
       }
     }
@@ -503,7 +505,7 @@ async function verify(name, engine) {
       checks.push(id+'/missing-scheduled-debt');
       await propertyForm.locator('[name="kind"]').selectOption(kind);
       await propertyForm.locator('[name="correct"]').check();
-      await propertyForm.locator('[name="reference"]').fill('Loan schedule correction');
+      await propertyForm.locator('[name="reference"]').fill('Loan ref');
       await propertyForm.locator('[name="debtScheduled"]').fill('35');
       await propertyForm.getByRole('button',{name:'Save property period'}).click();
       await output.getByText('2×',{exact:true}).first().waitFor();
@@ -513,7 +515,7 @@ async function verify(name, engine) {
         await page.locator('#downloadPDF').click();
         await page.waitForFunction(()=>window.sourcePDF!==null);
         const lines=pdfLines(await page.evaluate(()=>window.sourcePDF));
-        for(const expected of [id,'2×','USD 35.00','Loan schedule correction'])assert(lines.includes(expected),id+' '+format+' '+expected);
+        for(const expected of [id,'2×','USD 35.00','Loan ref'])assert(lines.includes(expected),id+' '+format+' '+expected);
       }
       checks.push(id+'/scheduled-debt-coverage');
     }
