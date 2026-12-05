@@ -142,7 +142,7 @@ Dated cash flows, actual vs projected basis, reserve, funding evidence, investme
 | RPT-I-010-014 | cash flow | 010 | CAL-031 cash-input subset | Bound |
 | RPT-I-011-008 | capital reserve | 011 | CAL-031 scoped property model | Bound |
 | RPT-I-011-011 | cash flow | 011 | CAL-031 cash-input subset | Bound |
-| RPT-I-012-004 | expense recovery | 012 | Group candidates 005,007–009,028–031 | Unverified |
+| RPT-I-012-004 | expense recovery | 012 | CAL-007 scoped property model | Bound |
 | RPT-I-014-001 | startup | 014 | Group candidates 001–006,018–020,036 | Unverified |
 | RPT-I-015-011 | recovery | 015 | Group candidates 007–015,024,034,040 | Unverified |
 | RPT-I-017-010 | investment | 017 | Group candidates 005,007–009,018–020,035,038 | Unverified |
@@ -182,30 +182,30 @@ Same-property leases, stays, operating ledgers and debt payments. CAL-027–031;
 | RPT-I-009-012 | portfolio | 009 | Group candidates 024–025,027,039 | Unverified |
 | RPT-I-010-001 | acquisition | 010 | CAL-031 scoped property model | Bound |
 | RPT-I-010-002 | furnishing | 010 | CAL-023 scoped property model | Bound |
-| RPT-I-010-003 | nightly rate | 010 | Group candidates 007–009,024,027–031 | Unverified |
-| RPT-I-010-005 | seasonal | 010 | Group candidates 007–009,024,027–031 | Unverified |
-| RPT-I-010-008 | supplies | 010 | Group candidates 007–009,024,027–031 | Unverified |
+| RPT-I-010-003 | nightly rate | 010 | CAL-007 scoped property model | Bound |
+| RPT-I-010-005 | seasonal | 010 | CAL-007 scoped property model | Bound |
+| RPT-I-010-008 | supplies | 010 | CAL-003 scoped property model | Bound |
 | RPT-I-010-010 | management | 010 | CAL-011 scoped property model | Bound |
 | RPT-I-010-012 | break-even occupancy | 010 | CAL-014 | Bound |
 | RPT-I-010-013 | minimum rate | 010 | CAL-014 | Bound |
-| RPT-I-010-015 | short-long comparison | 010 | Group candidates 007–009,024,027–031 | Unverified |
+| RPT-I-010-015 | short-long comparison | 010 | CAL-028 scoped property model | Bound |
 | RPT-I-010-018 | portfolio | 010 | Property period journal | Source-bound |
 | RPT-I-011-001 | acquisition | 011 | CAL-031 scoped property model | Bound |
-| RPT-I-011-002 | rent | 011 | Group candidates 007–009,028–031 | Unverified |
-| RPT-I-011-004 | mortgage | 011 | Group candidates 007–009,028–031 | Unverified |
-| RPT-I-011-005 | principal-interest | 011 | Group candidates 007–009,028–031 | Unverified |
+| RPT-I-011-002 | rent | 011 | CAL-007 scoped property model | Bound |
+| RPT-I-011-004 | mortgage | 011 | CAL-030 scoped property model | Bound |
+| RPT-I-011-005 | principal-interest | 011 | CAL-031 scoped property model | Bound |
 | RPT-I-011-007 | repairs | 011 | CAL-028 scoped property model | Bound |
-| RPT-I-011-009 | turnover | 011 | Group candidates 007–009,028–031 | Unverified |
-| RPT-I-011-015 | unit | 011 | Group candidates 007–009,028–031 | Unverified |
+| RPT-I-011-009 | turnover | 011 | CAL-028 scoped property model | Bound |
+| RPT-I-011-015 | unit | 011 | CAL-028 scoped property model | Bound |
 | RPT-I-011-016 | portfolio | 011 | Property period journal | Source-bound |
 | RPT-I-012-001 | acquisition | 012 | CAL-031 scoped property model | Bound |
-| RPT-I-012-002 | lease rate | 012 | Group candidates 005,007–009,028–031 | Unverified |
-| RPT-I-012-005 | CAM | 012 | Group candidates 005,007–009,028–031 | Unverified |
-| RPT-I-012-006 | improvements | 012 | Group candidates 005,007–009,028–031 | Unverified |
+| RPT-I-012-002 | lease rate | 012 | CAL-007 scoped property model | Bound |
+| RPT-I-012-005 | CAM | 012 | CAL-005 scoped property model | Bound |
+| RPT-I-012-006 | improvements | 012 | CAL-031 scoped property model | Bound |
 | RPT-I-012-007 | rent-free | 012 | CAL-007 rent-concession subset | Bound |
-| RPT-I-012-008 | escalation | 012 | Group candidates 005,007–009,028–031 | Unverified |
+| RPT-I-012-008 | escalation | 012 | CAL-007 scoped property model | Bound |
 | RPT-I-012-009 | vacancy | 012 | CAL-027 utilization subset | Bound |
-| RPT-I-012-010 | concentration | 012 | Group candidates 005,007–009,028–031 | Unverified |
+| RPT-I-012-010 | concentration | 012 | CAL-007 scoped property model | Bound |
 | RPT-I-012-013 | portfolio | 012 | Property period journal | Source-bound |
 
 ## Pricing and contribution

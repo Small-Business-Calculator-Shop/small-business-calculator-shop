@@ -42,3 +42,5 @@ textarea { display: block; width: 100%; min-height: 4rem; }
   body .bnt-print-report { position: absolute; inset: 0 auto auto 0; width: 100%; }
   body .bnt-print-report button { display: none; }
 }
+
+.report-table-scroll:focus-visible{outline:2px solid currentColor;outline-offset:2px}

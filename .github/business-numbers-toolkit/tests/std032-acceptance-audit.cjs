@@ -26,6 +26,15 @@ const criterion=[
  ['Release','Retain commercial HOLD while applicable requirements are open.']
 ];
 
+const closureOwners=[
+ 'Engineering','Engineering','Engineering / independent review','Engineering / independent review',
+ 'Engineering','Engineering / independent review','Engineering','Engineering / official rule and scope evidence',
+ 'Engineering','Engineering / independent review','Engineering','Engineering / independent review',
+ 'Engineering / independent presentation review','Engineering','Engineering / independent review',
+ 'Engineering / independent device and assistive review','Engineering','Independent review after engineering',
+ 'Engineering / independent timing and review','Founder release authority'
+];
+
 const special={
  'RPT-I-010-018':'Versioned property-period register. Scoped actual and estimate separation, historical correction, currency and operating-to-cash reconciliation. Independent six-format PDF text and geometry fixtures; full exception and visual evidence open.',
  'RPT-I-011-016':'Versioned property-period register. Scoped actual and estimate separation, historical correction, currency and operating-to-cash reconciliation. Independent six-format PDF text and geometry fixtures; full exception and visual evidence open.',
@@ -69,8 +78,8 @@ function audit(){
 function render(rows){
  return '# STD-032 criterion audit of bound reports\n\n'+
   'P = partial evidence and remaining work. O = open, with requirements to resolve or explicitly disposition. H = release HOLD enforced by the recorded policy. No row is accepted. Use each report contract and the individual evidence register for the specific expected outcomes.\n\n'+
-  '| Clause | Gate | Required closure |\n|---|---|---|\n'+criterion.map(([title,remaining],i)=>
-   '| 032.'+String(i+1).padStart(2,'0')+' | '+title+' | '+remaining+' |').join('\n')+'\n\n'+
+  '| Clause | Gate | Required closure | Closure owner or dependency |\n|---|---|---|---|\n'+criterion.map(([title,remaining],i)=>
+   '| 032.'+String(i+1).padStart(2,'0')+' | '+title+' | '+remaining+' | '+closureOwners[i]+' |').join('\n')+'\n\n'+
   '| Report | Name | Audience | Dependency | '+criterion.map((_,i)=>String(i+1).padStart(2,'0')).join(' | ')+' | Scope and evidence boundary |\n'+
   '|---|---|---|---|'+criterion.map(()=>'---|').join('')+'---|\n'+
   rows.map(row=>'| '+[row.id,row.title,row.audience,row.contract,...row.statuses,row.scope].join(' | ')+' |').join('\n')+'\n';

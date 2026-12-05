@@ -223,3 +223,7 @@ The three report baselines and eighteen six-format PDF cases move the exact STD-
 ### Property acquisition, costs and liabilities
 
 Ten manual report bindings share existing snapshot, validation, period scope and offline publication. Three acquisition models share exact finance subtraction with excess-finance rejection. Platform and management reports share bounded fee-rate calculation. Furnishings, cleaning contribution, operating repairs, reserve cash and refundable deposits retain distinct cost and liability scopes. The independent baseline and six-format cases are separately linked to each report. No statutory deposit, lender or tax requirements are inferred. No full report acceptance or master remediation item is closed.
+
+### Property coverage and shared keyboard access
+
+The remaining 15 property IDs have scoped manual bindings for pricing, seasonal revenue, supplies, comparison, rent, debt, turnover, unit results, recoveries, common-area allocation, improvement funding, escalation and concentration. Each has a named independent fixture and six offline PDF checkpoints. Shared onscreen report tables now expose labeled keyboard-focusable scroll regions. This addresses a limited STD-032.16 UI gap. Tagged PDF, assistive-technology review, full presentation acceptance, statutory policy and independent financial reconciliation remain open. Acceptance audit criteria identify engineering, independent review and external or official evidence ownership. No report was self-certified.

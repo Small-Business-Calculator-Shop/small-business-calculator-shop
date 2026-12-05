@@ -171,6 +171,14 @@ async function verify(name, engine) {
     await registeredSaved.selectOption(registeredSnapshot);
     assert.equal(await page.locator('#industry-report').innerText(),registeredText);
     checks.push('registered industry report preserves its full saved snapshot');
+    const tableRegion=page.locator('#industry-report .report-table-scroll').first();
+    await tableRegion.focus();
+    assert(await tableRegion.evaluate(node=>document.activeElement===node));
+    assert.equal(await tableRegion.getAttribute('role'),'region');
+    assert.match(await tableRegion.getAttribute('aria-label'),/table 1$/);
+    assert(await tableRegion.getByRole('columnheader').count()>0);
+    checks.push('saved report table has a labeled keyboard scroll region');
+
     await page.locator('#industry-form select[name="mode"]').selectOption('registered');
     const draftInputs=page.locator('[data-industry-input]');
     for(const input of await draftInputs.all())await input.fill('3');

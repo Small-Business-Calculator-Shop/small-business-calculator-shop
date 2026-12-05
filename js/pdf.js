@@ -3,9 +3,11 @@
 window.ToolkitPDF = {
  reportHTML(report){
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let tableNumber=0;
   return '<h2>'+esc(report.title)+'</h2>'+report.sections.map(section=>{
    if(section.text!==undefined){const tag=section.heading?'h3':'p';return '<'+tag+'>'+esc(section.text)+'</'+tag+'>';}
-   return '<div class="table-wrap"><table><thead><tr>'+section.headers.map(label=>'<th scope="col">'+esc(label)+'</th>').join('')
+   const label=esc(report.title+' · table '+(++tableNumber));
+   return '<div class="table-wrap report-table-scroll" tabindex="0" role="region" aria-label="'+label+'"><table><thead><tr>'+section.headers.map(label=>'<th scope="col">'+esc(label)+'</th>').join('')
     +'</tr></thead><tbody>'+section.rows.map(row=>'<tr>'+row.map((value,index)=>index===0?
       '<th scope="row">'+esc(value)+'</th>':'<td>'+esc(value)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   }).join('');
