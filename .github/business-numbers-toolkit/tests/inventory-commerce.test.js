@@ -11,7 +11,7 @@ function setup() {
     return id;
   };
   post('item',{name:'Parts',kind:'merchandise',currency:'USD',unit:'each',policy:'FIFO'});
-  return {post,view:()=>snapshot(j)};
+  return {post,view:(asOf,options)=>snapshot(j,asOf,options)};
 }
 const details = {currency:'USD',issuedOn:'2026-01-01',expectedTotal:'12',shipping:'2',
   lines:[{sku:'a',quantity:'4',price:'2',tax:'2',pack:'2'}]};
@@ -400,6 +400,15 @@ test('supplier reports reconcile receipts, corrections, payments and currencies 
  assert.equal(settlement[2].rows[0][2],'EUR 3.00');
  const variance=content('variance');
  assert(variance.some(section=>section.text==='Active booked variance USD 1.00'));
+ const asOf='2026-01-01T00:00:05Z';
+ const recordedAsOf='2026-01-01T00:00:06Z';
+ const historical=supplierReport('variance',view(asOf,{recordedAsOf}).commercial,{asOf,recordedAsOf}).sections;
+ assert(historical.some(section=>section.text==='Active booked variance USD 3.00'));
+ assert(historical.some(section=>section.text==='Effective through '+asOf));
+ assert(historical.some(section=>section.text==='Recorded through '+recordedAsOf));
+ assert(supplierReport('variance',view(undefined,{recordedAsOf}).commercial).sections
+   .some(section=>section.text==='Active booked variance USD 0.00'));
+
  assert.deepEqual(variance.find(section=>section.rows).rows.map(row=>row.slice(2)),[
   ['Reversed','USD 5.00','USD 8.00','USD 3.00'],['Active','USD 5.00','USD 6.00','USD 1.00']
  ]);

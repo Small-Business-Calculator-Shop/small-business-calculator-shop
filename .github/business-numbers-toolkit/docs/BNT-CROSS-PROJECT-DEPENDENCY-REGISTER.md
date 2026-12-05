@@ -18,3 +18,7 @@ The Toolkit remains standalone. Each dependency gates the named integration only
 - **FyscalOS owner.** Provide the actual Toolkit receiver contract reference and nonproduction endpoint, versioned API and journal schemas, entity/Business ID and entitlement mappings, document sequence and provenance constraints, and the validation/error, retry, staging, commit and rollback semantics. Supply synthetic source bundles and expected outputs for first and repeated imports, malformed and cross-entity data, precision and sequence preservation, and atomic rollback. Acceptance requires deterministic mapping and independent reconciliation of balances, document lineage and the receiver audit record.
 
 Transfer-ready directives are maintained separately for the [Northstar production owners](BNT-NORTHSTAR-PRODUCTION-INTEGRATION-DIRECTIVE.md) and the [FyscalOS receiver owners](BNT-FYSCALOS-MIGRATION-RECEIVER-DIRECTIVE.md).
+
+## Provider evidence recheck
+
+December 5, 2026. Northstar Governance Framework advanced to `1ce65f3`. The change list includes governance metadata and research references for manifest rollback, asymmetric verification and recovery-authorized key transition. Those references do not supply the signed production Toolkit activation, recovery and issuing-authority contracts in OPEN-X01. The accessible MyFyscalOS head remains `8cfad6d` and the actual FyscalOS receiver contract and sandbox in OPEN-X02 remain unavailable. Both transfer directives remain current.

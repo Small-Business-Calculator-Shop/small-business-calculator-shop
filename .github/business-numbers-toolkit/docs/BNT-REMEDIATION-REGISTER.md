@@ -193,3 +193,9 @@ OPEN-E06 and OPEN-A01 remain open. The task matrix now indexes calculations, nam
 ### Executable STD-029 subset and exact-commit browser evidence
 
 OPEN-E06 and OPEN-A01 remain open. The procedure catalog adds separately traceable fixture, action and expectation rows for 36 report calculations, 216 offline report PDF content and paper checks, and one offline contextual-help keyboard check. The parent report and help obligations remain open. The PR workflow tests the pinned head SHA and publishes per-browser checkpoint evidence. No observed manual timing or ratified denominator accompanies this increment.
+
+### Historical supplier reporting and workflow grouping
+
+OPEN-E02/E03 and STD-032 history and reproducibility. RPT-U-016 and RPT-U-017 now accept independent effective and recorded UTC cutoffs for authoritative journal replay. Printed and downloaded output records the selected cutoffs and distinguishes a missing selection from a current report. Regressions reconcile the original booking, its reversal and corrected current balance, plus the before/after recorded boundary in the offline UI.
+
+OPEN-E06 and OPEN-A01. The original candidate IDs remain represented in the reconciliation. The 254 executable checkpoints are assigned to 38 procedure-ready workflows without repeating report calculation for each PDF format. The remaining dispositions, including provider fixtures and broad application coverage, are open. No observed independent timings or formal effort result are present.

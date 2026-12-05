@@ -590,12 +590,14 @@
   }
 
   const supplierReportTitles={supplier:'Supplier commitments and settlement',variance:'Supplier invoice cost variance'};
-  function supplierReport(type,orders){
+  function supplierReport(type,orders,{asOf,recordedAsOf}={}){
     if(!Object.hasOwn(supplierReportTitles,type))throw Error('Unknown supplier report');
     const variance=type==='variance';
     const sections=[
       {text:(variance?'RPT-U-017':'RPT-U-016')},
-      {text:'Internal. Current effective and recorded journal state. Each row uses the purchase order currency.'},
+      {text:'Internal. Each row uses the purchase order currency.'},
+      {text:'Effective through '+(asOf||'all effective entries')},
+      {text:'Recorded through '+(recordedAsOf||'all recorded entries')},
       {text:variance?'Active and reversed supplier invoice bookings':'Supplier order commitments and settlement',heading:true}
     ];
     const groups=new Map();
@@ -632,7 +634,7 @@
         if(total('undelivered').n)sections.push({text:'Check expected delivery dates before committing additional funds.'});
       }
     }
-    if(!groups.size)sections.push({text:'No supplier orders recorded. Capture a supplier purchase order to begin.'});
+    if(!groups.size)sections.push({text:'No supplier orders recorded for this selection and cutoff. Check the filters or capture a supplier purchase order.'});
     sections.push({text:variance
       ?'Variance equals booked amount less matched receipt cost. Reversed bookings are disclosed and excluded from the active total.'
       :'Undelivered line commitments exclude order-level freight and duties. Unapplied payments do not reduce booked outstanding. No cross-currency total is calculated.'});

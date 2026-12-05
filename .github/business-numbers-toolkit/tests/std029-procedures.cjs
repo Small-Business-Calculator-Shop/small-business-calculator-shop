@@ -43,6 +43,11 @@ function procedures(){
   action:'Tab to Explain Recorded by. Press Enter, read the explanation, then press Space to dismiss.',
   expected:'Explanation opens and says the audit retains the date and reference. Expanded state returns to false and focus stays on the help button.',
   test:browserTest});
+ rows.push({id:'RPT-U-017/historical-cutoffs',fixture:'USD 20 supplier PO for two units. Receive one USD 10 unit at 00:00:04Z and book its USD 12 invoice at 00:00:05Z on 2026-12-01.',
+  setup:'Load the disposable supplier journal fixture in the browser acceptance suite and go offline. Select Supplier invoice cost variance.',
+  action:'Set Effective through to 00:00:05 UTC and Recorded through to 00:00:04 UTC. Generate, then advance only Recorded through to 00:00:05 and regenerate.',
+  expected:'Active booked variance is USD 0.00 before the invoice becomes visible and USD 2.00 afterward. The printed scope includes the UTC cutoff.',
+  test:browserTest});
  return rows;
 }
 

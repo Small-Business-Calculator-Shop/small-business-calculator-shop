@@ -99,7 +99,7 @@ For the supplier commitments or invoice variance checkpoint, open Reports, selec
 
 ## Executable subset and exact-commit evidence
 
-The [procedure catalog](BNT-STD-029-PROCEDURE-CATALOG.md) contains 253 separately identified procedures. For each of 36 manual-input industry report bindings, it specifies the exact input values and independent expected values for the calculation, plus six offline PDF checks with expected page geometry, content and figures. It also specifies an offline keyboard procedure for the Inventory Recorded by help control. Procedure-ready catalog IDs appear in the task matrix alongside the unresolved parent obligations. Reconcile shared setup and any duplicate steps before timing. The report fixtures establish financial results for the named examples, leaving source retrieval, exceptions, persistence, accessibility and physical appearance open where applicable.
+The [procedure catalog](BNT-STD-029-PROCEDURE-CATALOG.md) contains 254 separately identified procedures. For each of 36 manual-input industry report bindings, it specifies the exact input values and independent expected values for the calculation, plus six offline PDF checks with expected page geometry, content and figures. It also specifies an offline keyboard procedure for the Inventory Recorded by help control and a supplier variance historical replay procedure. Procedure-ready catalog IDs appear in the task matrix alongside the unresolved parent obligations. Reconcile shared setup and any duplicate steps before timing. The report fixtures establish financial results for the named examples, leaving source retrieval, exceptions, persistence, accessibility and physical appearance open where applicable.
 
 Consolidated CI checks out the PR head SHA and uploads the `bnt-std029-checks` artifact containing the tested commit, run link and per-engine checkpoint IDs. Compare that artifact to the exact pinned commit with:
 
@@ -108,3 +108,15 @@ node .github/business-numbers-toolkit/tests/std029-procedures.cjs checks.json "$
 ```
 
 The command rejects missing or duplicate catalog checkpoints and mismatched commit IDs. This artifact is bounded automation evidence. Scope dispositions, review of expected financial outcomes, valid manual observations and independent secondary review still govern the formal collector. No manual data is included.
+
+## Grouping and collection plan
+
+The [workflow reconciliation](BNT-STD-029-WORKFLOW-RECONCILIATION.md) retains every baseline candidate and the additional bounded procedures. It maps 254 executable checkpoints to 38 distinct procedure-ready workflows. Each industry report workflow establishes the reference report once and verifies all six PDFs within the same run. Every format retains its own independent checkpoint and the collector credits a grouped workflow only when all of its listed checkpoint IDs appear in each matching engine artifact. The field-help and historical cutoff procedures remain separate workflows. The unresolved parent obligations retain their own rows.
+
+Generate a draft scope outside the checkout:
+
+```sh
+node .github/business-numbers-toolkit/tests/std029-workflows.cjs --draft-scope "$(git rev-parse HEAD)" > /tmp/std029-scope-draft.json
+```
+
+The draft contains prefilled fixture and expected outcome references and explicit unresolved decisions. Its incomplete rows make it ineligible for formal timing. A practical collection pass uses independent engineering operators on a pinned disposable build and a second reviewer. Restore shared fixtures before the timed interval, execute each complete workflow three times with independent reset, and retain per-checkpoint results under the single observation. Keep preparation and any physical or judgment checks in separate logs. Stagger workflow order between repetitions to reduce practice effects. Unresolved cases stay in scope review. No Founder product acceptance is needed.

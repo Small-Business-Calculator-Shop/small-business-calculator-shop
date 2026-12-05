@@ -65,6 +65,15 @@ function evaluate(candidates,commit,scope,automated,manual,review){
    assert.equal(proof.fixture,task.fixture,'Automation fixture mismatch: '+id);
    assert.equal(proof.testReference,task.testReference,'Automation test mismatch: '+id);
    assert.equal(proof.actual,task.expected,'Automation expectation mismatch: '+id);
+   if(task.checkpoints?.length){
+    assert(proof.checkpointEvidence?.commit===commit,'Grouped checkpoint commit mismatch: '+id);
+    for(const engine of ['chromium','firefox','webkit']){
+     const checks=proof.checkpointEvidence.checks?.[engine];
+     assert(Array.isArray(checks)&&task.checkpoints.every(check=>checks.filter(value=>value===check).length===1),
+      'Incomplete or duplicate grouped checkpoints for '+engine+': '+id);
+    }
+   }
+
   }
   rows.push({task:id,automated:proof.status==='verified'});
  }

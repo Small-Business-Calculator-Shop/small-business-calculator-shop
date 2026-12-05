@@ -278,6 +278,17 @@ async function verify(name, engine) {
       }
     }
     checks.push('two supplier journal reports preserve independently reconciled totals in six offline PDF formats');
+    await page.locator('#supplierRecorded').fill('2026-12-01T00:00:04');
+    await page.locator('#supplierEffective').fill('2026-12-01T00:00:05');
+    await page.locator('#runReport').click();
+    const historical=page.locator('#printReport');
+    assert(await historical.getByText('Active booked variance USD 0.00',{exact:true}).isVisible());
+    assert(await historical.getByText('Recorded through 2026-12-01T00:00:04Z',{exact:true}).isVisible());
+    await page.locator('#supplierRecorded').fill('2026-12-01T00:00:05');
+    await page.locator('#runReport').click();
+    assert(await historical.getByText('Active booked variance USD 2.00',{exact:true}).isVisible());
+    checks.push('RPT-U-017/historical-cutoffs');
+
     await page.locator('#reportType').selectOption('price');
     await page.locator('#reportRecord').selectOption('1');
     await page.locator('#runReport').click();
