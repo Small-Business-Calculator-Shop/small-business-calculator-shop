@@ -267,7 +267,7 @@ test('Founder audit indexes each preserved source line and every standard and di
  for(let i=1;i<=14;i++)assert(audit.includes('| FD-'+String(i).padStart(2,'0')+' |'));
  for(let i=1;i<=18;i++)assert(audit.includes('| FD-08.'+i+' |'));
  const statuses=[...reportAudit.matchAll(/^\| RPT-[UI]-[\d-]+ \| [^|]+ \| (Bound|Source-bound|Unverified) \|/gm)].map(([,status])=>status);
- assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[52,15,208]);
+ assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[62,15,198]);
 });
 
 test('startup views preserve original saved financial values, inputs, business and currency',()=>{
@@ -297,8 +297,8 @@ test('new capital models handle negative flows, zero demand and invalid denomina
 test('every bound report carries a separate disposition for all twenty STD-032 criteria',()=>{
  const {audit,render}=require('./std032-acceptance-audit.cjs');
  const rows=audit();
- assert.equal(rows.length,67);
- assert.equal(new Set(rows.map(row=>row.id)).size,67);
+ assert.equal(rows.length,77);
+ assert.equal(new Set(rows.map(row=>row.id)).size,77);
  assert(rows.every(row=>row.scope&&row.statuses.length===20&&row.statuses.at(-1)==='H'));
  assert.equal(fs.readFileSync('.github/business-numbers-toolkit/docs/BNT-STD-032-BOUND-REPORT-AUDIT.md','utf8'),render(rows));
 });
@@ -319,4 +319,12 @@ test('period metadata persists in the saved result and rejects invalid ranges',(
  assert.throws(()=>snapshotter.snapshot({...input,periodStart:'2026-02-30',periodEnd:'2026-03-31'}),/chronological/);
  assert.throws(()=>snapshotter.snapshot({...input,periodStart:'2026-04-01',periodEnd:'2026-03-31'}),/chronological/);
  assert.throws(()=>snapshotter.snapshot({...input,periodStart:'2026-01-01'}),/chronological/);
+});
+
+test('property transaction planning models reject excess funding, fees and refunds',()=>{
+ assert.throws(()=>registered.calculate('RPT-I-010-001',['100','5','0','106']),/Financing exceeds/);
+ assert.throws(()=>registered.calculate('RPT-I-010-009',['100','101','0']),/cannot exceed/);
+ assert.throws(()=>registered.calculate('RPT-I-011-010',['10','5','16']),/Refunds exceed/);
+ const loss=registered.calculate('RPT-I-010-006',['0','20','5']).results[0];
+ assert.deepEqual(loss.value,Q.parse('-25').exact());
 });

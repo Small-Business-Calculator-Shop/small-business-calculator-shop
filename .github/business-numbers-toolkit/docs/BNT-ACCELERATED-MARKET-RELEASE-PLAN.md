@@ -68,3 +68,9 @@ Prepare install/offline use, backup, device replacement and support documentatio
 Evidence sources: [STD-032 criterion audit](BNT-STD-032-BOUND-REPORT-AUDIT.md), [report bindings](BNT-REPORT-BINDINGS.md), [open items](BNT-OPEN-ITEMS-REGISTER.md), [dependency register](BNT-CROSS-PROJECT-DEPENDENCY-REGISTER.md) and [timing package](BNT-STD-029-TIMING-COLLECTION-PACKAGE.md).
 
 Provider recheck: Northstar main moved to `0582689` with research on persistence and containment boundaries. No production Toolkit entitlement, recovery or issuing contract appeared in the change list. The accessible MyFyscalOS main remains `8cfad6d`. Toolkit receiver authority and a nonproduction FyscalOS sandbox remain unverified.
+
+## Acquisition and property operating-control checkpoint
+
+The next integrated batch adds ten bindings and ten scoped evidence records, for 77 of 275 bound and 198 unbound. No report moved to full engineering acceptance. The observed ten bindings represent one integrated batch, with no established sustained rate of ten per calendar day. The 275 outstanding full acceptance decisions and the provider and independent review dependencies keep the release date unsubstantiated.
+
+With the December 5 planning window unchanged, 198 bindings require 4.83 per calendar day through January 15 or 3.47 through January 31. Full acceptance still requires 6.71 or 4.82 reports per calendar day respectively, before allowing for earlier integration and review cutoffs. At an assumed ten per calendar day, binding work alone would finish December 25 and the report acceptance count alone would finish January 2. Those are arithmetic scenarios, conditional on independently verified throughput and no blocked days.

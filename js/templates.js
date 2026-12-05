@@ -172,7 +172,44 @@ window.ToolkitRegisteredIndustryReports = (() => {
    return vacant.div(total);
   }
  };
+ function propertyFee([base,rate,flat]){
+  const hundred=new window.BNTFinancialKernel.Q(100n);
+  if(rate.sub(hundred).n>0n)throw Error('Fee percentage cannot exceed 100.');
+  return base.mul(rate).div(hundred).add(flat);
+ }
  const reportContracts={
+  'CAL-031-acquisition':{title:"Short-stay acquisition cash basis",fields:["Purchase price", "Closing costs", "Initial capital improvements", "Financing applied"],
+   help:["Enter purchase price for the same period and currency.", "Enter closing costs for the same period and currency.", "Enter initial capital improvements for the same period and currency.", "Enter financing applied for the same period and currency."],
+   result:"Cash required at acquisition",format:'m',nonnegative:[0, 1, 2, 3],action:"Exclude future operating expenses and refundable deposits. Confirm financing at settlement.",
+   calculate:([purchase,closing,improvements,financing])=>{if(financing.sub(purchase.add(closing).add(improvements)).n>0n)throw Error('Financing exceeds the specified acquisition costs.');return purchase.add(closing).add(improvements).sub(financing);}},
+  'CAL-023-010-002':{title:"Short-stay initial furnishing budget",fields:["Furniture", "Appliances", "Linens and equipment", "Delivery and installation"],
+   help:["Enter furniture for the same period and currency.", "Enter appliances for the same period and currency.", "Enter linens and equipment for the same period and currency.", "Enter delivery and installation for the same period and currency."],
+   result:"Initial furnishing requirement",format:'m',nonnegative:[0, 1, 2, 3],action:"Separate initial furnishings from recurring supplies and cleaning.",
+   calculate:([furniture,appliances,equipment,delivery])=>{return furniture.add(appliances).add(equipment).add(delivery);}},
+  'CAL-008-010-006':{title:"Short-stay cleaning fee contribution",fields:["Cleaning fees earned", "Cleaning labor cost", "Cleaning supplies cost"],
+   help:["Enter cleaning fees earned for the same period and currency.", "Enter cleaning labor cost for the same period and currency.", "Enter cleaning supplies cost for the same period and currency."],
+   result:"Cleaning contribution",format:'m',nonnegative:[0, 1, 2],action:"Use earned fees and associated cleaning costs for the same stays.",
+   calculate:([earned,labor,supplies])=>{return earned.sub(labor).sub(supplies);}},
+  'CAL-011-010-009':{title:"Short-stay platform fee estimate",fields:["Fee-eligible booking amount", "Platform fee percentage", "Flat platform charges"],
+   help:["Enter fee-eligible booking amount for the same period and currency.", "Enter platform fee percentage for the same period and currency.", "Enter flat platform charges for the same period and currency."],
+   result:"Estimated platform fees",format:'m',nonnegative:[0, 1, 2],action:"Verify the platform fee basis and fee schedule, and keep tax and remittance separate.",
+   calculate:propertyFee},
+  'CAL-011-010-010':{title:"Short-stay management fee estimate",fields:["Management fee basis", "Management fee percentage", "Fixed management charges"],
+   help:["Enter management fee basis for the same period and currency.", "Enter management fee percentage for the same period and currency.", "Enter fixed management charges for the same period and currency."],
+   result:"Estimated management fees",format:'m',nonnegative:[0, 1, 2],action:"Use the contractual fee basis. Record applicable taxes separately.",
+   calculate:propertyFee},
+  'CAL-028-011-007':{title:"Residential operating repair budget",fields:["Repair labor", "Repair materials", "Contractor charges"],
+   help:["Enter repair labor for the same period and currency.", "Enter repair materials for the same period and currency.", "Enter contractor charges for the same period and currency."],
+   result:"Operating repair cost",format:'m',nonnegative:[0, 1, 2],action:"Exclude capital improvements and avoid overlap with contractor charges.",
+   calculate:([labor,materials,contractor])=>{return labor.add(materials).add(contractor);}},
+  'CAL-031-011-008':{title:"Residential capital reserve position",fields:["Opening reserve", "Contributions", "Withdrawals"],
+   help:["Enter opening reserve for the same period and currency.", "Enter contributions for the same period and currency.", "Enter withdrawals for the same period and currency."],
+   result:"Closing reserve",format:'m',nonnegative:[0, 1, 2],action:"Reserve movements are financing allocations. Review deficits separately from operating income.",
+   calculate:([opening,contributions,withdrawals])=>{return opening.add(contributions).sub(withdrawals);}},
+  'CAL-007-011-010':{title:"Residential refundable deposit balance",fields:["Opening deposits held", "Refundable deposits received", "Refunds paid"],
+   help:["Enter opening deposits held for the same period and currency.", "Enter refundable deposits received for the same period and currency.", "Enter refunds paid for the same period and currency."],
+   result:"Refundable deposits held",format:'m',nonnegative:[0, 1, 2],action:"Exclude deposits from earned rent. Verify applicable trust and refund requirements separately.",
+   calculate:([opening,received,refunds])=>{if(refunds.sub(opening.add(received)).n>0n)throw Error('Refunds exceed deposits held.');return opening.add(received).sub(refunds);}},
   'CAL-031-property-cash':propertyCashFlow,
   'CAL-027-commercial-vacancy':vacancy,
   'CAL-014-occupancy':{title:'Short-stay break-even occupancy',
@@ -330,6 +367,16 @@ window.ToolkitRegisteredIndustryReports = (() => {
    result:'Acquisition cost per customer',format:'m',action:'Compare acquisition cost against attributable customer contribution before increasing spend.'}
  };
  const contractReports={
+  'RPT-I-010-001':['vacation','CAL-031-acquisition',"Short-stay acquisition cash basis"],
+  'RPT-I-011-001':['residential','CAL-031-acquisition',"Residential acquisition cash basis"],
+  'RPT-I-012-001':['commercial','CAL-031-acquisition',"Commercial acquisition cash basis"],
+  'RPT-I-010-002':['vacation','CAL-023-010-002',"Short-stay initial furnishing budget"],
+  'RPT-I-010-006':['vacation','CAL-008-010-006',"Short-stay cleaning fee contribution"],
+  'RPT-I-010-009':['vacation','CAL-011-010-009',"Short-stay platform fee estimate"],
+  'RPT-I-010-010':['vacation','CAL-011-010-010',"Short-stay management fee estimate"],
+  'RPT-I-011-007':['residential','CAL-028-011-007',"Residential operating repair budget"],
+  'RPT-I-011-008':['residential','CAL-031-011-008',"Residential capital reserve position"],
+  'RPT-I-011-010':['residential','CAL-007-011-010',"Residential refundable deposit balance"],
   'RPT-I-010-011':['vacation','CAL-028','Short-stay operating profitability'],
   'RPT-I-010-012':['vacation','CAL-014-occupancy'],
   'RPT-I-010-013':['vacation','CAL-014-nightly-rate'],

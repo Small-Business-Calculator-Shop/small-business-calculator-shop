@@ -68,7 +68,7 @@ Orders, issued snapshots, customer and supplier terms, payments, returns and cor
 | RPT-I-008-005 | quote | 008 | Group candidates 004–009,014,024 | Unverified |
 | RPT-I-009-007 | deposit | 009 | Group candidates 024–025,027,039 | Unverified |
 | RPT-I-009-009 | delivery | 009 | Group candidates 024–025,027,039 | Unverified |
-| RPT-I-011-010 | deposits | 011 | Group candidates 007–009,028–031 | Unverified |
+| RPT-I-011-010 | deposits | 011 | CAL-007 scoped property model | Bound |
 | RPT-I-019-011 | wholesale | 019 | Group candidates 021–025,032,036,040 | Unverified |
 
 ## Capacity, people and operations
@@ -140,7 +140,7 @@ Dated cash flows, actual vs projected basis, reserve, funding evidence, investme
 | RPT-I-008-012 | recovery | 008 | Group candidates 004–009,014,024 | Unverified |
 | RPT-I-009-011 | payback | 009 | CAL-024 | Bound |
 | RPT-I-010-014 | cash flow | 010 | CAL-031 cash-input subset | Bound |
-| RPT-I-011-008 | capital reserve | 011 | Group candidates 007–009,028–031 | Unverified |
+| RPT-I-011-008 | capital reserve | 011 | CAL-031 scoped property model | Bound |
 | RPT-I-011-011 | cash flow | 011 | CAL-031 cash-input subset | Bound |
 | RPT-I-012-004 | expense recovery | 012 | Group candidates 005,007–009,028–031 | Unverified |
 | RPT-I-014-001 | startup | 014 | Group candidates 001–006,018–020,036 | Unverified |
@@ -180,25 +180,25 @@ Same-property leases, stays, operating ledgers and debt payments. CAL-027–031;
 | RPT-I-009-008 | damage | 009 | Group candidates 024–025,027,039 | Unverified |
 | RPT-I-009-010 | purchase-lease | 009 | Group candidates 024–025,027,039 | Unverified |
 | RPT-I-009-012 | portfolio | 009 | Group candidates 024–025,027,039 | Unverified |
-| RPT-I-010-001 | acquisition | 010 | Group candidates 007–009,024,027–031 | Unverified |
-| RPT-I-010-002 | furnishing | 010 | Group candidates 007–009,024,027–031 | Unverified |
+| RPT-I-010-001 | acquisition | 010 | CAL-031 scoped property model | Bound |
+| RPT-I-010-002 | furnishing | 010 | CAL-023 scoped property model | Bound |
 | RPT-I-010-003 | nightly rate | 010 | Group candidates 007–009,024,027–031 | Unverified |
 | RPT-I-010-005 | seasonal | 010 | Group candidates 007–009,024,027–031 | Unverified |
 | RPT-I-010-008 | supplies | 010 | Group candidates 007–009,024,027–031 | Unverified |
-| RPT-I-010-010 | management | 010 | Group candidates 007–009,024,027–031 | Unverified |
+| RPT-I-010-010 | management | 010 | CAL-011 scoped property model | Bound |
 | RPT-I-010-012 | break-even occupancy | 010 | CAL-014 | Bound |
 | RPT-I-010-013 | minimum rate | 010 | CAL-014 | Bound |
 | RPT-I-010-015 | short-long comparison | 010 | Group candidates 007–009,024,027–031 | Unverified |
 | RPT-I-010-018 | portfolio | 010 | Property period journal | Source-bound |
-| RPT-I-011-001 | acquisition | 011 | Group candidates 007–009,028–031 | Unverified |
+| RPT-I-011-001 | acquisition | 011 | CAL-031 scoped property model | Bound |
 | RPT-I-011-002 | rent | 011 | Group candidates 007–009,028–031 | Unverified |
 | RPT-I-011-004 | mortgage | 011 | Group candidates 007–009,028–031 | Unverified |
 | RPT-I-011-005 | principal-interest | 011 | Group candidates 007–009,028–031 | Unverified |
-| RPT-I-011-007 | repairs | 011 | Group candidates 007–009,028–031 | Unverified |
+| RPT-I-011-007 | repairs | 011 | CAL-028 scoped property model | Bound |
 | RPT-I-011-009 | turnover | 011 | Group candidates 007–009,028–031 | Unverified |
 | RPT-I-011-015 | unit | 011 | Group candidates 007–009,028–031 | Unverified |
 | RPT-I-011-016 | portfolio | 011 | Property period journal | Source-bound |
-| RPT-I-012-001 | acquisition | 012 | Group candidates 005,007–009,028–031 | Unverified |
+| RPT-I-012-001 | acquisition | 012 | CAL-031 scoped property model | Bound |
 | RPT-I-012-002 | lease rate | 012 | Group candidates 005,007–009,028–031 | Unverified |
 | RPT-I-012-005 | CAM | 012 | Group candidates 005,007–009,028–031 | Unverified |
 | RPT-I-012-006 | improvements | 012 | Group candidates 005,007–009,028–031 | Unverified |
@@ -227,7 +227,7 @@ Saved inputs and scenario snapshots, actual sales and classified expenses. CAL-0
 | RPT-I-006-012 | job profit | 006 | Group candidates 001–006,018–021,036 | Unverified |
 | RPT-I-007-010 | marketplace fees | 007 | Group candidates 001–013,018–020,037 | Unverified |
 | RPT-I-009-004 | asset profit | 009 | Group candidates 024–025,027,039 | Unverified |
-| RPT-I-010-006 | cleaning fee | 010 | Group candidates 007–009,024,027–031 | Unverified |
+| RPT-I-010-006 | cleaning fee | 010 | CAL-008 scoped property model | Bound |
 | RPT-I-010-011 | profitability | 010 | CAL-028 | Bound |
 | RPT-I-012-011 | profitability | 012 | CAL-028 | Bound |
 | RPT-I-014-008 | feed | 014 | Group candidates 001–006,018–020,036 | Unverified |
@@ -293,7 +293,7 @@ Attributed campaign spend, customer or subscriber records and incremental contri
 | Report ID | Purpose label | Industry group | Registry contract candidates | Current binding |
 |---|---|---|---|---|
 | RPT-U-013 | marketing | Universal | Universal crosswalk pending | Unverified |
-| RPT-I-010-009 | platform | 010 | Group candidates 007–009,024,027–031 | Unverified |
+| RPT-I-010-009 | platform | 010 | CAL-011 scoped property model | Bound |
 | RPT-I-015-001 | development | 015 | Group candidates 007–015,024,034,040 | Unverified |
 | RPT-I-015-003 | hosting | 015 | Group candidates 007–015,024,034,040 | Unverified |
 | RPT-I-015-004 | platform | 015 | Group candidates 007–015,024,034,040 | Unverified |
