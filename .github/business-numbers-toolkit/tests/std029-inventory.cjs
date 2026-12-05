@@ -81,6 +81,11 @@ function inventory(){
   ['AT','STD-016/031','Human VoiceOver and assistive technology'],
   ['JUDGMENT','STD-032/031','Human presentation and comprehension judgment']
  ])add(id,requirement,scope,'BNT-OPEN-ITEMS-REGISTER.md','separate-acceptance-review');
+ for(const procedure of require('./std029-procedures.cjs').procedures()){
+  const key=procedure.id.split('/')[0];
+  const requirement=key==='HELP'?'BNT-STD-018':key+' / STD-032';
+  add(procedure.id,requirement,procedure.action,'BNT-STD-029-PROCEDURE-CATALOG.md','procedure-ready');
+ }
  return rows;
 }
 

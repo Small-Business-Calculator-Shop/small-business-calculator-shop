@@ -66,3 +66,18 @@ test('formal timing collection binds independent observations and automation res
  assert.throws(()=>run(scope,automated,manual,{reviewer:'operator'}),/independent manual provenance/);
  assert.throws(()=>run(scope,automated,manual,{manualDigest:'different'}),/review digest mismatch/);
 });
+
+test('procedure catalog has one atomic matrix row and one per-engine checkpoint per procedure',()=>{
+ const {procedures,markdown,verifyArtifact}=require('./std029-procedures.cjs');
+ const rows=procedures(),ids=rows.map(row=>row.id),commit='a'.repeat(40);
+ const matrixIds=new Set(inventory().filter(row=>row.status==='procedure-ready').map(row=>row.id));
+ assert.equal(ids.length,253);
+ assert.equal(matrixIds.size,ids.length);
+ assert(ids.every(id=>matrixIds.has(id)));
+ assert.equal(fs.readFileSync(path.join(__dirname,'../docs/BNT-STD-029-PROCEDURE-CATALOG.md'),'utf8'),markdown(rows));
+ const artifact={commit,checks:{chromium:ids,firefox:ids,webkit:ids}};
+ assert.equal(verifyArtifact(artifact,commit).verifiedCatalogCheckpoints,253);
+ assert.throws(()=>verifyArtifact(artifact,'b'.repeat(40)),/commit mismatch/);
+ assert.throws(()=>verifyArtifact({...artifact,checks:{...artifact.checks,firefox:ids.slice(1)}},commit),/missing/);
+ assert.throws(()=>verifyArtifact({...artifact,checks:{...artifact.checks,webkit:[...ids,ids[0]]}},commit),/duplicate/);
+});

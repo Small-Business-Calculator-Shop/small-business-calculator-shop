@@ -189,3 +189,7 @@ OPEN-E02/E03 and STD-032.01–05/07/08/10–15. RPT-U-016 and RPT-U-017 share au
 ## STD-029 independent evidence controls
 
 OPEN-E06 and OPEN-A01 remain open. The task matrix now indexes calculations, named submodel/family pairs, all reports and formats, help fields, commercial commands and governing clauses. Candidate rows require scope disposition before measurement. The formal collector rejects unreconciled or mismatched evidence and requires three observed successful runs per eligible task and separately identified independent review. Legacy browser checkpoints remain diagnostics. No observations or formal timing coverage have been recorded.
+
+### Executable STD-029 subset and exact-commit browser evidence
+
+OPEN-E06 and OPEN-A01 remain open. The procedure catalog adds separately traceable fixture, action and expectation rows for 36 report calculations, 216 offline report PDF content and paper checks, and one offline contextual-help keyboard check. The parent report and help obligations remain open. The PR workflow tests the pinned head SHA and publishes per-browser checkpoint evidence. No observed manual timing or ratified denominator accompanies this increment.

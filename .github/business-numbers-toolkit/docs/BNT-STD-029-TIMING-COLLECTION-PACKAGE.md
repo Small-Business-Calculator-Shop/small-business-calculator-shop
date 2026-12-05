@@ -96,3 +96,15 @@ Only validated, matched and independently reviewed evidence produces observed me
 Use a disposable business. Before timing, register a FIFO merchandise item in USD, capture and issue a supplier PO for two units at USD 10 each, receive one unit, and book the supplier invoice for USD 12 against that receipt. The independently calculated receipt cost is 1 × USD 10. The active variance is USD 12 − USD 10 = USD 2. The undelivered line value is 1 × USD 10. With no payments, booked outstanding is USD 12. The corresponding seed commands and assertions are in `tests/browser-acceptance.cjs`.
 
 For the supplier commitments or invoice variance checkpoint, open Reports, select the report and the prepared supplier PO, and generate it. Confirm the report ID and relevant amounts above. For an individual paper-format checkpoint, select its paper and orientation, download the PDF offline, and verify those same figures, the page size and any clipping. The browser fixture verifies extracted figures and paper dimensions for each of the six formats. Human layout review stays separately traceable. Keep the report-generation action in one canonical task when the same setup is reused across export observations.
+
+## Executable subset and exact-commit evidence
+
+The [procedure catalog](BNT-STD-029-PROCEDURE-CATALOG.md) contains 253 separately identified procedures. For each of 36 manual-input industry report bindings, it specifies the exact input values and independent expected values for the calculation, plus six offline PDF checks with expected page geometry, content and figures. It also specifies an offline keyboard procedure for the Inventory Recorded by help control. Procedure-ready catalog IDs appear in the task matrix alongside the unresolved parent obligations. Reconcile shared setup and any duplicate steps before timing. The report fixtures establish financial results for the named examples, leaving source retrieval, exceptions, persistence, accessibility and physical appearance open where applicable.
+
+Consolidated CI checks out the PR head SHA and uploads the `bnt-std029-checks` artifact containing the tested commit, run link and per-engine checkpoint IDs. Compare that artifact to the exact pinned commit with:
+
+```sh
+node .github/business-numbers-toolkit/tests/std029-procedures.cjs checks.json "$(git rev-parse HEAD)"
+```
+
+The command rejects missing or duplicate catalog checkpoints and mismatched commit IDs. This artifact is bounded automation evidence. Scope dispositions, review of expected financial outcomes, valid manual observations and independent secondary review still govern the formal collector. No manual data is included.

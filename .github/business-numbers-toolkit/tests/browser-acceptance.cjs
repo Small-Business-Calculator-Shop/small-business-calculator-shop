@@ -128,6 +128,7 @@ async function verify(name, engine) {
         });
         const onscreen=await visible.locator('table').last().locator('tbody td').allTextContents();
         assert.deepEqual(onscreen.map(normalizeText),financial,reportId+' expected independent financial results');
+        checks.push(reportId+'/independent-financial-result');
         const expected=await visible.locator('h2, h3, thead th, tbody td, tbody th').allTextContents();
         const notes=await visible.locator('p').allTextContents();
         for(const [size,points] of Object.entries(paperSizes)){
@@ -147,6 +148,7 @@ async function verify(name, engine) {
             for(const result of financial)assert(lines.map(normalizeText).includes(result),reportId+' independent PDF financial result '+result);
             for(const entry of expected)assert(lines.includes(entry),reportId+' '+size+' '+direction+' '+entry);
             for(const note of notes)assert(continuous.includes(note.replace(/\s+/g,' ')),reportId+' '+size+' '+direction+' '+note);
+            checks.push(reportId+'/'+size+'-'+direction+'/pdf-content-and-geometry');
           }
         }
       }
@@ -190,6 +192,18 @@ async function verify(name, engine) {
 
 
     await page.getByRole('button', {name:'Inventory',exact:true}).click();
+    const actorHelp=page.locator('#inventory-command label[data-field="actorId"] .help-toggle');
+    await actorHelp.focus();
+    await page.keyboard.press('Enter');
+    const actorExplanation=page.locator('#'+await actorHelp.getAttribute('aria-controls'));
+    assert(await actorExplanation.isVisible());
+    assert.match(await actorExplanation.textContent(),/audit.*date and reference/);
+    assert.equal(await actorHelp.getAttribute('aria-expanded'),'true');
+    await page.keyboard.press('Space');
+    assert(!(await actorExplanation.isVisible()));
+    assert.equal(await actorHelp.getAttribute('aria-expanded'),'false');
+    assert(await actorHelp.evaluate(element=>document.activeElement===element));
+    checks.push('HELP/actorId/inventory-keyboard-offline');
     await page.locator('#inventory-report').getByText('Partially fulfilled').first().waitFor();
     const persisted = await page.evaluate(async () => {
       const active = await ToolkitStorage.readActive();
@@ -292,8 +306,18 @@ async function verify(name, engine) {
     if (!engines[name]) throw Error('Unknown browser engine: ' + name);
     return verify(name, engines[name]);
   }));
-  if(process.env.BNT_BROWSER_EVIDENCE)fs.writeFileSync(process.env.BNT_BROWSER_EVIDENCE,JSON.stringify(
-    Object.fromEntries(results.map((result,index)=>[names[index],result.status==='fulfilled'?result.value.checks:[]])),null,2));
+  const checks=Object.fromEntries(results.map((result,index)=>[names[index],result.status==='fulfilled'?result.value.checks:[]]));
+  if(process.env.BNT_BROWSER_EVIDENCE)fs.writeFileSync(process.env.BNT_BROWSER_EVIDENCE,JSON.stringify(checks,null,2));
+  if(process.env.BNT_CHECK_EVIDENCE){
+    const commit=process.env.BNT_CHECKOUT_COMMIT;
+    assert.match(commit||'',/^[a-f0-9]{40}$/,'Supply the checked-out commit for granular evidence');
+    const git=(...args)=>require('node:child_process').execFileSync('git',['-c','safe.directory='+process.cwd(),...args],{encoding:'utf8'}).trim();
+    assert.equal(git('rev-parse','HEAD'),commit,'Evidence commit does not match checkout');
+    assert.equal(git('status','--porcelain','--untracked-files=no'),'','Tracked files changed during evidence collection');
+    fs.writeFileSync(process.env.BNT_CHECK_EVIDENCE,JSON.stringify({
+      commit,runReference:process.env.BNT_CHECK_RUN_REFERENCE||null,checks
+    },null,2));
+  }
   for (const [index, result] of results.entries()) {
     if (result.status === 'fulfilled') console.log(result.value.summary);
     else { console.error(names[index] + ': ' + (result.reason.stack || result.reason.message)); process.exitCode = 1; }
