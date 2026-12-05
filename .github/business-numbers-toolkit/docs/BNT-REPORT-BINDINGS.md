@@ -7,10 +7,10 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | ID | Report | Status | Audience | Calculation dependency | Sections and data bindings | Verification |
 |---|---|---|---|---|---|---|
 | RPT-U-001 | feasibility | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-U-002 | capital | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-U-003 | funding | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-002 | capital | Source-bound | Internal, provisional | CAL-023 | Original-currency saved startup capital snapshot. | Independent fixture and six-mode offline report checks. Full acceptance pending. |
+| RPT-U-003 | funding | Source-bound | Internal, provisional | CAL-021 | Original-currency saved startup funding-gap snapshot. | Independent fixture and six-mode offline report checks. Full acceptance pending. |
 | RPT-U-004 | working capital | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-U-005 | runway | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-005 | runway | Source-bound | Internal, provisional | CAL-022 | Original-currency saved startup cash runway and reserve-breach snapshot. | Independent fixture and six-mode offline report checks. Full acceptance pending. |
 | RPT-U-006 | cost | Source-bound | Internal, provisional | CAL-001–006 | Saved activity amounts and included cost classifications, batch and unit cost | Independent authoritative-record and six-mode offline PDF fixtures. |
 | RPT-U-007 | price | Source-bound | Internal, provisional | CAL-009 and saved target-margin decisions | Saved source ID, recorded currency, target margin and target/regular prices | Independent authoritative-record and six-mode offline PDF fixtures. |
 | RPT-U-008 | profit | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
@@ -38,7 +38,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-001-006 | inventory | Source-bound | Internal | CAL-018, inventory valuation and journal reconstruction | Inventory tab; authoritative stock by SKU, effective and recorded UTC, valuation and availability, order and replenishment sections | Browser ledger-change, exact correction, scoped data export and six PDF geometry fixtures. |
 | RPT-I-001-007 | order profitability | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-001-008 | waste | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-001-009 | supplier packs | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-009 | supplier packs | Bound | Internal | CAL-019 | Net material shortage and usable pack capacity determine whole packs. | Independent fixture and six-mode offline report checks. Full acceptance pending. |
 | RPT-I-001-010 | equipment | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-001-011 | portfolio | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-001-012 | wholesale | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
@@ -153,7 +153,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-009-008 | damage | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-009-009 | delivery | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-009-010 | purchase-lease | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-009-011 | payback | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-009-011 | payback | Bound | Internal | CAL-024 | Initial equipment outlay and monthly incremental cash flows determine first payback and cumulative cash. | Independent fixture and six-mode offline report checks. Full acceptance pending. |
 | RPT-I-009-012 | portfolio | Unverified | Internal | Group candidates 024–025,027,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-010-001 | acquisition | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-010-002 | furnishing | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
@@ -206,7 +206,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-013-002 | distance cost | Bound | Internal | transport workflow. Group candidates 001–009,024,033,039 | Inputs: Loaded distance, Empty distance, Attributable trip cost. Results: Total distance, Cost per distance. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
 | RPT-I-013-003 | trip | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-013-004 | rate | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-013-005 | fuel sensitivity | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-013-005 | fuel sensitivity | Bound | Internal | CAL-033 | Loaded and empty distance, efficiency and two fuel prices determine baseline, scenario and difference. | Independent fixture and six-mode offline report checks. Full acceptance pending. |
 | RPT-I-013-006 | driver | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-013-007 | maintenance | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-013-008 | empty return | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |
@@ -257,17 +257,17 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-017-010 | investment | Unverified | Internal | Group candidates 005,007–009,018–020,035,038 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-018-001 | concept | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-018-002 | startup capital | Bound | Internal | CAL-023 | Inputs: Preopening expenses, Capital purchases, Initial stock, Incremental working capital, Contingency. Results: Startup capital required. | Exact contract fixture and six-paper screen/PDF checks. |
-| RPT-I-018-003 | pre-opening | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-003 | pre-opening | Bound | Internal | CAL-023 | Registration, training, launch promotion and other one-time pre-opening expenses. | Independent fixture and six-mode offline report checks. Full acceptance pending. |
 | RPT-I-018-004 | funding | Bound | Internal | CAL-021 | Inputs: Cash required, Eligible funding available. Results: Unfunded cash requirement. | Exact contract fixture and six-paper screen/PDF checks. |
-| RPT-I-018-005 | working capital | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-005 | working capital | Bound | Internal | CAL-023 | Opening stock and operating receivables less operating payables. | Independent fixture and six-mode offline report checks. Full acceptance pending. |
 | RPT-I-018-006 | runway | Bound | Internal | CAL-022 | Inputs: Opening cash, Minimum reserve, Monthly net cash flows in chronological order. Outputs: first month below reserve and closing cash by month. | Independent native and six-paper offline screen/PDF checks. |
 | RPT-I-018-007 | minimum launch | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-018-008 | financing | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-018-009 | sales targets | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-018-009 | sales targets | Bound | Internal | CAL-015 | Fixed costs, operating surplus goal and positive per-unit contribution determine required monthly sales. | Independent fixture and six-mode offline report checks. Full acceptance pending. |
 | RPT-I-018-010 | owner income | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-018-011 | risk | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-018-012 | readiness | Unverified | Internal | Group candidates 014–016,021–024,032 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-019-001 | expansion | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-001 | expansion | Bound | Internal | CAL-025 | Incremental earned revenue less incremental operating cost, excluding capital and financing cash. | Independent fixture and six-mode offline report checks. Full acceptance pending. |
 | RPT-I-019-002 | location | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-019-003 | hiring | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-019-004 | outsource | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
@@ -278,6 +278,6 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-019-009 | product line | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-019-010 | market | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-019-011 | wholesale | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-019-012 | funding | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-019-012 | funding | Bound | Internal | CAL-021 | Expansion cash required less eligible funding, floored at zero. | Independent fixture and six-mode offline report checks. Full acceptance pending. |
 | RPT-I-019-013 | scenarios | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-019-014 | readiness | Unverified | Internal | Group candidates 021–025,032,036,040 | Report-specific requirements pending | Per-ID evidence pending |

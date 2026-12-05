@@ -168,6 +168,16 @@ async function verify(name, engine) {
     await registeredSaved.selectOption(registeredSnapshot);
     assert.equal(await page.locator('#industry-report').innerText(),registeredText);
     checks.push('registered industry report preserves its full saved snapshot');
+    await page.locator('#industry-form select[name="mode"]').selectOption('registered');
+    const draftInputs=page.locator('[data-industry-input]');
+    for(const input of await draftInputs.all())await input.fill('3');
+    await page.getByRole('button',{name:'Calculate',exact:true}).click();
+    assert(await page.locator('#industry-download').isVisible());
+    await draftInputs.first().fill('4');
+    assert(!(await page.locator('#industry-download').isVisible()));
+    assert(await page.getByText('Inputs changed. Calculate again to update the report.').isVisible());
+    checks.push('changing industry inputs invalidates the unsaved export');
+
 
 
 
@@ -230,7 +240,15 @@ async function verify(name, engine) {
       post('issueSupplierPO',{poId,documentNumber:'REPORT-ISSUED',businessName:'Fixture'});
       const receiptId=post('receiveSupplierPO',{poId,lineId:'1',delivery:'report delivery',quantity:'1',location:'Main'});
       post('supplierInvoice',{poId,receiptId,invoice:'REPORT-BILL',quantity:'1',amount:'12'});
-      await ToolkitStorage.save({...data,inventory,profile:{...data.profile,currency:'EUR'},records:[record,{...record,id:'legacy-report',currency:undefined},{...record,id:'labor-only',yield:0,hours:'3',rate:'12.345'}],
+      const industryReports=[
+        ['RPT-I-018-002',['500','2500','1500','3000','750']],
+        ['RPT-I-018-004',['8000','6000']],
+        ['RPT-I-018-006',['3000','500','-1000, -1500, -300']]
+      ].map(([reportId,inputs])=>ToolkitIndustryReports.snapshot({
+        id:'saved-'+reportId,date:'2026-12-01T00:00:00Z',industry:'startup',mode:'registered',
+        reportId,currency:'USD',businessName:'Fixture',inputs
+      }));
+      await ToolkitStorage.save({...data,inventory,industryReports,profile:{...data.profile,currency:'EUR'},records:[record,{...record,id:'legacy-report',currency:undefined},{...record,id:'labor-only',yield:0,hours:'3',rate:'12.345'}],
         prices:[{id:'source-pricing',recordId:record.id,productName:record.name,currency:'USD',margin:50,target:'12',regularPrice:'9',date:'2026-12-01'},
           {id:'source-pricing-missing',recordId:record.id,currency:'USD',target:'12'}],
         scenarios:[{id:'source-scenario',recordId:record.id,productName:record.name,currency:'USD',costChange:0,priceChange:-20,volume:2,
@@ -262,7 +280,8 @@ async function verify(name, engine) {
       ['cost','RPT-U-006','USD 12.00'],['price','RPT-U-007','USD 12.00'],
       ['labor','RPT-U-011','USD 6.00'],['plan','RPT-U-018','-USD 4.00'],
       ['supplier','RPT-U-016','USD 12.00'],['variance','RPT-U-017','Active booked variance USD 2.00'],
-      ['breakEven','RPT-U-009','3'],['health','RPT-U-021','USD 5.00']
+      ['breakEven','RPT-U-009','3'],['health','RPT-U-021','USD 5.00'],
+      ['startupCapital','RPT-U-002','USD 8,250.00'],['startupFunding','RPT-U-003','USD 2,000.00'],['startupRunway','RPT-U-005','USD 200.00']
     ]){
       await page.locator('#reportType').selectOption(kind);
       const supplierReport=['supplier','variance'].includes(kind),forecastReport=['breakEven','health'].includes(kind);
@@ -272,6 +291,12 @@ async function verify(name, engine) {
       assert(await report.getByText(id,{exact:true}).isVisible(),id);
       assert(await report.getByText(value,{exact:true}).first().isVisible(),id);
       assert(!(await report.innerText()).includes('EUR'),id);
+      const startupReport=kind.startsWith('startup');
+      if(startupReport){
+        assert(await report.getByText('Internal planning snapshot · Original currency USD',{exact:true}).isVisible());
+        assert(await report.getByText(/Source RPT-I-018-/).isVisible());
+        checks.push(id+'/saved-startup-result');
+      }
       if(forecastReport){
         assert(await report.getByText(/required number of sales exceeds/).isVisible());
         assert(await report.getByText('Source activity source-activity',{exact:true}).isVisible());
@@ -293,6 +318,7 @@ async function verify(name, engine) {
           const lines=[...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(([,hex])=>hex.match(/.{4}/g).map(cid=>charMap.get(cid)).join(''));
           assert(lines.includes(id)&&lines.includes(value),id+' independent value in '+size+' '+direction);
           if(forecastReport)checks.push(id+'/'+size+'-'+direction+'/saved-forecast-pdf');
+          if(startupReport)checks.push(id+'/'+size+'-'+direction+'/saved-startup-pdf');
         }
       }
     }

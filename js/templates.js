@@ -150,6 +150,66 @@ window.ToolkitRegisteredIndustryReports = (() => {
   'RPT-I-019-007':['growth','Expansion capacity',[0,1,2],[0]]
  };
  const reportContracts={
+  'CAL-015':{title:'Startup sales targets',fields:['Monthly fixed costs','Monthly operating surplus goal','Contribution per unit'],
+   help:['Use fixed costs that are absent from the unit contribution.','Enter the intended operating surplus after fixed costs.',
+    'Enter net unit revenue less variable cost.'],
+   result:'Whole sales required',format:'q',nonnegative:[0,1],denominator:2,
+   action:'Check whether achievable monthly demand and capacity can support the target.',
+   calculate:([fixed,goal,contribution])=>{
+    const units=fixed.add(goal).div(contribution);
+    return new window.BNTFinancialKernel.Q((units.n+units.d-1n)/units.d);
+   }},
+  'CAL-019':{title:'Supplier packs required',fields:['Net material requirement','Usable quantity per pack'],
+   help:['Enter compatible units still needed after applicable stock deductions.','Enter the usable quantity in one supplier pack in those same units.'],
+   result:'Whole packs required',format:'q',nonnegative:[0],denominator:1,
+   action:'Check the purchase cash required and keep any excess units visible separately.',
+   calculate:([requirement,pack])=>{
+    const packs=requirement.div(pack);
+    return new window.BNTFinancialKernel.Q((packs.n+packs.d-1n)/packs.d);
+   }},
+  'CAL-024':{title:'Equipment cash payback',fields:['Initial equipment investment','Incremental net cash flows by month, comma separated'],
+   help:['Enter the initial cash outlay before month one.','Enter dated incremental cash flows in order, including any negative months.'],
+   result:'First recovery month',textInputs:[1],
+   run([initial,flows]){
+    const {Q,cashRunway}=window.BNTFinancialKernel;
+    const investment=Q.parse(initial);
+    if(investment.n<=0n)throw Error('Initial investment must be positive.');
+    const forecast=cashRunway(new Q(-investment.n,investment.d),new Q(0n),flows.split(',').map(value=>Q.parse(value.trim())));
+    const month=forecast.balances.findIndex(value=>BigInt(value.numerator)>=0n)+1;
+    return {action:month?'Compare the recovery date with the useful life and liquidity needs.':'The investment does not recover within the entered horizon.',
+     forecast:{...forecast,balanceLabel:'Cumulative cash after investment'},results:[{label:this.result,format:'q',value:month?new Q(BigInt(month)).exact():null}]};
+   }},
+  'CAL-025':{title:'Expansion operating surplus',fields:['Incremental earned revenue','Incremental operating cost'],
+   help:['Enter additional earned sales for the period after returns and discounts.','Enter additional operating costs. Evaluate initial capital and financing cash separately.'],
+   result:'Incremental operating surplus',format:'m',nonnegative:[0,1],
+   action:'Compare operating surplus with capital needs, financing and downside scenarios before expanding.',
+   calculate:([revenue,cost])=>revenue.sub(cost)},
+  'CAL-033':{title:'Trip fuel price sensitivity',fields:['Loaded distance','Empty return distance','Distance per unit of fuel','Current price per fuel unit','Scenario price per fuel unit'],
+   help:['Enter the loaded leg distance.','Enter the empty leg or zero if none.','Use compatible distance and fuel units.',
+    'Enter the current price per unit of fuel.','Enter the alternative price per unit using the same currency.'],
+   result:'Trip fuel cost difference',results:['Current trip fuel cost','Scenario trip fuel cost','Trip fuel cost difference'],
+   run(inputs){
+    const {Q}=window.BNTFinancialKernel;
+    const [loaded,empty,efficiency,currentPrice,scenarioPrice]=inputs.map(Q.parse);
+    if(efficiency.n<=0n||[loaded,empty,currentPrice,scenarioPrice].some(value=>value.n<0n))
+     throw Error('Enter nonnegative distances and prices and positive fuel efficiency.');
+    const fuel=loaded.add(empty).div(efficiency), current=fuel.mul(currentPrice), scenario=fuel.mul(scenarioPrice);
+    return {action:'Review the fare or route contribution if the alternative fuel cost rises.',
+     results:[['Current trip fuel cost',current],['Scenario trip fuel cost',scenario],[this.result,scenario.sub(current)]]
+      .map(([label,value])=>({label,format:'m',value:value.exact()}))};
+   }},
+  'CAL-023-preopening':{title:'Pre-opening expense budget',fields:['Registration and permits','Pre-opening staff and training','Pre-opening promotion','Other pre-opening expenses'],
+   help:['Enter anticipated entity and permit charges.','Enter staffing and training incurred before opening.',
+    'Enter pre-opening launch promotion.','Enter remaining one-time operating expenses, excluding opening stock and assets.'],
+   result:'Total pre-opening expenses',format:'m',nonnegative:[0,1,2,3],
+   action:'Include this expense total once in startup capital and track deposits or assets separately.',
+   calculate:values=>values.reduce((sum,value)=>sum.add(value))},
+  'CAL-023-working-capital':{title:'Opening operating working capital',fields:['Opening stock at cost','Operating receivables','Operating payables'],
+   help:['Enter stock financing needed at launch.','Enter the opening operating receivables requirement.',
+    'Enter operating supplier and accrued liabilities available to offset the need. Exclude debt and owner funding.'],
+   result:'Net operating working capital',format:'m',nonnegative:[0,1,2],
+   action:'Separate stock from other working capital when carrying this budget into startup capital to avoid double counting.',
+   calculate:([stock,receivable,payable])=>stock.add(receivable).sub(payable)},
   'CAL-014':{title:'Break-even volume',fields:['Fixed costs for the period','Contribution per unit'],
    help:['Enter fixed costs for the selected period, excluding amounts already counted in unit contribution.',
     'Enter net revenue per unit less its variable cost. Use the same currency and product mix throughout.'],
@@ -213,6 +273,14 @@ window.ToolkitRegisteredIndustryReports = (() => {
    result:'Acquisition cost per customer',format:'m',action:'Compare acquisition cost against attributable customer contribution before increasing spend.'}
  };
  const contractReports={
+  'RPT-I-001-009':['maker','CAL-019'],
+  'RPT-I-009-011':['equipment','CAL-024'],
+  'RPT-I-013-005':['transport','CAL-033'],
+  'RPT-I-018-003':['startup','CAL-023-preopening'],
+  'RPT-I-018-005':['startup','CAL-023-working-capital'],
+  'RPT-I-018-009':['startup','CAL-015'],
+  'RPT-I-019-001':['growth','CAL-025'],
+  'RPT-I-019-012':['growth','CAL-021','Expansion funding gap'],
   'RPT-I-002-013':['food','CAL-014','Daily menu break-even'],
   'RPT-I-008-003':['education','CAL-014','Enrollment break-even'],
   'RPT-I-015-010':['digital','CAL-014','Digital product break-even'],
@@ -236,7 +304,7 @@ window.ToolkitRegisteredIndustryReports = (() => {
   if(Object.hasOwn(contractReports,id)){
    const [industry,contract,title]=contractReports[id];
    const model=reportContracts[contract];
-   return {id,industry,contract,...model,title:title??model.title,results:[model.result]};
+   return {id,industry,contract:contract.split('-').slice(0,2).join('-'),...model,title:title??model.title,results:model.results??[model.result]};
   }
   if(!Object.hasOwn(bindings,id))throw Error('Choose a registered analysis.');
   const [industry,title,inputIndexes,outputIndexes,defaults={}]=bindings[id];

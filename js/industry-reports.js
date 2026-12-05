@@ -28,8 +28,8 @@ window.ToolkitIndustryReports = (() => {
       ...(reportId ? [{text: reportId + ' · Internal'}, {text: 'Snapshot date (UTC) ' + date.slice(0, 10)}] : []),
       {text: 'Entered inputs', heading: true},
       {headers: ['Input','Value'], rows: data.fields.map((label, index) => [label, inputs[index]])},
-      ...(data.forecast ? [{text:'Projected monthly balances',heading:true},
-        {headers:['Month','Closing cash'],rows:data.forecast.balances.map((value,index)=>[String(index+1),ToolkitIndustryResultText({format:'m',value},currency)])}] : []),
+      ...(data.forecast ? [{text:data.forecast.balanceLabel||'Projected monthly balances',heading:true},
+        {headers:['Month',data.forecast.balanceLabel?'Cumulative cash':'Closing cash'],rows:data.forecast.balances.map((value,index)=>[String(index+1),ToolkitIndustryResultText({format:'m',value},currency)])}] : []),
       {text: 'Calculated results', heading: true},
       {headers: ['Measure','Value'], rows: data.results.map(row => [row.label, ToolkitIndustryResultText(row, currency)])},
       {text: 'Decision guidance', heading: true},
@@ -39,10 +39,28 @@ window.ToolkitIndustryReports = (() => {
     return {id, date, title: data.title, sections, source};
   }
 
+  const savedPlanningDefinitions={
+    startupCapital:{id:'RPT-U-002',source:'RPT-I-018-002',title:'Saved startup capital requirement'},
+    startupFunding:{id:'RPT-U-003',source:'RPT-I-018-004',title:'Saved startup funding gap'},
+    startupRunway:{id:'RPT-U-005',source:'RPT-I-018-006',title:'Saved startup cash runway'}
+  };
+
+  function planningReport(type,report){
+    const definition=savedPlanningDefinitions[type];
+    if(!definition||report?.source?.reportId!==definition.source||report.source.audience!=='internal')
+      throw Error('Choose a matching saved startup analysis.');
+    return {title:definition.title,sections:[
+      {text:definition.id},
+      {text:'Internal planning snapshot · Original currency '+report.source.currency},
+      {text:'Source '+definition.source+' · '+report.id+' · '+report.date},
+      ...report.sections.filter(section=>section.text!==definition.source+' · Internal')
+    ]};
+  }
+
   function download(report, paper) {
     const filename = (report.source?.reportId || 'industry-analysis') + '.pdf';
     return ToolkitPDF.download(report.title, [], filename, paper, {sections: report.sections});
   }
 
-  return {snapshot, download};
+  return {snapshot, download, savedPlanningDefinitions, planningReport};
 })();

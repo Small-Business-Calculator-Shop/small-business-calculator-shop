@@ -72,7 +72,7 @@ test('report audit contains every registered ID exactly once and records audienc
    assert.equal(audience,'Internal',id);
    assert(registered.definition(id).fields.length>0);
   }else{
-   assert.equal(status,['RPT-I-001-006','RPT-U-006','RPT-U-007','RPT-U-009','RPT-U-011','RPT-U-021','RPT-U-016','RPT-U-017','RPT-U-018'].includes(id)?'Source-bound':'Unverified');
+   assert.equal(status,['RPT-I-001-006','RPT-U-002','RPT-U-003','RPT-U-005','RPT-U-006','RPT-U-007','RPT-U-009','RPT-U-011','RPT-U-021','RPT-U-016','RPT-U-017','RPT-U-018'].includes(id)?'Source-bound':'Unverified');
    assert.throws(()=>registered.definition(id),/registered analysis/);
   }
  }
@@ -207,7 +207,7 @@ for(const [id,[inputs,expected,formats]] of Object.entries(financialFixtures)){
   const actual=registered.calculate(id,inputs).results;
   assert.deepEqual(Array.from(actual,row=>row.value),expected.map(value=>Q.parse(value).exact()));
   assert.equal(Array.from(actual,row=>row.format).join(''),formats);
-  assert.throws(()=>registered.calculate(id,['',...inputs.slice(1)]),/every input/);
+  for(const index of inputs.keys())assert.throws(()=>registered.calculate(id,inputs.map((value,i)=>i===index?'':value)),/every input/);
  });
 }
 
@@ -223,7 +223,7 @@ test('individual acceptance records cover the entire registry and distinguish op
    assert(record.includes('engineering and Founder acceptance pending'),id);
   }else assert(record.includes(id==='RPT-I-001-006'?'authoritative inventory ledger':
    ['RPT-U-016','RPT-U-017'].includes(id)?'authoritative supplier journal':
-   ['RPT-U-006','RPT-U-007','RPT-U-009','RPT-U-011','RPT-U-021','RPT-U-018'].includes(id)?'authoritative saved records':'Open specification / unbound'),id);
+   ['RPT-U-002','RPT-U-003','RPT-U-005','RPT-U-006','RPT-U-007','RPT-U-009','RPT-U-011','RPT-U-021','RPT-U-018'].includes(id)?'authoritative saved records':'Open specification / unbound'),id);
  }
 });
 
@@ -266,5 +266,29 @@ test('Founder audit indexes each preserved source line and every standard and di
  for(let i=1;i<=14;i++)assert(audit.includes('| FD-'+String(i).padStart(2,'0')+' |'));
  for(let i=1;i<=18;i++)assert(audit.includes('| FD-08.'+i+' |'));
  const statuses=[...reportAudit.matchAll(/^\| RPT-[UI]-[\d-]+ \| [^|]+ \| (Bound|Source-bound|Unverified) \|/gm)].map(([,status])=>status);
- assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[36,9,230]);
+ assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[44,12,219]);
+});
+
+test('startup views preserve original saved financial values, inputs, business and currency',()=>{
+ for(const [type,definition] of Object.entries(snapshotter.savedPlanningDefinitions)){
+  const [inputs,expected]=financialFixtures[definition.source];
+  const source=snapshotter.snapshot({id:'historical',date:'2026-12-01T12:00:00Z',industry:'startup',
+   mode:'registered',reportId:definition.source,currency:'USD',businessName:'Original business',inputs});
+  const restored=JSON.parse(JSON.stringify(source));
+  const view=snapshotter.planningReport(type,restored);
+  assert.equal(view.sections[0].text,definition.id);
+  assert.match(view.sections[1].text,/Original currency USD/);
+  assert.match(view.sections[2].text,/historical/);
+  assert(view.sections.some(section=>section.text?.includes('Original business')));
+  assert.deepEqual(restored.source.results.map(row=>row.value),expected.map(value=>Q.parse(value).exact()));
+  assert.deepEqual(restored,JSON.parse(JSON.stringify(source)));
+  assert.throws(()=>snapshotter.planningReport(type,{...restored,source:{...restored.source,audience:'customer'}}),/matching saved startup/);
+ }
+});
+
+test('new capital models handle negative flows, zero demand and invalid denominators',()=>{
+ assert.equal(registered.calculate('RPT-I-009-011',['3000','1000, -250']).results[0].value,null);
+ assert.equal(registered.calculate('RPT-I-001-009',['0','6']).results[0].value.numerator,'0');
+ assert.throws(()=>registered.calculate('RPT-I-018-009',['301','600','0']),/greater than zero/);
+ assert.throws(()=>registered.calculate('RPT-I-013-005',['80','20','0','2','3.5']),/positive fuel efficiency/);
 });

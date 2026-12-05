@@ -63,6 +63,21 @@ function procedures(){
     expected:'Page box '+width+' × '+height+' points. '+(id==='RPT-U-009'?'Break-even quantity is 3.':'Goal shortfall is USD 5.00.'),test:browserTest});
   }
  }
+ for(const [id,title,source,fixture,expected] of [
+  ['RPT-U-002','Saved startup capital requirement','RPT-I-018-002','Preopening 500, assets 2500, opening stock 1500, incremental working capital 3000, contingency 750.','USD 8,250.00'],
+  ['RPT-U-003','Saved startup funding gap','RPT-I-018-004','Cash required 8000 and confirmed funding 6000.','USD 2,000.00'],
+  ['RPT-U-005','Saved startup cash runway','RPT-I-018-006','Opening cash 3000, reserve 500 and flows -1000, -1500, -300.','USD 200.00']
+ ]){
+  const setup='Create and save the '+source+' USD analysis with the fixture inputs. Use a different profile currency when reviewing. Go offline.';
+  rows.push({id:id+'/saved-startup-result',fixture,setup,
+   action:'Open Reports, choose '+title+', select the saved analysis and generate. Verify source ID, original currency and result.',
+   expected:'Original USD currency, source '+source+' and value '+expected+'.',test:browserTest});
+  for(const [format,[width,height]] of Object.entries(paperFormats)){
+   rows.push({id:id+'/'+format+'/saved-startup-pdf',fixture,setup:setup+' Generate the report for the reference.',
+    action:'Select '+format+', download the PDF offline and verify its report ID, independent value and page geometry.',
+    expected:'Report '+id+', value '+expected+' and page box '+width+' × '+height+' points.',test:browserTest});
+  }
+ }
  return rows;
 }
 

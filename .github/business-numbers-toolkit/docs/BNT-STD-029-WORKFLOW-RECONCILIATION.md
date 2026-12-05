@@ -3754,6 +3754,62 @@ The workflow ID identifies one observation when its full component sequence is p
 | DEVICE | STD-016/031 | Physical-device verification |  |  |
 | AT | STD-016/031 | Human judgment or presentation review |  |  |
 | JUDGMENT | STD-032/031 | Human judgment or presentation review |  |  |
+| RPT-I-001-009/independent-financial-result | RPT-I-001-009 / STD-032 | Eligible repeatable testing | RPT-I-001-009/independent-financial-result | RPT-I-001-009/independent-financial-result |
+| RPT-I-001-009/a4-portrait/pdf-content-and-geometry | RPT-I-001-009 / STD-032 | Component of a larger eligible workflow | RPT-I-001-009/independent-financial-result | RPT-I-001-009/a4-portrait/pdf-content-and-geometry |
+| RPT-I-001-009/a4-landscape/pdf-content-and-geometry | RPT-I-001-009 / STD-032 | Component of a larger eligible workflow | RPT-I-001-009/independent-financial-result | RPT-I-001-009/a4-landscape/pdf-content-and-geometry |
+| RPT-I-001-009/letter-portrait/pdf-content-and-geometry | RPT-I-001-009 / STD-032 | Component of a larger eligible workflow | RPT-I-001-009/independent-financial-result | RPT-I-001-009/letter-portrait/pdf-content-and-geometry |
+| RPT-I-001-009/letter-landscape/pdf-content-and-geometry | RPT-I-001-009 / STD-032 | Component of a larger eligible workflow | RPT-I-001-009/independent-financial-result | RPT-I-001-009/letter-landscape/pdf-content-and-geometry |
+| RPT-I-001-009/legal-portrait/pdf-content-and-geometry | RPT-I-001-009 / STD-032 | Component of a larger eligible workflow | RPT-I-001-009/independent-financial-result | RPT-I-001-009/legal-portrait/pdf-content-and-geometry |
+| RPT-I-001-009/legal-landscape/pdf-content-and-geometry | RPT-I-001-009 / STD-032 | Component of a larger eligible workflow | RPT-I-001-009/independent-financial-result | RPT-I-001-009/legal-landscape/pdf-content-and-geometry |
+| RPT-I-009-011/independent-financial-result | RPT-I-009-011 / STD-032 | Eligible repeatable testing | RPT-I-009-011/independent-financial-result | RPT-I-009-011/independent-financial-result |
+| RPT-I-009-011/a4-portrait/pdf-content-and-geometry | RPT-I-009-011 / STD-032 | Component of a larger eligible workflow | RPT-I-009-011/independent-financial-result | RPT-I-009-011/a4-portrait/pdf-content-and-geometry |
+| RPT-I-009-011/a4-landscape/pdf-content-and-geometry | RPT-I-009-011 / STD-032 | Component of a larger eligible workflow | RPT-I-009-011/independent-financial-result | RPT-I-009-011/a4-landscape/pdf-content-and-geometry |
+| RPT-I-009-011/letter-portrait/pdf-content-and-geometry | RPT-I-009-011 / STD-032 | Component of a larger eligible workflow | RPT-I-009-011/independent-financial-result | RPT-I-009-011/letter-portrait/pdf-content-and-geometry |
+| RPT-I-009-011/letter-landscape/pdf-content-and-geometry | RPT-I-009-011 / STD-032 | Component of a larger eligible workflow | RPT-I-009-011/independent-financial-result | RPT-I-009-011/letter-landscape/pdf-content-and-geometry |
+| RPT-I-009-011/legal-portrait/pdf-content-and-geometry | RPT-I-009-011 / STD-032 | Component of a larger eligible workflow | RPT-I-009-011/independent-financial-result | RPT-I-009-011/legal-portrait/pdf-content-and-geometry |
+| RPT-I-009-011/legal-landscape/pdf-content-and-geometry | RPT-I-009-011 / STD-032 | Component of a larger eligible workflow | RPT-I-009-011/independent-financial-result | RPT-I-009-011/legal-landscape/pdf-content-and-geometry |
+| RPT-I-013-005/independent-financial-result | RPT-I-013-005 / STD-032 | Eligible repeatable testing | RPT-I-013-005/independent-financial-result | RPT-I-013-005/independent-financial-result |
+| RPT-I-013-005/a4-portrait/pdf-content-and-geometry | RPT-I-013-005 / STD-032 | Component of a larger eligible workflow | RPT-I-013-005/independent-financial-result | RPT-I-013-005/a4-portrait/pdf-content-and-geometry |
+| RPT-I-013-005/a4-landscape/pdf-content-and-geometry | RPT-I-013-005 / STD-032 | Component of a larger eligible workflow | RPT-I-013-005/independent-financial-result | RPT-I-013-005/a4-landscape/pdf-content-and-geometry |
+| RPT-I-013-005/letter-portrait/pdf-content-and-geometry | RPT-I-013-005 / STD-032 | Component of a larger eligible workflow | RPT-I-013-005/independent-financial-result | RPT-I-013-005/letter-portrait/pdf-content-and-geometry |
+| RPT-I-013-005/letter-landscape/pdf-content-and-geometry | RPT-I-013-005 / STD-032 | Component of a larger eligible workflow | RPT-I-013-005/independent-financial-result | RPT-I-013-005/letter-landscape/pdf-content-and-geometry |
+| RPT-I-013-005/legal-portrait/pdf-content-and-geometry | RPT-I-013-005 / STD-032 | Component of a larger eligible workflow | RPT-I-013-005/independent-financial-result | RPT-I-013-005/legal-portrait/pdf-content-and-geometry |
+| RPT-I-013-005/legal-landscape/pdf-content-and-geometry | RPT-I-013-005 / STD-032 | Component of a larger eligible workflow | RPT-I-013-005/independent-financial-result | RPT-I-013-005/legal-landscape/pdf-content-and-geometry |
+| RPT-I-018-003/independent-financial-result | RPT-I-018-003 / STD-032 | Eligible repeatable testing | RPT-I-018-003/independent-financial-result | RPT-I-018-003/independent-financial-result |
+| RPT-I-018-003/a4-portrait/pdf-content-and-geometry | RPT-I-018-003 / STD-032 | Component of a larger eligible workflow | RPT-I-018-003/independent-financial-result | RPT-I-018-003/a4-portrait/pdf-content-and-geometry |
+| RPT-I-018-003/a4-landscape/pdf-content-and-geometry | RPT-I-018-003 / STD-032 | Component of a larger eligible workflow | RPT-I-018-003/independent-financial-result | RPT-I-018-003/a4-landscape/pdf-content-and-geometry |
+| RPT-I-018-003/letter-portrait/pdf-content-and-geometry | RPT-I-018-003 / STD-032 | Component of a larger eligible workflow | RPT-I-018-003/independent-financial-result | RPT-I-018-003/letter-portrait/pdf-content-and-geometry |
+| RPT-I-018-003/letter-landscape/pdf-content-and-geometry | RPT-I-018-003 / STD-032 | Component of a larger eligible workflow | RPT-I-018-003/independent-financial-result | RPT-I-018-003/letter-landscape/pdf-content-and-geometry |
+| RPT-I-018-003/legal-portrait/pdf-content-and-geometry | RPT-I-018-003 / STD-032 | Component of a larger eligible workflow | RPT-I-018-003/independent-financial-result | RPT-I-018-003/legal-portrait/pdf-content-and-geometry |
+| RPT-I-018-003/legal-landscape/pdf-content-and-geometry | RPT-I-018-003 / STD-032 | Component of a larger eligible workflow | RPT-I-018-003/independent-financial-result | RPT-I-018-003/legal-landscape/pdf-content-and-geometry |
+| RPT-I-018-005/independent-financial-result | RPT-I-018-005 / STD-032 | Eligible repeatable testing | RPT-I-018-005/independent-financial-result | RPT-I-018-005/independent-financial-result |
+| RPT-I-018-005/a4-portrait/pdf-content-and-geometry | RPT-I-018-005 / STD-032 | Component of a larger eligible workflow | RPT-I-018-005/independent-financial-result | RPT-I-018-005/a4-portrait/pdf-content-and-geometry |
+| RPT-I-018-005/a4-landscape/pdf-content-and-geometry | RPT-I-018-005 / STD-032 | Component of a larger eligible workflow | RPT-I-018-005/independent-financial-result | RPT-I-018-005/a4-landscape/pdf-content-and-geometry |
+| RPT-I-018-005/letter-portrait/pdf-content-and-geometry | RPT-I-018-005 / STD-032 | Component of a larger eligible workflow | RPT-I-018-005/independent-financial-result | RPT-I-018-005/letter-portrait/pdf-content-and-geometry |
+| RPT-I-018-005/letter-landscape/pdf-content-and-geometry | RPT-I-018-005 / STD-032 | Component of a larger eligible workflow | RPT-I-018-005/independent-financial-result | RPT-I-018-005/letter-landscape/pdf-content-and-geometry |
+| RPT-I-018-005/legal-portrait/pdf-content-and-geometry | RPT-I-018-005 / STD-032 | Component of a larger eligible workflow | RPT-I-018-005/independent-financial-result | RPT-I-018-005/legal-portrait/pdf-content-and-geometry |
+| RPT-I-018-005/legal-landscape/pdf-content-and-geometry | RPT-I-018-005 / STD-032 | Component of a larger eligible workflow | RPT-I-018-005/independent-financial-result | RPT-I-018-005/legal-landscape/pdf-content-and-geometry |
+| RPT-I-018-009/independent-financial-result | RPT-I-018-009 / STD-032 | Eligible repeatable testing | RPT-I-018-009/independent-financial-result | RPT-I-018-009/independent-financial-result |
+| RPT-I-018-009/a4-portrait/pdf-content-and-geometry | RPT-I-018-009 / STD-032 | Component of a larger eligible workflow | RPT-I-018-009/independent-financial-result | RPT-I-018-009/a4-portrait/pdf-content-and-geometry |
+| RPT-I-018-009/a4-landscape/pdf-content-and-geometry | RPT-I-018-009 / STD-032 | Component of a larger eligible workflow | RPT-I-018-009/independent-financial-result | RPT-I-018-009/a4-landscape/pdf-content-and-geometry |
+| RPT-I-018-009/letter-portrait/pdf-content-and-geometry | RPT-I-018-009 / STD-032 | Component of a larger eligible workflow | RPT-I-018-009/independent-financial-result | RPT-I-018-009/letter-portrait/pdf-content-and-geometry |
+| RPT-I-018-009/letter-landscape/pdf-content-and-geometry | RPT-I-018-009 / STD-032 | Component of a larger eligible workflow | RPT-I-018-009/independent-financial-result | RPT-I-018-009/letter-landscape/pdf-content-and-geometry |
+| RPT-I-018-009/legal-portrait/pdf-content-and-geometry | RPT-I-018-009 / STD-032 | Component of a larger eligible workflow | RPT-I-018-009/independent-financial-result | RPT-I-018-009/legal-portrait/pdf-content-and-geometry |
+| RPT-I-018-009/legal-landscape/pdf-content-and-geometry | RPT-I-018-009 / STD-032 | Component of a larger eligible workflow | RPT-I-018-009/independent-financial-result | RPT-I-018-009/legal-landscape/pdf-content-and-geometry |
+| RPT-I-019-001/independent-financial-result | RPT-I-019-001 / STD-032 | Eligible repeatable testing | RPT-I-019-001/independent-financial-result | RPT-I-019-001/independent-financial-result |
+| RPT-I-019-001/a4-portrait/pdf-content-and-geometry | RPT-I-019-001 / STD-032 | Component of a larger eligible workflow | RPT-I-019-001/independent-financial-result | RPT-I-019-001/a4-portrait/pdf-content-and-geometry |
+| RPT-I-019-001/a4-landscape/pdf-content-and-geometry | RPT-I-019-001 / STD-032 | Component of a larger eligible workflow | RPT-I-019-001/independent-financial-result | RPT-I-019-001/a4-landscape/pdf-content-and-geometry |
+| RPT-I-019-001/letter-portrait/pdf-content-and-geometry | RPT-I-019-001 / STD-032 | Component of a larger eligible workflow | RPT-I-019-001/independent-financial-result | RPT-I-019-001/letter-portrait/pdf-content-and-geometry |
+| RPT-I-019-001/letter-landscape/pdf-content-and-geometry | RPT-I-019-001 / STD-032 | Component of a larger eligible workflow | RPT-I-019-001/independent-financial-result | RPT-I-019-001/letter-landscape/pdf-content-and-geometry |
+| RPT-I-019-001/legal-portrait/pdf-content-and-geometry | RPT-I-019-001 / STD-032 | Component of a larger eligible workflow | RPT-I-019-001/independent-financial-result | RPT-I-019-001/legal-portrait/pdf-content-and-geometry |
+| RPT-I-019-001/legal-landscape/pdf-content-and-geometry | RPT-I-019-001 / STD-032 | Component of a larger eligible workflow | RPT-I-019-001/independent-financial-result | RPT-I-019-001/legal-landscape/pdf-content-and-geometry |
+| RPT-I-019-012/independent-financial-result | RPT-I-019-012 / STD-032 | Eligible repeatable testing | RPT-I-019-012/independent-financial-result | RPT-I-019-012/independent-financial-result |
+| RPT-I-019-012/a4-portrait/pdf-content-and-geometry | RPT-I-019-012 / STD-032 | Component of a larger eligible workflow | RPT-I-019-012/independent-financial-result | RPT-I-019-012/a4-portrait/pdf-content-and-geometry |
+| RPT-I-019-012/a4-landscape/pdf-content-and-geometry | RPT-I-019-012 / STD-032 | Component of a larger eligible workflow | RPT-I-019-012/independent-financial-result | RPT-I-019-012/a4-landscape/pdf-content-and-geometry |
+| RPT-I-019-012/letter-portrait/pdf-content-and-geometry | RPT-I-019-012 / STD-032 | Component of a larger eligible workflow | RPT-I-019-012/independent-financial-result | RPT-I-019-012/letter-portrait/pdf-content-and-geometry |
+| RPT-I-019-012/letter-landscape/pdf-content-and-geometry | RPT-I-019-012 / STD-032 | Component of a larger eligible workflow | RPT-I-019-012/independent-financial-result | RPT-I-019-012/letter-landscape/pdf-content-and-geometry |
+| RPT-I-019-012/legal-portrait/pdf-content-and-geometry | RPT-I-019-012 / STD-032 | Component of a larger eligible workflow | RPT-I-019-012/independent-financial-result | RPT-I-019-012/legal-portrait/pdf-content-and-geometry |
+| RPT-I-019-012/legal-landscape/pdf-content-and-geometry | RPT-I-019-012 / STD-032 | Component of a larger eligible workflow | RPT-I-019-012/independent-financial-result | RPT-I-019-012/legal-landscape/pdf-content-and-geometry |
 | RPT-I-001-005/independent-financial-result | RPT-I-001-005 / STD-032 | Eligible repeatable testing | RPT-I-001-005/independent-financial-result | RPT-I-001-005/independent-financial-result |
 | RPT-I-001-005/a4-portrait/pdf-content-and-geometry | RPT-I-001-005 / STD-032 | Component of a larger eligible workflow | RPT-I-001-005/independent-financial-result | RPT-I-001-005/a4-portrait/pdf-content-and-geometry |
 | RPT-I-001-005/a4-landscape/pdf-content-and-geometry | RPT-I-001-005 / STD-032 | Component of a larger eligible workflow | RPT-I-001-005/independent-financial-result | RPT-I-001-005/a4-landscape/pdf-content-and-geometry |
@@ -4022,9 +4078,38 @@ The workflow ID identifies one observation when its full component sequence is p
 | RPT-U-021/letter-landscape/saved-forecast-pdf | RPT-U-021 / STD-032 | Component of a larger eligible workflow | RPT-U-021/saved-forecast-result | RPT-U-021/letter-landscape/saved-forecast-pdf |
 | RPT-U-021/legal-portrait/saved-forecast-pdf | RPT-U-021 / STD-032 | Component of a larger eligible workflow | RPT-U-021/saved-forecast-result | RPT-U-021/legal-portrait/saved-forecast-pdf |
 | RPT-U-021/legal-landscape/saved-forecast-pdf | RPT-U-021 / STD-032 | Component of a larger eligible workflow | RPT-U-021/saved-forecast-result | RPT-U-021/legal-landscape/saved-forecast-pdf |
+| RPT-U-002/saved-startup-result | RPT-U-002 / STD-032 | Eligible repeatable testing | RPT-U-002/saved-startup-result | RPT-U-002/saved-startup-result |
+| RPT-U-002/a4-portrait/saved-startup-pdf | RPT-U-002 / STD-032 | Component of a larger eligible workflow | RPT-U-002/saved-startup-result | RPT-U-002/a4-portrait/saved-startup-pdf |
+| RPT-U-002/a4-landscape/saved-startup-pdf | RPT-U-002 / STD-032 | Component of a larger eligible workflow | RPT-U-002/saved-startup-result | RPT-U-002/a4-landscape/saved-startup-pdf |
+| RPT-U-002/letter-portrait/saved-startup-pdf | RPT-U-002 / STD-032 | Component of a larger eligible workflow | RPT-U-002/saved-startup-result | RPT-U-002/letter-portrait/saved-startup-pdf |
+| RPT-U-002/letter-landscape/saved-startup-pdf | RPT-U-002 / STD-032 | Component of a larger eligible workflow | RPT-U-002/saved-startup-result | RPT-U-002/letter-landscape/saved-startup-pdf |
+| RPT-U-002/legal-portrait/saved-startup-pdf | RPT-U-002 / STD-032 | Component of a larger eligible workflow | RPT-U-002/saved-startup-result | RPT-U-002/legal-portrait/saved-startup-pdf |
+| RPT-U-002/legal-landscape/saved-startup-pdf | RPT-U-002 / STD-032 | Component of a larger eligible workflow | RPT-U-002/saved-startup-result | RPT-U-002/legal-landscape/saved-startup-pdf |
+| RPT-U-003/saved-startup-result | RPT-U-003 / STD-032 | Eligible repeatable testing | RPT-U-003/saved-startup-result | RPT-U-003/saved-startup-result |
+| RPT-U-003/a4-portrait/saved-startup-pdf | RPT-U-003 / STD-032 | Component of a larger eligible workflow | RPT-U-003/saved-startup-result | RPT-U-003/a4-portrait/saved-startup-pdf |
+| RPT-U-003/a4-landscape/saved-startup-pdf | RPT-U-003 / STD-032 | Component of a larger eligible workflow | RPT-U-003/saved-startup-result | RPT-U-003/a4-landscape/saved-startup-pdf |
+| RPT-U-003/letter-portrait/saved-startup-pdf | RPT-U-003 / STD-032 | Component of a larger eligible workflow | RPT-U-003/saved-startup-result | RPT-U-003/letter-portrait/saved-startup-pdf |
+| RPT-U-003/letter-landscape/saved-startup-pdf | RPT-U-003 / STD-032 | Component of a larger eligible workflow | RPT-U-003/saved-startup-result | RPT-U-003/letter-landscape/saved-startup-pdf |
+| RPT-U-003/legal-portrait/saved-startup-pdf | RPT-U-003 / STD-032 | Component of a larger eligible workflow | RPT-U-003/saved-startup-result | RPT-U-003/legal-portrait/saved-startup-pdf |
+| RPT-U-003/legal-landscape/saved-startup-pdf | RPT-U-003 / STD-032 | Component of a larger eligible workflow | RPT-U-003/saved-startup-result | RPT-U-003/legal-landscape/saved-startup-pdf |
+| RPT-U-005/saved-startup-result | RPT-U-005 / STD-032 | Eligible repeatable testing | RPT-U-005/saved-startup-result | RPT-U-005/saved-startup-result |
+| RPT-U-005/a4-portrait/saved-startup-pdf | RPT-U-005 / STD-032 | Component of a larger eligible workflow | RPT-U-005/saved-startup-result | RPT-U-005/a4-portrait/saved-startup-pdf |
+| RPT-U-005/a4-landscape/saved-startup-pdf | RPT-U-005 / STD-032 | Component of a larger eligible workflow | RPT-U-005/saved-startup-result | RPT-U-005/a4-landscape/saved-startup-pdf |
+| RPT-U-005/letter-portrait/saved-startup-pdf | RPT-U-005 / STD-032 | Component of a larger eligible workflow | RPT-U-005/saved-startup-result | RPT-U-005/letter-portrait/saved-startup-pdf |
+| RPT-U-005/letter-landscape/saved-startup-pdf | RPT-U-005 / STD-032 | Component of a larger eligible workflow | RPT-U-005/saved-startup-result | RPT-U-005/letter-landscape/saved-startup-pdf |
+| RPT-U-005/legal-portrait/saved-startup-pdf | RPT-U-005 / STD-032 | Component of a larger eligible workflow | RPT-U-005/saved-startup-result | RPT-U-005/legal-portrait/saved-startup-pdf |
+| RPT-U-005/legal-landscape/saved-startup-pdf | RPT-U-005 / STD-032 | Component of a larger eligible workflow | RPT-U-005/saved-startup-result | RPT-U-005/legal-landscape/saved-startup-pdf |
 
 ## Procedure-ready grouped workflows
 
+- RPT-I-001-009/independent-financial-result includes 7 checkpoint(s).
+- RPT-I-009-011/independent-financial-result includes 7 checkpoint(s).
+- RPT-I-013-005/independent-financial-result includes 7 checkpoint(s).
+- RPT-I-018-003/independent-financial-result includes 7 checkpoint(s).
+- RPT-I-018-005/independent-financial-result includes 7 checkpoint(s).
+- RPT-I-018-009/independent-financial-result includes 7 checkpoint(s).
+- RPT-I-019-001/independent-financial-result includes 7 checkpoint(s).
+- RPT-I-019-012/independent-financial-result includes 7 checkpoint(s).
 - RPT-I-001-005/independent-financial-result includes 7 checkpoint(s).
 - RPT-I-002-002/independent-financial-result includes 7 checkpoint(s).
 - RPT-I-002-013/independent-financial-result includes 7 checkpoint(s).
@@ -4065,3 +4150,6 @@ The workflow ID identifies one observation when its full component sequence is p
 - RPT-U-017/historical-cutoffs includes 1 checkpoint(s).
 - RPT-U-009/saved-forecast-result includes 7 checkpoint(s).
 - RPT-U-021/saved-forecast-result includes 7 checkpoint(s).
+- RPT-U-002/saved-startup-result includes 7 checkpoint(s).
+- RPT-U-003/saved-startup-result includes 7 checkpoint(s).
+- RPT-U-005/saved-startup-result includes 7 checkpoint(s).

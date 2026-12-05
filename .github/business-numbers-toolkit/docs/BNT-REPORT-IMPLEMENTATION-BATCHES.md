@@ -24,7 +24,7 @@ Inventory journal, reservations, formulations, supplier lines and received lots.
 |---|---|---|---|---|
 | RPT-U-016 | supplier | Universal | Supplier commercial journal | Source-bound |
 | RPT-I-001-004 | material and packaging requirements | 001 | Group candidates 001–006,018–020,036 | Unverified |
-| RPT-I-001-009 | supplier packs | 001 | Group candidates 001–006,018–020,036 | Unverified |
+| RPT-I-001-009 | supplier packs | 001 | CAL-019 | Bound |
 | RPT-I-002-009 | grocery | 002 | Group candidates 002–009,014,035 | Unverified |
 | RPT-I-003-003 | packages | 003 | Group candidates 004–015,020–021,026 | Unverified |
 | RPT-I-003-005 | grocery | 003 | Group candidates 004–015,020–021,026 | Unverified |
@@ -111,7 +111,7 @@ Hours, rates, workflow capacity, seat/asset records and staffing scope. CAL-004,
 | RPT-I-013-001 | acquisition | 013 | Group candidates 001–009,024,033,039 | Unverified |
 | RPT-I-013-003 | trip | 013 | Group candidates 001–009,024,033,039 | Unverified |
 | RPT-I-013-004 | rate | 013 | Group candidates 001–009,024,033,039 | Unverified |
-| RPT-I-013-005 | fuel sensitivity | 013 | Group candidates 001–009,024,033,039 | Unverified |
+| RPT-I-013-005 | fuel sensitivity | 013 | CAL-033 | Bound |
 | RPT-I-013-006 | driver | 013 | Group candidates 001–009,024,033,039 | Unverified |
 | RPT-I-013-007 | maintenance | 013 | Group candidates 001–009,024,033,039 | Unverified |
 | RPT-I-013-008 | empty return | 013 | Group candidates 001–009,024,033,039 | Unverified |
@@ -129,16 +129,16 @@ Dated cash flows, actual vs projected basis, reserve, funding evidence, investme
 | Report ID | Purpose label | Industry group | Registry contract candidates | Current binding |
 |---|---|---|---|---|
 | RPT-U-001 | feasibility | Universal | Universal crosswalk pending | Unverified |
-| RPT-U-002 | capital | Universal | Universal crosswalk pending | Unverified |
-| RPT-U-003 | funding | Universal | Universal crosswalk pending | Unverified |
+| RPT-U-002 | capital | Universal | CAL-023 | Source-bound |
+| RPT-U-003 | funding | Universal | CAL-021 | Source-bound |
 | RPT-U-004 | working capital | Universal | Universal crosswalk pending | Unverified |
-| RPT-U-005 | runway | Universal | Universal crosswalk pending | Unverified |
+| RPT-U-005 | runway | Universal | CAL-022 | Source-bound |
 | RPT-U-019 | recovery | Universal | Universal crosswalk pending | Unverified |
 | RPT-U-020 | expansion | Universal | Universal crosswalk pending | Unverified |
 | RPT-I-003-011 | funding | 003 | Group candidates 004–015,020–021,026 | Unverified |
 | RPT-I-006-011 | funding | 006 | Group candidates 001–006,018–021,036 | Unverified |
 | RPT-I-008-012 | recovery | 008 | Group candidates 004–009,014,024 | Unverified |
-| RPT-I-009-011 | payback | 009 | Group candidates 024–025,027,039 | Unverified |
+| RPT-I-009-011 | payback | 009 | CAL-024 | Bound |
 | RPT-I-010-014 | cash flow | 010 | Group candidates 007–009,024,027–031 | Unverified |
 | RPT-I-011-008 | capital reserve | 011 | Group candidates 007–009,028–031 | Unverified |
 | RPT-I-011-011 | cash flow | 011 | Group candidates 007–009,028–031 | Unverified |
@@ -147,14 +147,14 @@ Dated cash flows, actual vs projected basis, reserve, funding evidence, investme
 | RPT-I-015-011 | recovery | 015 | Group candidates 007–015,024,034,040 | Unverified |
 | RPT-I-017-010 | investment | 017 | Group candidates 005,007–009,018–020,035,038 | Unverified |
 | RPT-I-018-001 | concept | 018 | Group candidates 014–016,021–024,032 | Unverified |
-| RPT-I-018-003 | pre-opening | 018 | Group candidates 014–016,021–024,032 | Unverified |
-| RPT-I-018-005 | working capital | 018 | Group candidates 014–016,021–024,032 | Unverified |
+| RPT-I-018-003 | pre-opening | 018 | CAL-023 | Bound |
+| RPT-I-018-005 | working capital | 018 | CAL-023 | Bound |
 | RPT-I-018-007 | minimum launch | 018 | Group candidates 014–016,021–024,032 | Unverified |
 | RPT-I-018-008 | financing | 018 | Group candidates 014–016,021–024,032 | Unverified |
-| RPT-I-018-009 | sales targets | 018 | Group candidates 014–016,021–024,032 | Unverified |
+| RPT-I-018-009 | sales targets | 018 | CAL-015 | Bound |
 | RPT-I-018-010 | owner income | 018 | Group candidates 014–016,021–024,032 | Unverified |
 | RPT-I-018-012 | readiness | 018 | Group candidates 014–016,021–024,032 | Unverified |
-| RPT-I-019-001 | expansion | 019 | Group candidates 021–025,032,036,040 | Unverified |
+| RPT-I-019-001 | expansion | 019 | CAL-025 | Bound |
 | RPT-I-019-002 | location | 019 | Group candidates 021–025,032,036,040 | Unverified |
 | RPT-I-019-004 | outsource | 019 | Group candidates 021–025,032,036,040 | Unverified |
 | RPT-I-019-005 | make-buy | 019 | Group candidates 021–025,032,036,040 | Unverified |
@@ -162,7 +162,7 @@ Dated cash flows, actual vs projected basis, reserve, funding evidence, investme
 | RPT-I-019-008 | scale | 019 | Group candidates 021–025,032,036,040 | Unverified |
 | RPT-I-019-009 | product line | 019 | Group candidates 021–025,032,036,040 | Unverified |
 | RPT-I-019-010 | market | 019 | Group candidates 021–025,032,036,040 | Unverified |
-| RPT-I-019-012 | funding | 019 | Group candidates 021–025,032,036,040 | Unverified |
+| RPT-I-019-012 | funding | 019 | CAL-021 | Bound |
 | RPT-I-019-014 | readiness | 019 | Group candidates 021–025,032,036,040 | Unverified |
 
 ## Property and rentals
@@ -316,3 +316,7 @@ Named submodel adapter, required primary evidence, authorized workflow, report a
 | RPT-I-017-004 | resources | 017 | Group candidates 005,007–009,018–020,035,038 | Unverified |
 | RPT-I-017-006 | diversification | 017 | Group candidates 005,007–009,018–020,035,038 | Unverified |
 | RPT-I-017-009 | segment | 017 | Group candidates 005,007–009,018–020,035,038 | Unverified |
+
+## Startup, expansion and operating inputs increment
+
+This batch reuses the existing exact input validation, immutable analysis snapshot, offline help, renderer and paper-format checks. The eight industry bindings implement scoped CAL-015, CAL-019, CAL-021, CAL-023, CAL-024, CAL-025 and CAL-033 workflows. They use operator-entered planning assumptions. The three universal bindings use only matching saved capital, funding and runway analysis snapshots. They carry the originating ID, original business context and currency, inputs, results and guidance without recalculating the saved values. These are planning data, with legal, transaction and financing treatments continuing under their own registers. The 275 individual IDs remain inventoried. 56 have a binding (44 manual and twelve saved-source) and 219 remain open. No full report engineering acceptance is claimed.

@@ -124,3 +124,7 @@ The draft contains prefilled fixture and expected outcome references and explici
 ### Saved forecast batch
 
 RPT-U-009 and RPT-U-021 each add one persisted forecast result and six separately asserted PDF checkpoints. Grouped scope measures the result and six exports once per report, with fixture setup kept outside the measured interval. Both use the same independently reconciled planning inputs and application workflow. These additions result in 268 runnable checkpoints grouped into 40 workflows. The predecessor counts above describe that earlier increment. Timing evidence and full-scope disposition remain open.
+
+### Startup and expansion batch
+
+The shared executable catalog now contains 345 atomic checkpoints in 51 grouped workflows. It adds eight industry report baselines and three saved-startup views, each with six offline PDF checkpoints. All 3,749 original IDs remain in the reconciliation. Operator-entered planning assumptions, stored financial snapshot projections and unimplemented authoritative data sources retain their distinct evidence status. No observed manual timings or approved denominator accompany the batch.
