@@ -1,0 +1,68 @@
+# Accelerated Market Release Program
+
+**Control date:** December 5, 2026, Jamaica. **Baseline:** BNT-MDS-001 Revision 02 and development commit `a750d88`. **Targets:** January 15, 2027 aggressive, January 31, 2027 contingency. **Authority:** Engineering acceptance, Founder product testing, stage advancement, merge, deployment and commercial release remain HOLD.
+
+## Evidence-based readiness scorecard
+
+Each row is separately gated. Counts describe evidence at the baseline and the property-register increment. Aggregate release readiness is HOLD while any applicable mandatory gate is open.
+
+| Gate | Baseline evidence | Updated evidence or unresolved exit condition |
+|---|---|---|
+| Report bindings | 64 of 275 bound; 211 unbound | 67 bound, including three new saved property-period portfolio reports. 208 unbound. |
+| Full STD-032 report acceptance | 0 of 275 | 0. Bound report audit identifies missing source, reconciliation, required exceptions, presentation, accessibility and other applicable evidence. |
+| Industry and calculation acceptance | 19 configurations and 40 named contracts; scoped evidence | None newly fully accepted. Property operations distinguish earned amounts, actual cash, estimates, capital and financing. Broader authoritative integrations and submodel cases remain open. |
+| Application, data and audit closure | Targeted regression evidence; application-wide audit open | Property period duplicates, revision provenance, offline UI and reporting are separately scoped. Full application-wide reconciliation and recovery gates remain open. |
+| Regulatory policy | Manual taxes and scoped evidence; no complete statutory packs | Applicable jurisdictions, classifications, official rule packs, statutory rounding, credit workflows and independent verification required. |
+| STD-029 | 401 catalog checkpoints in 59 workflows; no independent timings | 404 catalog checkpoints in 62 grouped workflows. All 3,749 original IDs retained. Approved denominator and independent observed evidence still open. |
+| Northstar production trust | OPEN-X01 | Validate actual signing and activation, recovery, issuer replacement and offline controls with pinned production contracts and independent fixtures. |
+| FyscalOS interoperability | OPEN-X02 | Validate the actual FyscalOS receiver, tenant and entitlement mapping, replay, rollback, authority and reconciled provenance. MyFyscalOS development is a separate evidence source. |
+| Commercial distribution and licensing | Preparation authorized; release gates open | Prepare a reproducible candidate bundle, offline install and restore procedures, terms and distribution runbook. Actual license activation depends on Northstar. Independent device verification and explicit launch signoff are required. |
+| Commercial approval | HOLD | Engineering acceptance and test prerequisites must close before separately authorized Founder testing, advancement, merge, deployment or release. |
+
+## Critical path and schedule variance
+
+The target schedule is a proposed latest finish sequence. Dependencies can run concurrently until their joint integration gate. Provider delivery dates, independent operator capacity and supported-device reviewer capacity are unconfirmed. A dated forecast for commercial completion is therefore unsubstantiated. The current schedule has negative evidence variance against both targets: no report has yet crossed full acceptance, and several mandatory prerequisites have no confirmed finish.
+
+| Work / dependency | Aggressive latest finish | Contingency latest finish | Exit evidence and predecessor |
+|---|---|---|---|
+| Finish functional batches, reconcile inputs, close authoritative record and audit deficiencies | Jan 3 | Jan 15 | Complete scoped implementation; component checks and exact-fixture results. Regulatory and provider dependencies may progress in parallel. |
+| Finish production contract intake, integration and compliance fixes | Jan 6 | Jan 20 | Authorized Northstar and actual FyscalOS revisions, statutory scope and regulator-backed rules. Required before end-to-end acceptance. |
+| Close report/industry/system engineering gates and independent STD-029 review | Jan 10 | Jan 25 | Source, financial, functional, presentation, offline, recovery and integration exit evidence at an exact release candidate. Requires prior implementation, integration and measured timing. |
+| Candidate and distribution readiness review | Jan 12 | Jan 28 | Reproducible bundle, sanitized notices, offline installation, signed authority and rollback evidence. Needs engineering closure and applicable device review. |
+| Commercial decision and release window | Jan 15 | Jan 31 | Separate Founder authorization for remaining product and release gates. Date alone confers no authority. |
+
+### Throughput required
+
+From December 5 there are 41 calendar days and 30 weekdays through January 15, and 57 calendar days and 40 weekdays through January 31. Weekday estimates include holidays and therefore overstate ordinary staffing unless coverage is confirmed.
+
+| Remaining work | Jan 15 per calendar day / weekday | Jan 31 per calendar day / weekday |
+|---|---:|---:|
+| 208 report bindings | 5.07 / 6.93 | 3.65 / 5.20 |
+| 275 full report acceptances | 6.71 / 9.17 | 4.82 / 6.88 |
+
+The binding and acceptance targets are separate and overlap. Rates to the earlier engineering cutoff would be higher. December 5 baseline commits added 21 bindings in three verified batches; the current increment adds three. This is one observed day and does not establish sustained capacity. The observed fully accepted report rate is zero, so a completion date at the observed acceptance rate is undefined. One active implementation lane is available in this session. Isolated worktrees provide clean separation but do not establish additional staff, hours or reviewers. External owners have no verified delivery dates.
+
+Sensitivity only, assuming uninterrupted calendar throughput from December 6 and no dependency or review delay:
+
+| Assumed completions per calendar day | 208 bindings complete | 275 full report acceptances complete | Acceptance variance versus Jan 15 / Jan 31 |
+|---:|---|---|---|
+| 2 | Mar 19 | Apr 22 | +97 / +81 days |
+| 4 | Jan 26 | Feb 12 | +28 / +12 days |
+| 6 | Jan 9 | Jan 20 | +5 / −11 days |
+| 8 | Dec 31 | Jan 9 | −6 / −22 days |
+
+These are report-only scenarios, not release forecasts. They exclude unfinished regulatory, product integration and other non-report requirements.
+
+## Isolated work packages and acceleration
+
+- **Property and source adapters** use local `bnt-market-property-records`. Apply the same source lineage, correction and scope contract to related reports, with independent figures for each result.
+- **Readiness, commercial and release evidence** use local `bnt-market-release-plan`. Keep records of scope, gate ownership, dated official sources, distribution and customer-facing dependencies here.
+- **Report acceptance and regression** should use a separate worktree when an owner is assigned. Derive exact expectations first and use the shared renderer and evidence harness to review complete families in one CI run. Avoid using new binding counts as acceptance throughput.
+- **Provider integration** continues as independent externally owned tasks under OPEN-X01/X02. Request fixture packs and supported-device access immediately to enable parallel conformance work. Integration only follows receipt of authorized and validated contracts.
+- **Independent verification capacity** needs named operators and a separate reviewer. Prepare shared disposable fixtures before timing, group all required outputs in one observed workflow and keep exceptions separately evidenced. Run one consolidated check after integrating compatible work.
+
+## Commercial readiness work package
+
+Prepare install/offline use, backup, device replacement and support documentation against verified capabilities. Maintain a nonproduction distribution inventory, supported-platform matrix, dependency notices, integrity manifest, version and rollback plan. Check desktop and physical devices on the same candidate after authorization. Keep public launch copy aligned with the standalone product boundary and verified locales only. Link proposed pricing, refund/fraud and future-upgrade policy to OPEN-F02 and keep replacement no-fee under FD-08.18. Gate a public sales route on verified production entitlements, terms, support ownership and explicit release authorization. No protected branch or production deployment is required to prepare these artifacts.
+
+Evidence sources: [STD-032 criterion audit](BNT-STD-032-BOUND-REPORT-AUDIT.md), [report bindings](BNT-REPORT-BINDINGS.md), [open items](BNT-OPEN-ITEMS-REGISTER.md), [dependency register](BNT-CROSS-PROJECT-DEPENDENCY-REGISTER.md) and [timing package](BNT-STD-029-TIMING-COLLECTION-PACKAGE.md).
