@@ -127,15 +127,17 @@ for(const filename of ['templates','industry-reports']){
  Object.assign(context,window);
 }
 const snapshotter=window.ToolkitIndustryReports;
+const financialFixtures=require('./report-financial-fixtures.cjs');
 for(const [,id] of reportRows){
  let definition;
  try{definition=registered.definition(id);}catch{continue;}
  test(id+' emits a portable snapshot with exact results, authority and input lineage',()=>{
-  const inputs=definition.fields.map(()=> '3');
+  const inputs=[...financialFixtures[id][0]];
+  const original=inputs[0];
   const report=snapshotter.snapshot({id:'fixture',date:'2026-12-01T12:00:00Z',industry:definition.industry,
    mode:'registered',reportId:id,currency:'USD',businessName:'Fixture business',inputs});
   inputs[0]='999';
-  assert.equal(report.source.inputs[0],'3');
+  assert.equal(report.source.inputs[0],original);
   assert.equal(report.source.reportId,id);
   assert.equal(report.source.audience,'internal');
   assert.equal(report.source.contractId,definition.contract);
@@ -197,7 +199,6 @@ for(const id of ['RPT-I-002-013','RPT-I-008-003','RPT-I-015-010']){
  });
 }
 
-const financialFixtures=require('./report-financial-fixtures.cjs');
 test('every bound report has independent complete and missing-input coverage',()=>{
  const bound=[...reportAudit.matchAll(/^\| (RPT-[UI]-[\d-]+) \| [^|]+ \| Bound \|/gm)].map(([,id])=>id);
  assert.deepEqual(Object.keys(financialFixtures).sort(),bound.sort());
