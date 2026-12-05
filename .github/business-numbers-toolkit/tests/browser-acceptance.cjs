@@ -234,6 +234,20 @@ async function verify(name, engine) {
     });
     assert.equal(persisted, true);
     checks.push('offline browser reload and transaction persistence');
+    const appendEvidence=await page.evaluate(async()=>{
+      const active=await ToolkitStorage.readActive();
+      const scenario={id:'append-atomic-probe',recordId:'fixture'};
+      const saved=await ToolkitStorage.appendRecord('scenarios',scenario,active.revision);
+      let duplicate=false,stale=false;
+      try{await ToolkitStorage.appendRecord('scenarios',scenario,saved.revision);}catch(error){duplicate=/already exists/.test(error.message);}
+      try{await ToolkitStorage.appendRecord('scenarios',{id:'stale-probe'},active.revision);}catch(error){stale=/another tab/.test(error.message);}
+      const current=await ToolkitStorage.readActive();
+      return duplicate&&stale&&current.revision===saved.revision&&
+        current.data.scenarios.filter(row=>row.id===scenario.id).length===1;
+    });
+    assert(appendEvidence);
+    checks.push('offline record append rejects duplicate and stale writes without changing the active revision');
+
     await page.evaluate(async()=>{
       const {data,revision}=await ToolkitStorage.readActive();
       const record={id:'source-activity',name:'Fixture batch',currency:'USD',yield:2,price:10,hours:2,rate:3,other:0,

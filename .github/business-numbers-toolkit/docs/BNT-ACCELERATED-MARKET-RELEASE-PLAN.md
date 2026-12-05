@@ -78,3 +78,17 @@ With the December 5 planning window unchanged, 198 bindings require 4.83 per cal
 ## Property operating models and accessible tables
 
 This batch adds 15 manual bindings and 15 scoped evidence packages. All 47 property report IDs now have bindings across short-stay, residential and commercial families. Across the whole registry, 92 are bound and 183 remain open. No fully accepted report was recorded. On the December 5 planning basis, completing the unbound report count by the January targets requires 4.46 or 3.21 bindings per calendar day respectively. Neither the 15–20 sustained daily target nor a sustained acceptance rate is established by this batch.
+
+## Manufacturing and food operations evidence handoff
+
+This increment adds ten scoped manual bindings. The registry now contains 102 bound and 173 unbound reports. There are zero complete acceptance packages, zero independently verified full reports and zero formal acceptances recorded. The 10 report packages support bounded independent review through draft PR #3. Extending report coverage and closing shared acceptance criteria remain separate measures.
+
+The December 5 planning basis implies 4.22 remaining bindings per calendar day for January 15 or 3.04 for January 31. A sustained rate remains unverified. No date for authorized Founder product testing can be established until engineering acceptance, applicable prerequisite evidence and explicit authorization are available.
+
+| Risk severity | Requirement and current evidence |
+|---|---|
+| Release blocker | Northstar production activation, signing, entitlement and recovery/issuer transfer are open under OPEN-X01. Actual FyscalOS receiver, tenancy and migration conformance remain open under OPEN-X02. |
+| Release blocker | Full STD-032 acceptance, statutory packs, independent STD-029 effort evidence, and physical accessibility reviews are open. |
+| Scoped improvement | Appending saved analyses and decisions now uses IndexedDB's existing atomic revision boundary. A failing append no longer stages the record in application state. |
+| Open commercial verification | Exact-commit unsigned packaging remains verified from the prior integration. Actual licensed installer and entitlement enforcement still require their production evidence. |
+| Open application verification | Unicode, offline and browser checks have scoped evidence. Human presentation review and the full functional audit remain open. |

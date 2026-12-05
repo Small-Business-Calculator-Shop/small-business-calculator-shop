@@ -136,3 +136,9 @@ The catalog contains 401 atomic checkpoints in 59 grouped workflows. Eight prope
 ### Property period source workflow
 
 The catalog contains 422 atomic checkpoints in 62 grouped workflows. Three property-period report baselines and eighteen six-format PDF checks use the same saved record fixtures. The new cases check operating and cash results separately and retain source provenance. The same group measures the report and its six exports without duplicate operator setup. Independent manual timings remain open.
+
+### Independent operator and reviewer readiness
+
+The current runnable subset contains 97 grouped workflows. That is 291 successful runs at the required three observations per workflow. For capacity planning only, a 10–20 minute allocation per successful run implies 48.5–97 operator hours before fixture setup, retries, device work or the unresolved scope. A provisional secondary-review allocation of ten minutes per grouped workflow adds about 16.2 hours. These are staffing assumptions and must never be entered as observations.
+
+Use an operator familiar with the tested business workflow who did not implement it, and an independent secondary reviewer qualified to reconcile evidence, verify source and commit traceability, and check financial outcomes. Include an accessibility specialist or legally qualified reviewer for the applicable separate evidence. Prepare synthetic fixtures, pin the candidate and relevant provider revisions, and close applicability and overlap decisions before formal collection. No authorized Founder product testing is implied.

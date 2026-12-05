@@ -348,10 +348,19 @@ function render(){let inventoryProjection;const reportSelection=page==='Inventor
 function collect(type){return $$('.cost-row.'+type).map(el=>Object.fromEntries($$in(el,'[data-k]').map(f=>[f.dataset.k,f.value]))).filter(r=>[r.name,r.buyQty,r.paid,r.used].some(v=>String(v||'').trim()!==''))}
 const $$in=(el,s)=>[...el.querySelectorAll(s)];
 function message(id,text,kind='ok'){const el=$(id);if(el)el.innerHTML=alert(text,kind)}
-async function saveItem(list,item){list.push(item);if(!await save()){list.pop();return false}return true}
+async function saveItem(kind,item){
+ if(!storageReady){storageError='IndexedDB is not ready. This record was not saved.';return false}
+ try{
+  const saved=await queueWrite(()=>ToolkitStorage.appendRecord(kind,item,revision));
+  state[kind]=saved.data[kind];
+  try{localStorage.setItem(KEY,JSON.stringify(saved.data))}catch{}
+  storageError='';
+  return true;
+ }catch(error){storageError='IndexedDB save failed: '+error.message;return false}
+}
 function requireProduct(){let r=chosen();if(!r)throw Error(state.records.length?'Select a saved product first.':'No saved products yet. Go to Cost and save a product first.');return r}
 function showResult(html){$('#output').innerHTML=html}
-function saveDecisionButton(kind,payload){const el=$('#saveDecision');if(!el)return;el.onclick=async()=>{const ok=await saveItem(state[kind],{id:uid(),date:new Date().toLocaleDateString(),...payload});message('#decisionStatus',ok?'Decision saved and verified.':storageError,ok?'ok':'error');if(ok){el.disabled=true;el.textContent='Saved'}}}
+function saveDecisionButton(kind,payload){const el=$('#saveDecision');if(!el)return;el.onclick=async()=>{el.disabled=true;const ok=await saveItem(kind,{id:uid(),date:new Date().toLocaleDateString(),...payload});message('#decisionStatus',ok?'Decision saved and verified.':storageError,ok?'ok':'error');if(ok)el.textContent='Saved';else el.disabled=false}}
 function sellFields(){const d=$('#decision').value;$('#sellFields').innerHTML=({discount:'<label>Discount percentage<input id="offer" type="number" value="10" step="any"></label>',wholesale:'<label>Wholesale price per unit<input id="offer" type="number" step="any"></label><label>Order quantity<input id="qty" type="number" min="1" value="12"></label>',budget:'<label>Customer budget per unit<input id="offer" type="number" step="any"></label>',shipping:'<label>Shipping cost absorbed per order<input id="offer" type="number" step="any"></label><label>Units in order<input id="qty" type="number" min="1" value="1"></label>',fee:'<label>Fee percentage<input id="offer" type="number" value="3" step="any"></label>',promotion:'<label>Special offer price per unit<input id="offer" type="number" step="any"></label>'})[d]}
 function wire(inventoryProjection,reportSelection){
  const industryForm=$('#industry-form');
@@ -434,7 +443,7 @@ function wire(inventoryProjection,reportSelection){
    saveButton.disabled=true;
    try{
     state.industryReports??=[];
-    if(!await saveItem(state.industryReports,report))throw Error('Could not save analysis.');
+    if(!await saveItem('industryReports',report))throw Error('Could not save analysis.');
     const option=document.createElement('option');
     option.value=report.id;option.textContent=report.title+' · '+report.date;
     saved.append(option);if(active===report)saved.value=report.id;
@@ -555,7 +564,7 @@ $('#runHealth')?.addEventListener('click',()=>{
    if(!currencyKnown)return message('#decisionStatus','Record the activity currency before saving this forecast.','error');
    if(!$('#healthCostConfirmed').checked)return message('#decisionStatus','Check the fixed cost basis before saving.','error');
    saveForecast.disabled=true;
-   const ok=await saveItem(state.healthPlans,{id:uid(),date:new Date().toISOString(),recordId:r.id,
+   const ok=await saveItem('healthPlans',{id:uid(),date:new Date().toISOString(),recordId:r.id,
     productName:r.name,currency,inputs,version:1});
    message('#decisionStatus',ok?'Forecast saved.':storageError,ok?'ok':'error');
    if(!ok)saveForecast.disabled=false;
@@ -587,7 +596,7 @@ $('#property-period-form')?.addEventListener('submit',async event=>{
    amounts:Object.fromEntries(Object.keys(ToolkitPropertyRecords.fields).map(key=>[key,data.get(key).trim()])),correct:data.has('correct')};
   state.propertyPeriods??=[];
   const item=ToolkitPropertyRecords.append(state.propertyPeriods,draft);
-  if(!await saveItem(state.propertyPeriods,item))throw Error(storageError||'Could not save property period.');
+  if(!await saveItem('propertyPeriods',item))throw Error(storageError||'Could not save property period.');
   showResult('');
   message('#property-period-status','Property period saved.','ok');
  }catch(error){message('#property-period-status',error.message,'error');}

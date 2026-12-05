@@ -187,6 +187,18 @@ window.ToolkitStorage=(()=>{
   const candidate=JSON.parse(JSON.stringify(data));
   return write(()=>candidate,expectedRevision);
  }
+ function appendRecord(kind,item,expectedRevision){
+  if(!['prices','offers','scenarios','industryReports','healthPlans','propertyPeriods'].includes(kind))
+   throw Error('Unsupported saved record collection.');
+  if(typeof item?.id!=='string'||!item.id.trim())throw Error('A saved record ID is required.');
+  const candidate=JSON.parse(JSON.stringify(item));
+  return write(entry=>{
+   const {data}=decode(entry,'active record');
+   const records=data[kind]??[];
+   if(records.some(record=>record.id===candidate.id))throw Error('This saved record already exists.');
+   return {...data,[kind]:[...records,candidate]};
+  },expectedRevision);
+ }
  function inventoryTransaction(command,expectedRevision){
   const candidate=JSON.parse(JSON.stringify(command));
   return write(entry=>{
@@ -228,5 +240,5 @@ window.ToolkitStorage=(()=>{
    await txDone(tx);
   }finally{db.close()}
  }
- return {save,inventoryTransaction,sealBackup,isLocalBackup,readActive,readRevision,readHistory,inspect,recover,clear,validateData};
+ return {save,appendRecord,inventoryTransaction,sealBackup,isLocalBackup,readActive,readRevision,readHistory,inspect,recover,clear,validateData};
 })();

@@ -5,7 +5,7 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 - **Open specification** means the catalog identity, audience and group scope are available. Exact purpose, applicable submodels, sources, methodology, triggers, filters, periods, required outputs and policy remain open where the binding ledger has no report-specific definition. No executable result is claimed.
 - **Implemented subset** means the binding ledger specifies the current inputs, metrics, audience and calculation dependency. Manual-input reports in this subset show a UTC snapshot date. Source-bound exceptions identify the authoritative record and proven scope in their rows. Authoritative source retrieval, period/filter policy, automatic update triggers and decision thresholds remain open. Snapshot preservation has shared regression coverage. Missing required inputs currently stop calculation. Per-output provisional behavior remains open where applicable. Currency display uses the selected currency with calculation precision retained. Transaction tax and conversion policy and required rounding semantics still need per-report specifications. Contents are internal and PDF text and geometry have shared automated coverage.
 - **Baseline only** compares the exact value from the independent fixture to the native result, then checks the rendered values in offline HTML and PDF. The first-missing-input case is exercised for each manual fixture binding. Source-bound records have separate fixtures. Any other applicable scenario is open unless independently evidenced. Results agree with the listed baseline for the tested build. PDF text and media box checks do not close clipping, repeated header, pagination, Unicode visual or alignment acceptance.
-- **Shared open defects and evidence gaps for implemented rows** include incomplete full specifications, insufficient applicable edge and multi-source scenarios, no demonstrated authoritative cross-report reconciliation, incomplete action/interpretation checks, and incomplete layout and human review. Function, presentation, integration, engineering and Founder acceptance remain open for every row. The 183 unbound reports also need completed specifications, implementation and independent fixtures.
+- **Shared open defects and evidence gaps for implemented rows** include incomplete full specifications, insufficient applicable edge and multi-source scenarios, no demonstrated authoritative cross-report reconciliation, incomplete action/interpretation checks, and incomplete layout and human review. Function, presentation, integration, engineering and Founder acceptance remain open for every row. The 173 unbound reports also need completed specifications, implementation and independent fixtures.
 
 | Report ID | Business scope | Audience | Specification / implementation | Calculation evidence | Format and regression evidence | Integration / acceptance |
 |---|---|---|---|---|---|---|
@@ -34,32 +34,32 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-U-023 | missing information | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-024 | consolidated | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-001-001 | formula costing | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-001-002 | batch cost | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-001-003 | yield | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-001-002 | batch cost | Internal | Partial / implemented subset | Inputs 125, 50, 100, 25. Expected and actual 300 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-001-003 | yield | Internal | Partial / implemented subset | Inputs 120, 108. Expected and actual 0.90 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-001-004 | material and packaging requirements | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-001-005 | shopping list | Internal | Partial / implemented subset | Baseline only. Inputs 200, 20, 60, 3, 0, 4. Expected and actual 9, 3 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-001-006 | inventory | Internal | Partial / authoritative inventory ledger | Source fixture: production carrying cost USD 1.00, missing receipt remains incomplete, actual correction raises total to USD 3.00 | SKU and cutoffs scope exports; applicable correction, six PDF geometries | Partial / engineering and Founder acceptance pending |
 | RPT-I-001-007 | order profitability | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-001-008 | waste | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-001-008 | waste | Internal | Partial / implemented subset | Inputs 32, 20. Expected and actual 12 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-001-009 | supplier packs | Internal | Partial / implemented subset | Inputs 10, 6. Expected and actual 2 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-001-010 | equipment | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-001-011 | portfolio | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-001-012 | wholesale | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-001-012 | wholesale | Internal | Partial / implemented subset | Inputs 20, 15, 9, 15. Expected and actual 105 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-001-013 | capacity | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-001-014 | shared cost impact | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-001-015 | make-buy | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-001-015 | make-buy | Internal | Partial / implemented subset | Inputs 500, 420, 40. Expected and actual 40 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-001 | recipe | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-002-002 | portion | Internal | Partial / implemented subset | Baseline only. Inputs 60, 20. Expected and actual 3 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-002-003 | menu profitability | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-002-003 | menu profitability | Internal | Partial / implemented subset | Inputs 350, 150, 35. Expected and actual 165 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-004 | menu engineering | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-002-005 | food percentage | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-002-005 | food percentage | Internal | Partial / implemented subset | Inputs 150, 500. Expected and actual 0.30 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-006 | beverage | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-002-007 | raw-cooked yield | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-002-007 | raw-cooked yield | Internal | Partial / implemented subset | Inputs 25, 18. Expected and actual 0.72 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-008 | waste | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-002-009 | grocery | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-002-010 | kitchen labor | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-002-010 | kitchen labor | Internal | Partial / implemented subset | Inputs 16, 18, 22. Expected and actual 310 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-011 | takeaway | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-002-012 | delivery | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-002-012 | delivery | Internal | Partial / implemented subset | Inputs 800, 310, 200. Expected and actual 290 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-013 | daily break-even | Internal | Partial / implemented subset | Baseline only. Inputs 300.01, 6. Expected and actual 51 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-002-014 | seating | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-002-015 | complimentary meals | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
@@ -295,4 +295,4 @@ RPT-I-018-006 calculates the first strict reserve breach across the entered mont
 
 The [per-ID STD-032 criterion audit](BNT-STD-032-BOUND-REPORT-AUDIT.md) records each of the 64 bound reports against all twenty criteria, including the 56 previously bound IDs. The compact codes identify partial/open evidence and the release gate, with closure criteria in the legend. Open authority, wider reconciliation and validation, privacy, visual and accessibility review remain distinct from source binding or financial fixture results.
 
-The updated per-ID audit includes the three property portfolio source bindings. Reports now total 67 bound and 183 unbound, with full engineering acceptance open.
+The updated per-ID audit includes the three property portfolio source bindings. Reports now total 67 bound and 173 unbound, with full engineering acceptance open.

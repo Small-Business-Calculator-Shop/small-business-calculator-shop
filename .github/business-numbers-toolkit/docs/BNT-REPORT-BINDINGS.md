@@ -31,32 +31,32 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-U-023 | missing information | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-024 | consolidated | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-001-001 | formula costing | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-001-002 | batch cost | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-001-003 | yield | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-002 | batch cost | Bound | Internal | CAL-006 scoped operations model | Recorded manufacturing batch costs. Included batch cost. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
+| RPT-I-001-003 | yield | Bound | Internal | CAL-002 scoped operations model | Manufacturing batch yield. Saleable yield. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-001-004 | material and packaging requirements | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-001-005 | shopping list | Bound | Internal | maker workflow. Group candidates 001–006,018–020,036 | Inputs: Finished demand, Free finished stock, Sellable batch yield, Material per batch, Free material stock, Units per supplier pack. Results: Material demand, Packs to purchase. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
 | RPT-I-001-006 | inventory | Source-bound | Internal | CAL-018, inventory valuation and journal reconstruction | Inventory tab; authoritative stock by SKU, effective and recorded UTC, valuation and availability, order and replenishment sections | Browser ledger-change, exact correction, scoped data export and six PDF geometry fixtures. |
 | RPT-I-001-007 | order profitability | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-001-008 | waste | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-008 | waste | Bound | Internal | CAL-036 scoped operations model | Manufacturing waste variance. Waste cost above expectation. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-001-009 | supplier packs | Bound | Internal | CAL-019 | Net material shortage and usable pack capacity determine whole packs. | Independent fixture and six-mode offline report checks. Full acceptance pending. |
 | RPT-I-001-010 | equipment | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-001-011 | portfolio | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-001-012 | wholesale | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-012 | wholesale | Bound | Internal | CAL-008 scoped operations model | Wholesale order contribution. Wholesale contribution. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-001-013 | capacity | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-001-014 | shared cost impact | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-001-015 | make-buy | Unverified | Internal | Group candidates 001–006,018–020,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-001-015 | make-buy | Bound | Internal | CAL-036 scoped operations model | Make-or-buy comparable costs. Cost advantage from buying. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-002-001 | recipe | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-002-002 | portion | Bound | Internal | food workflow. Group candidates 002–009,014,035 | Inputs: Ingredient cost, Sellable portions. Results: Ingredient cost per portion. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
-| RPT-I-002-003 | menu profitability | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-003 | menu profitability | Bound | Internal | CAL-008 scoped operations model | Menu item contribution. Menu item contribution. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-002-004 | menu engineering | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-002-005 | food percentage | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-005 | food percentage | Bound | Internal | CAL-009 scoped operations model | Food cost percentage. Food cost proportion. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-002-006 | beverage | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-002-007 | raw-cooked yield | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-007 | raw-cooked yield | Bound | Internal | CAL-002 scoped operations model | Raw-to-cooked edible yield. Edible cooked yield. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-002-008 | waste | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-002-009 | grocery | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-002-010 | kitchen labor | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-010 | kitchen labor | Bound | Internal | CAL-004 scoped operations model | Kitchen labor cost. Included kitchen labor cost. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-002-011 | takeaway | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-002-012 | delivery | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-002-012 | delivery | Bound | Internal | CAL-008 scoped operations model | Delivery channel contribution. Delivery contribution. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-002-013 | daily break-even | Bound | Internal | CAL-014 | Inputs: Fixed costs for the period, Contribution per unit. Results: Minimum whole units. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-002-014 | seating | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-002-015 | complimentary meals | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |

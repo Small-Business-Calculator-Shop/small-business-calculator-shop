@@ -227,3 +227,9 @@ Ten manual report bindings share existing snapshot, validation, period scope and
 ### Property coverage and shared keyboard access
 
 The remaining 15 property IDs have scoped manual bindings for pricing, seasonal revenue, supplies, comparison, rent, debt, turnover, unit results, recoveries, common-area allocation, improvement funding, escalation and concentration. Each has a named independent fixture and six offline PDF checkpoints. Shared onscreen report tables now expose labeled keyboard-focusable scroll regions. This addresses a limited STD-032.16 UI gap. Tagged PDF, assistive-technology review, full presentation acceptance, statutory policy and independent financial reconciliation remain open. Acceptance audit criteria identify engineering, independent review and external or official evidence ownership. No report was self-certified.
+
+### Operations report and offline save batch
+
+Ten manufacturing and food reports now implement independent, scoped examples for batch costs, yield, waste variance, wholesale contribution, make-or-buy, menu contribution, food cost percentage, edible yield, kitchen labor and delivery contribution. HTML and PDF share the existing snapshot and period model. Source retrieval and wider acceptance remain open.
+
+Saved industry analyses, planning forecasts, property periods and decision records use a common atomic IndexedDB append. Duplicate IDs and stale revisions fail without changing current data or staged in-memory collections. The browser fixture verifies offline duplicate and stale rejection. Licensing authority, production activation and recovery, and the actual FyscalOS receiver remain outside this verification.
