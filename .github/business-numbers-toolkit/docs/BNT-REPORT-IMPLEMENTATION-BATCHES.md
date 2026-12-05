@@ -139,9 +139,9 @@ Dated cash flows, actual vs projected basis, reserve, funding evidence, investme
 | RPT-I-006-011 | funding | 006 | Group candidates 001–006,018–021,036 | Unverified |
 | RPT-I-008-012 | recovery | 008 | Group candidates 004–009,014,024 | Unverified |
 | RPT-I-009-011 | payback | 009 | CAL-024 | Bound |
-| RPT-I-010-014 | cash flow | 010 | Group candidates 007–009,024,027–031 | Unverified |
+| RPT-I-010-014 | cash flow | 010 | CAL-031 cash-input subset | Bound |
 | RPT-I-011-008 | capital reserve | 011 | Group candidates 007–009,028–031 | Unverified |
-| RPT-I-011-011 | cash flow | 011 | Group candidates 007–009,028–031 | Unverified |
+| RPT-I-011-011 | cash flow | 011 | CAL-031 cash-input subset | Bound |
 | RPT-I-012-004 | expense recovery | 012 | Group candidates 005,007–009,028–031 | Unverified |
 | RPT-I-014-001 | startup | 014 | Group candidates 001–006,018–020,036 | Unverified |
 | RPT-I-015-011 | recovery | 015 | Group candidates 007–015,024,034,040 | Unverified |
@@ -186,8 +186,8 @@ Same-property leases, stays, operating ledgers and debt payments. CAL-027–031;
 | RPT-I-010-005 | seasonal | 010 | Group candidates 007–009,024,027–031 | Unverified |
 | RPT-I-010-008 | supplies | 010 | Group candidates 007–009,024,027–031 | Unverified |
 | RPT-I-010-010 | management | 010 | Group candidates 007–009,024,027–031 | Unverified |
-| RPT-I-010-012 | break-even occupancy | 010 | Group candidates 007–009,024,027–031 | Unverified |
-| RPT-I-010-013 | minimum rate | 010 | Group candidates 007–009,024,027–031 | Unverified |
+| RPT-I-010-012 | break-even occupancy | 010 | CAL-014 | Bound |
+| RPT-I-010-013 | minimum rate | 010 | CAL-014 | Bound |
 | RPT-I-010-015 | short-long comparison | 010 | Group candidates 007–009,024,027–031 | Unverified |
 | RPT-I-010-018 | portfolio | 010 | Group candidates 007–009,024,027–031 | Unverified |
 | RPT-I-011-001 | acquisition | 011 | Group candidates 007–009,028–031 | Unverified |
@@ -202,9 +202,9 @@ Same-property leases, stays, operating ledgers and debt payments. CAL-027–031;
 | RPT-I-012-002 | lease rate | 012 | Group candidates 005,007–009,028–031 | Unverified |
 | RPT-I-012-005 | CAM | 012 | Group candidates 005,007–009,028–031 | Unverified |
 | RPT-I-012-006 | improvements | 012 | Group candidates 005,007–009,028–031 | Unverified |
-| RPT-I-012-007 | rent-free | 012 | Group candidates 005,007–009,028–031 | Unverified |
+| RPT-I-012-007 | rent-free | 012 | CAL-007 rent-concession subset | Bound |
 | RPT-I-012-008 | escalation | 012 | Group candidates 005,007–009,028–031 | Unverified |
-| RPT-I-012-009 | vacancy | 012 | Group candidates 005,007–009,028–031 | Unverified |
+| RPT-I-012-009 | vacancy | 012 | CAL-027 utilization subset | Bound |
 | RPT-I-012-010 | concentration | 012 | Group candidates 005,007–009,028–031 | Unverified |
 | RPT-I-012-013 | portfolio | 012 | Group candidates 005,007–009,028–031 | Unverified |
 
@@ -228,8 +228,8 @@ Saved inputs and scenario snapshots, actual sales and classified expenses. CAL-0
 | RPT-I-007-010 | marketplace fees | 007 | Group candidates 001–013,018–020,037 | Unverified |
 | RPT-I-009-004 | asset profit | 009 | Group candidates 024–025,027,039 | Unverified |
 | RPT-I-010-006 | cleaning fee | 010 | Group candidates 007–009,024,027–031 | Unverified |
-| RPT-I-010-011 | profitability | 010 | Group candidates 007–009,024,027–031 | Unverified |
-| RPT-I-012-011 | profitability | 012 | Group candidates 005,007–009,028–031 | Unverified |
+| RPT-I-010-011 | profitability | 010 | CAL-028 | Bound |
+| RPT-I-012-011 | profitability | 012 | CAL-028 | Bound |
 | RPT-I-014-008 | feed | 014 | Group candidates 001–006,018–020,036 | Unverified |
 | RPT-I-015-002 | pricing | 015 | Group candidates 007–015,024,034,040 | Unverified |
 | RPT-I-016-002 | pricing | 016 | Group candidates applicable | Unverified |

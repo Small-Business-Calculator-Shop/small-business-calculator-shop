@@ -26,7 +26,7 @@ function procedures(){
    return new Intl.NumberFormat('en-US',{style,currency:'USD',currencyDisplay:'code',
     maximumFractionDigits:style==='currency'?2:4}).format(Number(value));
   }).join(' / ');
-  const setup='Use a disposable USD business. Open Industry, select '+industry+', Registered industry report and '+id+'. Enter the fixture values.';
+  const setup='Use a disposable USD business. Open Industry, select '+industry+', Registered industry report and '+id+'. Enter the fixture values and reporting period 2026-01-01 through 2026-03-31.';
   const expectation='Report ID '+id+' and result values in order: '+outcomes+'.';
   rows.push({id:id+'/independent-financial-result',fixture,setup,
    action:'Select Calculate. Compare the displayed report ID and financial rows with the expected results.',

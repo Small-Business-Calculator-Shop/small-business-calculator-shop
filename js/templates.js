@@ -149,7 +149,64 @@ window.ToolkitRegisteredIndustryReports = (() => {
   'RPT-I-017-003':['mixed','Shared overhead allocation',[0,1,2],[0,1,2]],
   'RPT-I-019-007':['growth','Expansion capacity',[0,1,2],[0]]
  };
+ const propertyCashFlow={
+  title:'Property cash flow after debt service and capital costs',
+  fields:['Earned cash receipts','Paid operating expenses','Principal and interest paid','Capital expenses paid'],
+  help:['Enter earned receipts collected in this period, excluding refundable deposits and funding.',
+   'Enter operating expenses actually paid, excluding debt service and capital expenses.',
+   'Enter both principal and interest actually paid for this period.',
+   'Enter capital spending actually paid. Keep transfers between your own cash accounts out of the total.'],
+  result:'Net cash flow before income taxes',format:'m',nonnegative:[0,1,2,3],
+  action:'Compare cash after debt and capital spending with funding needs. Verify period coverage and separately assess income taxes.',
+  calculate:([receipts,operations,debt,capital])=>receipts.sub(operations).sub(debt).sub(capital)
+ };
+ const vacancy={
+  title:'Commercial leased area vacancy',
+  fields:['Vacant leasable area','Total leasable area'],
+  help:['Enter vacant area on the measurement date. Exclude common areas that cannot be leased.',
+   'Enter total leasable area measured on that date in the same units.'],
+  result:'Leasable area vacancy',format:'p',nonnegative:[0],denominator:1,
+  action:'Compare vacancy on the same date and area basis. Review leasing assumptions before using vacancy in the forecast.',
+  calculate:([vacant,total])=>{
+   if(vacant.sub(total).n>0n)throw Error('Vacant area cannot exceed total leasable area.');
+   return vacant.div(total);
+  }
+ };
  const reportContracts={
+  'CAL-031-property-cash':propertyCashFlow,
+  'CAL-027-commercial-vacancy':vacancy,
+  'CAL-014-occupancy':{title:'Short-stay break-even occupancy',
+   fields:['Fixed operating costs for period','Contribution per occupied night','Available nights for period'],
+   help:['Exclude amounts already deducted in contribution.','Enter the nightly revenue less costs attributable to an occupied night.',
+    'Enter positive whole bookable nights for the same period.'],
+   result:'Break-even occupancy',format:'p',nonnegative:[0],denominator:1,
+   action:'Occupancy above 100% is infeasible at the recorded capacity and contribution.',
+   calculate:([fixed,contribution,available])=>{
+    if(available.n<=0n||available.d!==1n)throw Error('Enter positive whole available nights.');
+    const required=fixed.div(contribution);
+    return new window.BNTFinancialKernel.Q((required.n+required.d-1n)/required.d).div(available);
+   }},
+  'CAL-014-nightly-rate':{title:'Minimum short-stay nightly rate',
+   fields:['Fixed operating costs for period','Variable cost per occupied night','Forecast occupied nights'],
+   help:['Use fixed expenses for the same period, excluding costs counted per night.',
+    'Enter the costs caused by one occupied night, in the same currency.',
+    'Enter positive whole occupied nights expected in the period.'],
+   result:'Minimum nightly rate before fees and taxes',format:'m',nonnegative:[0,1],denominator:2,
+   action:'Compare the rate with achievable market pricing. Include any additional fees and tax separately.',
+   calculate:([fixed,variable,nights])=>{
+    if(nights.d!==1n)throw Error('Forecast occupied nights must be whole.');
+    return variable.add(fixed.div(nights));
+   }},
+  'CAL-007-rent-free':{title:'Commercial rent-free concession',
+   fields:['Contract rent per month','Lease term in months','Rent-free months'],
+   help:['Enter constant contract base rent. Exclude service charges and separately priced fees.',
+    'Enter the complete fixed lease term in whole months.','Enter whole months of fully waived base rent.'],
+   result:'Average effective base rent per month',format:'m',nonnegative:[0,2],denominator:1,
+   action:'Review cash timing separately. This average assumes constant rent and excludes escalations and other concessions.',
+   calculate:([rent,term,free])=>{
+    if(term.d!==1n||free.d!==1n||free.sub(term).n>0n)throw Error('Use whole months and keep rent-free months within the lease term.');
+    return rent.mul(term.sub(free)).div(term);
+   }},
   'CAL-015':{title:'Startup sales targets',fields:['Monthly fixed costs','Monthly operating surplus goal','Contribution per unit'],
    help:['Use fixed costs that are absent from the unit contribution.','Enter the intended operating surplus after fixed costs.',
     'Enter net unit revenue less variable cost.'],
@@ -273,6 +330,14 @@ window.ToolkitRegisteredIndustryReports = (() => {
    result:'Acquisition cost per customer',format:'m',action:'Compare acquisition cost against attributable customer contribution before increasing spend.'}
  };
  const contractReports={
+  'RPT-I-010-011':['vacation','CAL-028','Short-stay operating profitability'],
+  'RPT-I-010-012':['vacation','CAL-014-occupancy'],
+  'RPT-I-010-013':['vacation','CAL-014-nightly-rate'],
+  'RPT-I-010-014':['vacation','CAL-031-property-cash','Short-stay cash flow'],
+  'RPT-I-011-011':['residential','CAL-031-property-cash','Residential rental cash flow'],
+  'RPT-I-012-007':['commercial','CAL-007-rent-free'],
+  'RPT-I-012-009':['commercial','CAL-027-commercial-vacancy'],
+  'RPT-I-012-011':['commercial','CAL-028','Commercial lease operating profitability'],
   'RPT-I-001-009':['maker','CAL-019'],
   'RPT-I-009-011':['equipment','CAL-024'],
   'RPT-I-013-005':['transport','CAL-033'],

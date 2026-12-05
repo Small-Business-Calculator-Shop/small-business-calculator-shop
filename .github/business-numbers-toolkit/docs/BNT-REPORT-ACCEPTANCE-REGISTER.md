@@ -5,7 +5,7 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 - **Open specification** means the catalog identity, audience and group scope are available. Exact purpose, applicable submodels, sources, methodology, triggers, filters, periods, required outputs and policy remain open where the binding ledger has no report-specific definition. No executable result is claimed.
 - **Implemented subset** means the binding ledger specifies the current inputs, metrics, audience and calculation dependency. Manual-input reports in this subset show a UTC snapshot date. Source-bound exceptions identify the authoritative record and proven scope in their rows. Authoritative source retrieval, period/filter policy, automatic update triggers and decision thresholds remain open. Snapshot preservation has shared regression coverage. Missing required inputs currently stop calculation. Per-output provisional behavior remains open where applicable. Currency display uses the selected currency with calculation precision retained. Transaction tax and conversion policy and required rounding semantics still need per-report specifications. Contents are internal and PDF text and geometry have shared automated coverage.
 - **Baseline only** compares the exact value from the independent fixture to the native result, then checks the rendered values in offline HTML and PDF. The first-missing-input case is exercised for each manual fixture binding. Source-bound records have separate fixtures. Any other applicable scenario is open unless independently evidenced. Results agree with the listed baseline for the tested build. PDF text and media box checks do not close clipping, repeated header, pagination, Unicode visual or alignment acceptance.
-- **Shared open defects and evidence gaps for implemented rows** include incomplete full specifications, insufficient applicable edge and multi-source scenarios, no demonstrated authoritative cross-report reconciliation, incomplete action/interpretation checks, and incomplete layout and human review. Function, presentation, integration, engineering and Founder acceptance remain open for every row. The 219 unbound reports also need completed specifications, implementation and independent fixtures.
+- **Shared open defects and evidence gaps for implemented rows** include incomplete full specifications, insufficient applicable edge and multi-source scenarios, no demonstrated authoritative cross-report reconciliation, incomplete action/interpretation checks, and incomplete layout and human review. Function, presentation, integration, engineering and Founder acceptance remain open for every row. The 211 unbound reports also need completed specifications, implementation and independent fixtures.
 
 | Report ID | Business scope | Audience | Specification / implementation | Calculation evidence | Format and regression evidence | Integration / acceptance |
 |---|---|---|---|---|---|---|
@@ -168,10 +168,10 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-I-010-008 | supplies | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-010-009 | platform | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-010-010 | management | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-010-011 | profitability | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-010-012 | break-even occupancy | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-010-013 | minimum rate | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-010-014 | cash flow | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-010-011 | profitability | Internal | Partial / implemented subset | Inputs 5000, 2700. Expected and actual 2300 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-010-012 | break-even occupancy | Internal | Partial / implemented subset | Inputs 601, 60, 20. Expected and actual 0.55 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-010-013 | minimum rate | Internal | Partial / implemented subset | Inputs 600, 20, 10. Expected and actual 80 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-010-014 | cash flow | Internal | Partial / implemented subset | Inputs 5000, 2700, 1800, 900. Expected and actual -400 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-010-015 | short-long comparison | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-010-016 | cap rate | Internal | Partial / implemented subset | Baseline only. Inputs 15600, 200000. Expected and actual 0.078 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-010-017 | cash-on-cash | Internal | Partial / implemented subset | Baseline only. Inputs 3600, 40000. Expected and actual 0.09 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
@@ -186,7 +186,7 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-I-011-008 | capital reserve | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-011-009 | turnover | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-011-010 | deposits | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-011-011 | cash flow | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-011-011 | cash flow | Internal | Partial / implemented subset | Inputs 2800, 900, 1000, 100. Expected and actual 800 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-011-012 | DSCR | Internal | Partial / implemented subset | Baseline only. Inputs 1300, 1000. Expected and actual 1.3 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-011-013 | cap rate | Internal | Partial / implemented subset | Baseline only. Inputs -15600, 200000. Expected and actual -0.078 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-011-014 | cash-on-cash | Internal | Partial / implemented subset | Baseline only. Inputs -3600, 40000. Expected and actual -0.09 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
@@ -198,11 +198,11 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-I-012-004 | expense recovery | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-012-005 | CAM | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-012-006 | improvements | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-012-007 | rent-free | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-012-007 | rent-free | Internal | Partial / implemented subset | Inputs 2500, 24, 3. Expected and actual 2187.50 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-012-008 | escalation | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-012-009 | vacancy | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-012-009 | vacancy | Internal | Partial / implemented subset | Inputs 225, 1500. Expected and actual 0.15 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-012-010 | concentration | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-012-011 | profitability | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-012-011 | profitability | Internal | Partial / implemented subset | Inputs 12000, 4300. Expected and actual 7700 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-012-012 | DSCR | Internal | Partial / implemented subset | Baseline only. Inputs -1300, 1000. Expected and actual -1.3 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-012-013 | portfolio | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-013-001 | acquisition | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
@@ -290,3 +290,7 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 RPT-I-001-006 now uses authoritative inventory journal projections with a SKU filter, effective cutoff and recorded cutoff. Current scope is preserved across authorized inventory writes. JSON export includes exact balances and source journal cutoff. PDF uses the scoped onscreen sections. The production/cost-correction sequence independently expects 1.00 known carrying value, then 3.00 actual after correction. Full financial/report integrations and PDF layout verification remain open.
 
 RPT-I-018-006 calculates the first strict reserve breach across the entered monthly horizon. A breach at opening is month zero. A no-breach result names the horizon rather than presenting zero. Display monthly closing cash and preserve a forecast snapshot with decision guidance. Authoritative dated source retrieval and missing-flow provisional behavior remain open.
+
+## Bound report criterion audit
+
+The [per-ID STD-032 criterion audit](BNT-STD-032-BOUND-REPORT-AUDIT.md) records each of the 64 bound reports against all twenty criteria, including the 56 previously bound IDs. The compact codes identify partial/open evidence and the release gate, with closure criteria in the legend. Open authority, wider reconciliation and validation, privacy, visual and accessibility review remain distinct from source binding or financial fixture results.

@@ -313,6 +313,7 @@ function industry(){
  <form id="industry-form"><label>Industry<select name="industry">${choices.map(([id,item])=>'<option value="'+esc(id)+'">'+esc(item.name)+'</option>').join('')}</select></label>
  <label>Analysis<select name="mode"><option value="measure">Single measure</option><option value="workflow">Industry workflow</option><option value="registered">Registered industry report</option></select></label>
  <label id="industry-registration" hidden>Report<select name="report"></select></label>
+ <fieldset id="industry-period" hidden><legend>Reporting period (optional)</legend><label>Period start<input id="industry-period-start" type="date"></label><label>Period end<input id="industry-period-end" type="date"></label></fieldset>
  <p id="industry-availability" role="status" hidden></p><div id="industry-inputs" class="grid"></div><button type="submit">Calculate</button></form>
  <label>Saved industry analyses<select id="industry-saved"><option value="">Choose a saved analysis</option>${(Array.isArray(state.industryReports)?state.industryReports:[]).map(report=>'<option value="'+esc(report.id)+'">'+esc(report.title+' · '+report.date)+'</option>').join('')}</select></label>
  <article class="report-paper" id="industry-report" hidden></article>
@@ -346,6 +347,7 @@ function wire(inventoryProjection,reportSelection){
    const registered=mode.value==='registered';
    const reports=registered?registry.forIndustry(select.value):[];
    $('#industry-registration').hidden=!registered;
+   $('#industry-period').hidden=!registered;
    const previous=reportSelect.value;
    reportSelect.innerHTML=reports.map(report=>'<option value="'+esc(report.id)+'">'+esc(report.title)+'</option>').join('');
    if(reports.some(report=>report.id===previous))reportSelect.value=previous;
@@ -369,7 +371,8 @@ function wire(inventoryProjection,reportSelection){
    saveButton.disabled=existing;
   }
   select.onchange=fields;mode.onchange=fields;reportSelect.onchange=fields;
-  $('#industry-inputs').addEventListener('input',()=>{
+  industryForm.addEventListener('input',event=>{
+   if(!event.target.closest('#industry-inputs,#industry-period'))return;
    if(!active||saveButton.disabled)return;
    active=null;
    actions.hidden=true;
@@ -387,7 +390,9 @@ function wire(inventoryProjection,reportSelection){
     const report=ToolkitIndustryReports.snapshot({
      id:uid(),date:new Date().toISOString(),industry:select.value,mode:mode.value,
      reportId:mode.value==='registered'?reportSelect.value:null,currency:state.profile.currency,
-     businessName:state.profile.name,inputs:$$('[data-industry-input]').map(input=>input.value)
+     businessName:state.profile.name,inputs:$$('[data-industry-input]').map(input=>input.value),
+     periodStart:mode.value==='registered'?$('#industry-period-start').value:undefined,
+     periodEnd:mode.value==='registered'?$('#industry-period-end').value:undefined
     });
     display(report,false);
    }catch(error){result.textContent=error.message;actions.hidden=true;download.hidden=true;active=null;}

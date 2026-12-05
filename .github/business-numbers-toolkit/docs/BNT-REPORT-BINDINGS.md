@@ -165,10 +165,10 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-010-008 | supplies | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-010-009 | platform | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-010-010 | management | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-010-011 | profitability | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-010-012 | break-even occupancy | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-010-013 | minimum rate | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-010-014 | cash flow | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-010-011 | profitability | Bound | Internal | CAL-028 | Operating income from earned stay revenue and operating expense. | Independent fixture, required inputs and six offline formats. Full acceptance pending. |
+| RPT-I-010-012 | break-even occupancy | Bound | Internal | CAL-014 | Whole occupied nights needed divided by available nights. | Independent fixture, required inputs and six offline formats. Full acceptance pending. |
+| RPT-I-010-013 | minimum rate | Bound | Internal | CAL-014 | Fixed cost recovery per forecast occupied night plus variable cost. | Independent fixture, required inputs and six offline formats. Full acceptance pending. |
+| RPT-I-010-014 | cash flow | Bound | Internal | CAL-031 cash-input subset | Earned cash receipts less paid operations, debt and capital. | Independent fixture, required inputs and six offline formats. Full acceptance pending. |
 | RPT-I-010-015 | short-long comparison | Unverified | Internal | Group candidates 007–009,024,027–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-010-016 | cap rate | Bound | Internal | CAL-029 | Inputs: Annual net operating income, Property value. Results: Capitalization rate. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-010-017 | cash-on-cash | Bound | Internal | CAL-031 | Inputs: Annual pre-tax cash flow after debt service, Invested cash. Results: Cash-on-cash return. | Exact contract fixture and six-paper screen/PDF checks. |
@@ -183,7 +183,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-011-008 | capital reserve | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-011-009 | turnover | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-011-010 | deposits | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-011-011 | cash flow | Unverified | Internal | Group candidates 007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-011-011 | cash flow | Bound | Internal | CAL-031 cash-input subset | Earned cash receipts less paid operations, debt and capital. | Independent fixture, required inputs and six offline formats. Full acceptance pending. |
 | RPT-I-011-012 | DSCR | Bound | Internal | CAL-030 | Inputs: Period net operating income, Period debt service. Results: Debt service coverage ratio. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-011-013 | cap rate | Bound | Internal | CAL-029 | Inputs: Annual net operating income, Property value. Results: Capitalization rate. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-011-014 | cash-on-cash | Bound | Internal | CAL-031 | Inputs: Annual pre-tax cash flow after debt service, Invested cash. Results: Cash-on-cash return. | Exact contract fixture and six-paper screen/PDF checks. |
@@ -195,11 +195,11 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-012-004 | expense recovery | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-012-005 | CAM | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-012-006 | improvements | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-012-007 | rent-free | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-007 | rent-free | Bound | Internal | CAL-007 rent-concession subset | Constant monthly contract rent averaged across paid and concession months. | Independent fixture, required inputs and six offline formats. Full acceptance pending. |
 | RPT-I-012-008 | escalation | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-012-009 | vacancy | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-009 | vacancy | Bound | Internal | CAL-027 utilization subset | Vacant leasable area divided by total leasable area. | Independent fixture, required inputs and six offline formats. Full acceptance pending. |
 | RPT-I-012-010 | concentration | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-012-011 | profitability | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-012-011 | profitability | Bound | Internal | CAL-028 | Commercial earned rental revenue less operating expense. | Independent fixture, required inputs and six offline formats. Full acceptance pending. |
 | RPT-I-012-012 | DSCR | Bound | Internal | CAL-030 | Inputs: Period net operating income, Period debt service. Results: Debt service coverage ratio. | Exact contract fixture and six-paper screen/PDF checks. |
 | RPT-I-012-013 | portfolio | Unverified | Internal | Group candidates 005,007–009,028–031 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-013-001 | acquisition | Unverified | Internal | Group candidates 001–009,024,033,039 | Report-specific requirements pending | Per-ID evidence pending |

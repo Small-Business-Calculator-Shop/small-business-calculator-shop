@@ -1,9 +1,15 @@
 'use strict';
 
 window.ToolkitIndustryReports = (() => {
-  function snapshot({id, date, industry, mode, reportId, currency, businessName, inputs}) {
+  function snapshot({id, date, industry, mode, reportId, currency, businessName, inputs, periodStart, periodEnd}) {
     if (!Object.hasOwn(ToolkitIndustryMeasures.definitions, industry)) throw Error('Choose a supported industry.');
     if (mode === 'registered' && !reportId) throw Error('Choose a registered industry report.');
+    const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value||'')&&Number.isFinite(Date.parse(value))&&
+      new Date(value).toISOString().slice(0,10)===value;
+    const hasPeriod=Boolean(periodStart||periodEnd);
+    if(hasPeriod&&(!validDate(periodStart)||!validDate(periodEnd)||periodStart>periodEnd))
+      throw Error('Enter both reporting dates in chronological order.');
+    const period=hasPeriod?{start:periodStart,end:periodEnd}:null;
     const base = ToolkitIndustryMeasures.definitions[industry];
     const specificationId = 'BNT-SPEC-' + base[0];
     const registry = ToolkitRegisteredIndustryReports;
@@ -19,6 +25,7 @@ window.ToolkitIndustryReports = (() => {
       };
     const source = {
       version: 1, specificationId, industry, mode, currency, inputs: [...inputs], results: data.results,
+      ...(period?{period}:{}),
       ...(reportId ? {reportId, audience: 'internal'} : {}),
       ...(data.contract ? {contractId: data.contract} : {}),
       ...(data.forecast ? {forecast: data.forecast} : {})
@@ -26,6 +33,7 @@ window.ToolkitIndustryReports = (() => {
     const sections = [
       {text: [businessName || 'Business', ToolkitTemplates[industry].name, specificationId, currency].join(' · ')},
       ...(reportId ? [{text: reportId + ' · Internal'}, {text: 'Snapshot date (UTC) ' + date.slice(0, 10)}] : []),
+      ...(period?[{text:'Reporting period '+period.start+' through '+period.end}]:[]),
       {text: 'Entered inputs', heading: true},
       {headers: ['Input','Value'], rows: data.fields.map((label, index) => [label, inputs[index]])},
       ...(data.forecast ? [{text:data.forecast.balanceLabel||'Projected monthly balances',heading:true},

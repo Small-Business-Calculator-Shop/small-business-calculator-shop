@@ -266,7 +266,7 @@ test('Founder audit indexes each preserved source line and every standard and di
  for(let i=1;i<=14;i++)assert(audit.includes('| FD-'+String(i).padStart(2,'0')+' |'));
  for(let i=1;i<=18;i++)assert(audit.includes('| FD-08.'+i+' |'));
  const statuses=[...reportAudit.matchAll(/^\| RPT-[UI]-[\d-]+ \| [^|]+ \| (Bound|Source-bound|Unverified) \|/gm)].map(([,status])=>status);
- assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[44,12,219]);
+ assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[52,12,211]);
 });
 
 test('startup views preserve original saved financial values, inputs, business and currency',()=>{
@@ -291,4 +291,31 @@ test('new capital models handle negative flows, zero demand and invalid denomina
  assert.equal(registered.calculate('RPT-I-001-009',['0','6']).results[0].value.numerator,'0');
  assert.throws(()=>registered.calculate('RPT-I-018-009',['301','600','0']),/greater than zero/);
  assert.throws(()=>registered.calculate('RPT-I-013-005',['80','20','0','2','3.5']),/positive fuel efficiency/);
+});
+
+test('every bound report carries a separate disposition for all twenty STD-032 criteria',()=>{
+ const {audit,render}=require('./std032-acceptance-audit.cjs');
+ const rows=audit();
+ assert.equal(rows.length,64);
+ assert.equal(new Set(rows.map(row=>row.id)).size,64);
+ assert(rows.every(row=>row.scope&&row.statuses.length===20&&row.statuses.at(-1)==='H'));
+ assert.equal(fs.readFileSync('.github/business-numbers-toolkit/docs/BNT-STD-032-BOUND-REPORT-AUDIT.md','utf8'),render(rows));
+});
+
+test('property report boundaries keep valuations, occupancy and cash concepts separate',()=>{
+ assert.equal(registered.calculate('RPT-I-010-012',['1500','60','20']).results[0].value.numerator,'5');
+ assert.throws(()=>registered.calculate('RPT-I-010-013',['600','20','2.5']),/whole/);
+ assert.throws(()=>registered.calculate('RPT-I-012-007',['2500','24','25']),/within/);
+ assert.throws(()=>registered.calculate('RPT-I-012-009',['1600','1500']),/cannot exceed/);
+});
+
+test('period metadata persists in the saved result and rejects invalid ranges',()=>{
+ const input={id:'period',date:'2026-12-01T12:00:00Z',industry:'vacation',mode:'registered',
+  reportId:'RPT-I-010-012',currency:'USD',businessName:'Fixture',inputs:['601','60','20']};
+ const snapshot=snapshotter.snapshot({...input,periodStart:'2026-01-01',periodEnd:'2026-03-31'});
+ assert.deepEqual(JSON.parse(JSON.stringify(snapshot.source.period)),{start:'2026-01-01',end:'2026-03-31'});
+ assert(snapshot.sections.some(section=>section.text==='Reporting period 2026-01-01 through 2026-03-31'));
+ assert.throws(()=>snapshotter.snapshot({...input,periodStart:'2026-02-30',periodEnd:'2026-03-31'}),/chronological/);
+ assert.throws(()=>snapshotter.snapshot({...input,periodStart:'2026-04-01',periodEnd:'2026-03-31'}),/chronological/);
+ assert.throws(()=>snapshotter.snapshot({...input,periodStart:'2026-01-01'}),/chronological/);
 });

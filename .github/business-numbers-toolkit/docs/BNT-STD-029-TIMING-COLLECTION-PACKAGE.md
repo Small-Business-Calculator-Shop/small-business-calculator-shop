@@ -128,3 +128,7 @@ RPT-U-009 and RPT-U-021 each add one persisted forecast result and six separatel
 ### Startup and expansion batch
 
 The shared executable catalog now contains 345 atomic checkpoints in 51 grouped workflows. It adds eight industry report baselines and three saved-startup views, each with six offline PDF checkpoints. All 3,749 original IDs remain in the reconciliation. Operator-entered planning assumptions, stored financial snapshot projections and unimplemented authoritative data sources retain their distinct evidence status. No observed manual timings or approved denominator accompany the batch.
+
+### Property reporting batch
+
+The catalog contains 401 atomic checkpoints in 59 grouped workflows. Eight property baselines and their six PDF formats use independently specified values. The report fixtures also verify the supplied reporting period in the same screen and PDF result. Timing observations and the formal denominator remain open.

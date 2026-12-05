@@ -108,6 +108,8 @@ async function verify(name, engine) {
     await context.setOffline(true);
     const normalizeText=text=>text.replace(/\s+/g,' ');
     const paperSizes={a4:[595,842],letter:[612,792],legal:[612,1008]};
+    await page.locator('#industry-period-start').fill('2026-01-01');
+    await page.locator('#industry-period-end').fill('2026-03-31');
     const testedReports=[];
     for(const id of industryIds){
       await selector.selectOption(id);
@@ -122,6 +124,7 @@ async function verify(name, engine) {
         await page.getByRole('button',{name:'Calculate',exact:true}).click();
         const visible=page.locator('#industry-report');
         await visible.getByText(reportId+' · Internal',{exact:true}).waitFor();
+        assert(await visible.getByText('Reporting period 2026-01-01 through 2026-03-31',{exact:true}).isVisible());
         const financial=values.map((value,index)=>{
           const style={m:'currency',q:'decimal',p:'percent'}[formats[index]];
           return normalizeText(new Intl.NumberFormat('en-US',{style,currency:'USD',currencyDisplay:'code',maximumFractionDigits:style==='currency'?2:4}).format(Number(value)));
