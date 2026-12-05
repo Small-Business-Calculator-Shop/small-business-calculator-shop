@@ -42,6 +42,7 @@ const tasks=[
 
 function effortCoverage(rows, timingRecord){
  const {commit,observations}=timingRecord;
+ assert(rows.length>0&&new Set(rows.map(row=>row.task)).size===rows.length,'Invalid timing task inventory');
  assert.match(commit||'',/^[a-f0-9]{40}$/,'Use the full commit SHA for the manual timing revision.');
  assert(Array.isArray(observations),'Provide the raw independent operator observations.');
  const byTask=new Map(rows.map(({task})=>[task,[]]));
@@ -53,7 +54,9 @@ function effortCoverage(rows, timingRecord){
   const key=JSON.stringify([task,runId]);
   assert(!seen.has(key),'Duplicate run observation: '+task+' '+runId);
   seen.add(key);
-  assert(typeof date==='string'&&/^\d{4}-\d{2}-\d{2}T.*Z$/.test(date)&&Number.isFinite(Date.parse(date)),'Use a UTC timestamp for '+task);
+  const canonicalDate=typeof date==='string'&&(date.length===20?date.replace(/Z$/,'.000Z'):date);
+  assert(canonicalDate&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString()===canonicalDate,
+   'Use a valid UTC timestamp for '+task);
   assert(Number.isFinite(elapsedSeconds)&&elapsedSeconds>0,'Use observed positive elapsed seconds for '+task);
   byTask.get(task).push(elapsedSeconds);
  }
@@ -63,6 +66,7 @@ function effortCoverage(rows, timingRecord){
   assert(values.length>=3,'Provide at least three observations for '+task);
   const median=(values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2;
   total+=median;
+  assert(Number.isFinite(total),'Timing total overflow');
   if(covered)automated+=median;
  }
  return {commit,observedManualMinutes:total/60,automatedEquivalentMinutes:automated/60,
@@ -80,12 +84,10 @@ function main(evidencePath,timingsPath){
  console.log(JSON.stringify({eligibleTasks:rows.length,verifiedAcrossEngines:verified,
   taskCoveragePercent:Number((100*verified/rows.length).toFixed(2)), uncovered:rows.filter(row=>!row.automated).map(row=>row.task)},null,2));
  if(timingsPath){
-  const timingRecord=JSON.parse(fs.readFileSync(timingsPath,'utf8'));
-  const head=process.env.BNT_EVIDENCE_COMMIT;
-  assert(head&&head===timingRecord.commit,'Set BNT_EVIDENCE_COMMIT to the exact revision verified by the browser evidence.');
-  console.log(JSON.stringify(effortCoverage(rows,timingRecord),null,2));
+
+  throw Error('The legacy browser inventory is unreconciled. Use std029-collection.cjs for formal evidence validation.');
  }else console.log('Repeatable effort coverage pending an observed manual baseline. Task coverage is not effort coverage.');
 }
 
 if(require.main===module)main(...process.argv.slice(2));
-module.exports={effortCoverage};
+module.exports={effortCoverage,tasks};

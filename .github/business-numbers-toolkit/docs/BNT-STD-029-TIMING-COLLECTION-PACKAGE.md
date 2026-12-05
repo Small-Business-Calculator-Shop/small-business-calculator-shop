@@ -5,7 +5,7 @@ Use this engineering evidence package after the workflow scope and fixture are r
 1. Copy the JSON template below and insert the actual commit. Use exact registry task names. Append independently observed successful runs only.
 2. Recreate the corresponding synthetic state from the referenced regression fixture, outside the timed interval. For each task, follow its UI procedure, start before the first operator action, and stop after verifying all checkpoint outcomes. Repeat at least three times per task. Record actual elapsed seconds and retain timestamps, notes and measured evidence outside the template when needed.
 3. Keep incomplete and external cases visibly open and separate from valid measurements. Record tooling failures and reattempts in the observer log. Physical-device, assistive-technology and judgment reviews remain separately tracked evidence.
-4. Calculate with `BNT_EVIDENCE_COMMIT=<full-sha> node .github/business-numbers-toolkit/tests/remediation-automation.cjs <browser-evidence.json> <observations.json>`. Retain the raw data, task matrix and output. The 95% comparison requires independently measured medians across the reconciled eligible task inventory.
+4. For historical diagnostics only, the previous package used `BNT_EVIDENCE_COMMIT=<full-sha> node .github/business-numbers-toolkit/tests/remediation-automation.cjs <browser-evidence.json> <observations.json>`. The legacy command now rejects timing input. Use the formal collection interface below.
 
 ```json
 {
@@ -57,3 +57,42 @@ The ordered task names below correspond to the browser smoke and cross-engine br
 | backup and recovery | application restores the downloaded inventory backup file + recovery restores inventory and legacy records |
 | offline transaction and reload | offline browser reload and transaction persistence |
 | viewport accessibility and keyboard | keyboard and axe checks at two viewport widths |
+
+## Reconciled inventory structure and eligibility rules
+
+[Candidate task-to-requirement matrix](BNT-STD-029-TASK-MATRIX.md) expands the 35 historical checkpoints into traceable work. It indexes all 40 calculation contracts, 19 industry configurations and their submodel/family candidates, 275 report IDs and all six paper formats, governing standards, Founder clauses, remediation sections, and outstanding engineering and integration requirements. A candidate row is a review obligation, so its count does not represent measured tasks.
+
+An eligible task has a repeatable starting fixture, a specific operator action sequence and independently established observable outcomes. A broad label covering distinct validations splits into atomic checkpoints before collection. Consolidate checkpoints only where the same run executes the same actions and validates all outcomes. Record every overlapped requirement against the canonical eligible task IDs. Externally blocked and unfinished repeatable workflows retain eligibility review and cannot silently disappear from the denominator. An independently reviewed, separate acceptance record covers the genuinely physical, human assistive-technology or judgment component. Repeatable navigation, keyboard operation, fixture setup/validation and deterministic checks remain traceable in scope. Partial automation contributes zero numerator for the measured task until all of its outcomes are verified. Independently separable portions may be different tasks before timing. Avoid double-counting shared setup or actions.
+
+## Disposition of the four historical procedure gaps
+
+| Historical ID | Procedure and independently checked outcome | Executability and evidence |
+|---|---|---|
+| BASE-18 | On a disposable authorized install, enroll recovery factors, activate and issue one document. Replace the device through provider-authorized recovery. Restore the same business and records, reissue at a strictly higher authorized number and verify denial on the displaced install when reachable. Repeat with unavailable old device and missing issuing proof. Record expected unchanged ledger, entitlements and audit lineage. | Local issuance-hold and restore procedures already run in browser smoke. Full transfer requires the signed Northstar fixtures and provider harness in OPEN-X01. The external portion is blocked. |
+| BASE-24 | For each individual report, load its independently reconciled fixture, choose scope and generate offline. Compare source totals, caveats, audience restrictions and rendered output on screen and in A4, Letter and Legal portrait and landscape. Check paper box, extracted content and layout. | Per-report and per-format candidates are listed. Use report-financial-fixtures.cjs and browser-acceptance.cjs for implemented scope. Unbound and partially specified reports retain gaps. |
+| BASE-27 | For each applicable submodel/family, reproduce source inputs, validate baseline and missing or invalid values, persist and reload the result, and reconcile the dependent report to independently computed expectations. | Existing industry-rollout.test.js and browser fixtures cover isolated models. The list deliberately includes applicability reviews before procedures are considered ready. |
+| BASE-28 | Inventory help controls per field and workflow. For each, open help by keyboard, confirm label and relevant guidance, dismiss and verify focus, and repeat offline. Review the content against its approved requirement. | Browser smoke covers implemented UI subsets. The complete field inventory, missing help and human comprehension evidence are open. Split deterministic assertions from human judgment. |
+
+## Formal collection interface
+
+From a clean tracked checkout, run:
+
+```sh
+node .github/business-numbers-toolkit/tests/std029-collection.cjs
+node .github/business-numbers-toolkit/tests/std029-collection.cjs scope.json automation.json observations.json review.json
+```
+
+The first command prints the candidate digest and unresolved counts. Store evidence files outside the checkout. All four JSON objects need the exact full `commit` and `inventoryDigest`. Review must cover the actual raw inputs.
+
+- **scope.json** includes `reconciler`, `scopeReviewReference` and `dispositions`. Each row requires `id`, `kind` and `rationale`. Eligible entries also require `procedure`, `fixture`, `expected`, `expectedSource` and `testReference`. Overlaps require `coveredBy` as nonempty canonical eligible IDs. Separate acceptance requires `acceptanceReference` and is restricted to explicitly listed components. Resolve every matrix ID.
+- **automation.json** includes `results` with one row per eligible task. Record `id`, `status` (`verified`, `partial` or `uncovered`) and `runReference`. Verified results also require `fixture`, `actual` and `testReference` matching the reviewed scope. Pin run references to raw test output and its revision. Legacy free-text checkpoint evidence does not qualify.
+- **observations.json** adds per-row `commit`, `fixture`, `actual`, `success`, `operatorId` and `evidenceReference` to the historical fields. All successful observations must match the expected outcome and fixture. Provide at least three independently observed successful runs for each eligible task. Retain raw evidence across review.
+- **review.json** includes `scopeDigest`, `automatedDigest` and `manualDigest` as SHA-256 of each parsed object's JSON.stringify representation, plus `reviewer`, `reference`, and `approved: true`. Use the collection command with `--digest <file.json>` to compute each review digest. Preserve property order from the reviewed artifacts. Reviewer identity must differ from the scope reconciler and manual operators. The validator checks consistency and completeness. Independent reviewers still establish evidence authenticity and substantive equivalence.
+
+Only validated, matched and independently reviewed evidence produces observed median-weighted coverage. No real observations or completed scope approval are included. Formal compliance remains unverified and this package is for engineering preparation.
+
+## Reproducible supplier report procedure for the implemented subset
+
+Use a disposable business. Before timing, register a FIFO merchandise item in USD, capture and issue a supplier PO for two units at USD 10 each, receive one unit, and book the supplier invoice for USD 12 against that receipt. The independently calculated receipt cost is 1 × USD 10. The active variance is USD 12 − USD 10 = USD 2. The undelivered line value is 1 × USD 10. With no payments, booked outstanding is USD 12. The corresponding seed commands and assertions are in `tests/browser-acceptance.cjs`.
+
+For the supplier commitments or invoice variance checkpoint, open Reports, select the report and the prepared supplier PO, and generate it. Confirm the report ID and relevant amounts above. For an individual paper-format checkpoint, select its paper and orientation, download the PDF offline, and verify those same figures, the page size and any clipping. The browser fixture verifies extracted figures and paper dimensions for each of the six formats. Human layout review stays separately traceable. Keep the report-generation action in one canonical task when the same setup is reused across export observations.

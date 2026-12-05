@@ -4,7 +4,7 @@ Use the repeatable-task register in `tests/remediation-automation.cjs` as the in
 
 For each repeatable task, prepare the same synthetic starting fixture used by the corresponding automated case. An independent test operator should follow the documented action sequence in the UI and verify the stated end condition. Start timing at the first navigation or data-entry step. Stop at the verified outcome, including review of generated documents when specified. Record fixture setup separately and apply the same inclusion rule to every case. Record at least three successful runs when practical, with browser, environment, commit, operator role, date and raw elapsed minutes. Keep operator training and tooling failures outside this measure with reasons. Use the median per task and retain the raw observations.
 
-Pass the raw observation JSON as the second file argument after the cross-browser evidence file. Set the `BNT_EVIDENCE_COMMIT` environment variable to the exact revision exercised by the browser run. The tool calculates the sum of medians for tasks proven in all three engines divided by the sum for all eligible tasks. Automated runtime, test assertion counts and anecdotal estimates do not qualify as manual observations. A result at or above 95% requires a reconciled task inventory plus complete observed data.
+Use the formal interface in the independent timing collection package. The historical browser-only CLI rejects formal timing input. Automated duration, test counts and estimates are outside the manual evidence record.
 
 No manual effort observations have been collected for this revision. Do not request Founder acceptance testing to fill this engineering baseline.
 

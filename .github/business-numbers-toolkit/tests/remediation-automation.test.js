@@ -20,3 +20,49 @@ test('automation baseline uses per-task medians and rejects incomplete and dupli
  assert.throws(()=>effortCoverage(rows,{...synthetic,observations:synthetic.observations.slice(1)}),/at least three/);
  assert.throws(()=>effortCoverage(rows,{...synthetic,observations:[...synthetic.observations,synthetic.observations[0]]}),/Duplicate/);
 });
+
+const fs=require('node:fs');
+const path=require('node:path');
+const {inventory,matrix}=require('./std029-inventory.cjs');
+const {evaluate,digest}=require('./std029-collection.cjs');
+
+test('STD-029 matrix remains synchronized and independently exposes all registry identities',()=>{
+ const rows=inventory();
+ assert.equal(new Set(rows.map(row=>row.id)).size,rows.length);
+ for(const [pattern,count] of [[/^CAL-\d{3}$/,40],[/^BNT-SPEC-\d{3}$/,19],[/^RPT-[UI]-[\d-]+ /,275],[/^BNT-STD-\d{3}$/,32]])
+  assert.equal(new Set(rows.map(row=>row.requirement).filter(id=>pattern.test(id))).size,count);
+ assert.equal(fs.readFileSync(path.join(__dirname,'../docs/BNT-STD-029-TASK-MATRIX.md'),'utf8'),matrix(rows));
+});
+
+test('formal timing collection binds independent observations and automation results to the same reviewed scope',()=>{
+ const candidates=[{id:'alpha',status:'procedure-gap'},{id:'beta',status:'external-input'}];
+ const commit='b'.repeat(40);
+ const meta={commit,inventoryDigest:digest(candidates)};
+ const scope={...meta,reconciler:'scope author',scopeReviewReference:'synthetic scope review',dispositions:candidates.map(({id})=>({
+  id,kind:'eligible',rationale:'repeatable',procedure:'fixture steps',fixture:'fixture revision',
+  expected:'USD 10',expectedSource:'independent worksheet',testReference:'test fixture'
+ }))};
+ const automated={...meta,results:[
+  {id:'alpha',status:'verified',runReference:'run A',fixture:'fixture revision',actual:'USD 10',testReference:'test fixture'},
+  {id:'beta',status:'partial',runReference:'run B'}
+ ]};
+ const manual={...meta,observations:candidates.flatMap(({id},i)=>[2,4,6].map((seconds,runId)=>({
+  commit,task:id,fixture:'fixture revision',actual:'USD 10',success:true,evidenceReference:'observer record '+runId,
+  runId:String(runId),operatorId:'operator',operatorRole:'independent tester',browser:'test browser',
+  environment:'disposable fixture',date:'2026-01-01T00:00:00Z',elapsedSeconds:seconds*(i+1)
+ })))};
+ const run=(specified=scope,proof=automated,observations=manual,reviewOverride={})=>evaluate(candidates,commit,specified,proof,observations,{
+  ...meta,reviewer:'second reviewer',reference:'independent review',approved:true,
+  scopeDigest:digest(specified),automatedDigest:digest(proof),manualDigest:digest(observations),...reviewOverride
+ });
+ assert.equal(run().effortCoveragePercent,100/3);
+ assert.throws(()=>run({...scope,dispositions:scope.dispositions.slice(1)}),/Incomplete inventory/);
+ assert.throws(()=>run({...scope,dispositions:[scope.dispositions[0],{id:'beta',kind:'separate-acceptance',rationale:'external'}]}),/exclusion/);
+ assert.throws(()=>run(scope,{...automated,commit:'c'.repeat(40)}),/commit mismatch/);
+ assert.throws(()=>run(scope,{...automated,results:[{...automated.results[0],actual:'USD 11'},automated.results[1]]}),/expectation mismatch/);
+ assert.throws(()=>run(scope,automated,{...manual,observations:[...manual.observations,manual.observations[0]]}),/Duplicate/);
+ assert.throws(()=>run(scope,automated,{...manual,observations:manual.observations.slice(1)}),/at least three/);
+ assert.throws(()=>run(scope,automated,{...manual,observations:[{...manual.observations[0],date:'2026-02-30T00:00:00Z'},...manual.observations.slice(1)]}),/timestamp/);
+ assert.throws(()=>run(scope,automated,manual,{reviewer:'operator'}),/independent manual provenance/);
+ assert.throws(()=>run(scope,automated,manual,{manualDigest:'different'}),/review digest mismatch/);
+});

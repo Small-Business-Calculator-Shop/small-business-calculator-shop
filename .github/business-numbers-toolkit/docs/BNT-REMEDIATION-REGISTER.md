@@ -185,3 +185,7 @@ OPEN-E03/E04, FD-14.06–08 and STD-032.04/06/08/12. The commercial UI captures 
 ## Supplier journal reporting batch
 
 OPEN-E02/E03 and STD-032.01–05/07/08/10–15. RPT-U-016 and RPT-U-017 share authoritative commercial journal retrieval, exact supplier position calculations and the existing report section renderer for HTML and PDF. Supplier orders can be scoped individually. The report separates unapplied payments from booked outstanding, separates currencies, and displays reversed bookings outside active variance totals. Independent journal fixtures cover partial receipt, correction, mixed currencies, empty data and settlement. Offline browser fixtures compare both reports with independent amounts in all six paper configurations. Historical report cutoff and recorded-time filters, complete individual scenario coverage, layout and acceptance remain open. Current inventory is 43 bound and 232 unbound, with no full report engineering acceptance.
+
+## STD-029 independent evidence controls
+
+OPEN-E06 and OPEN-A01 remain open. The task matrix now indexes calculations, named submodel/family pairs, all reports and formats, help fields, commercial commands and governing clauses. Candidate rows require scope disposition before measurement. The formal collector rejects unreconciled or mismatched evidence and requires three observed successful runs per eligible task and separately identified independent review. Legacy browser checkpoints remain diagnostics. No observations or formal timing coverage have been recorded.
