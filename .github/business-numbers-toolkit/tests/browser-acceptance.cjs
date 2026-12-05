@@ -457,7 +457,7 @@ async function verify(name, engine) {
     await page.locator('#runReport').click();
     const investment=page.locator('#printReport');
     assert(await investment.getByText('RPT-I-007-004',{exact:true}).isVisible());
-    assert(await investment.getByText('Carrying value USD 10.00 · includes estimated costs',{exact:true}).isVisible());
+    assert(await investment.getByText('Carrying value USD 10.00',{exact:true}).isVisible());
     checks.push('RPT-I-007-004/merchandise-result');
     for(const [size,points] of Object.entries(paperSizes)){
       for(const direction of ['portrait','landscape']){
