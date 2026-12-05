@@ -71,12 +71,12 @@ test('procedure catalog has one atomic matrix row and one per-engine checkpoint 
  const {procedures,markdown,verifyArtifact}=require('./std029-procedures.cjs');
  const rows=procedures(),ids=rows.map(row=>row.id),commit='a'.repeat(40);
  const matrixIds=new Set(inventory().filter(row=>row.status==='procedure-ready').map(row=>row.id));
- assert.equal(ids.length,807);
+ assert.equal(ids.length,954);
  assert.equal(matrixIds.size,ids.length);
  assert(ids.every(id=>matrixIds.has(id)));
  assert.equal(fs.readFileSync(path.join(__dirname,'../docs/BNT-STD-029-PROCEDURE-CATALOG.md'),'utf8'),markdown(rows));
  const artifact={commit,checks:{chromium:ids,firefox:ids,webkit:ids}};
- assert.equal(verifyArtifact(artifact,commit).verifiedCatalogCheckpoints,807);
+ assert.equal(verifyArtifact(artifact,commit).verifiedCatalogCheckpoints,954);
  assert.throws(()=>verifyArtifact(artifact,'b'.repeat(40)),/commit mismatch/);
  assert.throws(()=>verifyArtifact({...artifact,checks:{...artifact.checks,firefox:ids.slice(1)}},commit),/missing/);
  assert.throws(()=>verifyArtifact({...artifact,checks:{...artifact.checks,webkit:[...ids,ids[0]]}},commit),/duplicate/);
@@ -86,13 +86,28 @@ test('workflow reconciliation retains every candidate and groups report formats 
  const {reconcile,markdown,plan}=require('./std029-workflows.cjs');
  const data=reconcile(),ids=data.workflows.flatMap(row=>row.components);
  assert.deepEqual(data.rows.map(row=>row.id),inventory().map(row=>row.id));
- assert.equal(data.workflows.length,117);
- assert.equal(ids.length,807);
+ assert.equal(data.workflows.length,138);
+ assert.equal(ids.length,954);
  assert.equal(new Set(ids).size,ids.length);
  assert.equal(fs.readFileSync(path.join(__dirname,'../docs/BNT-STD-029-WORKFLOW-RECONCILIATION.md'),'utf8'),markdown(data));
  const scope=plan(data,'a'.repeat(40));
  assert.equal(scope.dispositions.length,data.rows.length);
- assert.equal(scope.dispositions.filter(row=>row.kind==='overlap').length,690);
+ assert.equal(scope.dispositions.filter(row=>row.kind==='overlap').length,816);
  assert.equal(scope.dispositions.filter(row=>row.kind==='unresolved').length,3750);
  assert(scope.dispositions.find(row=>row.checkpoints?.length===7).procedure.includes('go offline'));
+});
+
+test('operator packets allocate each runnable workflow once without removing unresolved obligations',()=>{
+ const {prepare}=require('./std029-operator-pack.cjs');
+ const {reconcile}=require('./std029-workflows.cjs');
+ const commit='a'.repeat(40);
+ const result=prepare(commit,4);
+ const expected=reconcile();
+ const assigned=result.packets.flatMap(row=>row.workflows);
+ assert.deepEqual(assigned.map(row=>row.id).sort(),expected.workflows.map(row=>row.id).sort());
+ assert.equal(result.minimumSuccessfulRuns,expected.workflows.length*3);
+ assert.equal(new Set(assigned.flatMap(row=>row.checkpoints)).size,assigned.reduce((total,row)=>total+row.checkpoints.length,0));
+ assert.equal(result.unreconciled.length,expected.rows.length-assigned.flatMap(row=>row.checkpoints).length);
+ assert.deepEqual(result.observationEnvelope.observations,[]);
+ assert.throws(()=>prepare(commit,0),/positive operator/);
 });

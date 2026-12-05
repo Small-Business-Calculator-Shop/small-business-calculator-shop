@@ -69,3 +69,19 @@ test('all 19 implemented workflow report models preserve headings and monetary r
   }
  }
 });
+
+test('paper preferences restore supported choices and leave a valid default for stale values',()=>{
+ let saved='obsolete-landscape', onChange;
+ const context={window:{},localStorage:{getItem:()=>saved,setItem:(_key,value)=>{saved=value;}}};
+ vm.runInNewContext(fs.readFileSync('js/pdf.js','utf8'),context);
+ const select={value:'a4-portrait',options:[{value:'a4-portrait'},{value:'legal-landscape'}],
+  addEventListener:(type,callback)=>{assert.equal(type,'change');onChange=callback;}};
+ const use=()=>context.window.ToolkitPDF.rememberPaper(select,'test-paper');
+ use();
+ assert.equal(select.value,'a4-portrait');
+ select.value='legal-landscape';
+ onChange();
+ select.value='a4-portrait';
+ use();
+ assert.equal(select.value,'legal-landscape');
+});

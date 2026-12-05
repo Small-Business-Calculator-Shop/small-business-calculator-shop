@@ -57,3 +57,22 @@ test('each portfolio reconciles exact source values across late corrections and 
   assert(current.sections.some(section=>section.text?.startsWith('Review whether earned')));
  }
 });
+
+test('source-backed cash and income views reconcile to portfolio totals at the same historical cutoff',()=>{
+ for(const [kind,incomeKey,cashKey] of [
+  ['shortStay','shortStayIncome','shortStayCash'],['residential','residentialIncome','residentialCash']
+ ]){
+  const original=append([],{...draft,kind});
+  const correction=append([original],{...draft,kind,id:'p2',correct:true,
+   recordedAt:'2026-12-03T00:00:00.000Z',amounts:{...amounts,earnedRevenue:'130',debtPaid:'80'}});
+  for(const [recordedThrough,income,cash] of [['2026-12-02','USD 70.00','USD 50.00'],['2026-12-03','USD 100.00','-USD 20.00']]){
+   const scope={month:draft.month,basis:draft.basis,recordedThrough};
+   const model=key=>report(key,[original,correction],scope).sections;
+   const result=key=>model(key).find(section=>section.rows).rows.at(-1);
+   assert.deepEqual(result(kind),['Currency subtotal',income,cash]);
+   assert.deepEqual(result(incomeKey),['Currency subtotal',income]);
+   assert.deepEqual(result(cashKey),['Currency subtotal',cash]);
+   assert(!model(incomeKey).some(section=>section.rows?.some(row=>row.includes('Principal and interest paid'))));
+  }
+ }
+});

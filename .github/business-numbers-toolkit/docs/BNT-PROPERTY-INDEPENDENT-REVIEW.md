@@ -77,3 +77,7 @@ The baseline expected values below are scoped evidence. Use the matching procedu
 | RPT-I-012-011 | profitability | Bound | Inputs 12000, 4300. Expected and actual 7700 |
 | RPT-I-012-012 | DSCR | Bound | Baseline only. Inputs -1300, 1000. Expected and actual -1.3 |
 | RPT-I-012-013 | portfolio | Source-bound | Independent operating income and cash totals, correction replay and currency isolation |
+
+## Saved-source reconciliation extension
+
+In Reports, select Short-stay operating income, Short-stay cash flow, Residential net operating income or Residential rental cash flow after entering the portfolio fixture. Compare each with the same portfolio month, basis and recorded-through date. Expected results are USD 70.00 income and USD 50.00 cash. The current-cutoff fixture in `property-records.test.js` independently expects USD 100.00 income and negative USD 20.00 cash after a late correction. Check the source identifier and timestamp against the portfolio lineage. Verify operating-income views omit cash-only inputs, inspect all six exports and retain the captured outputs. The Industry report inputs remain available for unsaved planning. No statutory or other unverified evidence is implied by the saved source option.

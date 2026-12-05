@@ -1,6 +1,15 @@
 'use strict';
 /* Offline selectable-text PDF using an embedded DejaVu Sans font and explicit Unicode mapping. */
 window.ToolkitPDF = {
+ rememberPaper(select,key){
+  try{
+   const saved=localStorage.getItem(key);
+   if([...select.options].some(option=>option.value===saved))select.value=saved;
+  }catch{}
+  select.addEventListener('change',()=>{
+   try{localStorage.setItem(key,select.value);}catch{}
+  });
+ },
  reportHTML(report){
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let tableNumber=0;

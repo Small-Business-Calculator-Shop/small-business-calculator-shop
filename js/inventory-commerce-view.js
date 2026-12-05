@@ -526,8 +526,7 @@ window.ToolkitInventoryCommerceView = (() => {
       finally { button.disabled = !ready; }
     });
     const paper=document.querySelector('#commercial-paper');
-    try{paper.value=localStorage.getItem('bnt-commercial-paper')||'a4-portrait';}catch{}
-    paper.addEventListener('change',()=>{try{localStorage.setItem('bnt-commercial-paper',paper.value);}catch{}});
+    ToolkitPDF.rememberPaper(paper,'bnt-commercial-paper');
     for (const button of document.querySelectorAll('[data-commercial-doc],[data-preview-doc]')) button.onclick = async () => {
       const doc=orders.flatMap(order=>order.documents).find(d=>d.id===(button.dataset.commercialDoc||button.dataset.previewDoc));
       const lines = [doc.businessName, 'Document ' + doc.id + ' · ' + doc.issuedAt,

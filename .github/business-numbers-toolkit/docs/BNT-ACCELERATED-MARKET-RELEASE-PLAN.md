@@ -104,3 +104,10 @@ The December 5 planning basis implies 4.22 remaining bindings per calendar day f
 | January critical path | 153 remaining bindings require 3.73 per calendar day through January 15 or 2.68 through January 31 from December 5. 275 full acceptances require 6.71 or 4.82 per calendar day, respectively. Twenty bindings in this cycle do not establish sustained throughput. Both target dates remain unverified while source integration, provider delivery and independent acceptance capacity are unresolved. |
 
 [Property independent review package](BNT-PROPERTY-INDEPENDENT-REVIEW.md)
+
+## Verification optimization and operations checkpoint
+
+- 143 reports bound, 132 unbound. Twenty-one scoped manufacturing, food, retail and personal-service models were added. Four already-bound property analyses now also read authoritative saved monthly data and share portfolio correction and export logic.
+- Zero complete individual acceptance packages and zero formal engineering acceptances. Full property-domain independent review still requires the remaining source adapters, regulatory and presentation evidence.
+- 954 catalog checkpoints and 138 grouped workflows, with 414 minimum successful timing observations for the runnable subset. Parallel operator packets now generate workload assignments and pinned records. Independent hours and the final scope remain unknown.
+- From December 5 the remaining bindings alone require about 3.22 per day through January 15 or 2.32 through January 31. These figures do not forecast completion of acceptance or provider integration. No authorized Founder test date can be supported by present evidence. Use the controlled scenarios in the Founder acceptance plan only after the existing prerequisites and authorization are met.

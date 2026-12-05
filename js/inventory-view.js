@@ -372,8 +372,7 @@ window.ToolkitInventoryView = (() => {
       return ToolkitPDF.reportSections(output);
     }
     const paper=document.querySelector('#inventory-paper');
-    try{paper.value=localStorage.getItem('bnt-inventory-paper')||'a4-portrait';}catch{}
-    paper.addEventListener('change',()=>{try{localStorage.setItem('bnt-inventory-paper',paper.value);}catch{}});
+    ToolkitPDF.rememberPaper(paper,'bnt-inventory-paper');
     document.querySelector('#inventory-pdf').onclick=async()=>{
       try{
         const sections=reportSections();

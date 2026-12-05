@@ -429,6 +429,27 @@ async function verify(name, engine) {
 
     }
 
+    for(const [key,id,expected] of [
+      ['shortStayIncome','RPT-I-010-011','USD 70.00'],['shortStayCash','RPT-I-010-014','USD 50.00'],
+      ['residentialIncome','RPT-I-011-006','USD 70.00'],['residentialCash','RPT-I-011-011','USD 50.00']
+    ]){
+      await page.locator('#reportType').selectOption('property-'+key);
+      await page.locator('#runReport').click();
+      const output=page.locator('#printReport');
+      assert(await output.getByText(id,{exact:true}).isVisible());
+      assert(await output.getByText(expected,{exact:true}).first().isVisible());
+      assert(await output.getByText('Offline source',{exact:true}).isVisible());
+      for(const format of ['a4','letter','legal'].flatMap(size=>['portrait','landscape'].map(direction=>size+'-'+direction))){
+        await page.locator('#report-paper').selectOption(format);
+        await page.evaluate(()=>{window.sourcePDF=null;});
+        await page.locator('#downloadPDF').click();
+        await page.waitForFunction(()=>window.sourcePDF!==null);
+        const lines=pdfLines(await page.evaluate(()=>window.sourcePDF));
+        for(const value of [id,expected,'Offline source'])assert(lines.includes(value),id+' '+format+' '+value);
+      }
+      checks.push(id+'/saved-property-reconciliation');
+    }
+
     return {checks, summary:name + ' ' + browser.version() + ': ' + outcome + '; keyboard, axe WCAG, industry UI and offline read/write passed'};
   } finally { await browser.close(); }
 }

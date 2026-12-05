@@ -268,7 +268,7 @@ test('Founder audit indexes each preserved source line and every standard and di
  for(let i=1;i<=14;i++)assert(audit.includes('| FD-'+String(i).padStart(2,'0')+' |'));
  for(let i=1;i<=18;i++)assert(audit.includes('| FD-08.'+i+' |'));
  const statuses=[...reportAudit.matchAll(/^\| RPT-[UI]-[\d-]+ \| [^|]+ \| (Bound|Source-bound|Unverified) \|/gm)].map(([,status])=>status);
- assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[107,15,153]);
+ assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[128,15,132]);
 });
 
 test('startup views preserve original saved financial values, inputs, business and currency',()=>{
@@ -298,8 +298,8 @@ test('new capital models handle negative flows, zero demand and invalid denomina
 test('every bound report carries a separate disposition for all twenty STD-032 criteria',()=>{
  const {audit,render}=require('./std032-acceptance-audit.cjs');
  const rows=audit();
- assert.equal(rows.length,122);
- assert.equal(new Set(rows.map(row=>row.id)).size,122);
+ assert.equal(rows.length,143);
+ assert.equal(new Set(rows.map(row=>row.id)).size,143);
  assert(rows.every(row=>row.scope&&row.statuses.length===20&&row.statuses.at(-1)==='H'));
  assert.equal(fs.readFileSync('.github/business-numbers-toolkit/docs/BNT-STD-032-BOUND-REPORT-AUDIT.md','utf8'),render(rows));
 });

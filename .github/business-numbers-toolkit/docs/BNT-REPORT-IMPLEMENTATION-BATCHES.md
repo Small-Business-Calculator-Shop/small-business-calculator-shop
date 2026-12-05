@@ -28,10 +28,10 @@ Inventory journal, reservations, formulations, supplier lines and received lots.
 | RPT-I-002-009 | grocery | 002 | Group candidates 002–009,014,035 | Unverified |
 | RPT-I-003-003 | packages | 003 | Group candidates 004–015,020–021,026 | Unverified |
 | RPT-I-003-005 | grocery | 003 | Group candidates 004–015,020–021,026 | Unverified |
-| RPT-I-004-008 | packages | 004 | Group candidates 003–012,026,039 | Unverified |
-| RPT-I-007-001 | landed cost | 007 | Group candidates 001–013,018–020,037 | Unverified |
+| RPT-I-004-008 | packages | 004 | CAL-008 scoped operations model | Bound |
+| RPT-I-007-001 | landed cost | 007 | CAL-001 scoped operations model | Bound |
 | RPT-I-007-004 | inventory investment | 007 | Group candidates 001–013,018–020,037 | Unverified |
-| RPT-I-007-006 | replenishment | 007 | Group candidates 001–013,018–020,037 | Unverified |
+| RPT-I-007-006 | replenishment | 007 | CAL-018 scoped operations model | Bound |
 | RPT-I-007-012 | supplier | 007 | Group candidates 001–013,018–020,037 | Unverified |
 | RPT-I-014-003 | livestock | 014 | Group candidates 001–006,018–020,036 | Unverified |
 | RPT-I-017-005 | shopping | 017 | Group candidates 005,007–009,018–020,035,038 | Unverified |
@@ -42,7 +42,7 @@ Orders, issued snapshots, customer and supplier terms, payments, returns and cor
 
 | Report ID | Purpose label | Industry group | Registry contract candidates | Current binding |
 |---|---|---|---|---|
-| RPT-I-001-007 | order profitability | 001 | Group candidates 001–006,018–020,036 | Unverified |
+| RPT-I-001-007 | order profitability | 001 | CAL-020 scoped operations model | Bound |
 | RPT-I-001-012 | wholesale | 001 | CAL-008 scoped operations model | Bound |
 | RPT-I-002-012 | delivery | 002 | CAL-008 scoped operations model | Bound |
 | RPT-I-003-002 | per guest | 003 | CAL-006 scoped operations model | Bound |
@@ -58,10 +58,10 @@ Orders, issued snapshots, customer and supplier terms, payments, returns and cor
 | RPT-I-005-012 | quote | 005 | Group candidates 004–009,014–016,032,039 | Unverified |
 | RPT-I-006-009 | quote | 006 | Group candidates 001–006,018–021,036 | Unverified |
 | RPT-I-006-010 | change order | 006 | CAL-020 scoped operations model | Bound |
-| RPT-I-007-002 | retail | 007 | Group candidates 001–013,018–020,037 | Unverified |
-| RPT-I-007-003 | wholesale | 007 | Group candidates 001–013,018–020,037 | Unverified |
+| RPT-I-007-002 | retail | 007 | CAL-008 scoped operations model | Bound |
+| RPT-I-007-003 | wholesale | 007 | CAL-008 scoped operations model | Bound |
 | RPT-I-007-007 | merchandise | 007 | Group candidates 001–013,018–020,037 | Unverified |
-| RPT-I-007-008 | clearance | 007 | Group candidates 001–013,018–020,037 | Unverified |
+| RPT-I-007-008 | clearance | 007 | CAL-008 scoped operations model | Bound |
 | RPT-I-007-009 | returns | 007 | Group candidates 001–013,018–020,037 | Unverified |
 | RPT-I-007-013 | duty | 007 | Group candidates 001–013,018–020,037 | Unverified |
 | RPT-I-007-014 | category | 007 | Group candidates 001–013,018–020,037 | Unverified |
@@ -80,16 +80,16 @@ Hours, rates, workflow capacity, seat/asset records and staffing scope. CAL-004,
 | RPT-U-011 | labor | Universal | Universal crosswalk pending | Source-bound |
 | RPT-U-012 | hiring | Universal | Universal crosswalk pending | Unverified |
 | RPT-U-015 | capacity | Universal | Universal crosswalk pending | Unverified |
-| RPT-I-001-013 | capacity | 001 | Group candidates 001–006,018–020,036 | Unverified |
+| RPT-I-001-013 | capacity | 001 | CAL-016 scoped operations model | Bound |
 | RPT-I-002-010 | kitchen labor | 002 | CAL-004 scoped operations model | Bound |
 | RPT-I-002-014 | seating | 002 | Group candidates 002–009,014,035 | Unverified |
 | RPT-I-003-007 | staffing | 003 | Group candidates 004–015,020–021,026 | Unverified |
 | RPT-I-004-004 | consumables | 004 | CAL-006 scoped operations model | Bound |
 | RPT-I-004-006 | commission | 004 | Group candidates 003–012,026,039 | Unverified |
 | RPT-I-004-007 | tips | 004 | Group candidates 003–012,026,039 | Unverified |
-| RPT-I-004-009 | no-show | 004 | Group candidates 003–012,026,039 | Unverified |
+| RPT-I-004-009 | no-show | 004 | CAL-008 scoped operations model | Bound |
 | RPT-I-004-011 | retail | 004 | CAL-008 scoped operations model | Bound |
-| RPT-I-004-012 | equipment | 004 | Group candidates 003–012,026,039 | Unverified |
+| RPT-I-004-012 | equipment | 004 | CAL-005 scoped operations model | Bound |
 | RPT-I-004-013 | portfolio | 004 | Group candidates 003–012,026,039 | Unverified |
 | RPT-I-005-002 | daily rate | 005 | CAL-032 scoped operations model | Bound |
 | RPT-I-005-003 | capacity | 005 | Group candidates 004–009,014–016,032,039 | Unverified |
@@ -225,7 +225,7 @@ Saved inputs and scenario snapshots, actual sales and classified expenses. CAL-0
 | RPT-I-004-002 | appointment profit | 004 | CAL-008 scoped operations model | Bound |
 | RPT-I-005-007 | fixed-price | 005 | Group candidates 004–009,014–016,032,039 | Unverified |
 | RPT-I-006-012 | job profit | 006 | Group candidates 001–006,018–021,036 | Unverified |
-| RPT-I-007-010 | marketplace fees | 007 | Group candidates 001–013,018–020,037 | Unverified |
+| RPT-I-007-010 | marketplace fees | 007 | CAL-008 scoped operations model | Bound |
 | RPT-I-009-004 | asset profit | 009 | Group candidates 024–025,027,039 | Unverified |
 | RPT-I-010-006 | cleaning fee | 010 | CAL-008 scoped property model | Bound |
 | RPT-I-010-011 | profitability | 010 | CAL-028 | Bound |
@@ -248,24 +248,24 @@ Activity inputs, materials, yield, failed stock, labor, and allocated overhead. 
 | RPT-U-006 | cost | Universal | Universal crosswalk pending | Source-bound |
 | RPT-U-014 | mix | Universal | Universal crosswalk pending | Unverified |
 | RPT-U-017 | variance | Universal | Supplier commercial journal | Source-bound |
-| RPT-I-001-001 | formula costing | 001 | Group candidates 001–006,018–020,036 | Unverified |
+| RPT-I-001-001 | formula costing | 001 | CAL-006 scoped operations model | Bound |
 | RPT-I-001-002 | batch cost | 001 | CAL-006 scoped operations model | Bound |
 | RPT-I-001-003 | yield | 001 | CAL-002 scoped operations model | Bound |
 | RPT-I-001-008 | waste | 001 | CAL-036 scoped operations model | Bound |
-| RPT-I-001-010 | equipment | 001 | Group candidates 001–006,018–020,036 | Unverified |
+| RPT-I-001-010 | equipment | 001 | CAL-005 scoped operations model | Bound |
 | RPT-I-001-011 | portfolio | 001 | Group candidates 001–006,018–020,036 | Unverified |
-| RPT-I-001-014 | shared cost impact | 001 | Group candidates 001–006,018–020,036 | Unverified |
+| RPT-I-001-014 | shared cost impact | 001 | CAL-005 scoped operations model | Bound |
 | RPT-I-001-015 | make-buy | 001 | CAL-036 scoped operations model | Bound |
-| RPT-I-002-001 | recipe | 002 | Group candidates 002–009,014,035 | Unverified |
+| RPT-I-002-001 | recipe | 002 | CAL-006 scoped operations model | Bound |
 | RPT-I-002-004 | menu engineering | 002 | Group candidates 002–009,014,035 | Unverified |
 | RPT-I-002-005 | food percentage | 002 | CAL-009 scoped operations model | Bound |
-| RPT-I-002-006 | beverage | 002 | Group candidates 002–009,014,035 | Unverified |
+| RPT-I-002-006 | beverage | 002 | CAL-006 scoped operations model | Bound |
 | RPT-I-002-007 | raw-cooked yield | 002 | CAL-002 scoped operations model | Bound |
-| RPT-I-002-008 | waste | 002 | Group candidates 002–009,014,035 | Unverified |
-| RPT-I-002-011 | takeaway | 002 | Group candidates 002–009,014,035 | Unverified |
-| RPT-I-002-015 | complimentary meals | 002 | Group candidates 002–009,014,035 | Unverified |
-| RPT-I-002-016 | menu adjustment | 002 | Group candidates 002–009,014,035 | Unverified |
-| RPT-I-004-001 | service cost | 004 | Group candidates 003–012,026,039 | Unverified |
+| RPT-I-002-008 | waste | 002 | CAL-036 scoped operations model | Bound |
+| RPT-I-002-011 | takeaway | 002 | CAL-020 scoped operations model | Bound |
+| RPT-I-002-015 | complimentary meals | 002 | CAL-003 scoped operations model | Bound |
+| RPT-I-002-016 | menu adjustment | 002 | CAL-017 scoped operations model | Bound |
+| RPT-I-004-001 | service cost | 004 | CAL-006 scoped operations model | Bound |
 | RPT-I-006-001 | job estimate | 006 | Group candidates 001–006,018–021,036 | Unverified |
 | RPT-I-006-003 | purchasing | 006 | Group candidates 001–006,018–021,036 | Unverified |
 | RPT-I-006-005 | equipment | 006 | CAL-005 scoped operations model | Bound |

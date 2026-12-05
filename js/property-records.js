@@ -12,6 +12,12 @@
   residential:{id:'RPT-I-011-016',title:'Residential rental portfolio'},
   commercial:{id:'RPT-I-012-013',title:'Commercial lease portfolio'}
  };
+ const analyses={
+  shortStayIncome:{kind:'shortStay',id:'RPT-I-010-011',title:'Short-stay operating income',measure:'income',contract:'CAL-028'},
+  shortStayCash:{kind:'shortStay',id:'RPT-I-010-014',title:'Short-stay cash flow',measure:'cash'},
+  residentialIncome:{kind:'residential',id:'RPT-I-011-006',title:'Residential net operating income',measure:'income',contract:'CAL-028'},
+  residentialCash:{kind:'residential',id:'RPT-I-011-011',title:'Residential rental cash flow',measure:'cash'}
+ };
  function validate(records){
   if(!Array.isArray(records)||records.length>5000)throw Error('Invalid property record register.');
   const identities=new Set(),latest=new Map(),currencies=new Map();
@@ -49,16 +55,21 @@
   validate([...records,next]);
   return next;
  }
- function report(kind,records,{month,basis,recordedThrough}){
+ function report(selection,records,{month,basis,recordedThrough}){
+  const analysis=Object.hasOwn(analyses,selection)?analyses[selection]:null;
+  const kind=analysis?.kind??selection;
+  const incomeOnly=analysis?.measure==='income', cashOnly=analysis?.measure==='cash';
+  const incomeFields=['earnedRevenue','operatingExpense'];
   if(!Object.hasOwn(definitions,kind)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month||'')||
     !['actual','estimated'].includes(basis))throw Error('Choose a reporting month and evidence basis.');
   if(recordedThrough&&(!/^\d{4}-\d{2}-\d{2}$/.test(recordedThrough)||!Number.isFinite(Date.parse(recordedThrough))||
     new Date(recordedThrough).toISOString().slice(0,10)!==recordedThrough))throw Error('Enter a valid recorded-through date.');
   validate(records);
-  const definition=definitions[kind],sections=[
+  const definition=analysis??definitions[kind],sections=[
    {text:definition.id},{text:'Internal · '+month+' · '+basis},
    {text:'Recorded through '+(recordedThrough?recordedThrough+' UTC':'all recorded dates')},
-   {text:'Operating income and cash after debt and capital are reported separately. No cross-currency subtotal or regulatory calculation is applied.'}
+   ...(analysis?.contract?[{text:'Calculation contract '+analysis.contract}]:[]),
+   {text:'Currency totals are separate. This internal analysis applies no regulatory calculation.'}
   ];
   const groups=new Map();
   for(const row of records){
@@ -75,26 +86,30 @@
     const income=earnedRevenue.sub(operatingExpense),cash=receipts.sub(paidExpenses).sub(debtPaid).sub(capitalPaid);
     totalIncome=totalIncome.add(income);
     totalCash=totalCash.add(cash);
-    rows.push([record.property,money(income,currency),money(cash,currency)]);
+    rows.push([record.property,...(!cashOnly?[money(income,currency)]:[]),...(!incomeOnly?[money(cash,currency)]:[])]);
     sources.push([record.property,record.id,record.reference,record.replaces||'Original',record.recordedAt]);
     for(const [key,label] of Object.entries(fields)){
-     components.push([record.property,label,record.amounts[key]]);
+     if(!analysis||incomeFields.includes(key)===incomeOnly)components.push([record.property,label,record.amounts[key]]);
     }
    }
-   rows.push(['Currency subtotal',money(totalIncome,currency),money(totalCash,currency)]);
-   sections.push({text:currency,heading:true},{headers:['Property','Operating income','Net cash flow'],rows},
+   rows.push(['Currency subtotal',...(!cashOnly?[money(totalIncome,currency)]:[]),...(!incomeOnly?[money(totalCash,currency)]:[])]);
+   sections.push({text:currency,heading:true},{headers:['Property',...(!cashOnly?['Operating income']:[]),...(!incomeOnly?['Net cash flow']:[])],rows},
     {text:'Record lineage',heading:true},
     {headers:['Property','Record ID','Source reference','Supersedes','Recorded at (UTC)'],rows:sources},
     {text:'Recorded calculation inputs',heading:true},
     {headers:['Property','Source measure','Recorded amount ('+currency+')'],rows:components},
-    {text:'Operating income deducts accrued operating costs from earned revenue. Net cash deducts paid operating costs, debt and capital from receipts. Currency subtotals use exact source amounts before display rounding.'});
-   if(totalCash.n<0n)sections.push({text:'Review periods of negative cash flow and investigate debt and capital payments before committing funds.'});
-   if(totalIncome.n<0n)sections.push({text:'Review whether earned operating revenue covers accrued operating expenses before assessing financing.'});
+    {text:[
+     !cashOnly?'Operating income deducts accrued operating costs from earned revenue.':'',
+     !incomeOnly?'Net cash deducts paid operating costs, debt and capital from receipts.':'',
+     'Currency subtotals use exact source amounts before display rounding.'
+    ].filter(Boolean).join(' ')});
+   if(!incomeOnly&&totalCash.n<0n)sections.push({text:'Review periods of negative cash flow and investigate debt and capital payments before committing funds.'});
+   if(!cashOnly&&totalIncome.n<0n)sections.push({text:'Review whether earned operating revenue covers accrued operating expenses before assessing financing.'});
   }
   if(!groups.size)sections.push({text:'No matching property periods. Unknown values have not been treated as zero.'});
   return {title:definition.title,sections};
  }
- const api={fields,definitions,validate,append,report};
+ const api={fields,definitions,analyses,validate,append,report};
  if(typeof module==='object')module.exports=api;
  else root.ToolkitPropertyRecords=api;
 })(globalThis);
