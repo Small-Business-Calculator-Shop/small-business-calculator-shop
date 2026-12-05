@@ -488,3 +488,11 @@ FD-06, FD-09 and BNT-STD-009/027/028/029/030 trace to the [report integrity stan
 ## Source report batches and project boundaries
 
 FD-06/13 and BNT-STD-028/030/032 trace to the [implementation batches](BNT-REPORT-IMPLEMENTATION-BATCHES.md), [source bindings](BNT-REPORT-BINDINGS.md) and [independent acceptance evidence](BNT-REPORT-ACCEPTANCE-REGISTER.md). FD-04/05, FD-08.14/17/18, FD-14 and BNT-STD-017 trace to the [cross-project dependency register](BNT-CROSS-PROJECT-DEPENDENCY-REGISTER.md). Require exact contract evidence before marking integration complete.
+
+### Service and property reconciliation checkpoint
+
+| Requirement | Implementation and evidence | Outstanding acceptance |
+|---|---|---|
+| STD-030 and STD-032 / REM-011 | `js/property-records.js` restores calculation lineage to the shared onscreen and PDF model. `property-records.test.js` checks currencies, late corrections and exact subtotals in all three property portfolios. See the [individual property review index](BNT-PROPERTY-INDEPENDENT-REVIEW.md) and [report audit](BNT-STD-032-BOUND-REPORT-AUDIT.md). | Source adapters for scoped models, full regulatory and usability scope, independent reviews and formal engineering acceptance remain open. |
+| STD-016 / FD-08 | `ToolkitStorage.saveWorkspace` retains committed append-only records and inventory from the same revision-checked write. `browser-acceptance.cjs` exercises an offline save using a stale workspace candidate and the latest write revision. | Production security/recovery contracts and independent compatibility and recovery remain open. |
+| STD-029 | [Checkpoint-to-workflow matrix](BNT-STD-029-WORKFLOW-RECONCILIATION.md) and [observer procedures](BNT-STD-029-PROCEDURE-CATALOG.md). | Full eligibility reconciliation, independent observed timing and secondary review remain open. |

@@ -187,8 +187,21 @@ window.ToolkitStorage=(()=>{
   const candidate=JSON.parse(JSON.stringify(data));
   return write(()=>candidate,expectedRevision);
  }
+ const appendCollections=['prices','offers','scenarios','industryReports','healthPlans','propertyPeriods'];
+ function saveWorkspace(data,expectedRevision){
+  const candidate=JSON.parse(JSON.stringify(data));
+  return write(entry=>{
+   if(!entry)return candidate;
+   const current=decode(entry,'active data').data;
+   for(const key of [...appendCollections,'inventory']){
+    if(Object.hasOwn(current,key))candidate[key]=current[key];
+    else delete candidate[key];
+   }
+   return candidate;
+  },expectedRevision);
+ }
  function appendRecord(kind,item,expectedRevision){
-  if(!['prices','offers','scenarios','industryReports','healthPlans','propertyPeriods'].includes(kind))
+  if(!appendCollections.includes(kind))
    throw Error('Unsupported saved record collection.');
   if(typeof item?.id!=='string'||!item.id.trim())throw Error('A saved record ID is required.');
   const candidate=JSON.parse(JSON.stringify(item));
@@ -240,5 +253,5 @@ window.ToolkitStorage=(()=>{
    await txDone(tx);
   }finally{db.close()}
  }
- return {save,appendRecord,inventoryTransaction,sealBackup,isLocalBackup,readActive,readRevision,readHistory,inspect,recover,clear,validateData};
+ return {save,appendRecord,saveWorkspace,inventoryTransaction,sealBackup,isLocalBackup,readActive,readRevision,readHistory,inspect,recover,clear,validateData};
 })();

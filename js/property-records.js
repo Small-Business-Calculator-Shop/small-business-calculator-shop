@@ -68,7 +68,7 @@
   }
   for(const [currency,byProperty] of groups){
    let totalIncome=zero,totalCash=zero;
-   const rows=[],sources=[];
+   const rows=[],sources=[],components=[];
    for(const record of byProperty.values()){
     const {earnedRevenue,operatingExpense,receipts,paidExpenses,debtPaid,capitalPaid}=Object.fromEntries(
      Object.keys(fields).map(key=>[key,Q.parse(record.amounts[key])]));
@@ -76,12 +76,20 @@
     totalIncome=totalIncome.add(income);
     totalCash=totalCash.add(cash);
     rows.push([record.property,money(income,currency),money(cash,currency)]);
-    sources.push([record.property,record.id,record.reference,record.replaces||'Original']);
+    sources.push([record.property,record.id,record.reference,record.replaces||'Original',record.recordedAt]);
+    for(const [key,label] of Object.entries(fields)){
+     components.push([record.property,label,record.amounts[key]]);
+    }
    }
    rows.push(['Currency subtotal',money(totalIncome,currency),money(totalCash,currency)]);
    sections.push({text:currency,heading:true},{headers:['Property','Operating income','Net cash flow'],rows},
-    {headers:['Property','Record ID','Source reference','Supersedes'],rows:sources});
+    {text:'Record lineage',heading:true},
+    {headers:['Property','Record ID','Source reference','Supersedes','Recorded at (UTC)'],rows:sources},
+    {text:'Recorded calculation inputs',heading:true},
+    {headers:['Property','Source measure','Recorded amount ('+currency+')'],rows:components},
+    {text:'Operating income deducts accrued operating costs from earned revenue. Net cash deducts paid operating costs, debt and capital from receipts. Currency subtotals use exact source amounts before display rounding.'});
    if(totalCash.n<0n)sections.push({text:'Review periods of negative cash flow and investigate debt and capital payments before committing funds.'});
+   if(totalIncome.n<0n)sections.push({text:'Review whether earned operating revenue covers accrued operating expenses before assessing financing.'});
   }
   if(!groups.size)sections.push({text:'No matching property periods. Unknown values have not been treated as zero.'});
   return {title:definition.title,sections};

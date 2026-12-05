@@ -92,3 +92,15 @@ The December 5 planning basis implies 4.22 remaining bindings per calendar day f
 | Scoped improvement | Appending saved analyses and decisions now uses IndexedDB's existing atomic revision boundary. A failing append no longer stages the record in application state. |
 | Open commercial verification | Exact-commit unsigned packaging remains verified from the prior integration. Actual licensed installer and entitlement enforcement still require their production evidence. |
 | Open application verification | Unicode, offline and browser checks have scoped evidence. Human presentation review and the full functional audit remain open. |
+
+## Service reporting and portfolio reconciliation checkpoint
+
+| Readiness measure | Latest evidence |
+|---|---|
+| Report bindings | 122 of 275 (107 entered-input models and 15 saved-source reports); 153 unbound. Twenty additional scoped catering, professional services, personal services and trades bindings in this batch. |
+| Evidence and acceptance | Twenty new scoped fixture packages; 47 property reports indexed for review. Three portfolio reports gained exposed calculation inputs and recorded revision timestamps in the shared screen/export model. Manual/pending authoritative source coverage and independent gates prevent domain qualification. Zero reports gained formal acceptance. |
+| Commercial integrity | Profile and settings saves retain transactional data already committed to IndexedDB by a preceding append. |
+| STD-029 | 807 catalog checkpoints in 117 workflow groups. Original checkpoint IDs preserved. Manual observations and formal eligible denominator remain open. |
+| January critical path | 153 remaining bindings require 3.73 per calendar day through January 15 or 2.68 through January 31 from December 5. 275 full acceptances require 6.71 or 4.82 per calendar day, respectively. Twenty bindings in this cycle do not establish sustained throughput. Both target dates remain unverified while source integration, provider delivery and independent acceptance capacity are unresolved. |
+
+[Property independent review package](BNT-PROPERTY-INDEPENDENT-REVIEW.md)

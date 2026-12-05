@@ -62,61 +62,61 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-I-002-015 | complimentary meals | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-002-016 | menu adjustment | Unverified | Internal | Group candidates 002–009,014,035 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-003-001 | event cost | Bound | Internal | catering workflow. Group candidates 004–015,020–021,026 | Inputs: Fixed event cost, Guests, Variable cost per guest. Results: Event cost. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
-| RPT-I-003-002 | per guest | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-002 | per guest | Bound | Internal | CAL-006 scoped operations model | Event cost per guest. Event cost per guest. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-003-003 | packages | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-003-004 | quote | Unverified | Customer-safe | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-003-005 | grocery | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-003-006 | equipment | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-006 | equipment | Bound | Internal | CAL-006 scoped operations model | Event equipment cost allocation. Equipment cost per guest. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-003-007 | staffing | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-003-008 | gratuity | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-003-009 | service charge | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-003-010 | inclusive price | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-003-011 | funding | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-003-012 | guest sensitivity | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-003-013 | buffet-plated | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-003-014 | transport | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-003-013 | buffet-plated | Bound | Internal | CAL-036 scoped operations model | Buffet and plated cost comparison. Additional cost of plated service. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
+| RPT-I-003-014 | transport | Bound | Internal | CAL-006 scoped operations model | Event transport cost allocation. Transport cost per guest. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-003-015 | multi-event | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-003-016 | cancellation | Unverified | Internal | Group candidates 004–015,020–021,026 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-004-001 | service cost | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-004-002 | appointment profit | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-002 | appointment profit | Bound | Internal | CAL-008 scoped operations model | Appointment contribution. Appointment contribution. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-004-003 | hourly earnings | Bound | Internal | CAL-039 | Inputs: Defined earnings after applicable costs, Total work hours. Results: Effective earnings per hour. | Exact contract fixture and six-paper screen/PDF checks. |
-| RPT-I-004-004 | consumables | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-004-005 | chair rental | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-004 | consumables | Bound | Internal | CAL-006 scoped operations model | Consumable cost per appointment. Consumables per appointment. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
+| RPT-I-004-005 | chair rental | Bound | Internal | CAL-005 scoped operations model | Chair rental allocation. Rent per billable appointment. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-004-006 | commission | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-004-007 | tips | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-004-008 | packages | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-004-009 | no-show | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-004-010 | capacity | Bound | Internal | services workflow. Group candidates 003–012,026,039 | Inputs: Available minutes, Total cycle minutes per appointment. Results: Appointment capacity. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
-| RPT-I-004-011 | retail | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-004-011 | retail | Bound | Internal | CAL-008 scoped operations model | Appointment retail contribution. Retail contribution. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-004-012 | equipment | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-004-013 | portfolio | Unverified | Internal | Group candidates 003–012,026,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-005-001 | hourly rate | Bound | Internal | CAL-032 | Inputs: Period operating costs, Target surplus, Billable hours. Results: Required rate per billable hour. | Exact contract fixture and six-paper screen/PDF checks. |
-| RPT-I-005-002 | daily rate | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-002 | daily rate | Bound | Internal | CAL-032 scoped operations model | Professional daily rate. Required rate per billable day. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-005-003 | capacity | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-005-004 | nonbillable time | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-005-005 | project | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-004 | nonbillable time | Bound | Internal | CAL-039 supporting time measure | Professional nonbillable time share. Share of worked hours that is nonbillable. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
+| RPT-I-005-005 | project | Bound | Internal | CAL-008 scoped operations model | Professional project contribution. Project contribution. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-005-006 | retainer | Bound | Internal | professional workflow. Group candidates 004–009,014–016,032,039 | Inputs: Earned retainer, Actual engagement hours, Engagement cost, Target contribution. Results: Effective hourly rate, Engagement contribution, Required hourly rate. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
 | RPT-I-005-007 | fixed-price | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-005-008 | subcontract | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-005-009 | scope change | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-005-010 | effective hourly | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-005-008 | subcontract | Bound | Internal | CAL-008 scoped operations model | Subcontracted engagement contribution. Subcontracted engagement contribution. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
+| RPT-I-005-009 | scope change | Bound | Internal | CAL-008 scoped operations model | Professional change-order contribution. Incremental scope change contribution. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
+| RPT-I-005-010 | effective hourly | Bound | Internal | CAL-039 scoped operations model | Professional effective hourly earnings. Effective earnings per worked hour. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-005-011 | client portfolio | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-005-012 | quote | Unverified | Customer-safe | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-005-013 | workload | Unverified | Internal | Group candidates 004–009,014–016,032,039 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-006-001 | job estimate | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-006-002 | takeoff | Bound | Internal | trades workflow. Group candidates 001–006,018–021,036 | Inputs: Measured area, Material per area, Loss allowance percentage, Cost per material unit. Results: Material takeoff, Estimated material cost. | Exact result and input validation in industry-rollout.test.js. Screen and PDF text and paper geometry in browser-acceptance.cjs. |
 | RPT-I-006-003 | purchasing | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-006-004 | labor | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-006-005 | equipment | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-004 | labor | Bound | Internal | CAL-004 scoped operations model | Job labor with overtime. Job labor cost. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
+| RPT-I-006-005 | equipment | Bound | Internal | CAL-005 scoped operations model | Job equipment allocation. Equipment cost allocated to job. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-006-006 | subcontract | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-006-007 | mobilization | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-007 | mobilization | Bound | Internal | CAL-005 scoped operations model | Job mobilization allocation. Mobilization cost allocated to job. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-006-008 | contingency | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-006-009 | quote | Unverified | Customer-safe | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-006-010 | change order | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-006-011 | funding | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-010 | change order | Bound | Internal | CAL-020 scoped operations model | Trade change-order contribution. Change-order contribution. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
+| RPT-I-006-011 | funding | Bound | Internal | CAL-021 scoped operations model | Job funding gap. Unfunded job cash requirement. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-006-012 | job profit | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-006-013 | multi-job | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-I-006-014 | overruns | Unverified | Internal | Group candidates 001–006,018–021,036 | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-I-006-014 | overruns | Bound | Internal | CAL-036 scoped operations model | Job cost overrun. Job cost variance. | Independent fixture, missing-input checks and six offline formats. Full acceptance pending. |
 | RPT-I-007-001 | landed cost | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-007-002 | retail | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-I-007-003 | wholesale | Unverified | Internal | Group candidates 001–013,018–020,037 | Report-specific requirements pending | Per-ID evidence pending |

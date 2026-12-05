@@ -19,7 +19,7 @@ function queueWrite(write){
 }
 async function save(){
  if(!storageReady){storageError='IndexedDB is not ready. Your change was not saved; use Settings to restore a backup or recovery snapshot.';render();return false}
- const candidate=normalize(structuredClone(state)),operation=queueWrite(()=>ToolkitStorage.save({...candidate,...(state.inventory?{inventory:state.inventory}:{})},revision));
+ const candidate=normalize(structuredClone(state)),operation=queueWrite(()=>ToolkitStorage.saveWorkspace(candidate,revision));
  try{const saved=await operation;try{localStorage.setItem(KEY,JSON.stringify(saved.data))}catch{}storageError='';return true}
  catch(e){storageError='IndexedDB save failed: '+e.message+'. Your prior saved copy is preserved; download a backup before retrying.';render();return false}
 }
@@ -597,7 +597,7 @@ $('#property-period-form')?.addEventListener('submit',async event=>{
   state.propertyPeriods??=[];
   const item=ToolkitPropertyRecords.append(state.propertyPeriods,draft);
   if(!await saveItem('propertyPeriods',item))throw Error(storageError||'Could not save property period.');
-  showResult('');
+  if(document.contains(form)&&isPropertyReport($('#reportType')?.value)&&$('#printReport'))$('#runReport').click();
   message('#property-period-status','Property period saved.','ok');
  }catch(error){message('#property-period-status',error.message,'error');}
  finally{button.disabled=false;}

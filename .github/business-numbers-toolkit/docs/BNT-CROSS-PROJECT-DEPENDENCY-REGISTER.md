@@ -22,3 +22,5 @@ Transfer-ready directives are maintained separately for the [Northstar productio
 ## Provider evidence recheck
 
 December 5, 2026. Northstar Governance Framework advanced to `1ce65f3`. The change list includes governance metadata and research references for manifest rollback, asymmetric verification and recovery-authorized key transition. Those references do not supply the signed production Toolkit activation, recovery and issuing-authority contracts in OPEN-X01. The accessible MyFyscalOS head remains `8cfad6d` and the actual FyscalOS receiver contract and sandbox in OPEN-X02 remain unavailable. Both transfer directives remain current.
+
+Provider source recheck at the service and property reconciliation checkpoint. The accessible Northstar main head is `8260423`. The diff since `1ce65f3` supplies authority-integrity research and reference tests. The connected organization exposes Northstar Governance Framework and MyFyscalOS only. MyFyscalOS main remains `8cfad6d`. OPEN-X01 and OPEN-X02 require the production deliverables and independent evidence listed above.

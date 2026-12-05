@@ -247,6 +247,17 @@ async function verify(name, engine) {
     });
     assert(appendEvidence);
     checks.push('offline record append rejects duplicate and stale writes without changing the active revision');
+    const workspaceSaveEvidence=await page.evaluate(async()=>{
+      const before=await ToolkitStorage.readActive();
+      const appended=await ToolkitStorage.appendRecord('scenarios',{id:'workspace-save-probe',recordId:'fixture'},before.revision);
+      const saved=await ToolkitStorage.saveWorkspace({...before.data,profile:{...before.data.profile,name:'Queued profile'}},appended.revision);
+      return saved.data.profile.name==='Queued profile'&&
+        saved.data.scenarios.some(row=>row.id==='workspace-save-probe')&&
+        JSON.stringify(saved.data.inventory)===JSON.stringify(appended.data.inventory);
+    });
+    assert(workspaceSaveEvidence);
+    checks.push('queued workspace save retains newer journal and appended records');
+
 
     await page.evaluate(async()=>{
       const {data,revision}=await ToolkitStorage.readActive();
@@ -398,6 +409,8 @@ async function verify(name, engine) {
       assert(await output.getByText('USD 70.00',{exact:true}).first().isVisible());
       assert(await output.getByText('USD 50.00',{exact:true}).first().isVisible());
       assert(await output.getByText('Offline source',{exact:true}).isVisible());
+      assert(await output.getByRole('columnheader',{name:'Recorded at (UTC)',exact:true}).isVisible());
+      assert(await output.getByRole('columnheader',{name:'Recorded amount (USD)',exact:true}).isVisible());
       checks.push(id+'/property-period-result');
       for(const [size,points] of Object.entries(paperSizes)){
         for(const direction of ['portrait','landscape']){
@@ -409,7 +422,7 @@ async function verify(name, engine) {
           const dimensions=direction==='landscape'?[...points].reverse():points;
           assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'),id);
           const lines=pdfLines(pdf);
-          for(const expected of [id,'USD 70.00','USD 50.00','Offline source'])assert(lines.includes(expected),id+' '+expected);
+          for(const expected of [id,'USD 70.00','USD 50.00','Offline source','Recorded calculation inputs'])assert(lines.includes(expected),id+' '+expected);
           checks.push(id+'/'+size+'-'+direction+'/property-period-pdf');
         }
       }
