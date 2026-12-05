@@ -1,0 +1,119 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const financialFixtures=require('./report-financial-fixtures.cjs');
+const paperFormats={
+ 'a4-portrait':[595,842], 'a4-landscape':[842,595],
+ 'letter-portrait':[612,792], 'letter-landscape':[792,612],
+ 'legal-portrait':[612,1008], 'legal-landscape':[1008,612]
+};
+const browserTest='tests/browser-acceptance.cjs';
+const repo=path.join(__dirname,'../../..');
+
+function procedures(){
+ const window={BNTFinancialKernel:require('../../../js/financial-kernel')};
+ vm.runInNewContext(fs.readFileSync(path.join(repo,'js/templates.js'),'utf8'),{window});
+ const rows=[];
+ for(const [id,[inputs,expected,formats]] of Object.entries(financialFixtures)){
+  const definition=window.ToolkitRegisteredIndustryReports.definition(id);
+  assert.equal(definition.fields.length,inputs.length,id);
+  const industry=window.ToolkitTemplates[definition.industry].name;
+  const fixture=definition.fields.map((label,index)=>label+' = '+inputs[index]).join(' / ');
+  const outcomes=expected.map((value,index)=>{
+   const style={m:'currency',q:'decimal',p:'percent'}[formats[index]];
+   return new Intl.NumberFormat('en-US',{style,currency:'USD',currencyDisplay:'code',
+    maximumFractionDigits:style==='currency'?2:4}).format(Number(value));
+  }).join(' / ');
+  const setup='Use a disposable USD business. Open Industry, select '+industry+', Registered industry report and '+id+'. Enter the fixture values and reporting period 2026-01-01 through 2026-03-31.';
+  const expectation='Report ID '+id+' and result values in order: '+outcomes+'.';
+  rows.push({id:id+'/independent-financial-result',fixture,setup,
+   action:'Select Calculate. Compare the displayed report ID and financial rows with the expected results.',
+   expected:expectation,test:browserTest});
+  for(const [format,[width,height]] of Object.entries(paperFormats)){
+   rows.push({id:id+'/'+format+'/pdf-content-and-geometry',fixture,setup:setup+' Calculate and save the onscreen reference. Go offline.',
+    action:'Select '+format+', download and open the PDF. Compare its page dimensions, results, headings, table content and notes with the reference.',
+    expected:expectation+' Page box '+width+' × '+height+' points. Screen and PDF headings, cells and notes agree.',
+    test:browserTest});
+  }
+ }
+ rows.push({id:'HELP/actorId/inventory-keyboard-offline',fixture:'Disposable business with the application cached and offline.',
+  setup:'Open Inventory and locate Recorded by in the inventory transaction form.',
+  action:'Tab to Explain Recorded by. Press Enter, read the explanation, then press Space to dismiss.',
+  expected:'Explanation opens and says the audit retains the date and reference. Expanded state returns to false and focus stays on the help button.',
+  test:browserTest});
+ rows.push({id:'RPT-U-017/historical-cutoffs',fixture:'USD 20 supplier PO for two units. Receive one USD 10 unit at 00:00:04Z and book its USD 12 invoice at 00:00:05Z on 2026-12-01.',
+  setup:'Load the disposable supplier journal fixture in the browser acceptance suite and go offline. Select Supplier invoice cost variance.',
+  action:'Set Effective through to 00:00:05 UTC and Recorded through to 00:00:04 UTC. Generate, then advance only Recorded through to 00:00:05 and regenerate.',
+  expected:'Active booked variance is USD 0.00 before the invoice becomes visible and USD 2.00 afterward. The printed scope includes the UTC cutoff.',
+  test:browserTest});
+ for(const [id,title,expected] of [
+  ['RPT-U-009','Break-even forecast','USD 4.00 contribution per sale, 3 sales to break even, and a capacity warning.'],
+  ['RPT-U-021','Business health forecast','4 sales to reach the goal, a USD 1.00 operating loss, and a USD 5.00 goal shortfall.']
+ ]){
+  const fixture='USD activity with a USD 12 included batch cost, two saleable units and USD 10 selling price. Monthly fixed expenses USD 9, target USD 4, capacity two sales.';
+  const setup='In Business Health select the fixture activity, enter the assumptions, calculate, confirm the fixed cost basis and save. Go offline and reload.';
+  rows.push({id:id+'/saved-forecast-result',fixture,setup,
+   action:'Open Reports, choose '+title+', select the saved forecast and generate. Verify activity lineage, recorded currency and expected outcomes.',
+   expected,test:browserTest});
+  for(const [format,[width,height]] of Object.entries(paperFormats)){
+   rows.push({id:id+'/'+format+'/saved-forecast-pdf',fixture,setup:setup+' Generate the report as the onscreen reference.',
+    action:'Select '+format+', download offline and inspect the page box and the tested financial value.',
+    expected:'Page box '+width+' × '+height+' points. '+(id==='RPT-U-009'?'Break-even quantity is 3.':'Goal shortfall is USD 5.00.'),test:browserTest});
+  }
+ }
+ for(const [id,title,source,fixture,expected] of [
+  ['RPT-U-002','Saved startup capital requirement','RPT-I-018-002','Preopening 500, assets 2500, opening stock 1500, incremental working capital 3000, contingency 750.','USD 8,250.00'],
+  ['RPT-U-003','Saved startup funding gap','RPT-I-018-004','Cash required 8000 and confirmed funding 6000.','USD 2,000.00'],
+  ['RPT-U-005','Saved startup cash runway','RPT-I-018-006','Opening cash 3000, reserve 500 and flows -1000, -1500, -300.','USD 200.00']
+ ]){
+  const setup='Create and save the '+source+' USD analysis with the fixture inputs. Use a different profile currency when reviewing. Go offline.';
+  rows.push({id:id+'/saved-startup-result',fixture,setup,
+   action:'Open Reports, choose '+title+', select the saved analysis and generate. Verify source ID, original currency and result.',
+   expected:'Original USD currency, source '+source+' and value '+expected+'.',test:browserTest});
+  for(const [format,[width,height]] of Object.entries(paperFormats)){
+   rows.push({id:id+'/'+format+'/saved-startup-pdf',fixture,setup:setup+' Generate the report for the reference.',
+    action:'Select '+format+', download the PDF offline and verify its report ID, independent value and page geometry.',
+    expected:'Report '+id+', value '+expected+' and page box '+width+' × '+height+' points.',test:browserTest});
+  }
+ }
+ return rows;
+}
+
+function markdown(rows){
+ const cell=text=>text.replace(/\|/g,'\\|');
+ return '# STD-029 executable procedure catalog\n\n'+
+  'The report fixture values come from tests/report-financial-fixtures.cjs. Catalog entries cover their stated outcomes. Authoritative input retrieval, missing-data behavior, preservation and visual acceptance retain separate candidate obligations.\n\n'+
+  '| Task ID and automated checkpoint | Fixture | Untimed preparation | Timed actions | Expected outcome | Automation |\n|---|---|---|---|---|---|\n'+
+  rows.map(row=>'| '+Object.values(row).map(cell).join(' | ')+' |').join('\n')+'\n';
+}
+
+function verifyArtifact(artifact,commit,rows=procedures()){
+ assert.match(commit||'',/^[a-f0-9]{40}$/,'Use the exact checked-out commit');
+ assert.equal(artifact.commit,commit,'Checkpoint artifact commit mismatch');
+ for(const engine of ['chromium','firefox','webkit']){
+  const checks=artifact.checks?.[engine];
+  assert(Array.isArray(checks),'Invalid '+engine+' checkpoints');
+  const observed=new Map();
+  for(const check of checks)observed.set(check,(observed.get(check)||0)+1);
+  for(const {id} of rows)assert.equal(observed.get(id),1,engine+' missing or duplicate '+id);
+ }
+ return {commit,verifiedCatalogCheckpoints:rows.length,engines:3,formalStatus:'unverified'};
+}
+
+if(require.main===module){
+ const [file,commit]=process.argv.slice(2);
+ if(file==='--capture'){
+  const [,raw,expectedCommit,runReference,output]=process.argv.slice(2);
+  const git=(...args)=>require('node:child_process').execFileSync('git',['-c','safe.directory='+repo,...args],
+   {cwd:repo,encoding:'utf8'}).trim();
+  assert.equal(git('rev-parse','HEAD'),expectedCommit,'Evidence checkout does not match requested commit');
+  assert.equal(git('status','--porcelain','--untracked-files=no'),'','Tracked files changed during evidence collection');
+  const artifact={commit:expectedCommit,runReference,checks:JSON.parse(fs.readFileSync(raw,'utf8'))};
+  console.log(JSON.stringify(verifyArtifact(artifact,expectedCommit)));
+  fs.writeFileSync(output,JSON.stringify(artifact,null,2));
+ }else if(file)console.log(JSON.stringify(verifyArtifact(JSON.parse(fs.readFileSync(file,'utf8')),commit)));
+ else process.stdout.write(markdown(procedures()));
+}
+module.exports={procedures,markdown,verifyArtifact};

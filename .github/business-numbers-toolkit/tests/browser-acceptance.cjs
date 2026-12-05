@@ -1,0 +1,376 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs=require('node:fs');
+const {chromium, firefox, webkit} = require('playwright');
+const axe = require.resolve('axe-core/axe.min.js');
+const base = process.env.BNT_TEST_ORIGIN || 'http://127.0.0.1:8765';
+const engines = {chromium, firefox, webkit};
+
+async function verify(name, engine) {
+  const browser = await engine.launch();
+  try {
+    const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+    const page = await context.newPage();
+    await page.goto(base + '/.github/business-numbers-toolkit/tests/browser-smoke.html?disposable' + (name === 'firefox' ? '&legacy=2' : ''));
+    const result = page.locator('#result');
+    await page.waitForFunction(() => /^(PASS|FAIL)/.test(document.querySelector('#result').textContent));
+    const outcome = await result.textContent();
+    assert.match(outcome, /^PASS /);
+    const checks=await page.evaluate(()=>window.inventoryBrowserChecks);
+    await page.goto(base + '/index.html');
+    const tab = page.getByRole('button', {name:'Inventory',exact:true});
+    await tab.focus();
+    await page.keyboard.press('Enter');
+    await page.locator('#inventory-command button[type=submit]').waitFor();
+    await page.addScriptTag({path:axe});
+    for (const viewport of [{width:390,height:844},{width:1280,height:800}]) {
+      await page.setViewportSize(viewport);
+      const accessibility = await page.evaluate(() => window.axe.run('#app', {
+        runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
+      }));
+      assert.deepEqual(accessibility.violations.map(v => ({id:v.id, nodes:v.nodes.map(n=>n.target)})), []);
+    }
+    assert.equal(await page.locator('#inventory-command').isVisible(), true);
+    const reservationPolicy=page.locator('#commercial-reservation-default');
+    const reserve=page.locator('#inventory-commerce [name="reserveAvailable"]');
+    assert(await reserve.isChecked());
+    await reservationPolicy.selectOption('manual');
+    assert.equal(await reserve.isChecked(),false);
+    await page.reload();
+    await page.getByRole('button',{name:'Inventory',exact:true}).click();
+    assert.equal(await reservationPolicy.inputValue(),'manual');
+    await page.locator('#inventory-commerce [name="type"]').selectOption('convertCustomerPO');
+    assert.equal(await reserve.isChecked(),false);
+    await reserve.check();
+    assert.equal(await reservationPolicy.inputValue(),'manual');
+    checks.push('reservation default survives reload and allows a per-order override');
+    const initialBusinessId=await page.evaluate(async()=> (await ToolkitStorage.readActive()).data.profile.businessId);
+    assert.match(initialBusinessId,/^[0-9a-f-]{36}$/);
+    await page.getByRole('button',{name:'Settings',exact:true}).click();
+    const otherBusiness={
+      format:'fyscalos-toolkit-transfer',schemaVersion:1,business:{name:'Separate test business',businessId:'611ec61c-0fcf-4ee4-94bf-a1182bbf7298'},
+      activities:[],pricingDecisions:[],sellingDecisions:[],planningScenarios:[]
+    };
+    await page.locator('#transferImport').setInputFiles({name:'foreign-business.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(otherBusiness))});
+    await page.locator('#exportStatus').getByText(/belongs to a different business/).waitFor();
+    assert.equal(await page.evaluate(async()=> (await ToolkitStorage.readActive()).data.profile.businessId),initialBusinessId);
+    checks.push('business identity is persisted and foreign transfers leave existing data intact');
+
+
+    await page.getByRole('button',{name:'Industry',exact:true}).click();
+    const selector=page.locator('#industry-form select[name=industry]');
+    const industryIds=await selector.locator('option').evaluateAll(nodes=>nodes.map(node=>node.value));
+    assert.equal(industryIds.length,19);
+    for(const id of industryIds){
+      await selector.selectOption(id);
+      for(const input of await page.locator('[data-industry-input]').all())await input.fill('2');
+      await page.getByRole('button',{name:'Calculate',exact:true}).first().click();
+      assert.equal(await page.locator('#industry-download').isVisible(),true);
+    }
+    await page.locator('#industry-form select[name="mode"]').selectOption('workflow');
+    for(const id of industryIds){
+      await selector.selectOption(id);
+      const inputs=page.locator('[data-industry-input]');
+      const toggles=page.locator('#industry-inputs .help-toggle');
+      assert.equal(await inputs.count(),await toggles.count());
+      await toggles.first().click();
+      assert((await page.locator('#industry-inputs .field-explanation:visible').textContent()).length>30);
+      for(const input of await inputs.all())await input.fill('2');
+      await page.getByRole('button',{name:'Calculate',exact:true}).first().click();
+      assert.equal(await page.locator('#industry-report').getByText('Decision guidance',{exact:true}).isVisible(),true);
+    }
+    checks.push('all 19 industry workflow reports render from dependent results');
+    await page.getByRole('button',{name:'Save analysis snapshot',exact:true}).click();
+    await page.locator('#industry-status').getByText('Analysis snapshot saved.').waitFor();
+    const saved=await page.locator('#industry-saved').inputValue();
+    await page.reload();
+    await page.getByRole('button',{name:'Industry',exact:true}).click();
+    await page.locator('#industry-saved').selectOption(saved);
+    assert(await page.locator('#industry-report').getByText('Decision guidance',{exact:true}).isVisible());
+    checks.push('industry workflow snapshot survives reload and keeps report sections');
+    await page.evaluate(() => {
+      const click=HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click=function(){
+        if(/^RPT-I-[0-9-]+\.pdf$/.test(this.download)&&this.href.startsWith('blob:')){
+          window.registeredPDF=fetch(this.href).then(response=>response.text());
+        }else click.call(this);
+      };
+    });
+    await page.locator('#industry-form select[name="mode"]').selectOption('registered');
+    await page.addScriptTag({path:axe});
+    const industryAccessibility=await page.evaluate(()=>window.axe.run('#app',{
+      runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}
+    }));
+    assert.deepEqual(industryAccessibility.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[]);
+    const independent=require('./report-financial-fixtures.cjs');
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    const normalizeText=text=>text.replace(/\s+/g,' ');
+    const paperSizes={a4:[595,842],letter:[612,792],legal:[612,1008]};
+    await page.locator('#industry-period-start').fill('2026-01-01');
+    await page.locator('#industry-period-end').fill('2026-03-31');
+    const testedReports=[];
+    for(const id of industryIds){
+      await selector.selectOption(id);
+      const options=await page.locator('#industry-form select[name="report"] option').evaluateAll(nodes=>nodes.map(node=>node.value));
+      for(const reportId of options){
+        testedReports.push(reportId);
+        await page.locator('#industry-form select[name="report"]').selectOption(reportId);
+        const [inputs,values,formats]=independent[reportId];
+        const fields=await page.locator('[data-industry-input]').all();
+        assert.equal(fields.length,inputs.length,reportId);
+        for(const [index,input] of fields.entries())await input.fill(inputs[index]);
+        await page.getByRole('button',{name:'Calculate',exact:true}).click();
+        const visible=page.locator('#industry-report');
+        await visible.getByText(reportId+' · Internal',{exact:true}).waitFor();
+        assert(await visible.getByText('Reporting period 2026-01-01 through 2026-03-31',{exact:true}).isVisible());
+        const financial=values.map((value,index)=>{
+          const style={m:'currency',q:'decimal',p:'percent'}[formats[index]];
+          return normalizeText(new Intl.NumberFormat('en-US',{style,currency:'USD',currencyDisplay:'code',maximumFractionDigits:style==='currency'?2:4}).format(Number(value)));
+        });
+        const onscreen=await visible.locator('table').last().locator('tbody td').allTextContents();
+        assert.deepEqual(onscreen.map(normalizeText),financial,reportId+' expected independent financial results');
+        checks.push(reportId+'/independent-financial-result');
+        const expected=await visible.locator('h2, h3, thead th, tbody td, tbody th').allTextContents();
+        const notes=await visible.locator('p').allTextContents();
+        for(const [size,points] of Object.entries(paperSizes)){
+          for(const direction of ['portrait','landscape']){
+            await page.locator('#industry-paper').selectOption(size+'-'+direction);
+            await page.evaluate(()=>{window.registeredPDF=null;});
+            await page.locator('#industry-download').click();
+            await page.waitForFunction(()=>window.registeredPDF!==null);
+            const pdf=await page.evaluate(()=>window.registeredPDF);
+            const dimensions=direction==='landscape'?[...points].reverse():points;
+            assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'),reportId);
+            const mapping=new Map([...pdf.matchAll(/^<([0-9A-F]{4})> <([0-9A-F]+)>$/gm)].map(([,cid,value])=>[
+              cid,String.fromCharCode(...value.match(/.{4}/g).map(code=>parseInt(code,16)))
+            ]));
+            const lines=[...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(([,value])=>value.match(/.{4}/g).map(cid=>mapping.get(cid)).join(''));
+            const continuous=lines.join(' ').replace(/\s+/g,' ');
+            for(const result of financial)assert(lines.map(normalizeText).includes(result),reportId+' independent PDF financial result '+result);
+            for(const entry of expected)assert(lines.includes(entry),reportId+' '+size+' '+direction+' '+entry);
+            for(const note of notes)assert(continuous.includes(note.replace(/\s+/g,' ')),reportId+' '+size+' '+direction+' '+note);
+            checks.push(reportId+'/'+size+'-'+direction+'/pdf-content-and-geometry');
+          }
+        }
+      }
+    }
+    const ledger=fs.readFileSync(require('node:path').join(__dirname,'../docs/BNT-REPORT-BINDINGS.md'),'utf8');
+    const expectedReportIds=[...ledger.matchAll(/^\| (RPT-I-[\d-]+) \| [^|]+ \| Bound \|/gm)].map(([,id])=>id);
+    assert.deepEqual(testedReports.sort(),expectedReportIds.sort());
+    checks.push('all bound industry reports reconcile onscreen and PDF results in all six formats',
+      'all bound reports match independent financial fixtures onscreen and in offline PDFs');
+    const registeredText=await page.locator('#industry-report').innerText();
+    const registeredSaved=page.locator('#industry-saved');
+    await page.getByRole('button',{name:'Save analysis snapshot',exact:true}).click();
+    await page.getByText('Analysis snapshot saved.',{exact:true}).waitFor();
+    const registeredSnapshot=await registeredSaved.inputValue();
+    await page.reload();
+    await page.getByRole('button',{name:'Industry',exact:true}).click();
+    await registeredSaved.selectOption(registeredSnapshot);
+    assert.equal(await page.locator('#industry-report').innerText(),registeredText);
+    checks.push('registered industry report preserves its full saved snapshot');
+    await page.locator('#industry-form select[name="mode"]').selectOption('registered');
+    const draftInputs=page.locator('[data-industry-input]');
+    for(const input of await draftInputs.all())await input.fill('3');
+    await page.getByRole('button',{name:'Calculate',exact:true}).click();
+    assert(await page.locator('#industry-download').isVisible());
+    await draftInputs.first().fill('4');
+    assert(!(await page.locator('#industry-download').isVisible()));
+    assert(await page.getByText('Inputs changed. Calculate again to update the report.').isVisible());
+    checks.push('changing industry inputs invalidates the unsaved export');
+
+
+
+
+    checks.push('all 19 industry measures render through the app','keyboard and axe checks at two viewport widths');
+    await context.setOffline(true);
+    await page.reload();
+    await page.getByRole('button',{name:'Help',exact:true}).click();
+    await page.locator('#supportSearch').fill('postharvest losses');
+    await page.locator('#support-industry-agriculture').waitFor();
+    await page.locator('#support-industry-agriculture summary').click();
+    await page.locator('#support-industry-agriculture').getByText(/900 saleable units/).waitFor();
+    await page.locator('#supportSearch').fill('discount rate');
+    await page.locator('#support-field-discountRate').waitFor();
+    await page.locator('#support-field-discountRate summary').click();
+    await page.locator('#support-field-discountRate').getByText(/USD 20.00 to USD 18.00/).waitFor();
+    checks.push('industry field controls and searchable worked examples are available offline');
+    await page.locator('#supportSearch').fill('reverse linked payments');
+    await page.locator('#support-transaction-reverseSupplierInvoice').waitFor();
+    await page.locator('#support-transaction-reverseSupplierInvoice summary').click();
+    await page.locator('#support-transaction-reverseSupplierInvoice').getByText(/Reverse linked payments/).waitFor();
+    checks.push('transaction instructions share the searchable offline help registry');
+
+
+    await page.getByRole('button', {name:'Inventory',exact:true}).click();
+    const actorHelp=page.locator('#inventory-command label[data-field="actorId"] .help-toggle');
+    await actorHelp.focus();
+    await page.keyboard.press('Enter');
+    const actorExplanation=page.locator('#'+await actorHelp.getAttribute('aria-controls'));
+    assert(await actorExplanation.isVisible());
+    assert.match(await actorExplanation.textContent(),/audit.*date and reference/);
+    assert.equal(await actorHelp.getAttribute('aria-expanded'),'true');
+    await page.keyboard.press('Space');
+    assert(!(await actorExplanation.isVisible()));
+    assert.equal(await actorHelp.getAttribute('aria-expanded'),'false');
+    assert(await actorHelp.evaluate(element=>document.activeElement===element));
+    checks.push('HELP/actorId/inventory-keyboard-offline');
+    await page.locator('#inventory-report').getByText('Partially fulfilled').first().waitFor();
+    const persisted = await page.evaluate(async () => {
+      const active = await ToolkitStorage.readActive();
+      const result = await ToolkitStorage.inventoryTransaction({id:'offline-acceptance',type:'receive',sku:'A',
+        location:'Home',quantity:'0.25',unitCost:'4',status:'actual',actorId:'tester',confirmed:true}, active.revision);
+      return (await ToolkitStorage.readActive()).revision === result.revision;
+    });
+    assert.equal(persisted, true);
+    checks.push('offline browser reload and transaction persistence');
+    await page.evaluate(async()=>{
+      const {data,revision}=await ToolkitStorage.readActive();
+      const record={id:'source-activity',name:'Fixture batch',currency:'USD',yield:2,price:10,hours:2,rate:3,other:0,
+        materials:[],packaging:[],customCosts:[{amount:4,quantity:1}],overhead:2,wastePercent:0,date:'2026-12-01'};
+      let inventory,sequence=0;
+      function post(type,input){
+        const id='report-journal-'+(++sequence);
+        inventory=ToolkitInventory.record(inventory,{id,type,actorId:'test operator',confirmed:true,...input},
+          '2026-12-01T00:00:0'+sequence+'Z');
+        return id;
+      }
+      post('item',{sku:'p',name:'Report stock',kind:'merchandise',currency:'USD',unit:'each',policy:'FIFO'});
+      const poId=post('supplierPO',{party:'Report vendor',reference:'REPORT-PO',currency:'USD',issuedOn:'2026-12-01',
+        expectedTotal:'20',lines:[{sku:'p',quantity:'2',price:'10'}]});
+      post('issueSupplierPO',{poId,documentNumber:'REPORT-ISSUED',businessName:'Fixture'});
+      const receiptId=post('receiveSupplierPO',{poId,lineId:'1',delivery:'report delivery',quantity:'1',location:'Main'});
+      post('supplierInvoice',{poId,receiptId,invoice:'REPORT-BILL',quantity:'1',amount:'12'});
+      const industryReports=[
+        ['RPT-I-018-002',['500','2500','1500','3000','750']],
+        ['RPT-I-018-004',['8000','6000']],
+        ['RPT-I-018-006',['3000','500','-1000, -1500, -300']]
+      ].map(([reportId,inputs])=>ToolkitIndustryReports.snapshot({
+        id:'saved-'+reportId,date:'2026-12-01T00:00:00Z',industry:'startup',mode:'registered',
+        reportId,currency:'USD',businessName:'Fixture',inputs
+      }));
+      await ToolkitStorage.save({...data,inventory,industryReports,profile:{...data.profile,currency:'EUR'},records:[record,{...record,id:'legacy-report',currency:undefined},{...record,id:'labor-only',yield:0,hours:'3',rate:'12.345'}],
+        prices:[{id:'source-pricing',recordId:record.id,productName:record.name,currency:'USD',margin:50,target:'12',regularPrice:'9',date:'2026-12-01'},
+          {id:'source-pricing-missing',recordId:record.id,currency:'USD',target:'12'}],
+        scenarios:[{id:'source-scenario',recordId:record.id,productName:record.name,currency:'USD',costChange:0,priceChange:-20,volume:2,
+          current:8,next:4,difference:-4,date:'2026-12-01'}]},revision);
+    });
+    await page.reload();
+    await page.getByRole('button',{name:'Business Health',exact:true}).click();
+    await page.locator('#selected').selectOption('source-activity');
+    await page.locator('#healthFixed').fill('9');
+    await page.locator('#healthGoal').fill('4');
+    await page.locator('#healthCapacity').fill('2');
+    await page.locator('#runHealth').click();
+    await page.getByRole('button',{name:'Save planning forecast'}).click();
+    await page.getByText('Check the fixed cost basis before saving.').waitFor();
+    await page.locator('#healthCostConfirmed').check();
+    await page.getByRole('button',{name:'Save planning forecast'}).click();
+    await page.getByText('Forecast saved.').waitFor();
+    await page.reload();
+    await page.getByRole('button',{name:'Reports',exact:true}).click();
+    await page.evaluate(()=>{
+      const click=HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click=function(){
+        if(this.download.endsWith('.pdf')&&this.href.startsWith('blob:')){
+          window.sourcePDF=fetch(this.href).then(response=>response.text());
+        }else click.call(this);
+      };
+    });
+    for(const [kind,id,value] of [
+      ['cost','RPT-U-006','USD 12.00'],['price','RPT-U-007','USD 12.00'],
+      ['labor','RPT-U-011','USD 6.00'],['plan','RPT-U-018','-USD 4.00'],
+      ['supplier','RPT-U-016','USD 12.00'],['variance','RPT-U-017','Active booked variance USD 2.00'],
+      ['breakEven','RPT-U-009','3'],['health','RPT-U-021','USD 5.00'],
+      ['startupCapital','RPT-U-002','USD 8,250.00'],['startupFunding','RPT-U-003','USD 2,000.00'],['startupRunway','RPT-U-005','USD 200.00']
+    ]){
+      await page.locator('#reportType').selectOption(kind);
+      const supplierReport=['supplier','variance'].includes(kind),forecastReport=['breakEven','health'].includes(kind);
+      await page.locator('#reportRecord').selectOption(supplierReport?'report-journal-2':'0');
+      await page.locator('#runReport').click();
+      const report=page.locator('#printReport');
+      assert(await report.getByText(id,{exact:true}).isVisible(),id);
+      assert(await report.getByText(value,{exact:true}).first().isVisible(),id);
+      assert(!(await report.innerText()).includes('EUR'),id);
+      const startupReport=kind.startsWith('startup');
+      if(startupReport){
+        assert(await report.getByText('Internal planning snapshot · Original currency USD',{exact:true}).isVisible());
+        assert(await report.getByText(/Source RPT-I-018-/).isVisible());
+        checks.push(id+'/saved-startup-result');
+      }
+      if(forecastReport){
+        assert(await report.getByText(/required number of sales exceeds/).isVisible());
+        assert(await report.getByText('Source activity source-activity',{exact:true}).isVisible());
+        checks.push(id+'/saved-forecast-result');
+      }
+      if(kind==='price') assert(await report.getByText('The saved regular price falls below the target.',{exact:false}).isVisible());
+      for(const [size,points] of Object.entries(paperSizes)){
+        for(const direction of ['portrait','landscape']){
+          await page.locator('#report-paper').selectOption(size+'-'+direction);
+          await page.evaluate(()=>{window.sourcePDF=null;});
+          await page.locator('#downloadPDF').click();
+          await page.waitForFunction(()=>window.sourcePDF!==null);
+          const pdf=await page.evaluate(()=>window.sourcePDF);
+          const dimensions=direction==='landscape'?[...points].reverse():points;
+          assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'),id);
+          const charMap=new Map([...pdf.matchAll(/^<([0-9A-F]{4})> <([0-9A-F]+)>$/gm)].map(([,cid,hex])=>[
+            cid,String.fromCharCode(...hex.match(/.{4}/g).map(code=>parseInt(code,16)))
+          ]));
+          const lines=[...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(([,hex])=>hex.match(/.{4}/g).map(cid=>charMap.get(cid)).join(''));
+          assert(lines.includes(id)&&lines.includes(value),id+' independent value in '+size+' '+direction);
+          if(forecastReport)checks.push(id+'/'+size+'-'+direction+'/saved-forecast-pdf');
+          if(startupReport)checks.push(id+'/'+size+'-'+direction+'/saved-startup-pdf');
+        }
+      }
+    }
+    checks.push('two supplier journal reports preserve independently reconciled totals in six offline PDF formats');
+    await page.locator('#reportType').selectOption('variance');
+    await page.locator('#reportRecord').selectOption('report-journal-2');
+    await page.locator('#supplierRecorded').fill('2026-12-01T00:00:04');
+    await page.locator('#supplierEffective').fill('2026-12-01T00:00:05');
+    await page.locator('#runReport').click();
+    const historical=page.locator('#printReport');
+    assert(await historical.getByText('Active booked variance USD 0.00',{exact:true}).isVisible());
+    assert(await historical.getByText('Recorded through 2026-12-01T00:00:04Z',{exact:true}).isVisible());
+    await page.locator('#supplierRecorded').fill('2026-12-01T00:00:05');
+    await page.locator('#runReport').click();
+    assert(await historical.getByText('Active booked variance USD 2.00',{exact:true}).isVisible());
+    checks.push('RPT-U-017/historical-cutoffs');
+
+    await page.locator('#reportType').selectOption('price');
+    await page.locator('#reportRecord').selectOption('1');
+    await page.locator('#runReport').click();
+    assert(await page.locator('#printReport').getByText('Record both prices before comparing',{exact:false}).isVisible());
+    checks.push('saved pricing guidance compares decimal prices numerically and identifies missing prices');
+    await page.locator('#reportType').selectOption('cost');
+    await page.locator('#reportRecord').selectOption('1');
+    await page.locator('#runReport').click();
+    const legacyReport=await page.locator('#printReport').innerText();
+    assert(legacyReport.includes('Currency was not recorded')&&!legacyReport.includes('EUR'));
+    await page.locator('#reportType').selectOption('labor');
+    await page.locator('#reportRecord').selectOption('2');
+    await page.locator('#runReport').click();
+    assert(await page.locator('#printReport').getByText('USD 37.04',{exact:true}).isVisible());
+    checks.push('labor reporting preserves exact inputs independently of unavailable yield');
+    checks.push('saved activity and decision reports preserve source currency and reconcile six offline PDF formats');
+
+    return {checks, summary:name + ' ' + browser.version() + ': ' + outcome + '; keyboard, axe WCAG, industry UI and offline read/write passed'};
+  } finally { await browser.close(); }
+}
+
+(async () => {
+  const selected = process.argv.slice(2);
+  const names = selected.length ? selected : Object.keys(engines);
+  const results = await Promise.allSettled(names.map(name => {
+    if (!engines[name]) throw Error('Unknown browser engine: ' + name);
+    return verify(name, engines[name]);
+  }));
+  const checks=Object.fromEntries(results.map((result,index)=>[names[index],result.status==='fulfilled'?result.value.checks:[]]));
+  if(process.env.BNT_BROWSER_EVIDENCE)fs.writeFileSync(process.env.BNT_BROWSER_EVIDENCE,JSON.stringify(checks,null,2));
+  for (const [index, result] of results.entries()) {
+    if (result.status === 'fulfilled') console.log(result.value.summary);
+    else { console.error(names[index] + ': ' + (result.reason.stack || result.reason.message)); process.exitCode = 1; }
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

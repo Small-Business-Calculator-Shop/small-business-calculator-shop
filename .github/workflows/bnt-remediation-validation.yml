@@ -1,21 +1,70 @@
 name: BNT remediation validation
 on:
-  push:
+  pull_request:
     branches: [bnt-development-baseline]
+    types: [synchronize, ready_for_review]
     paths:
+      - 'js/**'
+      - 'css/**'
+      - 'index.html'
+      - 'sw.js'
+      - '.github/business-numbers-toolkit/tests/**'
       - '.github/workflows/bnt-remediation-validation.yml'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: bnt-remediation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
-  native-tests:
-    if: github.ref == 'refs/heads/bnt-development-baseline'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  consolidated:
+    if: github.head_ref == 'bnt-inventory-integration' || github.ref == 'refs/heads/bnt-development-baseline' || github.ref == 'refs/heads/bnt-inventory-integration'
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Execute native prototype tests
-        run: node --test .github/business-numbers-toolkit/prototype/*.test.js
+      - name: Execute consolidated native tests
+        run: node --test .github/business-numbers-toolkit/prototype/*.test.js .github/business-numbers-toolkit/tests/*.test.js
+      - name: Execute isolated browser and accessibility tests
+        env:
+          # The hosted container already isolates this loopback-only test run.
+          MOZ_DISABLE_CONTENT_SANDBOX: '1'
+          MOZ_DISABLE_SOCKET_PROCESS_SANDBOX: '1'
+          BNT_EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          bnt_browser_dir="$(mktemp -d)"
+          chmod 755 "$bnt_browser_dir"
+          npm install --prefix "$bnt_browser_dir" playwright@1.65.1 axe-core@4.14.1 http-server@14.1.1
+          install -o pwuser -m 0644 /dev/null "$bnt_browser_dir/evidence.json"
+          "$bnt_browser_dir/node_modules/.bin/http-server" . -a 127.0.0.1 -p 8765 -c-1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then break; fi
+            sleep 0.2
+          done
+          curl -fsS http://127.0.0.1:8765/index.html >/dev/null
+          runuser -u pwuser -- env BNT_BROWSER_EVIDENCE="$bnt_browser_dir/evidence.json" \
+            NODE_PATH="$bnt_browser_dir/node_modules" PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+            "$(command -v node)" .github/business-numbers-toolkit/tests/browser-acceptance.cjs
+          node .github/business-numbers-toolkit/tests/remediation-automation.cjs "$bnt_browser_dir/evidence.json"
+          node .github/business-numbers-toolkit/tests/std029-collection.cjs
+          node .github/business-numbers-toolkit/tests/std029-procedures.cjs --capture \
+            "$bnt_browser_dir/evidence.json" "$BNT_EXPECTED_COMMIT" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" \
+            /tmp/bnt-std029-checks.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bnt-std029-checks
+          path: /tmp/bnt-std029-checks.json
+          if-no-files-found: error

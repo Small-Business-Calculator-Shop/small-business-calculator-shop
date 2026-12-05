@@ -1,0 +1,730 @@
+CODEX MASTER IMPLEMENTATION DIRECTIVE
+
+The Business Numbers Toolkit — Consolidated Development, Remediation and Commercial Readiness
+
+Authority: Founder Development Authorization
+Priority: Critical
+Execution mode: Autonomous, consolidated module-level implementation
+Repository: Small-Business-Calculator-Shop/small-business-calculator-shop
+Development branch: bnt-development-baseline
+
+1. PRIMARY OBJECTIVE
+
+Complete the development of The Business Numbers Toolkit as a commercially viable, integrated, cross-industry financial decision-support application serving prospective entrepreneurs, startups, micro, small and medium-sized enterprises.
+
+Product name: The Business Numbers Toolkit
+
+Descriptor: Costing • Pricing • Profitability • Planning
+
+Tagline: Know what it costs. Know what to charge. Know what you actually make.
+
+Continue from the existing repository implementation. Do not restart development, unnecessarily redesign the application, replace working functionality or create competing implementations.
+
+The objective is a fully integrated, tested and commercially deployable application—not a collection of disconnected prototypes.
+
+2. FOUNDER AUTHORIZATION
+
+The Founder authorizes autonomous implementation, remediation, integration, testing and routine technical decisions necessary to complete the approved development scope.
+
+Do not stop after individual corrections, commits, test additions or routine implementation decisions.
+
+Do not require repeated Founder confirmation to continue authorized work.
+
+Proceed through complete modules and resolve all discovered defects before advancing.
+
+Escalate only:
+
+* Genuine external blockers.
+* Missing credentials or permissions.
+* Material architectural decisions that cannot be resolved within established requirements.
+* Conflicting ratified governance requirements.
+* Commercial or legal decisions requiring Founder authorization.
+* Completed modules with verified acceptance evidence.
+* Consolidated pull requests ready for approval.
+
+Do not interpret a routine technical difficulty as a reason to stop development. Investigate alternatives and implement the safest compatible solution.
+
+3. REPOSITORY PROTECTION
+
+1. Work exclusively on bnt-development-baseline or an appropriately isolated subordinate development branch.
+2. Do not modify main, v1-development or toolkit-consolidated-staging.
+3. Do not deploy to production.
+4. Do not merge pull requests without Founder authorization.
+5. Preserve all existing approved functionality.
+6. Preserve historical financial records and user data.
+7. Avoid unnecessary dependencies and architectural duplication.
+8. Consolidate implementation and testing to conserve GitHub Actions minutes.
+9. Execute local native tests wherever possible before initiating CI.
+10. Never weaken acceptance criteria merely to obtain passing tests.
+
+4. MANDATORY REPOSITORY AUDIT
+
+Inspect the complete repository, branch history, previous application versions, outstanding pull requests, source files, tests, documentation, workflows, deployment configuration and existing prototypes.
+
+Inspect the documentation under:
+
+.github/business-numbers-toolkit/
+
+Locate and reconcile all applicable documents, including:
+
+* BNT Master Development Specification.
+* BNT-MDS-001 amendments.
+* Mandatory Remediation Register.
+* Industry Registry.
+* Calculation Contracts.
+* Industry Calculation Mapping.
+* Report Registry.
+* Financial Data Model.
+* Order and Purchase Requirements.
+* Acceptance Checklist.
+* Release Status.
+* Implementation and External Actions.
+* Outstanding Requirements.
+* Existing regression tests.
+
+Identify missing, inconsistent, duplicated, partially implemented and unverified requirements.
+
+Do not assume a requirement is complete because documentation, prototype code or test definitions exist.
+
+Where a referenced document is absent, identify the gap and reconstruct requirements only from established, available evidence. Do not invent Founder approvals.
+
+Establish a unified requirements traceability matrix connecting:
+
+Requirement → Implementation → Integration → Test → Acceptance Evidence → Closure Status.
+
+5. MANDATORY MODULE REMEDIATION PROTOCOL
+
+For each module:
+
+1. Audit all outstanding requirements and dependencies.
+2. Consolidate related defects into one implementation package.
+3. Implement the entire authorized module scope.
+4. Integrate dependent functionality.
+5. Execute comprehensive native tests.
+6. Investigate and correct all failures.
+7. Execute regression tests.
+8. Verify data integrity, security and governance.
+9. Update the remediation register.
+10. Produce verified module acceptance evidence.
+
+Do not advance to the next module while known remediable limitations remain in the current module.
+
+Where dependencies cross module boundaries, resolve them together.
+
+A prototype is not a completed module.
+
+A committed test is not an executed test.
+
+A passing isolated calculation is not proof of application integration.
+
+A compatibility harness is not a substitute for native regression and browser acceptance testing.
+
+6. IMMEDIATE PRIORITY — COMPLETE INVENTORY MANAGEMENT
+
+Resume the existing inventory implementation.
+
+Previous compatibility testing reported 142 passing tests against a candidate revision. Additional implementation and tests were subsequently committed and remain subject to verification.
+
+Do not assume that 142 represents the current passing test count.
+
+Inspect all existing inventory prototypes and transaction implementations.
+
+Complete the following six outstanding remediation areas as ONE consolidated work package.
+
+6.1 Persistent Inventory Valuation
+
+Complete:
+
+* FIFO valuation.
+* Moving weighted-average valuation.
+* Exact valuation pool initialization.
+* Physical inventory and financial valuation reconciliation.
+* Receipt and replenishment transactions.
+* Consumption and production.
+* Customer order fulfillment.
+* Partial fulfillment.
+* Inventory adjustments.
+* Transfers between locations.
+* Transaction reversals.
+* Effective-dated valuation policies.
+* Historical cost preservation.
+* Missing and estimated cost handling.
+* Currency integrity.
+* Prevention of negative inventory and valuation.
+
+Ensure weighted-average valuation remains financially correct after repeated receipts, deductions, transfers and adjustments.
+
+Do not silently substitute original lot prices for persistent weighted-average values.
+
+6.2 Historical Reconstruction
+
+Implement reliable reconstruction of inventory quantities, reservations, movements and financial valuation at recorded historical dates.
+
+Include:
+
+* Immutable transaction identifiers.
+* Effective dates and recorded dates.
+* Actor identification.
+* Original transaction references.
+* Reversals and corrections.
+* Historical valuation policies.
+* Opening balances.
+* Chronological validation.
+* Deterministic replay.
+* Controlled handling of backdated transactions.
+* Preservation of historical financial reports.
+
+Prevent historical transactions from being silently rewritten by subsequent price or policy changes.
+
+6.3 Transaction Authorization
+
+Implement appropriate authorization for the Toolkit’s local-first architecture.
+
+Include:
+
+* Explicit transaction confirmation.
+* Valid transaction identities.
+* Actor identification where applicable.
+* Adjustment and reversal reasons.
+* Duplicate transaction prevention.
+* Protection of customer-specific reservations.
+* Prevention of unauthorized or invalid stock movements.
+* Auditable transaction history.
+
+Do not represent client-side checks as strong multi-user authentication or tamper-proof security.
+
+Advanced enterprise permissions remain subject to the established FyscalOS product boundary.
+
+6.4 Atomic Database Persistence
+
+Integrate inventory transactions into the primary IndexedDB storage architecture.
+
+A transaction must update all related records together or none at all.
+
+Include:
+
+* Physical inventory quantities.
+* Inventory lots.
+* Financial valuation pools.
+* Order reservations.
+* Fulfillment records.
+* Transaction history.
+* Related order status.
+* Recovery snapshots.
+* Schema migration.
+* Backup and restore.
+* Rollback on failure.
+* Concurrent update protection.
+* Duplicate submission prevention.
+* Data validation and reconciliation.
+
+Test interrupted transactions, storage failures, duplicate requests, corrupt records and recovery.
+
+Do not clear or overwrite existing user data during testing.
+
+6.5 Application Integration
+
+Integrate inventory functionality into the actual Toolkit application.
+
+Provide functional interfaces for:
+
+* Raw materials.
+* Packaging materials.
+* Finished goods.
+* Purchased merchandise.
+* Stock locations.
+* Available and reserved quantities.
+* Receipts.
+* Production and consumption.
+* Transfers.
+* Adjustments.
+* Order fulfillment.
+* Inventory valuation.
+* Transaction history.
+* Stock requirements.
+* Purchasing requirements.
+* Inventory reports.
+
+Preserve existing navigation, visual identity and approved user experience.
+
+Ensure all functionality is usable on supported mobile and desktop platforms.
+
+6.6 Comprehensive Inventory Acceptance Testing
+
+Execute native regression tests and application-level tests covering:
+
+* FIFO and weighted-average calculations.
+* Multiple receipts at different prices.
+* Repeated fulfillment.
+* Fractional quantities.
+* Customer-specific reservations.
+* Partial fulfillment and backorders.
+* Inventory transfers.
+* Reversals and adjustments.
+* Duplicate transactions.
+* Unauthorized transactions.
+* Historical reconstruction.
+* Valuation reconciliation.
+* Database transaction rollback.
+* Backup and recovery.
+* Application integration.
+* Offline operation.
+
+Resolve all discovered failures.
+
+Do not declare the inventory module complete until these six remediation areas are verified together.
+
+7. CONSOLIDATED DEVELOPMENT WORKSTREAMS
+
+After inventory acceptance, reconcile and complete the remaining modules according to dependency order.
+
+MODULE A — Financial Engine and Data Integrity
+
+Complete all approved calculation contracts.
+
+Include:
+
+* Exact decimal financial calculations.
+* Currency-specific settlement precision.
+* Comprehensive expense classification.
+* Direct, variable and fixed costs.
+* Capital expenditures.
+* Financing principal and interest.
+* Owner compensation and withdrawals.
+* Recoverable and nonrecoverable taxes.
+* Shared expense allocation.
+* Costing and pricing.
+* Margin versus markup.
+* Fee-aware target pricing.
+* Break-even analysis.
+* Revenue and earnings targets.
+* Capacity planning.
+* Investment payback.
+* Cash requirements.
+* Historical financial integrity.
+
+Never treat missing financial inputs as confirmed zero.
+
+Support actual, estimated, missing and not-applicable input states.
+
+Provide provisional calculations where mathematically appropriate and disclose incomplete results.
+
+MODULE B — Customer Management and Sales Orders
+
+Implement integrated customer and contact management.
+
+Include:
+
+* Unique customer identification.
+* Retail and wholesale classifications.
+* Billing and delivery addresses.
+* Contact information.
+* Customer-specific pricing.
+* Payment terms.
+* Customer purchase order references.
+* Quotations.
+* Sales orders.
+* Order history.
+* Reservations.
+* Partial fulfillment.
+* Backorders.
+* Payment recording.
+* Customer document history.
+* Order profitability.
+
+Restore any previously approved Contacts and mini-CRM functionality that was lost during consolidation.
+
+MODULE C — Purchase Order Capture and Purchasing
+
+Implement both incoming customer purchase orders and outgoing supplier purchase orders.
+
+Customer purchase orders must support:
+
+* Manual capture.
+* Original PDF or image attachment.
+* Customer identification.
+* PO number.
+* Issue and receipt dates.
+* Currency.
+* Billing and shipping details.
+* Delivery requirements.
+* Product and service lines.
+* Quantities and units.
+* Agreed prices.
+* Discounts and taxes.
+* Shipping charges.
+* Duplicate detection.
+* Total validation.
+* Revision history.
+* Explicit conversion into sales orders.
+
+Supplier purchase orders must support:
+
+* Supplier identification.
+* Manual capture and generation.
+* Unique PO numbering.
+* Shopping-list conversion.
+* Pack quantities.
+* Unit prices.
+* Freight and duties.
+* Payment and delivery terms.
+* Expected arrival.
+* Partial receiving.
+* Outstanding quantities.
+* Cancellation.
+* Supplier invoice references.
+* Payment references.
+* Committed purchasing costs.
+* Actual inventory receipts.
+
+Issuing a purchase order must not automatically increase inventory, record an expense or record a payment.
+
+Implement explicit receiving transactions and prevent duplicate receipts.
+
+Automatic extraction from uploaded purchase orders is an enhancement, not a substitute for reliable manual capture.
+
+MODULE D — Commercial Documents
+
+Implement professional, branded, numbered documents linked to the originating transaction.
+
+Include:
+
+* Customer quotation.
+* Order confirmation.
+* Pro forma invoice.
+* Customer invoice.
+* Packing slip.
+* Delivery note.
+* Payment receipt.
+* Credit note.
+* Supplier purchase order.
+* Internal picking list.
+* Internal order profitability report.
+
+Maintain immutable issued document snapshots and appropriate revision history.
+
+Customer-facing documents must never expose confidential internal costs, margins, supplier prices or internal profitability calculations.
+
+Packing slips must exclude prices by default.
+
+MODULE E — Comprehensive Industry Functionality
+
+Implement all 19 registered industry and business lifecycle configurations:
+
+1. Manufacturing and makers.
+2. Restaurants and food businesses.
+3. Catering and private chefs.
+4. Beauty, wellness and personal services.
+5. Professional services and freelancers.
+6. Construction and trades.
+7. Retail and wholesale.
+8. Education and training.
+9. Equipment and asset rentals.
+10. Airbnb and vacation rentals.
+11. Residential and multifamily rentals.
+12. Commercial property.
+13. Transportation.
+14. Agriculture.
+15. Digital and creative businesses.
+16. Custom businesses.
+17. Mixed businesses.
+18. Startup and business feasibility.
+19. MSME growth and expansion.
+
+Industry configurations must provide substantive specialized functionality—not merely different labels applied to a generic calculator.
+
+Implement appropriate revenue models, cost structures, capacity constraints, industry-specific calculations, decision support and reports.
+
+Include specialized functionality for catering gratuities and service charges, rental property investment and profitability, manufacturing yield and recipe scaling, supplier comparisons, inventory purchasing, startup capital, business feasibility and expansion affordability.
+
+Do not introduce jurisdiction-specific legal or tax assumptions without appropriate configuration and disclosure.
+
+MODULE F — Business Decision Support
+
+Complete:
+
+* Guided, Standard and Advanced experience modes.
+* Identical financial capabilities across all experience modes.
+* Contextual help.
+* Searchable offline Help and Learning Center.
+* Financial comprehension.
+* Automatic actionable summaries.
+* Scenario analysis.
+* Pricing simulations.
+* Precision numerical inputs.
+* Bidirectional slider and monetary synchronization.
+* Reverse financial planning.
+* Business health indicators.
+* Capacity and earnings analysis.
+* Order affordability.
+* Startup capital requirements.
+* Funding gaps.
+* Supplier landed-cost comparisons.
+* Make-versus-buy analysis.
+* Hire-versus-outsource analysis.
+
+Ensure simulations do not overwrite original records without explicit authorization.
+
+Explain what the numbers mean, why they matter and what action the user should consider.
+
+MODULE G — Professional Reporting
+
+Reconcile the entire Report Registry, including universal reports, specialized industry reports and commercial documents.
+
+Complete the consolidated business report.
+
+Implement:
+
+* Direct downloadable PDFs.
+* Structured tables.
+* Professional headings.
+* Shaded table headers.
+* Financial totals.
+* Right-aligned numerical values.
+* Repeated table headings across pages.
+* Page numbering.
+* Appropriate charts and indicators.
+* Unicode character coverage.
+* International currency formatting.
+* Configurable report sections.
+* Selectable records.
+* Historical report snapshots.
+* Customer-safe field restrictions.
+* Consistency between preview and downloaded output.
+
+Support all six paper configurations:
+
+* US Letter portrait.
+* US Letter landscape.
+* US Legal portrait.
+* US Legal landscape.
+* A4 portrait.
+* A4 landscape.
+
+The consolidated report must include a cover, table of contents, executive summary, relevant business analyses and prioritized actionable recommendations.
+
+Do not aggregate hypothetical revenues or profits without the necessary supporting quantities and assumptions.
+
+Resolve unsupported characters and complex-script limitations without silently corrupting report content.
+
+MODULE H — Data Management and Portability
+
+Complete:
+
+* IndexedDB primary storage.
+* Validated schema migrations.
+* Recovery snapshots.
+* Backup and restore.
+* CSV import.
+* CSV export.
+* Import mapping and preview.
+* Duplicate detection.
+* Imported record validation.
+* Customer and supplier records.
+* Inventory records.
+* Transaction records.
+* Versioned JSON transfer.
+* Cross-device portability.
+* Data ownership and privacy.
+* Offline functionality.
+* Service worker cache management.
+* Safe application updates.
+
+Preserve all user records during migrations and application updates.
+
+Do not introduce mandatory cloud storage, external AI services or online accounts for core financial calculations.
+
+MODULE I — Currency and International Adaptability
+
+Implement date-aware foreign exchange handling consistent with established Northstar requirements.
+
+Never permanently hard-code exchange rates.
+
+Apply the following precedence:
+
+1. Actual financial institution transaction rate.
+2. Verified historical rate applicable to the transaction date.
+3. Latest verified rate applicable to the reporting date.
+4. Provisional forecast rate, clearly identified.
+5. Explicitly authorized user override with preserved provenance.
+
+Preserve source, effective date, currency pair and rate status.
+
+Never silently replace historical transaction rates.
+
+Support offline operation with appropriate stale-rate warnings.
+
+MODULE J — Commercial Readiness and Licensing
+
+Complete the commercial product architecture supporting:
+
+* Standalone calculators.
+* Industry-specific toolkits.
+* The complete Business Numbers Toolkit.
+* Shared calculation engine.
+* Modular product entitlements.
+* Payhip purchase integration.
+* Secure entitlement verification.
+* Appropriate offline entitlement behavior.
+* Installation and activation.
+* Customer support and recovery.
+* Product upgrade pathways.
+* Commercial deployment readiness.
+
+Do not create separate, independently maintained codebases for every commercial product.
+
+Do not implement unapproved commercial prices as final prices.
+
+Do not pretend that an unrestricted public PWA provides secure paid-product access.
+
+Where external merchant credentials or Founder commercial decisions are required, implement and test all credential-independent functionality and identify the precise remaining dependency.
+
+8. NORTHSTAR AND FYSCALOS GOVERNANCE
+
+Preserve the established product hierarchy:
+
+* Northstar: governing architecture, intellectual property and licensing engine.
+* Digital C-Suite: functional modules.
+* FyscalOS: consumer-facing product.
+* MyFyscalOS: consumer-facing product.
+* The Business Numbers Toolkit: standalone commercial product.
+
+Maintain the Toolkit’s established product boundary.
+
+The Toolkit supports financial comprehension, costing, pricing, profitability, planning, business feasibility and appropriate basic operational records.
+
+Advanced continuous accounting, enterprise workflow automation, sophisticated CRM, payroll administration, enterprise procurement and other advanced operational capabilities remain subject to FyscalOS architecture and product requirements.
+
+Implement versioned, validated interoperability and data handoff.
+
+Do not invent or claim verified Northstar or FyscalOS integration where the required specifications or receiving systems are unavailable.
+
+Preserve all ratified governance, security, privacy and no-harm requirements applicable to this product.
+
+9. CROSS-PLATFORM ACCEPTANCE
+
+Validate supported operation on:
+
+* iPhone and iPad Safari.
+* Android Chrome.
+* Windows Chrome, Edge and Firefox.
+* macOS Safari, Chrome and Firefox.
+* Chromebook.
+* Linux browsers where supported.
+
+Test:
+
+* Installation.
+* Navigation.
+* Responsive layouts.
+* Touch interaction.
+* Keyboard accessibility.
+* Screen-reader compatibility.
+* Financial input precision.
+* Persistence.
+* Offline operation.
+* PDF generation.
+* File import and export.
+* Backup and restore.
+* Safe application updates.
+
+Clearly distinguish automated browser emulation from actual physical-device acceptance.
+
+Do not claim device verification without evidence.
+
+10. TESTING AND QUALITY ASSURANCE
+
+Correct all existing testing infrastructure deficiencies.
+
+Include:
+
+* Incorrect test paths.
+* Destructive browser smoke tests.
+* Inadequate storage tests.
+* Insufficient PDF coverage.
+* Missing integration tests.
+* Missing commercial entitlement tests.
+* Missing migration and recovery tests.
+* Missing application-level inventory tests.
+
+Run native tests against the actual repository revision.
+
+Add comprehensive positive, negative, boundary, integration and regression tests.
+
+Test actual financial outcomes—not merely the presence of functions or source-code patterns.
+
+Where possible, execute tests locally and consolidate GitHub Actions execution.
+
+Do not repeatedly trigger workflows for minor changes.
+
+Do not test destructive operations against a customer database or production origin.
+
+11. RELEASE GATES
+
+Maintain release status as HOLD until all mandatory requirements are satisfied.
+
+Commercial release requires:
+
+* Complete approved functionality.
+* Integrated application implementation.
+* Verified financial calculations.
+* Verified database integrity.
+* Successful migration and recovery.
+* Professional reporting.
+* Offline operation.
+* Secure commercial entitlement architecture.
+* Applicable governance compliance.
+* Comprehensive regression acceptance.
+* Cross-platform acceptance.
+* Verified staging deployment.
+* Founder authorization.
+
+Never report a module as 100% complete when mandatory requirements remain unverified.
+
+Do not confuse the number of passing tests with percentage of product readiness.
+
+12. REPORTING REQUIREMENTS
+
+Report only substantive milestones, verified module completion, genuine blockers and decisions requiring Founder authorization.
+
+Each milestone report must include:
+
+* Module name.
+* Requirements implemented.
+* Integration completed.
+* Native tests executed.
+* Actual passing and failing test counts.
+* Regression results.
+* Acceptance evidence.
+* Relevant commit identifiers.
+* Remaining limitations.
+* External blockers.
+* Founder decisions required.
+* Pull request status.
+* Release gate status.
+
+Maintain the repository remediation register as the authoritative development status record.
+
+Do not provide repetitive progress reports after every individual correction.
+
+13. FINAL EXECUTION INSTRUCTION
+
+Begin immediately with the repository audit and the complete six-requirement inventory remediation package.
+
+Use the existing implementation as the foundation.
+
+Complete implementation, integration, testing and defect correction as consolidated work.
+
+Continue autonomously through authorized work for as long as the execution environment permits.
+
+If a session limit is reached, preserve all completed work, document the exact continuation point and maintain the outstanding remediation register so the next session can resume without repeating completed work.
+
+Do not stop merely because a commit was created or a subset of tests passed.
+
+Do not ask the Founder to repeatedly authorize work already authorized by this directive.
+
+Do not advance past unresolved mandatory remediation gates.
+
+Do not release to production.
+
+Deliver a commercially viable, integrated and thoroughly validated Business Numbers Toolkit.

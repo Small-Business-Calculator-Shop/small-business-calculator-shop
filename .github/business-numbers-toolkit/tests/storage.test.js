@@ -1,3 +1,36 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync('js/storage.js','utf8'),context);const storage=context.window.ToolkitStorage;
-const legacy={profile:{name:'Legacy'},records:[{id:'1',name:'Example'}],prices:[],offers:[],scenarios:[]};assert.equal(storage.validateData(legacy),legacy);assert.throws(()=>storage.validateData({records:[]}));assert.throws(()=>storage.validateData({...legacy,contacts:{}}));assert.equal(storage.validateData({...legacy,contacts:[]}).contacts.length,0);assert.match(fs.readFileSync('js/app.js','utf8'),/ToolkitStorage\.readActive\(\)/);assert.match(fs.readFileSync('js/app.js','utf8'),/ToolkitStorage\.save\(legacy\)/);assert.match(fs.readFileSync('js/app.js','utf8'),/format:'business-numbers-toolkit-backup',schemaVersion:2/);assert.match(fs.readFileSync('js/app.js','utf8'),/const candidate=normalize\(data\),operation=dbWriteQueue\.then\(\(\)=>ToolkitStorage\.save\(candidate\)\)/);assert.match(fs.readFileSync('js/app.js','utf8'),/await commitReplacement\(snapshot\.data\)/);assert.match(fs.readFileSync('js/storage.js','utf8'),/async function recover\(id\)/);console.log('PASS: storage payload validation, legacy schema support, migration, backup, and recovery wiring');
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const inventory = require('../../../js/inventory.js');
+const context = {window: {ToolkitInventory: inventory}};
+vm.runInNewContext(fs.readFileSync('js/storage.js', 'utf8'), context);
+const storage = context.window.ToolkitStorage;
+
+test('storage accepts pre-inventory records and rejects invalid profile or contacts', () => {
+  const legacy = {profile: {name: 'Legacy'}, records: [{id: '1', name: 'Example'}]};
+  assert.equal(storage.validateData(legacy), legacy);
+  assert.throws(() => storage.validateData({records: []}), /profile/);
+  assert.throws(() => storage.validateData({...legacy, contacts: {}}), /contacts/);
+});
+
+test('storage validates the inventory journal on restore', () => {
+  assert.throws(() => storage.validateData({profile: {}, inventory: null}), /journal/);
+  assert.throws(() => storage.validateData({profile: {}, inventory: {version: 1, transactions: [{}]}}), /timestamp/);
+  assert.deepEqual(storage.validateData({profile: {}, inventory: {version: 1, transactions: []}}).inventory.transactions, []);
+});
+
+test('a delayed success after a blocked upgrade releases the unused connection', async () => {
+  const request = {};
+  const indexedDB = {open: () => request};
+  const isolated = {window: {indexedDB, ToolkitInventory: inventory}, indexedDB};
+  vm.runInNewContext(fs.readFileSync('js/storage.js', 'utf8'), isolated);
+  const read = isolated.window.ToolkitStorage.readActive();
+  request.onblocked();
+  await assert.rejects(read, /blocked by another open tab/);
+  let closed = 0;
+  request.result = {close: () => closed++};
+  request.onsuccess();
+  assert.equal(closed, 1);
+});

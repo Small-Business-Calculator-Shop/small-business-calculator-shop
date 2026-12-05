@@ -1,0 +1,8 @@
+# Report acceptance plan
+
+1. Resolve report specifications individually in the acceptance register. Confirm applicable business models and audience allowlists before enabling delivery. Route provisional and missing input per output dependency, with dated rates and disclosure rules.
+2. Register independently calculated ordinary and exceptional fixtures. Run exact native output checks and compare independent results onscreen and in PDF. Add zero, negative, incomplete, corrections, taxes, returns and scale scenarios by applicability.
+3. Seed a single authoritative transaction chain covering cost, price, reservation, procurement, sale, profitability, planning and rollup. Compare quantities, costs, net revenue and financial totals across reports. Repeat with corrections and validate immutable snapshots and authorized dependent recalculation. Record stable record IDs and exact reconciled values.
+4. Exercise every paper format with long, multilingual, multipage and customer-safe records. Automate geometry, overflow, text, repeated header, line order and privacy checks where feasible. Schedule human presentation checks only after engineering readiness and authorization.
+5. Disable network, reload, and verify applicable retrieval, calculated results, PDF, guidance and help. Preserve regression evidence and record failures by report ID with exact revision, environment and fixture lineage.
+6. Record stage progression separately. Close all engineering checks before requesting Founder testing. The effort-weighted target uses independent observed manual test timings as defined in BNT-STD-029. Commercial release stays HOLD.
