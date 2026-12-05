@@ -78,6 +78,24 @@ function procedures(){
     expected:'Report '+id+', value '+expected+' and page box '+width+' × '+height+' points.',test:browserTest});
   }
  }
+ for(const [id,title] of [
+  ['RPT-I-010-018','Short-stay property portfolio'],['RPT-I-011-016','Residential rental portfolio'],
+  ['RPT-I-012-013','Commercial lease portfolio']
+ ]){
+  rows.push({id:id+'/property-period-result',
+   fixture:'Orchid, December 2026 actual USD; earned 100, accrued cost 30, collected 90, paid operating cost 20, debt 10, capital 10. Source Offline source.',
+   setup:'Open Reports in a disposable offline business.',
+   action:'Save this period under the matching property type. Generate '+title+' for December 2026 actual.',
+   expected:'USD 70.00 operating income, USD 50.00 net cash and the entered source reference.',test:browserTest});
+  for(const [format,[width,height]] of Object.entries(paperFormats)){
+   rows.push({id:id+'/'+format+'/property-period-pdf',
+    fixture:'Orchid December 2026 actual USD source period with USD 70.00 operating income and USD 50.00 net cash.',
+    setup:'Generate the corresponding property portfolio report while offline.',
+    action:'Select '+format+' and download PDF. Compare its geometry, content and source reference.',
+    expected:'Page box '+width+' × '+height+' points, '+id+', USD 70.00, USD 50.00 and Offline source.',test:browserTest});
+  }
+
+ }
  return rows;
 }
 

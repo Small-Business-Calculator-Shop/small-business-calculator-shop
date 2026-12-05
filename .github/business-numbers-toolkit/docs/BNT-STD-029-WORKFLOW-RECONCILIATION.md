@@ -4155,6 +4155,27 @@ The workflow ID identifies one observation when its full component sequence is p
 | RPT-U-005/letter-landscape/saved-startup-pdf | RPT-U-005 / STD-032 | Component of a larger eligible workflow | RPT-U-005/saved-startup-result | RPT-U-005/letter-landscape/saved-startup-pdf |
 | RPT-U-005/legal-portrait/saved-startup-pdf | RPT-U-005 / STD-032 | Component of a larger eligible workflow | RPT-U-005/saved-startup-result | RPT-U-005/legal-portrait/saved-startup-pdf |
 | RPT-U-005/legal-landscape/saved-startup-pdf | RPT-U-005 / STD-032 | Component of a larger eligible workflow | RPT-U-005/saved-startup-result | RPT-U-005/legal-landscape/saved-startup-pdf |
+| RPT-I-010-018/property-period-result | RPT-I-010-018 / STD-032 | Eligible repeatable testing | RPT-I-010-018/property-period-result | RPT-I-010-018/property-period-result |
+| RPT-I-010-018/a4-portrait/property-period-pdf | RPT-I-010-018 / STD-032 | Component of a larger eligible workflow | RPT-I-010-018/property-period-result | RPT-I-010-018/a4-portrait/property-period-pdf |
+| RPT-I-010-018/a4-landscape/property-period-pdf | RPT-I-010-018 / STD-032 | Component of a larger eligible workflow | RPT-I-010-018/property-period-result | RPT-I-010-018/a4-landscape/property-period-pdf |
+| RPT-I-010-018/letter-portrait/property-period-pdf | RPT-I-010-018 / STD-032 | Component of a larger eligible workflow | RPT-I-010-018/property-period-result | RPT-I-010-018/letter-portrait/property-period-pdf |
+| RPT-I-010-018/letter-landscape/property-period-pdf | RPT-I-010-018 / STD-032 | Component of a larger eligible workflow | RPT-I-010-018/property-period-result | RPT-I-010-018/letter-landscape/property-period-pdf |
+| RPT-I-010-018/legal-portrait/property-period-pdf | RPT-I-010-018 / STD-032 | Component of a larger eligible workflow | RPT-I-010-018/property-period-result | RPT-I-010-018/legal-portrait/property-period-pdf |
+| RPT-I-010-018/legal-landscape/property-period-pdf | RPT-I-010-018 / STD-032 | Component of a larger eligible workflow | RPT-I-010-018/property-period-result | RPT-I-010-018/legal-landscape/property-period-pdf |
+| RPT-I-011-016/property-period-result | RPT-I-011-016 / STD-032 | Eligible repeatable testing | RPT-I-011-016/property-period-result | RPT-I-011-016/property-period-result |
+| RPT-I-011-016/a4-portrait/property-period-pdf | RPT-I-011-016 / STD-032 | Component of a larger eligible workflow | RPT-I-011-016/property-period-result | RPT-I-011-016/a4-portrait/property-period-pdf |
+| RPT-I-011-016/a4-landscape/property-period-pdf | RPT-I-011-016 / STD-032 | Component of a larger eligible workflow | RPT-I-011-016/property-period-result | RPT-I-011-016/a4-landscape/property-period-pdf |
+| RPT-I-011-016/letter-portrait/property-period-pdf | RPT-I-011-016 / STD-032 | Component of a larger eligible workflow | RPT-I-011-016/property-period-result | RPT-I-011-016/letter-portrait/property-period-pdf |
+| RPT-I-011-016/letter-landscape/property-period-pdf | RPT-I-011-016 / STD-032 | Component of a larger eligible workflow | RPT-I-011-016/property-period-result | RPT-I-011-016/letter-landscape/property-period-pdf |
+| RPT-I-011-016/legal-portrait/property-period-pdf | RPT-I-011-016 / STD-032 | Component of a larger eligible workflow | RPT-I-011-016/property-period-result | RPT-I-011-016/legal-portrait/property-period-pdf |
+| RPT-I-011-016/legal-landscape/property-period-pdf | RPT-I-011-016 / STD-032 | Component of a larger eligible workflow | RPT-I-011-016/property-period-result | RPT-I-011-016/legal-landscape/property-period-pdf |
+| RPT-I-012-013/property-period-result | RPT-I-012-013 / STD-032 | Eligible repeatable testing | RPT-I-012-013/property-period-result | RPT-I-012-013/property-period-result |
+| RPT-I-012-013/a4-portrait/property-period-pdf | RPT-I-012-013 / STD-032 | Component of a larger eligible workflow | RPT-I-012-013/property-period-result | RPT-I-012-013/a4-portrait/property-period-pdf |
+| RPT-I-012-013/a4-landscape/property-period-pdf | RPT-I-012-013 / STD-032 | Component of a larger eligible workflow | RPT-I-012-013/property-period-result | RPT-I-012-013/a4-landscape/property-period-pdf |
+| RPT-I-012-013/letter-portrait/property-period-pdf | RPT-I-012-013 / STD-032 | Component of a larger eligible workflow | RPT-I-012-013/property-period-result | RPT-I-012-013/letter-portrait/property-period-pdf |
+| RPT-I-012-013/letter-landscape/property-period-pdf | RPT-I-012-013 / STD-032 | Component of a larger eligible workflow | RPT-I-012-013/property-period-result | RPT-I-012-013/letter-landscape/property-period-pdf |
+| RPT-I-012-013/legal-portrait/property-period-pdf | RPT-I-012-013 / STD-032 | Component of a larger eligible workflow | RPT-I-012-013/property-period-result | RPT-I-012-013/legal-portrait/property-period-pdf |
+| RPT-I-012-013/legal-landscape/property-period-pdf | RPT-I-012-013 / STD-032 | Component of a larger eligible workflow | RPT-I-012-013/property-period-result | RPT-I-012-013/legal-landscape/property-period-pdf |
 
 ## Procedure-ready grouped workflows
 
@@ -4217,3 +4238,6 @@ The workflow ID identifies one observation when its full component sequence is p
 - RPT-U-002/saved-startup-result includes 7 checkpoint(s).
 - RPT-U-003/saved-startup-result includes 7 checkpoint(s).
 - RPT-U-005/saved-startup-result includes 7 checkpoint(s).
+- RPT-I-010-018/property-period-result includes 7 checkpoint(s).
+- RPT-I-011-016/property-period-result includes 7 checkpoint(s).
+- RPT-I-012-013/property-period-result includes 7 checkpoint(s).

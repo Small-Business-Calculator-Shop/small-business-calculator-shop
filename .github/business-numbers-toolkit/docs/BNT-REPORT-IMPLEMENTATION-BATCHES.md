@@ -189,7 +189,7 @@ Same-property leases, stays, operating ledgers and debt payments. CAL-027–031;
 | RPT-I-010-012 | break-even occupancy | 010 | CAL-014 | Bound |
 | RPT-I-010-013 | minimum rate | 010 | CAL-014 | Bound |
 | RPT-I-010-015 | short-long comparison | 010 | Group candidates 007–009,024,027–031 | Unverified |
-| RPT-I-010-018 | portfolio | 010 | Group candidates 007–009,024,027–031 | Unverified |
+| RPT-I-010-018 | portfolio | 010 | Property period journal | Source-bound |
 | RPT-I-011-001 | acquisition | 011 | Group candidates 007–009,028–031 | Unverified |
 | RPT-I-011-002 | rent | 011 | Group candidates 007–009,028–031 | Unverified |
 | RPT-I-011-004 | mortgage | 011 | Group candidates 007–009,028–031 | Unverified |
@@ -197,7 +197,7 @@ Same-property leases, stays, operating ledgers and debt payments. CAL-027–031;
 | RPT-I-011-007 | repairs | 011 | Group candidates 007–009,028–031 | Unverified |
 | RPT-I-011-009 | turnover | 011 | Group candidates 007–009,028–031 | Unverified |
 | RPT-I-011-015 | unit | 011 | Group candidates 007–009,028–031 | Unverified |
-| RPT-I-011-016 | portfolio | 011 | Group candidates 007–009,028–031 | Unverified |
+| RPT-I-011-016 | portfolio | 011 | Property period journal | Source-bound |
 | RPT-I-012-001 | acquisition | 012 | Group candidates 005,007–009,028–031 | Unverified |
 | RPT-I-012-002 | lease rate | 012 | Group candidates 005,007–009,028–031 | Unverified |
 | RPT-I-012-005 | CAM | 012 | Group candidates 005,007–009,028–031 | Unverified |
@@ -206,7 +206,7 @@ Same-property leases, stays, operating ledgers and debt payments. CAL-027–031;
 | RPT-I-012-008 | escalation | 012 | Group candidates 005,007–009,028–031 | Unverified |
 | RPT-I-012-009 | vacancy | 012 | CAL-027 utilization subset | Bound |
 | RPT-I-012-010 | concentration | 012 | Group candidates 005,007–009,028–031 | Unverified |
-| RPT-I-012-013 | portfolio | 012 | Group candidates 005,007–009,028–031 | Unverified |
+| RPT-I-012-013 | portfolio | 012 | Property period journal | Source-bound |
 
 ## Pricing and contribution
 

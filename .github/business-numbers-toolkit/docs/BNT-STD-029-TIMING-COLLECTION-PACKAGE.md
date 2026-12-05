@@ -132,3 +132,7 @@ The shared executable catalog now contains 345 atomic checkpoints in 51 grouped 
 ### Property reporting batch
 
 The catalog contains 401 atomic checkpoints in 59 grouped workflows. Eight property baselines and their six PDF formats use independently specified values. The report fixtures also verify the supplied reporting period in the same screen and PDF result. Timing observations and the formal denominator remain open.
+
+### Property period source workflow
+
+The catalog contains 422 atomic checkpoints in 62 grouped workflows. Three property-period report baselines and eighteen six-format PDF checks use the same saved record fixtures. The new cases check operating and cash results separately and retain source provenance. The same group measures the report and its six exports without duplicate operator setup. Independent manual timings remain open.

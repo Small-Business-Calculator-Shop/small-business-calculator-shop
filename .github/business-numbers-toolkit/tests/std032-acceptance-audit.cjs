@@ -27,6 +27,9 @@ const criterion=[
 ];
 
 const special={
+ 'RPT-I-010-018':'Versioned property-period register. Scoped actual and estimate separation, historical correction, currency and operating-to-cash reconciliation. Independent six-format PDF text and geometry fixtures; full exception and visual evidence open.',
+ 'RPT-I-011-016':'Versioned property-period register. Scoped actual and estimate separation, historical correction, currency and operating-to-cash reconciliation. Independent six-format PDF text and geometry fixtures; full exception and visual evidence open.',
+ 'RPT-I-012-013':'Versioned property-period register. Scoped actual and estimate separation, historical correction, currency and operating-to-cash reconciliation. Independent six-format PDF text and geometry fixtures; full exception and visual evidence open.',
  'RPT-I-001-006':'Inventory journal replay, SKU/date selection and valuation. Pending reconciliation of authorization, storage and historical conditions in scope.',
  'RPT-U-016':'Supplier commitments from commercial journal. Historical cutoffs are implemented. Pending supplier-level reconciliation and complete exception and visual reviews.',
  'RPT-U-017':'Supplier variance from matched receipts and invoice corrections. Historical cutoffs are implemented. Pending broader correction and cost-policy reconciliation.',
@@ -52,7 +55,7 @@ function audit(){
    'P',manual?'O':'P','P','O','O',manual?'P':'O','O','O','O',
    manual?'P':'O',manual?'P':'O','P','P','P','O','O','P','O','P','H'
   ];
-  if(!manual&&['RPT-I-001-006','RPT-U-016','RPT-U-017'].includes(id)){
+  if(!manual&&['RPT-I-001-006','RPT-I-010-018','RPT-I-011-016','RPT-I-012-013','RPT-U-016','RPT-U-017'].includes(id)){
    statuses[5]='P';
    statuses[10]='P';
   }

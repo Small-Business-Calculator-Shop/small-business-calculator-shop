@@ -25,6 +25,7 @@ window.ToolkitStorage=(()=>{
        !Array.isArray(row)||row.length!==section.headers.length||row.some(cell=>typeof cell!=='string')))))))
    throw Error('Saved industry analysis is invalid.');
   if(!Array.isArray(data.contacts??[]))throw Error('Saved contacts list is invalid.');
+  if(Object.hasOwn(data,'propertyPeriods'))window.ToolkitPropertyRecords.validate(data.propertyPeriods);
   if(Object.hasOwn(data,'inventory')) window.ToolkitInventory.validate(data.inventory);
   return data;
  }

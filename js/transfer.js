@@ -33,7 +33,7 @@ window.ToolkitTransfer=(()=>{
   const incomingId=businessId(imported.profile), activeId=businessId(active.profile);
   const established=Boolean(active.profile.name||active.entitlements||active.numberingRegistry||
    active.inventory?.transactions?.length||
-   ['records','prices','offers','scenarios','contacts','industryReports','healthPlans'].some(key=>active[key]?.length));
+   ['records','prices','offers','scenarios','contacts','industryReports','healthPlans','propertyPeriods'].some(key=>active[key]?.length));
   if(established&&incomingId&&activeId&&incomingId!==activeId)
    throw Error('This data belongs to a different business. Use its separate Toolkit installation.');
   const id=incomingId||activeId;

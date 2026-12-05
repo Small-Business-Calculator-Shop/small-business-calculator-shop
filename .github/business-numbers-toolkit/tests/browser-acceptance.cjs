@@ -279,6 +279,12 @@ async function verify(name, engine) {
         }else click.call(this);
       };
     });
+    function pdfLines(pdf){
+      const charMap=new Map([...pdf.matchAll(/^<([0-9A-F]{4})> <([0-9A-F]+)>$/gm)].map(([,cid,hex])=>[
+        cid,String.fromCharCode(...hex.match(/.{4}/g).map(code=>parseInt(code,16)))
+      ]));
+      return [...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(([,hex])=>hex.match(/.{4}/g).map(cid=>charMap.get(cid)).join(''));
+    }
     for(const [kind,id,value] of [
       ['cost','RPT-U-006','USD 12.00'],['price','RPT-U-007','USD 12.00'],
       ['labor','RPT-U-011','USD 6.00'],['plan','RPT-U-018','-USD 4.00'],
@@ -315,10 +321,7 @@ async function verify(name, engine) {
           const pdf=await page.evaluate(()=>window.sourcePDF);
           const dimensions=direction==='landscape'?[...points].reverse():points;
           assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'),id);
-          const charMap=new Map([...pdf.matchAll(/^<([0-9A-F]{4})> <([0-9A-F]+)>$/gm)].map(([,cid,hex])=>[
-            cid,String.fromCharCode(...hex.match(/.{4}/g).map(code=>parseInt(code,16)))
-          ]));
-          const lines=[...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(([,hex])=>hex.match(/.{4}/g).map(cid=>charMap.get(cid)).join(''));
+          const lines=pdfLines(pdf);
           assert(lines.includes(id)&&lines.includes(value),id+' independent value in '+size+' '+direction);
           if(forecastReport)checks.push(id+'/'+size+'-'+direction+'/saved-forecast-pdf');
           if(startupReport)checks.push(id+'/'+size+'-'+direction+'/saved-startup-pdf');
@@ -355,6 +358,41 @@ async function verify(name, engine) {
     assert(await page.locator('#printReport').getByText('USD 37.04',{exact:true}).isVisible());
     checks.push('labor reporting preserves exact inputs independently of unavailable yield');
     checks.push('saved activity and decision reports preserve source currency and reconcile six offline PDF formats');
+
+    await page.getByText('Property period register',{exact:true}).click();
+    const propertyForm=page.locator('#property-period-form');
+    for(const [kind,id] of [['shortStay','RPT-I-010-018'],['residential','RPT-I-011-016'],['commercial','RPT-I-012-013']]){
+      await propertyForm.locator('[name="kind"]').selectOption(kind);
+      for(const [name,value] of Object.entries({property:'Orchid',month:'2026-12',currency:'USD',reference:'Offline source',
+        earnedRevenue:'100',operatingExpense:'30',receipts:'90',paidExpenses:'20',debtPaid:'10',capitalPaid:'10'}))
+        await propertyForm.locator('[name="'+name+'"]').fill(value);
+      await propertyForm.getByRole('button',{name:'Save property period'}).click();
+      await propertyForm.getByText('Property period saved.',{exact:true}).waitFor();
+      await page.locator('#reportType').selectOption('property-'+kind);
+      await page.locator('#propertyReportMonth').fill('2026-12');
+      await page.locator('#runReport').click();
+      const output=page.locator('#printReport');
+      assert(await output.getByText(id,{exact:true}).isVisible());
+      assert(await output.getByText('USD 70.00',{exact:true}).first().isVisible());
+      assert(await output.getByText('USD 50.00',{exact:true}).first().isVisible());
+      assert(await output.getByText('Offline source',{exact:true}).isVisible());
+      checks.push(id+'/property-period-result');
+      for(const [size,points] of Object.entries(paperSizes)){
+        for(const direction of ['portrait','landscape']){
+          await page.locator('#report-paper').selectOption(size+'-'+direction);
+          await page.evaluate(()=>{window.sourcePDF=null;});
+          await page.locator('#downloadPDF').click();
+          await page.waitForFunction(()=>window.sourcePDF!==null);
+          const pdf=await page.evaluate(()=>window.sourcePDF);
+          const dimensions=direction==='landscape'?[...points].reverse():points;
+          assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'),id);
+          const lines=pdfLines(pdf);
+          for(const expected of [id,'USD 70.00','USD 50.00','Offline source'])assert(lines.includes(expected),id+' '+expected);
+          checks.push(id+'/'+size+'-'+direction+'/property-period-pdf');
+        }
+      }
+
+    }
 
     return {checks, summary:name + ' ' + browser.version() + ': ' + outcome + '; keyboard, axe WCAG, industry UI and offline read/write passed'};
   } finally { await browser.close(); }

@@ -72,7 +72,7 @@ test('report audit contains every registered ID exactly once and records audienc
    assert.equal(audience,'Internal',id);
    assert(registered.definition(id).fields.length>0);
   }else{
-   assert.equal(status,['RPT-I-001-006','RPT-U-002','RPT-U-003','RPT-U-005','RPT-U-006','RPT-U-007','RPT-U-009','RPT-U-011','RPT-U-021','RPT-U-016','RPT-U-017','RPT-U-018'].includes(id)?'Source-bound':'Unverified');
+   assert.equal(status,['RPT-I-001-006','RPT-I-010-018','RPT-I-011-016','RPT-I-012-013','RPT-U-002','RPT-U-003','RPT-U-005','RPT-U-006','RPT-U-007','RPT-U-009','RPT-U-011','RPT-U-021','RPT-U-016','RPT-U-017','RPT-U-018'].includes(id)?'Source-bound':'Unverified');
    assert.throws(()=>registered.definition(id),/registered analysis/);
   }
  }
@@ -222,6 +222,7 @@ test('individual acceptance records cover the entire registry and distinguish op
    assert(record.includes('Inputs '+fixture[0].join(', ')+'. Expected and actual '+fixture[1].join(', ')),id);
    assert(record.includes('engineering and Founder acceptance pending'),id);
   }else assert(record.includes(id==='RPT-I-001-006'?'authoritative inventory ledger':
+   ['RPT-I-010-018','RPT-I-011-016','RPT-I-012-013'].includes(id)?'authoritative property period records':
    ['RPT-U-016','RPT-U-017'].includes(id)?'authoritative supplier journal':
    ['RPT-U-002','RPT-U-003','RPT-U-005','RPT-U-006','RPT-U-007','RPT-U-009','RPT-U-011','RPT-U-021','RPT-U-018'].includes(id)?'authoritative saved records':'Open specification / unbound'),id);
  }
@@ -266,7 +267,7 @@ test('Founder audit indexes each preserved source line and every standard and di
  for(let i=1;i<=14;i++)assert(audit.includes('| FD-'+String(i).padStart(2,'0')+' |'));
  for(let i=1;i<=18;i++)assert(audit.includes('| FD-08.'+i+' |'));
  const statuses=[...reportAudit.matchAll(/^\| RPT-[UI]-[\d-]+ \| [^|]+ \| (Bound|Source-bound|Unverified) \|/gm)].map(([,status])=>status);
- assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[52,12,211]);
+ assert.deepEqual(['Bound','Source-bound','Unverified'].map(status=>statuses.filter(value=>value===status).length),[52,15,208]);
 });
 
 test('startup views preserve original saved financial values, inputs, business and currency',()=>{
@@ -296,8 +297,8 @@ test('new capital models handle negative flows, zero demand and invalid denomina
 test('every bound report carries a separate disposition for all twenty STD-032 criteria',()=>{
  const {audit,render}=require('./std032-acceptance-audit.cjs');
  const rows=audit();
- assert.equal(rows.length,64);
- assert.equal(new Set(rows.map(row=>row.id)).size,64);
+ assert.equal(rows.length,67);
+ assert.equal(new Set(rows.map(row=>row.id)).size,67);
  assert(rows.every(row=>row.scope&&row.statuses.length===20&&row.statuses.at(-1)==='H'));
  assert.equal(fs.readFileSync('.github/business-numbers-toolkit/docs/BNT-STD-032-BOUND-REPORT-AUDIT.md','utf8'),render(rows));
 });
