@@ -3416,6 +3416,7 @@ Candidate checkpoints and unresolved dispositions. These rows are not an approve
 | HELP/overhead | BNT-STD-018 | Keyboard help, field guidance and offline behavior for overhead | js/help-registry.js | procedure-gap |
 | HELP/healthFixed | BNT-STD-018 | Keyboard help, field guidance and offline behavior for healthFixed | js/help-registry.js | procedure-gap |
 | HELP/healthGoal | BNT-STD-018 | Keyboard help, field guidance and offline behavior for healthGoal | js/help-registry.js | procedure-gap |
+| HELP/healthCostConfirmed | BNT-STD-018 | Keyboard help, field guidance and offline behavior for healthCostConfirmed | js/help-registry.js | procedure-gap |
 | HELP/healthCapacity | BNT-STD-018 | Keyboard help, field guidance and offline behavior for healthCapacity | js/help-registry.js | procedure-gap |
 | HELP/biz | BNT-STD-018 | Keyboard help, field guidance and offline behavior for biz | js/help-registry.js | procedure-gap |
 | HELP/stage | BNT-STD-018 | Keyboard help, field guidance and offline behavior for stage | js/help-registry.js | procedure-gap |
@@ -4007,3 +4008,17 @@ Candidate checkpoints and unresolved dispositions. These rows are not an approve
 | RPT-I-019-007/legal-landscape/pdf-content-and-geometry | RPT-I-019-007 / STD-032 | Select legal-landscape, download and open the PDF. Compare its page dimensions, results, headings, table content and notes with the reference. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | HELP/actorId/inventory-keyboard-offline | BNT-STD-018 | Tab to Explain Recorded by. Press Enter, read the explanation, then press Space to dismiss. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-U-017/historical-cutoffs | RPT-U-017 / STD-032 | Set Effective through to 00:00:05 UTC and Recorded through to 00:00:04 UTC. Generate, then advance only Recorded through to 00:00:05 and regenerate. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-009/saved-forecast-result | RPT-U-009 / STD-032 | Open Reports, choose Break-even forecast, select the saved forecast and generate. Verify activity lineage, recorded currency and expected outcomes. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-009/a4-portrait/saved-forecast-pdf | RPT-U-009 / STD-032 | Select a4-portrait, download offline and inspect the page box and the tested financial value. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-009/a4-landscape/saved-forecast-pdf | RPT-U-009 / STD-032 | Select a4-landscape, download offline and inspect the page box and the tested financial value. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-009/letter-portrait/saved-forecast-pdf | RPT-U-009 / STD-032 | Select letter-portrait, download offline and inspect the page box and the tested financial value. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-009/letter-landscape/saved-forecast-pdf | RPT-U-009 / STD-032 | Select letter-landscape, download offline and inspect the page box and the tested financial value. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-009/legal-portrait/saved-forecast-pdf | RPT-U-009 / STD-032 | Select legal-portrait, download offline and inspect the page box and the tested financial value. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-009/legal-landscape/saved-forecast-pdf | RPT-U-009 / STD-032 | Select legal-landscape, download offline and inspect the page box and the tested financial value. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-021/saved-forecast-result | RPT-U-021 / STD-032 | Open Reports, choose Business health forecast, select the saved forecast and generate. Verify activity lineage, recorded currency and expected outcomes. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-021/a4-portrait/saved-forecast-pdf | RPT-U-021 / STD-032 | Select a4-portrait, download offline and inspect the page box and the tested financial value. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-021/a4-landscape/saved-forecast-pdf | RPT-U-021 / STD-032 | Select a4-landscape, download offline and inspect the page box and the tested financial value. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-021/letter-portrait/saved-forecast-pdf | RPT-U-021 / STD-032 | Select letter-portrait, download offline and inspect the page box and the tested financial value. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-021/letter-landscape/saved-forecast-pdf | RPT-U-021 / STD-032 | Select letter-landscape, download offline and inspect the page box and the tested financial value. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-021/legal-portrait/saved-forecast-pdf | RPT-U-021 / STD-032 | Select legal-portrait, download offline and inspect the page box and the tested financial value. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-021/legal-landscape/saved-forecast-pdf | RPT-U-021 / STD-032 | Select legal-landscape, download offline and inspect the page box and the tested financial value. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |

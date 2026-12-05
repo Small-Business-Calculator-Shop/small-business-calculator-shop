@@ -33,7 +33,7 @@ window.ToolkitTransfer=(()=>{
   const incomingId=businessId(imported.profile), activeId=businessId(active.profile);
   const established=Boolean(active.profile.name||active.entitlements||active.numberingRegistry||
    active.inventory?.transactions?.length||
-   ['records','prices','offers','scenarios','contacts','industryReports'].some(key=>active[key]?.length));
+   ['records','prices','offers','scenarios','contacts','industryReports','healthPlans'].some(key=>active[key]?.length));
   if(established&&incomingId&&activeId&&incomingId!==activeId)
    throw Error('This data belongs to a different business. Use its separate Toolkit installation.');
   const id=incomingId||activeId;
@@ -44,6 +44,7 @@ window.ToolkitTransfer=(()=>{
   const profile=obj(input.business,'business profile');
   businessId(profile);
   const clean={profile,records:array(input.activities,'activities'),prices:array(input.pricingDecisions,'pricing'),offers:array(input.sellingDecisions,'selling'),scenarios:array(input.planningScenarios,'planning'),customCategories:array(input.customCostCategories||[],'custom categories'),monthlyFixedCosts:money(input.monthlyFixedCosts,'monthly fixed costs'),monthlyGoal:money(input.monthlyGoal,'monthly goal'),contacts:contacts(input.contacts)};
+  if(Object.hasOwn(input,'planningForecasts'))clean.healthPlans=array(input.planningForecasts,'planning forecasts');
   if(JSON.stringify(clean).length>15e6)throw Error('Transfer file exceeds the safe import size.');
   return clean;
  }

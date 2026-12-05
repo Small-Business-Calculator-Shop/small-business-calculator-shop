@@ -48,6 +48,21 @@ function procedures(){
   action:'Set Effective through to 00:00:05 UTC and Recorded through to 00:00:04 UTC. Generate, then advance only Recorded through to 00:00:05 and regenerate.',
   expected:'Active booked variance is USD 0.00 before the invoice becomes visible and USD 2.00 afterward. The printed scope includes the UTC cutoff.',
   test:browserTest});
+ for(const [id,title,expected] of [
+  ['RPT-U-009','Break-even forecast','USD 4.00 contribution per sale, 3 sales to break even, and a capacity warning.'],
+  ['RPT-U-021','Business health forecast','4 sales to reach the goal, a USD 1.00 operating loss, and a USD 5.00 goal shortfall.']
+ ]){
+  const fixture='USD activity with a USD 12 included batch cost, two saleable units and USD 10 selling price. Monthly fixed expenses USD 9, target USD 4, capacity two sales.';
+  const setup='In Business Health select the fixture activity, enter the assumptions, calculate, confirm the fixed cost basis and save. Go offline and reload.';
+  rows.push({id:id+'/saved-forecast-result',fixture,setup,
+   action:'Open Reports, choose '+title+', select the saved forecast and generate. Verify activity lineage, recorded currency and expected outcomes.',
+   expected,test:browserTest});
+  for(const [format,[width,height]] of Object.entries(paperFormats)){
+   rows.push({id:id+'/'+format+'/saved-forecast-pdf',fixture,setup:setup+' Generate the report as the onscreen reference.',
+    action:'Select '+format+', download offline and inspect the page box and the tested financial value.',
+    expected:'Page box '+width+' × '+height+' points. '+(id==='RPT-U-009'?'Break-even quantity is 3.':'Goal shortfall is USD 5.00.'),test:browserTest});
+  }
+ }
  return rows;
 }
 

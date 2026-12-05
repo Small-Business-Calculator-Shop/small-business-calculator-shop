@@ -216,9 +216,9 @@ Saved inputs and scenario snapshots, actual sales and classified expenses. CAL-0
 |---|---|---|---|---|
 | RPT-U-007 | price | Universal | Universal crosswalk pending | Source-bound |
 | RPT-U-008 | profit | Universal | Universal crosswalk pending | Unverified |
-| RPT-U-009 | break-even | Universal | Universal crosswalk pending | Unverified |
+| RPT-U-009 | break-even | Universal | CAL-008/014 saved planning snapshot | Source-bound |
 | RPT-U-018 | scenarios | Universal | Universal crosswalk pending | Source-bound |
-| RPT-U-021 | health | Universal | Universal crosswalk pending | Unverified |
+| RPT-U-021 | health | Universal | CAL-008/014/015 saved planning snapshot | Source-bound |
 | RPT-U-022 | risk | Universal | Universal crosswalk pending | Unverified |
 | RPT-I-002-003 | menu profitability | 002 | Group candidates 002–009,014,035 | Unverified |
 | RPT-I-003-010 | inclusive price | 003 | Group candidates 004–015,020–021,026 | Unverified |

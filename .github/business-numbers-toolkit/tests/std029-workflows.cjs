@@ -7,18 +7,24 @@ const {digest}=require('./std029-collection.cjs');
 function reconcile(candidates=inventory(),catalog=procedures()){
  const procedureById=new Map(catalog.map(row=>[row.id,row]));
  const reportComponents=new Map();
+ const parentFor=id=>{
+  const report=id.split('/')[0];
+  if(id.endsWith('/pdf-content-and-geometry'))return report+'/independent-financial-result';
+  if(id.endsWith('/saved-forecast-pdf'))return report+'/saved-forecast-result';
+  return null;
+ };
  for(const row of catalog){
-  if(!row.id.endsWith('/pdf-content-and-geometry'))continue;
-  const parent=row.id.split('/')[0]+'/independent-financial-result';
+  const parent=parentFor(row.id);
+  if(!parent)continue;
   if(!reportComponents.has(parent))reportComponents.set(parent,[]);
   reportComponents.get(parent).push(row.id);
  }
  const rows=candidates.map(row=>{
   const procedure=procedureById.get(row.id);
   if(procedure){
-   const component=row.id.endsWith('/pdf-content-and-geometry');
-   return {...row,classification:component?'Component of a larger eligible workflow':'Eligible repeatable testing',
-    workflow:component?row.id.split('/')[0]+'/independent-financial-result':row.id,
+   const parent=parentFor(row.id);
+   return {...row,classification:parent?'Component of a larger eligible workflow':'Eligible repeatable testing',
+    workflow:parent||row.id,
     fixture:procedure.fixture,automatedCheckpoint:row.id};
   }
   if(row.status==='external-input')return {...row,classification:'External dependency'};

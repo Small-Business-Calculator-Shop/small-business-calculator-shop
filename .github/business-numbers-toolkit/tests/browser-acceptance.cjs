@@ -237,6 +237,18 @@ async function verify(name, engine) {
           current:8,next:4,difference:-4,date:'2026-12-01'}]},revision);
     });
     await page.reload();
+    await page.getByRole('button',{name:'Business Health',exact:true}).click();
+    await page.locator('#selected').selectOption('source-activity');
+    await page.locator('#healthFixed').fill('9');
+    await page.locator('#healthGoal').fill('4');
+    await page.locator('#healthCapacity').fill('2');
+    await page.locator('#runHealth').click();
+    await page.getByRole('button',{name:'Save planning forecast'}).click();
+    await page.getByText('Check the fixed cost basis before saving.').waitFor();
+    await page.locator('#healthCostConfirmed').check();
+    await page.getByRole('button',{name:'Save planning forecast'}).click();
+    await page.getByText('Forecast saved.').waitFor();
+    await page.reload();
     await page.getByRole('button',{name:'Reports',exact:true}).click();
     await page.evaluate(()=>{
       const click=HTMLAnchorElement.prototype.click;
@@ -249,16 +261,22 @@ async function verify(name, engine) {
     for(const [kind,id,value] of [
       ['cost','RPT-U-006','USD 12.00'],['price','RPT-U-007','USD 12.00'],
       ['labor','RPT-U-011','USD 6.00'],['plan','RPT-U-018','-USD 4.00'],
-      ['supplier','RPT-U-016','USD 12.00'],['variance','RPT-U-017','Active booked variance USD 2.00']
+      ['supplier','RPT-U-016','USD 12.00'],['variance','RPT-U-017','Active booked variance USD 2.00'],
+      ['breakEven','RPT-U-009','3'],['health','RPT-U-021','USD 5.00']
     ]){
       await page.locator('#reportType').selectOption(kind);
-      const supplierReport=['supplier','variance'].includes(kind);
+      const supplierReport=['supplier','variance'].includes(kind),forecastReport=['breakEven','health'].includes(kind);
       await page.locator('#reportRecord').selectOption(supplierReport?'report-journal-2':'0');
       await page.locator('#runReport').click();
       const report=page.locator('#printReport');
       assert(await report.getByText(id,{exact:true}).isVisible(),id);
       assert(await report.getByText(value,{exact:true}).first().isVisible(),id);
       assert(!(await report.innerText()).includes('EUR'),id);
+      if(forecastReport){
+        assert(await report.getByText(/required number of sales exceeds/).isVisible());
+        assert(await report.getByText('Source activity source-activity',{exact:true}).isVisible());
+        checks.push(id+'/saved-forecast-result');
+      }
       if(kind==='price') assert(await report.getByText('The saved regular price falls below the target.',{exact:false}).isVisible());
       for(const [size,points] of Object.entries(paperSizes)){
         for(const direction of ['portrait','landscape']){
@@ -274,10 +292,13 @@ async function verify(name, engine) {
           ]));
           const lines=[...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(([,hex])=>hex.match(/.{4}/g).map(cid=>charMap.get(cid)).join(''));
           assert(lines.includes(id)&&lines.includes(value),id+' independent value in '+size+' '+direction);
+          if(forecastReport)checks.push(id+'/'+size+'-'+direction+'/saved-forecast-pdf');
         }
       }
     }
     checks.push('two supplier journal reports preserve independently reconciled totals in six offline PDF formats');
+    await page.locator('#reportType').selectOption('variance');
+    await page.locator('#reportRecord').selectOption('report-journal-2');
     await page.locator('#supplierRecorded').fill('2026-12-01T00:00:04');
     await page.locator('#supplierEffective').fill('2026-12-01T00:00:05');
     await page.locator('#runReport').click();

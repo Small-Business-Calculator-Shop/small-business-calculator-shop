@@ -14,7 +14,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-U-006 | cost | Source-bound | Internal, provisional | CAL-001–006 | Saved activity amounts and included cost classifications, batch and unit cost | Independent authoritative-record and six-mode offline PDF fixtures. |
 | RPT-U-007 | price | Source-bound | Internal, provisional | CAL-009 and saved target-margin decisions | Saved source ID, recorded currency, target margin and target/regular prices | Independent authoritative-record and six-mode offline PDF fixtures. |
 | RPT-U-008 | profit | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-U-009 | break-even | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-009 | break-even | Source-bound | Internal, provisional | CAL-008/014 | Saved monthly assumptions, activity lineage, unit contribution, exact ceiling and capacity decision guidance. | Independent snapshot and six-format offline fixtures. Full acceptance pending. |
 | RPT-U-010 | owner pay | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-011 | labor | Source-bound | Internal, provisional | CAL-004 (recorded hours and rate subset) | Saved activity hours, rate and batch labor amount | Independent authoritative-record and six-mode offline PDF fixtures. |
 | RPT-U-012 | hiring | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
@@ -26,7 +26,7 @@ All bound reports use one snapshot for onscreen presentation and PDF generation.
 | RPT-U-018 | scenarios | Source-bound | Internal, provisional | CAL-017 | Saved source ID, recorded currency, baseline, projection and difference | Independent authoritative-record and six-mode offline PDF fixtures. |
 | RPT-U-019 | recovery | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-020 | expansion | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
-| RPT-U-021 | health | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
+| RPT-U-021 | health | Source-bound | Internal, provisional | CAL-008/014/015 | Saved monthly assumptions, goal units, capacity operating result, shortfall and decision guidance. | Independent snapshot and six-format offline fixtures. Full acceptance pending. |
 | RPT-U-022 | risk | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-023 | missing information | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |
 | RPT-U-024 | consolidated | Unverified | Internal, provisional | Universal crosswalk pending | Report-specific requirements pending | Per-ID evidence pending |

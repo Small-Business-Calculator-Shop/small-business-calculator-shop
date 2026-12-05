@@ -1,13 +1,13 @@
 'use strict';
 /* The Business Numbers Toolkit — integrated browser-based release */
 const KEY='bnt-deliverable-v1';
-const empty=()=>({profile:{name:'',stage:'starting',currency:'USD',brand:'#245b4a',templates:['maker']},theme:'#245b4a',records:[],prices:[],offers:[],scenarios:[],contacts:[],customCategories:[],experience:'guided',monthlyFixedCosts:0,monthlyGoal:0});
+const empty=()=>({profile:{name:'',stage:'starting',currency:'USD',brand:'#245b4a',templates:['maker']},theme:'#245b4a',records:[],prices:[],offers:[],scenarios:[],healthPlans:[],contacts:[],customCategories:[],experience:'guided',monthlyFixedCosts:0,monthlyGoal:0});
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number=v=>Number(v), n=v=>Number.isFinite(Number(v))?Number(v):0;
 const uid=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
 let revision=null,state=empty(),storageError='',page='Home',editingId=null,editingContactId=null,storageReady=false,dbWriteQueue=Promise.resolve(),csvParsed=null,csvMapping={};
-function normalize(input){let base=empty(),p=input&&typeof input==='object'?input:{};return {...base,...p,profile:{...base.profile,...(p.profile||{})},records:Array.isArray(p.records)?p.records:[],prices:Array.isArray(p.prices)?p.prices:[],offers:Array.isArray(p.offers)?p.offers:[],scenarios:Array.isArray(p.scenarios)?p.scenarios:[],contacts:Array.isArray(p.contacts)?p.contacts:[],customCategories:Array.isArray(p.customCategories)?p.customCategories:[],experience:['guided','standard','advanced'].includes(p.experience)?p.experience:'guided',monthlyFixedCosts:Number(p.monthlyFixedCosts)||0,monthlyGoal:Number(p.monthlyGoal)||0}}
+function normalize(input){let base=empty(),p=input&&typeof input==='object'?input:{};return {...base,...p,profile:{...base.profile,...(p.profile||{})},records:Array.isArray(p.records)?p.records:[],prices:Array.isArray(p.prices)?p.prices:[],offers:Array.isArray(p.offers)?p.offers:[],scenarios:Array.isArray(p.scenarios)?p.scenarios:[],contacts:Array.isArray(p.contacts)?p.contacts:[],customCategories:Array.isArray(p.customCategories)?p.customCategories:[],experience:['guided','standard','advanced'].includes(p.experience)?p.experience:'guided',monthlyFixedCosts:Number(p.monthlyFixedCosts)||0,monthlyGoal:Number(p.monthlyGoal)||0,healthPlans:Array.isArray(p.healthPlans)?p.healthPlans:[]}}
 function assignBusinessId(data){
  if(!ToolkitTransfer.businessId(data.profile))data.profile.businessId=crypto.randomUUID();
  return data;
@@ -74,8 +74,8 @@ function price(){return `<section class="card"><h2>Price</h2><p>Calculate a targ
 const sellTypes=[['discount','Customer discount'],['wholesale','Wholesale order price'],['budget','Customer budget per unit'],['shipping','Free / reduced shipping per order'],['fee','Marketplace / payment fee'],['promotion','Special offer']];
 function sell(){return `<section class="card"><h2>Sell</h2><p>Can you afford this offer? Compare it against recorded costs and your regular price.</p><label>Choose saved work<select id="selected">${recordOptions()}</select></label><label>Decision<select id="decision">${sellTypes.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label><div id="sellFields"></div><button class="primary" id="runSell">Check This Offer</button><div id="output" aria-live="polite"></div></section><section class="card"><h3>Saved Selling Decisions</h3>${history(state.offers,x=>`${x.productName}: ${x.decision} — ${fmt(x.remaining)} remaining per unit`)}</section>`}
 function plan(){return `<section class="card"><h2>Plan</h2><p>Compare a scenario without overwriting the original product.</p><label>Choose saved work<select id="selected">${recordOptions()}</select></label><div class="grid"><label>Unit cost change (%)<input id="costChange" type="number" step="any" value="0"></label><label>Price change (%)<input id="priceChange" type="number" step="any" value="0"></label><label>Quantity to sell<input id="volume" type="number" min="1" step="1" value="12"></label></div><button class="primary" id="runPlan">Compare Scenarios</button><div id="output" aria-live="polite"></div></section><section class="card"><h3>Saved Scenarios</h3>${history(state.scenarios,x=>`${x.productName}: ${x.volume} units — difference ${fmt(x.difference)}`)}</section>`}
-function reports(){return `<section class="card"><h2>Reports</h2><p>Choose a report and, where applicable, a saved record or supplier order.</p><label>Report type<select id="reportType"><option value="cost">Activity Costing (product, service, job, recipe or class)</option><option value="price">Pricing Decision</option><option value="labor">Activity Labor Cost</option><option value="sell">Sales & Offers</option><option value="plan">Scenario Planning</option><option value="supplier">Supplier commitments and settlement</option><option value="variance">Supplier invoice cost variance</option><option value="summary">Business Summary</option></select></label><label id="reportRecordLabel">Saved product or decision<select id="reportRecord"></select></label><div id="supplierReportCutoffs" hidden><label>Effective through (UTC)<input id="supplierEffective" type="datetime-local" step="1"></label><label>Recorded through (UTC)<input id="supplierRecorded" type="datetime-local" step="1"></label></div><button class="primary" id="runReport">Generate Selected Report</button><div id="output" aria-live="polite"></div></section>`}
-const reportKinds={cost:['Product Costing','records','RPT-U-006'],price:['Pricing Decision','prices','RPT-U-007'],labor:['Activity Labor Cost','records','RPT-U-011'],sell:['Sales & Offers','offers'],plan:['Scenario Planning','scenarios','RPT-U-018']};
+function reports(){return `<section class="card"><h2>Reports</h2><p>Choose a report and, where applicable, a saved record or supplier order.</p><label>Report type<select id="reportType"><option value="cost">Activity Costing (product, service, job, recipe or class)</option><option value="price">Pricing Decision</option><option value="labor">Activity Labor Cost</option><option value="breakEven">Break-even forecast</option><option value="health">Business health forecast</option><option value="sell">Sales & Offers</option><option value="plan">Scenario Planning</option><option value="supplier">Supplier commitments and settlement</option><option value="variance">Supplier invoice cost variance</option><option value="summary">Business Summary</option></select></label><label id="reportRecordLabel">Saved product or decision<select id="reportRecord"></select></label><div id="supplierReportCutoffs" hidden><label>Effective through (UTC)<input id="supplierEffective" type="datetime-local" step="1"></label><label>Recorded through (UTC)<input id="supplierRecorded" type="datetime-local" step="1"></label></div><button class="primary" id="runReport">Generate Selected Report</button><div id="output" aria-live="polite"></div></section>`}
+const reportKinds={cost:['Product Costing','records','RPT-U-006'],price:['Pricing Decision','prices','RPT-U-007'],labor:['Activity Labor Cost','records','RPT-U-011'],breakEven:['Break-even Forecast','healthPlans','RPT-U-009'],health:['Business Health Forecast','healthPlans','RPT-U-021'],sell:['Sales & Offers','offers'],plan:['Scenario Planning','scenarios','RPT-U-018']};
 const supplierOrders=(asOf,recordedAsOf)=>state.inventory?ToolkitInventory.snapshot(state.inventory,asOf,{recordedAsOf,compact:true}).commercial.filter(order=>order.supplier):[];
 const supplierReportTypes=new Set(['supplier','variance']);
 function reportChoices(){
@@ -95,6 +95,7 @@ function reportChoices(){
   return;
  }
  const list=state[reportKinds[type][1]];
+ if(['breakEven','health'].includes(type))label.firstChild.textContent='Saved planning forecast';
  el.innerHTML='<option value="">Choose saved '+(['cost','labor'].includes(type)?'product':'decision')+'</option>'+
   list.map((x,i)=>'<option value="'+i+'">'+esc(x.productName||x.name||'Unnamed')+' — '+esc(x.date||'Saved record '+(i+1))+'</option>').join('');
 }
@@ -162,6 +163,22 @@ function reportDocument(type,item){
    :target.sub(regular).n>0n?'The saved regular price falls below the target. Review price or included cost before using it.'
    :'Verify the saved cost basis and any fees before adopting the target price.';
   sections.push({text:guidance});
+ }
+ if(type==='breakEven'||type==='health'){
+  const forecast=BNTFinancialKernel.salesPlan(item.inputs);
+  sections.push(heading('Recorded monthly assumptions'),measures([
+   ['Price per sale',cash(item.inputs.price)],['Included cost per sale',cash(item.inputs.variableCost)],
+   ['Monthly fixed expenses',cash(item.inputs.fixedCosts)],['Monthly sales capacity',item.inputs.capacity],
+   ...(type==='health'?[['Monthly earnings goal',cash(item.inputs.goal)]]:[])]));
+  sections.push(heading('Planning results'),measures([
+   ['Contribution per sale',cash(forecast.contribution)],['Sales to break even',forecast.breakEvenUnits??'No finite break-even'],
+   ...(type==='health'?[['Sales to reach goal',forecast.targetUnits??'No finite sales target'],
+    ['Operating result at capacity',cash(forecast.operatingResult)],['Shortfall to goal',cash(forecast.goalGap.n>0n?forecast.goalGap:Q.parse('0'))]]:[])]));
+  const required=type==='health'?forecast.targetUnits:forecast.breakEvenUnits;
+  sections.push({text:required===null?'Review selling price or included per-sale costs. Contribution must be positive.'
+   :BigInt(required)>BigInt(item.inputs.capacity)?'The required number of sales exceeds recorded capacity. Review pricing, costs or capacity before relying on this target.'
+   :'The required sales are within recorded capacity. Confirm demand and the fixed cost assumptions.'});
+  sections.push({text:'Monthly forecast from a saved activity and recorded assumptions. Included per-sale cost is an estimate. Fixed expenses exclude costs already included per sale.'});
  }
  if(type==='sell')sections.push(measures([['Decision',sellTypes.find(x=>x[0]===item.decision)?.[1]||item.decision],
   ['Entered offer',['discount','fee'].includes(item.decision)?percent(item.offer):cash(item.offer)],['Order quantity',item.qty??1],
@@ -244,7 +261,7 @@ function portableExport(){
   activities:copy(state.records),
   pricingDecisions:copy(state.prices),
   sellingDecisions:copy(state.offers),
-  planningScenarios:copy(state.scenarios),contacts:ToolkitTransfer.contacts(copy(state.contacts)),customCostCategories:copy(state.customCategories),monthlyFixedCosts:state.monthlyFixedCosts,monthlyGoal:state.monthlyGoal,
+  planningScenarios:copy(state.scenarios),planningForecasts:copy(state.healthPlans),contacts:ToolkitTransfer.contacts(copy(state.contacts)),customCostCategories:copy(state.customCategories),monthlyFixedCosts:state.monthlyFixedCosts,monthlyGoal:state.monthlyGoal,
   notes:{costing:'Estimates based on user-entered costs, not accounting transactions.',financials:'No actual income, expenses, bank balances, or tax records are included.',integration:'Future FyscalOS import requires a compatible importer; no account sync is currently available.'}};
 }
 function downloadText(content,filename,type='text/plain;charset=utf-8'){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
@@ -474,7 +491,39 @@ $('#saveGoals')?.addEventListener('click',async()=>{const fixed=number($('#fixed
 $('#activityType')?.addEventListener('change',()=>{const t=ToolkitTemplateFor($('#activityType').value,state.customCategories);$('#industryHint').textContent=t.prompt+' Suggested costs: '+t.categories.join(', ');$('#saleUnit').value=t.unit});
 $('#addCustom')?.addEventListener('click',()=>{$('#customCosts').insertAdjacentHTML('beforeend',customLine($$('.custom-cost-row').length));addInlineHelp()});
 $('#customCosts')?.addEventListener('click',e=>{if(e.target.matches('.removeCustom'))e.target.closest('.custom-cost-row').remove()});
-$('#runHealth')?.addEventListener('click',()=>{try{const r=requireProduct(),c=calculate(r),fixed=number($('#healthFixed').value),goal=number($('#healthGoal').value),capacity=number($('#healthCapacity').value);if([fixed,goal,capacity].some(x=>!Number.isFinite(x)||x<0)||capacity<1)throw Error('Enter valid nonnegative amounts and capacity above zero.');const variable=c.unit,contribution=number(r.price)-variable,breakEven=ToolkitEngine.breakEven({price:r.price,variableCost:variable,fixedCosts:fixed}),target=ToolkitEngine.salesTarget({price:r.price,variableCost:variable,fixedCosts:fixed,goal});$('#healthOutput').innerHTML=`<div class="grid">${metric('Money left after included cost per '+esc(r.saleUnit||'sale'),fmt(contribution))}${metric('Sales to cover monthly fixed expenses',breakEven===null?'Not possible at this price':breakEven)}${metric('Sales to cover expenses and goal',target===null?'Not possible at this price':target)}${metric('Estimated amount at your capacity',fmt(contribution*capacity-fixed))}</div>${alert('Check that monthly fixed expenses are not already included in your per-sale costs; otherwise they would be counted twice. This is a forecast, not actual profit.','warning')}`;}catch(e){message('#healthOutput',e.message,'error')}});
+if($('#runHealth'))for(const selector of ['#selected','#healthFixed','#healthGoal','#healthCapacity'])
+ $(selector)?.addEventListener('input',()=>{$('#healthOutput').replaceChildren();});
+$('#runHealth')?.addEventListener('click',()=>{
+ const output=$('#healthOutput');
+ try{
+  const r=requireProduct(),currency=r.currency;
+  const currencyKnown=typeof currency==='string'&&/^[A-Z]{3}$/.test(currency);
+  const unit=calculate(r).unit;
+  if(!Number.isFinite(unit)||unit<0||unit>=1e21)throw Error('Review the saved per-sale cost before creating a forecast.');
+  const decimalInput=value=>String(value??'').replace(/^([+-]?)\./,(_,sign)=>sign+'0.');
+  const inputs={price:decimalInput(r.price),variableCost:unit.toFixed(12),fixedCosts:decimalInput($('#healthFixed').value),
+   goal:decimalInput($('#healthGoal').value),capacity:decimalInput($('#healthCapacity').value)};
+  const forecast=BNTFinancialKernel.salesPlan(inputs);
+  const cash=value=>currencyKnown?BNTFinancialKernel.money(value,currency):BNTFinancialKernel.decimal(value);
+  output.innerHTML='<div class="grid">'+metric('Contribution per sale',cash(forecast.contribution))+
+   metric('Sales to break even',forecast.breakEvenUnits??'No finite break-even')+
+   metric('Sales to reach goal',forecast.targetUnits??'No finite sales target')+
+   metric('Operating result at capacity',cash(forecast.operatingResult))+'</div>'+
+   alert('Confirm that monthly fixed expenses exclude costs already included per sale. This is a forecast.','warning')+
+   '<label><input id="healthCostConfirmed" type="checkbox"> I checked for double-counted costs</label>'+
+   '<button id="saveDecision" type="button">Save planning forecast</button><p id="decisionStatus" role="status"></p>';
+  const saveForecast=$('#saveDecision');
+  saveForecast.onclick=async()=>{
+   if(!currencyKnown)return message('#decisionStatus','Record the activity currency before saving this forecast.','error');
+   if(!$('#healthCostConfirmed').checked)return message('#decisionStatus','Check the fixed cost basis before saving.','error');
+   saveForecast.disabled=true;
+   const ok=await saveItem(state.healthPlans,{id:uid(),date:new Date().toISOString(),recordId:r.id,
+    productName:r.name,currency,inputs,version:1});
+   message('#decisionStatus',ok?'Forecast saved.':storageError,ok?'ok':'error');
+   if(!ok)saveForecast.disabled=false;
+  };
+ }catch(e){message('#healthOutput',e.message,'error')}
+});
 $('#saveTemplates')?.addEventListener('click',async()=>{const prev=state.profile.templates;state.profile.templates=$$('.tpl:checked').map(x=>x.value);if(!await save()){state.profile.templates=prev;message('#tplStatus',storageError,'error')}else message('#tplStatus','Business types saved.')});
 $('#addM')?.addEventListener('click',()=>{$('#materials').insertAdjacentHTML('beforeend',line('material',$$('.material').length));addInlineHelp()});
 $('#addP')?.addEventListener('click',()=>{$('#packaging').insertAdjacentHTML('beforeend',line('package',$$('.package').length));addInlineHelp()});
@@ -498,7 +547,7 @@ $('#print').onclick=()=>window.print();$('#downloadPDF').onclick=async()=>{try{a
 const updateHelp=()=>{if($('#helpResults'))$('#helpResults').innerHTML=helpResults($('#helpQuery')?.value||'',$('#helpCategory')?.value||'All topics')};$('#helpQuery')?.addEventListener('input',updateHelp);$('#helpCategory')?.addEventListener('change',updateHelp);
 $('#saveTheme')?.addEventListener('click',async()=>{const prev=state.theme;state.theme=$('#theme').value;if(!await save()){state.theme=prev;message('#themeStatus',storageError,'error')}else{document.documentElement.style.setProperty('--accent',state.theme);message('#themeStatus','Theme saved.')}});
 $('#portableExport')?.addEventListener('click',()=>{try{downloadJson(portableExport(),'business-numbers-toolkit-transfer-v1.json');message('#exportStatus','Transfer file prepared. Keep it somewhere safe. Use the complete backup to transfer inventory history.')}catch(e){message('#exportStatus','Could not create the transfer file: '+e.message,'error')}});
-$('#transferImport')?.addEventListener('change',async e=>{try{const f=e.target.files?.[0];if(!f)return;if(f.size>15000000)throw Error('Transfer file is too large.');const data=JSON.parse(await f.text()),imported=ToolkitTransfer.forBusiness(ToolkitTransfer.parse(data),state);if(!confirm('Replace business profile, activities, decisions and contacts from this transfer? Inventory history will be retained. Download a complete backup first.'))return;await commitReplacement({...imported,...(state.inventory?{inventory:state.inventory}:{}),industryReports:state.industryReports??[],...(imported.profile.businessId!==state.profile.businessId?{issuanceRecoveryHold:true}:{}),...(state.entitlements?{entitlements:state.entitlements}:{})});message('#exportStatus','Toolkit data and contacts imported successfully.')}catch(err){message('#exportStatus','Import failed: '+err.message,'error')}});
+$('#transferImport')?.addEventListener('change',async e=>{try{const f=e.target.files?.[0];if(!f)return;if(f.size>15000000)throw Error('Transfer file is too large.');const data=JSON.parse(await f.text()),imported=ToolkitTransfer.forBusiness(ToolkitTransfer.parse(data),state);if(!confirm('Replace business profile, activities, decisions and contacts from this transfer? Inventory history will be retained. Download a complete backup first.'))return;await commitReplacement({...imported,...(state.inventory?{inventory:state.inventory}:{}),industryReports:state.industryReports??[],healthPlans:imported.healthPlans??state.healthPlans,...(imported.profile.businessId!==state.profile.businessId?{issuanceRecoveryHold:true}:{}),...(state.entitlements?{entitlements:state.entitlements}:{})});message('#exportStatus','Toolkit data and contacts imported successfully.')}catch(err){message('#exportStatus','Import failed: '+err.message,'error')}});
 $('#storageCheck')?.addEventListener('click',async()=>{try{const active=await ToolkitStorage.readActive(),history=await ToolkitStorage.readHistory();message('#settingsStatus',(active?'Active IndexedDB record verified. ':'No active IndexedDB record. ')+history.length+' recovery snapshot(s) available.',active?'ok':'warning')}catch(err){message('#settingsStatus','Database check failed: '+err.message,'error')}});
 $('#recoverDB')?.addEventListener('click',async()=>{try{const history=await ToolkitStorage.readHistory(),out=$('#recoveryHistory');if(!history.length)throw Error('No recovery snapshots are available.');out.innerHTML='<label>Choose a saved snapshot<select id="recoverySnapshot">'+history.map(x=>'<option value="'+esc(x.id)+'">'+esc(new Date(x.savedAt).toLocaleString())+'</option>').join('')+'</select></label><button class="primary" type="button" id="restoreSnapshot">Restore Selected Snapshot</button>';$('#restoreSnapshot').onclick=async()=>{try{const id=$('#recoverySnapshot').value,snapshot=await ToolkitStorage.inspect(id);if(!snapshot)throw Error('That recovery snapshot is no longer available.');if(!confirm('Replace current data with the snapshot from '+new Date(snapshot.savedAt).toLocaleString()+'? Download a backup first.'))return;await commitReplacement(snapshot.data)}catch(err){message('#settingsStatus','Recovery failed: '+err.message,'error')}}}catch(err){message('#settingsStatus','Recovery snapshots unavailable: '+err.message,'error')}});
 

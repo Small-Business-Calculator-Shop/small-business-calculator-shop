@@ -97,5 +97,18 @@ function allocateSettlement(total,weights,minorUnits,mode="halfEven"){
  for(const row of ranked){if(remaining===0n)break;row.base++;remaining--;}
  return rows.map(row=>new Q(row.base*sign,scale));
 }
-const api={Q,decimal,money,evaluate,cost,margin,targetPrice,cashRunway,discountAmount,taxOnBase,settle,allocateSettlement};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
+// CAL-014/015 use exact inputs and whole completed sales.
+function salesPlan({price,variableCost,fixedCosts,goal,capacity}){
+ const [p,v,f,g,c]=[price,variableCost,fixedCosts,goal,capacity].map(value=>nonnegative(Q.parse(value)));
+ if(c.d!==1n||c.n===0n)throw RangeError('Capacity must be a positive whole number of sales.');
+ const contribution=p.sub(v);
+ const required=amount=>{
+  if(contribution.n<=0n)return null;
+  const ratio=amount.div(contribution);
+  return String((ratio.n+ratio.d-1n)/ratio.d);
+ };
+ return {contribution,breakEvenUnits:required(f),targetUnits:required(f.add(g)),
+  operatingResult:contribution.mul(c).sub(f),goalGap:g.sub(contribution.mul(c).sub(f))};
+}
+const api={Q,decimal,money,evaluate,cost,margin,targetPrice,cashRunway,salesPlan,discountAmount,taxOnBase,settle,allocateSettlement};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

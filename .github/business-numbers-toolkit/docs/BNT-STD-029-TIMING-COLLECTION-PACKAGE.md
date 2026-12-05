@@ -120,3 +120,7 @@ node .github/business-numbers-toolkit/tests/std029-workflows.cjs --draft-scope "
 ```
 
 The draft contains prefilled fixture and expected outcome references and explicit unresolved decisions. Its incomplete rows make it ineligible for formal timing. A practical collection pass uses independent engineering operators on a pinned disposable build and a second reviewer. Restore shared fixtures before the timed interval, execute each complete workflow three times with independent reset, and retain per-checkpoint results under the single observation. Keep preparation and any physical or judgment checks in separate logs. Stagger workflow order between repetitions to reduce practice effects. Unresolved cases stay in scope review. No Founder product acceptance is needed.
+
+### Saved forecast batch
+
+RPT-U-009 and RPT-U-021 each add one persisted forecast result and six separately asserted PDF checkpoints. Grouped scope measures the result and six exports once per report, with fixture setup kept outside the measured interval. Both use the same independently reconciled planning inputs and application workflow. These additions result in 268 runnable checkpoints grouped into 40 workflows. The predecessor counts above describe that earlier increment. Timing evidence and full-scope disposition remain open.

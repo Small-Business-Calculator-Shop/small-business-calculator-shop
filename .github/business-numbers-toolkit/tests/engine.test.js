@@ -73,3 +73,17 @@ test('ordered compound taxes reconcile exclusive and inclusive amounts independe
  }
  assert.throws(()=>taxOnBase(Q.parse('100'),rates,{compound:[true]}),/Invalid compound tax flags/);
 });
+
+test('exact planning thresholds and losses distinguish capacity and nonpositive contribution',()=>{
+ const {salesPlan,decimal}=require('../../../js/financial-kernel');
+ const plan=salesPlan({price:'0.30',variableCost:'0.10',fixedCosts:'0.60',goal:'0.40',capacity:'4'});
+ assert.equal(plan.breakEvenUnits,'3');
+ assert.equal(plan.targetUnits,'5');
+ assert.equal(decimal(plan.operatingResult),'0.2');
+ assert.equal(decimal(plan.goalGap),'0.2');
+ const loss=salesPlan({price:'2',variableCost:'3',fixedCosts:'0',goal:'0',capacity:'4'});
+ assert.equal(loss.breakEvenUnits,null);
+ assert.equal(loss.targetUnits,null);
+ assert.equal(decimal(loss.operatingResult),'-4');
+ assert.throws(()=>salesPlan({price:'2',variableCost:'1',fixedCosts:'0',goal:'0',capacity:'0.5'}),/whole number/);
+});

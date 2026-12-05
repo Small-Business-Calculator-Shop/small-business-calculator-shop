@@ -3416,6 +3416,7 @@ The workflow ID identifies one observation when its full component sequence is p
 | HELP/overhead | BNT-STD-018 | Incomplete engineering requirement |  |  |
 | HELP/healthFixed | BNT-STD-018 | Incomplete engineering requirement |  |  |
 | HELP/healthGoal | BNT-STD-018 | Incomplete engineering requirement |  |  |
+| HELP/healthCostConfirmed | BNT-STD-018 | Incomplete engineering requirement |  |  |
 | HELP/healthCapacity | BNT-STD-018 | Incomplete engineering requirement |  |  |
 | HELP/biz | BNT-STD-018 | Incomplete engineering requirement |  |  |
 | HELP/stage | BNT-STD-018 | Incomplete engineering requirement |  |  |
@@ -4007,6 +4008,20 @@ The workflow ID identifies one observation when its full component sequence is p
 | RPT-I-019-007/legal-landscape/pdf-content-and-geometry | RPT-I-019-007 / STD-032 | Component of a larger eligible workflow | RPT-I-019-007/independent-financial-result | RPT-I-019-007/legal-landscape/pdf-content-and-geometry |
 | HELP/actorId/inventory-keyboard-offline | BNT-STD-018 | Eligible repeatable testing | HELP/actorId/inventory-keyboard-offline | HELP/actorId/inventory-keyboard-offline |
 | RPT-U-017/historical-cutoffs | RPT-U-017 / STD-032 | Eligible repeatable testing | RPT-U-017/historical-cutoffs | RPT-U-017/historical-cutoffs |
+| RPT-U-009/saved-forecast-result | RPT-U-009 / STD-032 | Eligible repeatable testing | RPT-U-009/saved-forecast-result | RPT-U-009/saved-forecast-result |
+| RPT-U-009/a4-portrait/saved-forecast-pdf | RPT-U-009 / STD-032 | Component of a larger eligible workflow | RPT-U-009/saved-forecast-result | RPT-U-009/a4-portrait/saved-forecast-pdf |
+| RPT-U-009/a4-landscape/saved-forecast-pdf | RPT-U-009 / STD-032 | Component of a larger eligible workflow | RPT-U-009/saved-forecast-result | RPT-U-009/a4-landscape/saved-forecast-pdf |
+| RPT-U-009/letter-portrait/saved-forecast-pdf | RPT-U-009 / STD-032 | Component of a larger eligible workflow | RPT-U-009/saved-forecast-result | RPT-U-009/letter-portrait/saved-forecast-pdf |
+| RPT-U-009/letter-landscape/saved-forecast-pdf | RPT-U-009 / STD-032 | Component of a larger eligible workflow | RPT-U-009/saved-forecast-result | RPT-U-009/letter-landscape/saved-forecast-pdf |
+| RPT-U-009/legal-portrait/saved-forecast-pdf | RPT-U-009 / STD-032 | Component of a larger eligible workflow | RPT-U-009/saved-forecast-result | RPT-U-009/legal-portrait/saved-forecast-pdf |
+| RPT-U-009/legal-landscape/saved-forecast-pdf | RPT-U-009 / STD-032 | Component of a larger eligible workflow | RPT-U-009/saved-forecast-result | RPT-U-009/legal-landscape/saved-forecast-pdf |
+| RPT-U-021/saved-forecast-result | RPT-U-021 / STD-032 | Eligible repeatable testing | RPT-U-021/saved-forecast-result | RPT-U-021/saved-forecast-result |
+| RPT-U-021/a4-portrait/saved-forecast-pdf | RPT-U-021 / STD-032 | Component of a larger eligible workflow | RPT-U-021/saved-forecast-result | RPT-U-021/a4-portrait/saved-forecast-pdf |
+| RPT-U-021/a4-landscape/saved-forecast-pdf | RPT-U-021 / STD-032 | Component of a larger eligible workflow | RPT-U-021/saved-forecast-result | RPT-U-021/a4-landscape/saved-forecast-pdf |
+| RPT-U-021/letter-portrait/saved-forecast-pdf | RPT-U-021 / STD-032 | Component of a larger eligible workflow | RPT-U-021/saved-forecast-result | RPT-U-021/letter-portrait/saved-forecast-pdf |
+| RPT-U-021/letter-landscape/saved-forecast-pdf | RPT-U-021 / STD-032 | Component of a larger eligible workflow | RPT-U-021/saved-forecast-result | RPT-U-021/letter-landscape/saved-forecast-pdf |
+| RPT-U-021/legal-portrait/saved-forecast-pdf | RPT-U-021 / STD-032 | Component of a larger eligible workflow | RPT-U-021/saved-forecast-result | RPT-U-021/legal-portrait/saved-forecast-pdf |
+| RPT-U-021/legal-landscape/saved-forecast-pdf | RPT-U-021 / STD-032 | Component of a larger eligible workflow | RPT-U-021/saved-forecast-result | RPT-U-021/legal-landscape/saved-forecast-pdf |
 
 ## Procedure-ready grouped workflows
 
@@ -4048,3 +4063,5 @@ The workflow ID identifies one observation when its full component sequence is p
 - RPT-I-019-007/independent-financial-result includes 7 checkpoint(s).
 - HELP/actorId/inventory-keyboard-offline includes 1 checkpoint(s).
 - RPT-U-017/historical-cutoffs includes 1 checkpoint(s).
+- RPT-U-009/saved-forecast-result includes 7 checkpoint(s).
+- RPT-U-021/saved-forecast-result includes 7 checkpoint(s).

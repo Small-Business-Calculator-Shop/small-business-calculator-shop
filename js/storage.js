@@ -9,6 +9,13 @@ window.ToolkitStorage=(()=>{
   if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Saved data is not an object.');
   if(!data.profile||typeof data.profile!=='object'||Array.isArray(data.profile))throw Error('Saved business profile is missing.');
   for(const key of ['records','prices','offers','scenarios','customCategories'])if(!Array.isArray(data[key]??[]))throw Error('Saved '+key+' list is invalid.');
+  const healthPlans=data.healthPlans??[];
+  if(!Array.isArray(healthPlans)||healthPlans.some(plan=>!plan||plan.version!==1||
+    !['id','date','recordId','productName','currency'].every(key=>typeof plan[key]==='string'&&plan[key])||
+    !/^[A-Z]{3}$/.test(plan.currency)||!['price','variableCost','fixedCosts','goal','capacity'].every(key=>
+      typeof plan.inputs?.[key]==='string'&&plan.inputs[key].length<=100&&/^\+?\d+(\.\d+)?$/.test(plan.inputs[key]))||
+    !/^\+?0*[1-9]\d*(\.0+)?$/.test(plan.inputs.capacity)))
+   throw Error('Saved planning forecast is invalid.');
   if(data.issuanceRecoveryHold!==undefined&&typeof data.issuanceRecoveryHold!=='boolean')throw Error('Invalid document issuance recovery status.');
   const reports=data.industryReports??[];
   if(!Array.isArray(reports)||reports.length>500||reports.some(report=>!report||typeof report.title!=='string'
