@@ -4708,6 +4708,13 @@ The workflow ID identifies one observation when its full component sequence is p
 | RPT-I-012-013/letter-landscape/property-period-pdf | RPT-I-012-013 / STD-032 | Component of a larger eligible workflow | RPT-I-012-013/property-period-result | RPT-I-012-013/letter-landscape/property-period-pdf |
 | RPT-I-012-013/legal-portrait/property-period-pdf | RPT-I-012-013 / STD-032 | Component of a larger eligible workflow | RPT-I-012-013/property-period-result | RPT-I-012-013/legal-portrait/property-period-pdf |
 | RPT-I-012-013/legal-landscape/property-period-pdf | RPT-I-012-013 / STD-032 | Component of a larger eligible workflow | RPT-I-012-013/property-period-result | RPT-I-012-013/legal-landscape/property-period-pdf |
+| RPT-I-007-004/merchandise-result | RPT-I-007-004 / STD-032 | Eligible repeatable testing | RPT-I-007-004/merchandise-result | RPT-I-007-004/merchandise-result |
+| RPT-I-007-004/a4-portrait/merchandise-pdf | RPT-I-007-004 / STD-032 | Component of a larger eligible workflow | RPT-I-007-004/merchandise-result | RPT-I-007-004/a4-portrait/merchandise-pdf |
+| RPT-I-007-004/a4-landscape/merchandise-pdf | RPT-I-007-004 / STD-032 | Component of a larger eligible workflow | RPT-I-007-004/merchandise-result | RPT-I-007-004/a4-landscape/merchandise-pdf |
+| RPT-I-007-004/letter-portrait/merchandise-pdf | RPT-I-007-004 / STD-032 | Component of a larger eligible workflow | RPT-I-007-004/merchandise-result | RPT-I-007-004/letter-portrait/merchandise-pdf |
+| RPT-I-007-004/letter-landscape/merchandise-pdf | RPT-I-007-004 / STD-032 | Component of a larger eligible workflow | RPT-I-007-004/merchandise-result | RPT-I-007-004/letter-landscape/merchandise-pdf |
+| RPT-I-007-004/legal-portrait/merchandise-pdf | RPT-I-007-004 / STD-032 | Component of a larger eligible workflow | RPT-I-007-004/merchandise-result | RPT-I-007-004/legal-portrait/merchandise-pdf |
+| RPT-I-007-004/legal-landscape/merchandise-pdf | RPT-I-007-004 / STD-032 | Component of a larger eligible workflow | RPT-I-007-004/merchandise-result | RPT-I-007-004/legal-landscape/merchandise-pdf |
 
 ## Procedure-ready grouped workflows
 
@@ -4849,3 +4856,4 @@ The workflow ID identifies one observation when its full component sequence is p
 - RPT-I-010-018/property-period-result includes 7 checkpoint(s).
 - RPT-I-011-016/property-period-result includes 7 checkpoint(s).
 - RPT-I-012-013/property-period-result includes 7 checkpoint(s).
+- RPT-I-007-004/merchandise-result includes 7 checkpoint(s).

@@ -1,0 +1,47 @@
+'use strict';
+(function(root){
+ const inventory=typeof module==='object'?require('./inventory'):root.ToolkitInventory;
+ const kernel=typeof module==='object'?require('./financial-kernel'):root.BNTFinancialKernel;
+
+ function investment(journal,{effective,recorded}={}){
+  const title='Merchandise inventory investment';
+  const sections=[{text:'RPT-I-007-004'},{text:'Internal · merchandise carrying value'},
+   {text:'Effective through '+(effective??'all dates')+' · Recorded through '+(recorded??'all dates')}];
+  if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}]};
+  const projection=inventory.snapshot(journal,effective,{recordedAsOf:recorded,compact:true});
+  const merchandise=new Map(projection.items.filter(item=>item.kind==='merchandise').map(item=>[item.sku,item]));
+  const groups=new Map();
+  for(const balance of projection.balances){
+   const item=merchandise.get(balance.sku);
+   if(!item||inventory.read(balance.onHand).n===0n)continue;
+   if(!groups.has(item.currency))groups.set(item.currency,{
+    rows:[],known:kernel.Q.parse('0'),incomplete:false,estimated:false
+   });
+   const group=groups.get(item.currency),known=inventory.read(balance.knownValue);
+   group.known=group.known.add(known);
+   group.incomplete||=balance.value===null;
+   group.estimated||=balance.estimated;
+   group.rows.push([balance.sku,balance.location,inventory.decimal(inventory.read(balance.onHand))+' '+balance.unit,
+    kernel.money(known,item.currency),balance.value===null?'Incomplete':balance.estimated?'Estimated':'Actual']);
+  }
+  for(const [currency,group] of groups){
+   sections.push({text:currency,heading:true},
+    {headers:['SKU','Location','On hand','Known carrying value','Cost evidence'],rows:group.rows},
+    {text:(group.incomplete?'Known subtotal ': 'Carrying value ')+kernel.money(group.known,currency)+
+     (group.incomplete?' · incomplete':'')+(group.estimated?' · includes estimated costs':'')});
+  }
+  if(groups.size===0)sections.push({text:'No merchandise with stock on hand matches these cutoffs.'});
+  else{
+   const lineage=journal.transactions.filter(row=>(!effective||row.effectiveAt<=effective)&&
+    (!recorded||row.recordedAt<=recorded));
+   const boundary=lineage.at(-1);
+   if(boundary)sections.push({text:'Journal replay includes '+lineage.length+
+    ' records. Last included record '+boundary.id+' · '+boundary.recordedAt+'.'});
+   sections.push({text:'Resolve incomplete or estimated costs before relying on the carrying value in financial decisions. Currency totals remain separate.'});
+  }
+  return {title,sections};
+ }
+ const api={investment};
+ if(typeof module==='object')module.exports=api;
+ else root.ToolkitInventoryReports=api;
+})(globalThis);

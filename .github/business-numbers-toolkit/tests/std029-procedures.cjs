@@ -96,6 +96,16 @@ function procedures(){
   }
 
  }
+ const investmentFixture='Disposable merchandise supplier journal. One unit received at USD 10 recorded at 2026-12-01T00:00:04Z. The USD 12 invoice is recorded one second later.';
+ const investmentSetup='Open Reports in the offline browser acceptance fixture. Select Merchandise inventory investment. Enter both UTC cutoffs as 2026-12-01T00:00:04.';
+ rows.push({id:'RPT-I-007-004/merchandise-result',fixture:investmentFixture,setup:investmentSetup,
+  action:'Generate the report. Verify the retained historical estimated value and report identity.',
+  expected:'RPT-I-007-004 and carrying value USD 10.00 including estimated costs.',test:browserTest});
+ for(const [format,[width,height]] of Object.entries(paperFormats)){
+  rows.push({id:'RPT-I-007-004/'+format+'/merchandise-pdf',fixture:investmentFixture,setup:investmentSetup,
+   action:'Select '+format+', download PDF and compare the document to the historical onscreen report.',
+   expected:'Page box '+width+' × '+height+' points, RPT-I-007-004 and USD 10.00.',test:browserTest});
+ }
  return rows;
 }
 

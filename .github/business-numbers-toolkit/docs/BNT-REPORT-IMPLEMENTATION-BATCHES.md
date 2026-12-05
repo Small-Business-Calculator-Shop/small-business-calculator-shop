@@ -30,7 +30,7 @@ Inventory journal, reservations, formulations, supplier lines and received lots.
 | RPT-I-003-005 | grocery | 003 | Group candidates 004–015,020–021,026 | Unverified |
 | RPT-I-004-008 | packages | 004 | CAL-008 scoped operations model | Bound |
 | RPT-I-007-001 | landed cost | 007 | CAL-001 scoped operations model | Bound |
-| RPT-I-007-004 | inventory investment | 007 | Group candidates 001–013,018–020,037 | Unverified |
+| RPT-I-007-004 | inventory investment | 007 | Merchandise inventory journal replay | Source-bound |
 | RPT-I-007-006 | replenishment | 007 | CAL-018 scoped operations model | Bound |
 | RPT-I-007-012 | supplier | 007 | Group candidates 001–013,018–020,037 | Unverified |
 | RPT-I-014-003 | livestock | 014 | Group candidates 001–006,018–020,036 | Unverified |

@@ -123,7 +123,7 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-I-007-001 | landed cost | Internal | Partial / implemented subset | Inputs 500, 50, 20, 30, 10, 15. Expected and actual 595 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-007-002 | retail | Internal | Partial / implemented subset | Inputs 300, 130, 20. Expected and actual 150 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-007-003 | wholesale | Internal | Partial / implemented subset | Inputs 540, 330, 50. Expected and actual 160 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-007-004 | inventory investment | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-007-004 | inventory investment | Internal | Partial / authoritative inventory ledger | USD 22 including estimates and EUR 6. Earlier cutoff USD 12. | Native journal fixture. | Engineering and Founder acceptance pending |
 | RPT-I-007-005 | turnover | Internal | Partial / implemented subset | Baseline only. Inputs 1200, 300. Expected and actual 4 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-007-006 | replenishment | Internal | Partial / implemented subset | Inputs 80, 30, 65. Expected and actual 15 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-007-007 | merchandise | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |

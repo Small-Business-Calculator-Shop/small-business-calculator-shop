@@ -76,3 +76,17 @@ test('source-backed cash and income views reconcile to portfolio totals at the s
   }
  }
 });
+
+test('commercial income range keeps monthly facts distinct and filters the named property',()=>{
+ const original=append([],{...draft,kind:'commercial'});
+ const prior=append([original],{...draft,kind:'commercial',id:'nov',month:'2026-11',amounts:{...amounts,earnedRevenue:'230'}});
+ const other=append([original,prior],{...draft,kind:'commercial',id:'other',property:'Pine'});
+ const correction=append([original,prior,other],{...draft,kind:'commercial',id:'late',correct:true,
+  recordedAt:'2026-12-05T00:00:00.000Z',amounts:{...amounts,earnedRevenue:'110'}});
+ const scope={month:'2026-11',endMonth:'2026-12',basis:'actual',property:' orchid '};
+ const result=recordedThrough=>report('commercialIncome',[original,prior,other,correction],{...scope,recordedThrough})
+  .sections.find(section=>section.rows).rows;
+ assert.deepEqual(result('2026-12-04'),[['Orchid · 2026-12','USD 70.00'],['Orchid · 2026-11','USD 200.00'],['Currency subtotal','USD 270.00']]);
+ assert.equal(result('2026-12-05').at(-1)[1],'USD 280.00');
+ assert.throws(()=>report('commercialIncome',[original],{...scope,endMonth:'2026-10'}),/through month/);
+});

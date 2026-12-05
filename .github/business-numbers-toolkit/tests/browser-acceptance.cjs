@@ -431,7 +431,8 @@ async function verify(name, engine) {
 
     for(const [key,id,expected] of [
       ['shortStayIncome','RPT-I-010-011','USD 70.00'],['shortStayCash','RPT-I-010-014','USD 50.00'],
-      ['residentialIncome','RPT-I-011-006','USD 70.00'],['residentialCash','RPT-I-011-011','USD 50.00']
+      ['residentialIncome','RPT-I-011-006','USD 70.00'],['residentialCash','RPT-I-011-011','USD 50.00'],
+      ['commercialIncome','RPT-I-012-011','USD 70.00']
     ]){
       await page.locator('#reportType').selectOption('property-'+key);
       await page.locator('#runReport').click();
@@ -449,6 +450,46 @@ async function verify(name, engine) {
       }
       checks.push(id+'/saved-property-reconciliation');
     }
+
+    await page.locator('#reportType').selectOption('retailInvestment');
+    await page.locator('#supplierEffective').fill('2026-12-01T00:00:04');
+    await page.locator('#supplierRecorded').fill('2026-12-01T00:00:04');
+    await page.locator('#runReport').click();
+    const investment=page.locator('#printReport');
+    assert(await investment.getByText('RPT-I-007-004',{exact:true}).isVisible());
+    assert(await investment.getByText('Carrying value USD 10.00 · includes estimated costs',{exact:true}).isVisible());
+    checks.push('RPT-I-007-004/merchandise-result');
+    for(const [size,points] of Object.entries(paperSizes)){
+      for(const direction of ['portrait','landscape']){
+        const format=size+'-'+direction;
+        await page.locator('#report-paper').selectOption(format);
+        await page.evaluate(()=>{window.sourcePDF=null;});
+        await page.locator('#downloadPDF').click();
+        await page.waitForFunction(()=>window.sourcePDF!==null);
+        const pdf=await page.evaluate(()=>window.sourcePDF);
+        const dimensions=direction==='landscape'?[...points].reverse():points;
+        assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'));
+        assert(pdfLines(pdf).includes('RPT-I-007-004'));
+        assert(pdfLines(pdf).includes('USD 10.00'));
+        checks.push('RPT-I-007-004/'+format+'/merchandise-pdf');
+      }
+    }
+    const replacementRace=await page.evaluate(async()=>{
+      const original=await ToolkitStorage.readActive();
+      const append=queueWrite(()=>ToolkitStorage.appendRecord('scenarios',{id:'replacement-race'},revision));
+      const stale=commitReplacement(original.data,original.revision);
+      const staleResult=await stale.then(()=>false,error=>/another tab/.test(error.message));
+      const committed=await append;
+      const replacement=commitReplacement(committed.data,committed.revision);
+      const following=queueWrite(()=>ToolkitStorage.appendRecord('scenarios',{id:'pre-replacement-intent'},revision));
+      const followingResult=await following.then(()=>false,error=>/workspace was replaced/.test(error.message));
+      await replacement;
+      const active=await ToolkitStorage.readActive();
+      return staleResult&&followingResult&&active.data.scenarios.some(row=>row.id==='replacement-race')&&
+        !active.data.scenarios.some(row=>row.id==='pre-replacement-intent');
+    });
+    assert(replacementRace);
+    checks.push('workspace replacement rejects stale intent and pre-replacement queued operations');
 
     return {checks, summary:name + ' ' + browser.version() + ': ' + outcome + '; keyboard, axe WCAG, industry UI and offline read/write passed'};
   } finally { await browser.close(); }
