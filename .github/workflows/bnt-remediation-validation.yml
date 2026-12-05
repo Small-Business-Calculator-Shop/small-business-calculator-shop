@@ -40,12 +40,12 @@ jobs:
           # The hosted container already isolates this loopback-only test run.
           MOZ_DISABLE_CONTENT_SANDBOX: '1'
           MOZ_DISABLE_SOCKET_PROCESS_SANDBOX: '1'
+          BNT_EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           bnt_browser_dir="$(mktemp -d)"
           chmod 755 "$bnt_browser_dir"
           npm install --prefix "$bnt_browser_dir" playwright@1.65.1 axe-core@4.14.1 http-server@14.1.1
           install -o pwuser -m 0644 /dev/null "$bnt_browser_dir/evidence.json"
-          install -o pwuser -m 0644 /dev/null "$bnt_browser_dir/checks.json"
           "$bnt_browser_dir/node_modules/.bin/http-server" . -a 127.0.0.1 -p 8765 -c-1 &
           server=$!
           trap 'kill "$server"' EXIT
@@ -55,14 +55,14 @@ jobs:
           done
           curl -fsS http://127.0.0.1:8765/index.html >/dev/null
           runuser -u pwuser -- env BNT_BROWSER_EVIDENCE="$bnt_browser_dir/evidence.json" \
-            BNT_CHECK_EVIDENCE="$bnt_browser_dir/checks.json" BNT_CHECKOUT_COMMIT="$(git rev-parse HEAD)" \
-            BNT_CHECK_RUN_REFERENCE="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" \
             NODE_PATH="$bnt_browser_dir/node_modules" PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
             "$(command -v node)" .github/business-numbers-toolkit/tests/browser-acceptance.cjs
           node .github/business-numbers-toolkit/tests/remediation-automation.cjs "$bnt_browser_dir/evidence.json"
           node .github/business-numbers-toolkit/tests/std029-collection.cjs
-          node .github/business-numbers-toolkit/tests/std029-procedures.cjs "$bnt_browser_dir/checks.json" "$(git rev-parse HEAD)"
-          cp "$bnt_browser_dir/checks.json" /tmp/bnt-std029-checks.json
+          node .github/business-numbers-toolkit/tests/std029-procedures.cjs --capture \
+            "$bnt_browser_dir/evidence.json" "$BNT_EXPECTED_COMMIT" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" \
+            /tmp/bnt-std029-checks.json
       - uses: actions/upload-artifact@v4
         with:
           name: bnt-std029-checks

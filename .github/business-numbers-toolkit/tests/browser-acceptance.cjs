@@ -308,16 +308,6 @@ async function verify(name, engine) {
   }));
   const checks=Object.fromEntries(results.map((result,index)=>[names[index],result.status==='fulfilled'?result.value.checks:[]]));
   if(process.env.BNT_BROWSER_EVIDENCE)fs.writeFileSync(process.env.BNT_BROWSER_EVIDENCE,JSON.stringify(checks,null,2));
-  if(process.env.BNT_CHECK_EVIDENCE){
-    const commit=process.env.BNT_CHECKOUT_COMMIT;
-    assert.match(commit||'',/^[a-f0-9]{40}$/,'Supply the checked-out commit for granular evidence');
-    const git=(...args)=>require('node:child_process').execFileSync('git',['-c','safe.directory='+process.cwd(),...args],{encoding:'utf8'}).trim();
-    assert.equal(git('rev-parse','HEAD'),commit,'Evidence commit does not match checkout');
-    assert.equal(git('status','--porcelain','--untracked-files=no'),'','Tracked files changed during evidence collection');
-    fs.writeFileSync(process.env.BNT_CHECK_EVIDENCE,JSON.stringify({
-      commit,runReference:process.env.BNT_CHECK_RUN_REFERENCE||null,checks
-    },null,2));
-  }
   for (const [index, result] of results.entries()) {
     if (result.status === 'fulfilled') console.log(result.value.summary);
     else { console.error(names[index] + ': ' + (result.reason.stack || result.reason.message)); process.exitCode = 1; }

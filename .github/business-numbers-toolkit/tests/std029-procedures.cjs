@@ -69,7 +69,16 @@ function verifyArtifact(artifact,commit,rows=procedures()){
 
 if(require.main===module){
  const [file,commit]=process.argv.slice(2);
- if(file)console.log(JSON.stringify(verifyArtifact(JSON.parse(fs.readFileSync(file,'utf8')),commit)));
+ if(file==='--capture'){
+  const [,raw,expectedCommit,runReference,output]=process.argv.slice(2);
+  const git=(...args)=>require('node:child_process').execFileSync('git',['-c','safe.directory='+repo,...args],
+   {cwd:repo,encoding:'utf8'}).trim();
+  assert.equal(git('rev-parse','HEAD'),expectedCommit,'Evidence checkout does not match requested commit');
+  assert.equal(git('status','--porcelain','--untracked-files=no'),'','Tracked files changed during evidence collection');
+  const artifact={commit:expectedCommit,runReference,checks:JSON.parse(fs.readFileSync(raw,'utf8'))};
+  console.log(JSON.stringify(verifyArtifact(artifact,expectedCommit)));
+  fs.writeFileSync(output,JSON.stringify(artifact,null,2));
+ }else if(file)console.log(JSON.stringify(verifyArtifact(JSON.parse(fs.readFileSync(file,'utf8')),commit)));
  else process.stdout.write(markdown(procedures()));
 }
 module.exports={procedures,markdown,verifyArtifact};
