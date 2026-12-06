@@ -609,14 +609,22 @@ async function verify(name, engine) {
       ['mixedShopping','RPT-I-017-005','Box'],
       ['startupReadiness','RPT-I-018-012','Startup capital'],
       ['expansionReadiness','RPT-I-019-014','No saved analysis for RPT-I-019-001.'],
-      ['consolidatedRecords','RPT-U-024','Planning evidence · USD']
+      ['consolidatedRecords','RPT-U-024','Planning evidence · USD'],
+      ['liveTurnover','RPT-I-007-005','2']
     ]){
       await page.locator('#reportType').selectOption(selection);
+      if(selection==='liveTurnover'){
+        await page.locator('#turnoverStart').fill('2026-12-01T00:00:04');
+        await page.locator('#supplierEffective').fill('2026-12-01T00:00:09');
+      }
       if(selection==='tradePurchasing')await page.locator('#tradeJobReference').fill('MAT-1');
       await page.locator('#runReport').click();
       const output=page.locator('#printReport');
       assert(await output.getByText(id,{exact:true}).isVisible());
-      assert(await output.getByText(evidence,{exact:true}).first().isVisible());
+      if(selection==='liveTurnover'){
+        const row=output.getByRole('row').filter({has:page.getByRole('cell',{name:'USD 10.00',exact:true})});
+        assert.deepEqual(await row.getByRole('cell').allTextContents(),['USD 10.00','USD 0.00','USD 5.00','USD 10.00','2','Recorded']);
+      }else assert(await output.getByText(evidence,{exact:true}).first().isVisible());
       checks.push(id+'/source-review-result');
       for(const [size,points] of Object.entries(paperSizes)){
         for(const direction of ['portrait','landscape']){

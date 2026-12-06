@@ -276,7 +276,65 @@
   }
   return {title,sections};
  }
- const api={investment,
+ function merchandiseTurnover(journal,{start,effective,recorded}={}){
+  const title='Recorded merchandise inventory turnover';
+  const sections=[{text:'RPT-I-007-005'},{text:'Internal · posted fulfillment cost and average endpoint inventory'}];
+  if(!start||!effective||start>=effective)throw Error('Enter an opening cutoff before the closing cutoff.');
+  sections.push({text:'After '+start+' through '+effective+' · Recorded through '+(recorded??'all recorded dates')});
+  if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}]};
+  const opening=inventory.snapshot(journal,start,{recordedAsOf:recorded,compact:true});
+  const closing=inventory.snapshot(journal,effective,{recordedAsOf:recorded});
+  const items=new Map(closing.items.filter(item=>item.kind==='merchandise').map(item=>[item.sku,item]));
+  const commands=new Map(journal.transactions.map(command=>[command.id,command]));
+  const zero=new kernel.Q(0n),two=new kernel.Q(2n),groups=new Map();
+  const groupFor=currency=>{
+   if(!groups.has(currency))groups.set(currency,{opening:zero,closing:zero,cost:zero,missing:false,estimated:false});
+   return groups.get(currency);
+  };
+  for(const [basis,stock] of [['opening',opening],['closing',closing]]){
+   for(const balance of stock.balances){
+    const item=items.get(balance.sku);
+    if(!item)continue;
+    const group=groupFor(item.currency);
+    group[basis]=group[basis].add(inventory.read(balance.knownValue));
+    group.missing||=balance.value===null;
+    group.estimated||=balance.estimated;
+   }
+  }
+  const inPeriod=stamp=>stamp>start&&stamp<=effective;
+  for(const movement of closing.movements){
+   if(movement.type!=='fulfill'||!items.has(movement.sku)||!inPeriod(commands.get(movement.id.split(':')[0])?.effectiveAt))continue;
+   const group=groupFor(movement.currency);
+   group.cost=group.cost.add(inventory.read(movement.knownCost));
+   group.missing||=movement.totalCost===null;
+   group.estimated||=movement.estimated;
+  }
+  for(const order of closing.commercial){
+   if(order.supplier)continue;
+   const lines=new Map(order.lines.map(line=>[line.id,line]));
+   for(const returned of order.returns){
+    const item=items.get(lines.get(returned.lineId)?.sku);
+    if(!item||!inPeriod(returned.effectiveAt))continue;
+    const group=groupFor(item.currency);
+    if(returned.cost===null)group.missing=true;
+    else group.cost=group.cost.sub(inventory.read(returned.cost));
+    group.estimated||=returned.estimated;
+   }
+  }
+  for(const [currency,group] of groups){
+   const average=group.opening.add(group.closing).div(two);
+   const turns=!group.missing&&average.n>0n&&group.cost.n>=0n
+    ?kernel.decimal(kernel.settle(group.cost.div(average),4)):'Unavailable';
+   sections.push({text:currency,heading:true},{headers:['Opening value','Closing value','Average value','Net cost','Turns','Evidence'],rows:[[
+    kernel.money(group.opening,currency),kernel.money(group.closing,currency),kernel.money(average,currency),
+    kernel.money(group.cost,currency),turns,group.missing?'Incomplete · known amounts':group.estimated?'Estimated':'Recorded'
+   ]]});
+  }
+  if(!groups.size)sections.push({text:'No merchandise inventory or fulfillment cost at these cutoffs.'});
+  sections.push({text:'Uses posted fulfillment costs less documented returns and averages the opening and closing carrying values. A zero average, negative net cost or incomplete cost makes turns unavailable. No cross-currency or annualized result is calculated.'});
+  return {title,sections};
+ }
+ const api={investment,merchandiseTurnover,
   merchandiseReplenishment:(journal,scope)=>merchandiseOperations('replenishment',journal,scope),
   merchandiseLandedCost:(journal,scope)=>merchandiseOperations('landedCost',journal,scope),returns,materialRequirements,merchandiseCatalog,
   mixedShopping:(journal,scope)=>materialRequirements(journal,scope,true),

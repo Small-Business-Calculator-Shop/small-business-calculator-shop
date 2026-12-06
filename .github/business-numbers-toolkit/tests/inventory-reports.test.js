@@ -104,3 +104,28 @@ test('category values preserve historical registration and keep uncategorized re
  ]);
  assert.equal(rows(merchandiseCategories(journal,{recorded:'2026-01-01T00:00:02Z'}))[0][3],'USD 0.00');
 });
+
+test('inventory turnover uses effective fulfillment and return costs known at the recorded cutoff',()=>{
+ const {merchandiseTurnover}=require('../../../js/inventory-reports');
+ let journal,sequence=0;
+ const post=(type,fields)=>{
+  const id='turnover-'+(++sequence);
+  journal=record(journal,{id,type,confirmed:true,actorId:'fixture',...fields},
+   '2026-01-01T00:00:0'+sequence+'Z');
+  return id;
+ };
+ post('item',{sku:'a',name:'Parts',kind:'merchandise',currency:'USD',unit:'each',policy:'FIFO'});
+ const poId=post('customerPO',{party:'buyer',reference:'P',currency:'USD',issuedOn:'2026-01-01',
+  expectedTotal:'20',lines:[{sku:'a',quantity:'2',price:'10'}]});
+ post('convertCustomerPO',{poId,salesRef:'S'});
+ post('receive',{sku:'a',location:'Main',quantity:'2',unitCost:'4',status:'actual'});
+ const shipment={sku:'a',location:'Main',customer:'buyer',order:'S',quantity:'2'};
+ post('reserve',shipment);
+ const fulfillmentId=post('fulfill',shipment);
+ post('customerReturn',{poId,lineId:'1',fulfillmentId,delivery:'back',quantity:'1',location:'Main',reason:'Fixture'});
+ const scope={start:'2026-01-01T00:00:04Z',effective:'2026-01-01T00:00:07Z'};
+ const row=options=>merchandiseTurnover(journal,{...scope,...options}).sections.find(section=>section.headers?.includes('Turns')).rows[0];
+ assert.deepEqual(row({recorded:'2026-01-01T00:00:06Z'}),['USD 8.00','USD 0.00','USD 4.00','USD 8.00','2','Recorded']);
+ assert.deepEqual(row({}),['USD 8.00','USD 4.00','USD 6.00','USD 4.00','0.6667','Recorded']);
+ assert.throws(()=>merchandiseTurnover(journal,{...scope,start:scope.effective}),/opening cutoff/i);
+});

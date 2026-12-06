@@ -162,6 +162,7 @@ function procedures(){
   }
  }
  for(const [id,scenario,evidence] of [
+  ['RPT-I-007-005','Opening USD 10 closing zero with USD 10 fulfilled before return','2 turns'],
   ['RPT-I-007-001','Active merchandise receipt at its recorded landed cost','Recorded landed cost USD 10.00'],
   ['RPT-I-007-006','Open customer merchandise demand against free stock','Unreserved demand'],
   ['RPT-I-007-007','Registered merchandise identity, stock unit, currency and category','Hardware'],
@@ -173,7 +174,7 @@ function procedures(){
   ['RPT-U-024','Separate currency planning results and merchandise carrying value','Planning evidence · USD'],
  ]){
   const fixture='Disposable commercial and planning fixture in browser-acceptance.cjs. '+scenario+'.';
-  const setup='Open Reports offline and select the '+id+' source report. Use MAT-1 for the trade job.';
+  const setup='Open Reports offline and select the '+id+' source report. Use MAT-1 for the trade job. For turnover use UTC cutoffs 2026-12-01 00:00:04 to 00:00:09.';
   const expected=id+' and '+evidence+'.';
   rows.push({id:id+'/source-review-result',fixture,setup,action:'Generate the report and compare the snapshot evidence.',expected,test:browserTest});
   for(const [format,[width,height]] of Object.entries(paperFormats)){
