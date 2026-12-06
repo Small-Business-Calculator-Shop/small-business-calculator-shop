@@ -5607,6 +5607,13 @@ The workflow ID identifies one observation when its full component sequence is p
 | RPT-I-007-008/letter-landscape/source-review-pdf | RPT-I-007-008 / STD-032 | Component of a larger eligible workflow | RPT-I-007-008/source-review-result | RPT-I-007-008/letter-landscape/source-review-pdf |
 | RPT-I-007-008/legal-portrait/source-review-pdf | RPT-I-007-008 / STD-032 | Component of a larger eligible workflow | RPT-I-007-008/source-review-result | RPT-I-007-008/legal-portrait/source-review-pdf |
 | RPT-I-007-008/legal-landscape/source-review-pdf | RPT-I-007-008 / STD-032 | Component of a larger eligible workflow | RPT-I-007-008/source-review-result | RPT-I-007-008/legal-landscape/source-review-pdf |
+| RPT-U-008/source-review-result | RPT-U-008 / STD-032 | Eligible repeatable testing | RPT-U-008/source-review-result | RPT-U-008/source-review-result |
+| RPT-U-008/a4-portrait/source-review-pdf | RPT-U-008 / STD-032 | Component of a larger eligible workflow | RPT-U-008/source-review-result | RPT-U-008/a4-portrait/source-review-pdf |
+| RPT-U-008/a4-landscape/source-review-pdf | RPT-U-008 / STD-032 | Component of a larger eligible workflow | RPT-U-008/source-review-result | RPT-U-008/a4-landscape/source-review-pdf |
+| RPT-U-008/letter-portrait/source-review-pdf | RPT-U-008 / STD-032 | Component of a larger eligible workflow | RPT-U-008/source-review-result | RPT-U-008/letter-portrait/source-review-pdf |
+| RPT-U-008/letter-landscape/source-review-pdf | RPT-U-008 / STD-032 | Component of a larger eligible workflow | RPT-U-008/source-review-result | RPT-U-008/letter-landscape/source-review-pdf |
+| RPT-U-008/legal-portrait/source-review-pdf | RPT-U-008 / STD-032 | Component of a larger eligible workflow | RPT-U-008/source-review-result | RPT-U-008/legal-portrait/source-review-pdf |
+| RPT-U-008/legal-landscape/source-review-pdf | RPT-U-008 / STD-032 | Component of a larger eligible workflow | RPT-U-008/source-review-result | RPT-U-008/legal-landscape/source-review-pdf |
 | RPT-I-007-005/source-review-result | RPT-I-007-005 / STD-032 | Eligible repeatable testing | RPT-I-007-005/source-review-result | RPT-I-007-005/source-review-result |
 | RPT-I-007-005/a4-portrait/source-review-pdf | RPT-I-007-005 / STD-032 | Component of a larger eligible workflow | RPT-I-007-005/source-review-result | RPT-I-007-005/a4-portrait/source-review-pdf |
 | RPT-I-007-005/a4-landscape/source-review-pdf | RPT-I-007-005 / STD-032 | Component of a larger eligible workflow | RPT-I-007-005/source-review-result | RPT-I-007-005/a4-landscape/source-review-pdf |
@@ -5947,6 +5954,7 @@ The workflow ID identifies one observation when its full component sequence is p
 - RPT-I-007-002/source-review-result includes 7 checkpoint(s).
 - RPT-I-007-003/source-review-result includes 7 checkpoint(s).
 - RPT-I-007-008/source-review-result includes 7 checkpoint(s).
+- RPT-U-008/source-review-result includes 7 checkpoint(s).
 - RPT-I-007-005/source-review-result includes 7 checkpoint(s).
 - RPT-I-007-001/source-review-result includes 7 checkpoint(s).
 - RPT-I-007-006/source-review-result includes 7 checkpoint(s).

@@ -165,6 +165,7 @@ function procedures(){
   ['RPT-I-007-002','Classified retail order and its immutable contribution snapshot','CONTRIB-retail'],
   ['RPT-I-007-003','Classified wholesale order and its immutable contribution snapshot','CONTRIB-wholesale'],
   ['RPT-I-007-008','Classified clearance order and its immutable contribution snapshot','CONTRIB-clearance'],
+  ['RPT-U-008','Reconciled merchandise operating result with a separate pre-invoice customer deposit','Net cash USD 9.00'],
   ['RPT-I-007-005','Opening USD 10 closing zero with USD 10 fulfilled before return','2 turns'],
   ['RPT-I-007-001','Active merchandise receipt at its recorded landed cost','Recorded landed cost USD 10.00'],
   ['RPT-I-007-006','Open customer merchandise demand against free stock','Unreserved demand'],
@@ -179,7 +180,7 @@ function procedures(){
   const fixture='Disposable commercial and planning fixture in browser-acceptance.cjs. '+scenario+'.';
   const setup='Open Reports offline and select the '+id+' source report. Use MAT-1 for the trade job. For turnover use UTC cutoffs 2026-12-01 00:00:04 to 00:00:09.';
   const expected=id+' and '+evidence+'.'+(evidence.startsWith('CONTRIB-')?' Item revenue, stock cost and contribution are each USD 0.00 for the unfulfilled order.':'')+
-   (id==='RPT-I-007-002'?' RET-INV includes a return credit and a general line credit. Verify USD 4.00 net billed, USD 7.00 net cash, -USD 3.00 billed less cash and USD 4.00 invoiced contribution, and USD 2.50 after USD 1.50 allocated from the USD 3.00 rent pool.':'');
+   (id==='RPT-I-007-002'?' RET-INV includes a return credit and a general line credit. Verify USD 4.00 net billed, USD 7.00 net cash, -USD 3.00 billed less cash and USD 4.00 invoiced contribution, and USD 2.50 after USD 1.50 allocated from the USD 3.00 rent pool.':id==='RPT-U-008'?' Net billed USD 4.00, billed less cash -USD 5.00, USD 2.50 after overhead, and unclassified DEP-SO shown without invoiced contribution.':'');
   rows.push({id:id+'/source-review-result',fixture,setup,action:'Generate the report and compare the snapshot evidence.',expected,test:browserTest});
   for(const [format,[width,height]] of Object.entries(paperFormats)){
    rows.push({id:id+'/'+format+'/source-review-pdf',fixture,setup,action:'Select '+format+', download and compare the report.',

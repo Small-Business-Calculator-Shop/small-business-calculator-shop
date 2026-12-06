@@ -411,9 +411,10 @@
  }
  function merchandiseSales(type,journal,{effective,recorded}={}){
   const definitions=(typeof module==='object'?require('./inventory-commerce'):root.ToolkitInventoryCommerce).merchandiseSalesReports;
-  if(!Object.hasOwn(definitions,type))throw Error('Choose a merchandise sales report.');
-  const {id,title}=definitions[type];
-  const sections=[{text:id},{text:'Internal · immutable order contribution snapshots'},
+  const all=type==='all';
+  if(!all&&!Object.hasOwn(definitions,type))throw Error('Choose a merchandise sales report.');
+  const {id,title}=all?{id:'RPT-U-008',title:'Recorded merchandise operating result'}:definitions[type];
+  const sections=[{text:id},{text:all?'Internal · recorded merchandise orders across sales channels':'Internal · immutable order contribution snapshots'},
    {text:'Effective through '+(effective??'all dates')+' · Recorded through '+(recorded??'all dates')}];
   if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}]};
   const replay=inventory.snapshot(journal,effective,{recordedAsOf:recorded});
@@ -440,21 +441,29 @@
    allocationByOrder.get(allocation.orderId).push({pool,allocation});
   }
   const zero=new kernel.Q(0n),groups=new Map();
-  let excluded=0;
+  let excluded=0,outOfScope=0;
+  const merchandise=new Set(replay.items.filter(item=>item.kind==='merchandise').map(item=>item.sku));
   for(const order of commercial){
    if(order.supplier)continue;
    const sources=order.documents.filter(doc=>doc.kind==='internal profitability report');
-   const snapshot=sources.filter(doc=>doc.merchandiseSalesClass===type).at(-1);
-   if(!snapshot)continue;
-   const source=snapshot.profitability;
-   if(!groups.has(snapshot.currency))groups.set(snapshot.currency,{rows:[],known:zero,missing:false,estimated:false,invoiced:zero,reconciled:0,afterOverhead:zero,overheadReconciled:0,pools:new Map()});
-   const group=groups.get(snapshot.currency),cash=value=>kernel.money(value,snapshot.currency);
-   const known=source.contribution!==null;
+   const snapshot=sources.filter(doc=>all?doc.merchandiseSalesClass:doc.merchandiseSalesClass===type).at(-1);
+   if(all){
+    if(!order.salesRef||(!order.documents.some(doc=>doc.kind==='invoice')&&!order.payments.length))continue;
+    if(!order.lines.every(line=>merchandise.has(line.sku))){outOfScope++;continue;}
+   }else if(!snapshot)continue;
+   const source=snapshot?.profitability;
+   const currency=order.currency,key=all?order.salesRef:snapshot.id;
+   if(!groups.has(currency))groups.set(currency,{rows:[],known:zero,missing:false,estimated:false,invoiced:zero,reconciled:0,
+    afterOverhead:zero,overheadReconciled:0,pools:new Map(),netBilled:zero,netCash:zero});
+   const group=groups.get(currency),cash=value=>kernel.money(value,currency);
+   const known=source?.contribution!=null;
    if(known)group.known=group.known.add(inventory.read(source.contribution));
    group.missing||=!known;
-   group.estimated||=source.estimated;
+   group.estimated||=Boolean(source?.estimated);
    // These are later or separate financial records, never part of the immutable result.
    const settlement=merchandiseSettlement(order,movements,deliveryCosts.get(order.id)??null);
+   group.netBilled=group.netBilled.add(settlement.netBilled);
+   group.netCash=group.netCash.add(settlement.netCash);
    if(settlement.contribution!==null){
     group.invoiced=group.invoiced.add(settlement.contribution);
     group.reconciled++;
@@ -467,43 +476,53 @@
     group.overheadReconciled++;
    }
    for(const {pool} of allocations)group.pools.set(pool.id,pool);
-   if(sources.at(-1)!==snapshot)excluded++;
+   if(!all&&sources.at(-1)!==snapshot)excluded++;
    group.rows.push({
-    identity:[snapshot.reference,snapshot.id,snapshot.issuedAt],
-    trading:[snapshot.id,cash(source.itemRevenue),cash(source.knownStockCost),known?cash(source.contribution):'Unavailable',
-     !known?'Incomplete':source.estimated?'Estimated':'Recorded basis'],
-    delivery:[snapshot.id,cash(source.deliveryRevenue),source.deliveryCost===null?'Unavailable':cash(source.deliveryCost)],
-    adjustments:[snapshot.id,cash(settlement.credited),cash(settlement.refunded)],
-    overhead:[snapshot.id,allocations.length?cash(overhead):'Unavailable',
+    identity:all?[key,snapshot?.merchandiseSalesClass??'Unclassified']:[snapshot.reference,snapshot.id,snapshot.issuedAt],
+    ...(all?{}:{
+     trading:[key,cash(source.itemRevenue),cash(source.knownStockCost),known?cash(source.contribution):'Unavailable',
+      !known?'Incomplete':source.estimated?'Estimated':'Recorded basis'],
+     delivery:[key,cash(source.deliveryRevenue),source.deliveryCost===null?'Unavailable':cash(source.deliveryCost)]
+    }),
+    adjustments:[key,cash(settlement.credited),cash(settlement.refunded)],
+    overhead:[key,allocations.length?cash(overhead):'Unavailable',
      afterOverhead===null?'Unavailable':cash(afterOverhead),
      allocations.length?allocations.map(row=>row.pool.source).join(', '):'No recorded allocation'],
-    billing:[snapshot.id,cash(settlement.gross),cash(settlement.netBilled),settlement.invoiceIds.join(', ')||'None'],
-    cash:[snapshot.id,cash(settlement.paid),cash(settlement.netCash),cash(settlement.unsettled)],
-    realized:[snapshot.id,settlement.tax===null?'Unavailable':cash(settlement.tax),cash(settlement.netCost),
+    billing:[key,cash(settlement.gross),cash(settlement.netBilled),settlement.invoiceIds.join(', ')||'None'],
+    cash:[key,cash(settlement.paid),cash(settlement.netCash),cash(settlement.unsettled)],
+    realized:[key,settlement.tax===null?'Unavailable':cash(settlement.tax),cash(settlement.netCost),
      settlement.contribution===null?'Unavailable':cash(settlement.contribution),settlement.reason||(settlement.reconstructed?'Reconciled · historical credit tax reconstructed':'Reconciled')]
    });
   }
+  const keyLabel=all?'Sales order':'Snapshot';
   for(const [currency,group] of groups)sections.push({text:currency,heading:true},
-   {headers:['Sales order','Snapshot','Effective (UTC)'],rows:group.rows.map(row=>row.identity)},
-   {headers:['Snapshot','Item revenue','Known stock cost','Contribution','Cost evidence'],rows:group.rows.map(row=>row.trading)},
-   {headers:['Snapshot','Delivery revenue','Delivery cost'],rows:group.rows.map(row=>row.delivery)},
-   {headers:['Snapshot','Credits at cutoff','Cash refunds at cutoff'],rows:group.rows.map(row=>row.adjustments)},
-   {headers:['Snapshot','Gross invoiced','Net billed','Issued invoices'],rows:group.rows.map(row=>row.billing)},
-   {headers:['Snapshot','Payments','Net cash','Billed less cash'],rows:group.rows.map(row=>row.cash)},
-   {headers:['Snapshot','Tax net of credits','Known net stock cost','Invoiced contribution','Reconciliation'],rows:group.rows.map(row=>row.realized)},
-   {headers:['Snapshot','Recorded overhead','After recorded overhead','Cost sources'],rows:group.rows.map(row=>row.overhead)},
+   {headers:all?['Sales order','Recorded sales channel']:['Sales order','Snapshot','Effective (UTC)'],rows:group.rows.map(row=>row.identity)},
+   ...(all?[]:[
+    {headers:['Snapshot','Item revenue','Known stock cost','Contribution','Cost evidence'],rows:group.rows.map(row=>row.trading)},
+    {headers:['Snapshot','Delivery revenue','Delivery cost'],rows:group.rows.map(row=>row.delivery)}
+   ]),
+   {headers:[keyLabel,'Credits at cutoff','Cash refunds at cutoff'],rows:group.rows.map(row=>row.adjustments)},
+   {headers:[keyLabel,'Gross invoiced','Net billed','Issued invoices'],rows:group.rows.map(row=>row.billing)},
+   {headers:[keyLabel,'Payments','Net cash','Billed less cash'],rows:group.rows.map(row=>row.cash)},
+   {headers:[keyLabel,'Tax net of credits','Known net stock cost','Invoiced contribution','Reconciliation'],rows:group.rows.map(row=>row.realized)},
+   {headers:[keyLabel,'Recorded overhead','After recorded overhead','Cost sources'],rows:group.rows.map(row=>row.overhead)},
    ...(group.pools.size?[{headers:['Cost source','Period and driver','Full pool','Unallocated balance'],rows:[...group.pools.values()].map(pool=>[
     pool.source+' · '+pool.evidence,pool.period+' · '+pool.driver,kernel.money(pool.total,currency),kernel.money(pool.unallocated,currency)
    ])}]:[]),
-   {text:(group.missing?'Known snapshot contribution subtotal ':'Snapshot contribution ')+kernel.money(group.known,currency)+
-    (group.estimated?' · includes estimates':'')},
+   ...(all?[
+    {text:'Net billed '+kernel.money(group.netBilled,currency)},
+    {text:'Net cash '+kernel.money(group.netCash,currency)},
+    {text:'Billed less cash '+kernel.money(group.netBilled.sub(group.netCash),currency)}
+   ]:[{text:(group.missing?'Known snapshot contribution subtotal ':'Snapshot contribution ')+kernel.money(group.known,currency)+
+    (group.estimated?' · includes estimates':'')}]),
    {text:'Reconciled invoiced contribution '+(group.reconciled?kernel.money(group.invoiced,currency):'Unavailable')+
     ' · '+group.reconciled+' of '+group.rows.length+' orders'},
    {text:'Contribution after recorded overhead '+(group.overheadReconciled?kernel.money(group.afterOverhead,currency):'Unavailable')+
     ' · '+group.overheadReconciled+' of '+group.rows.length+' orders'});
-  if(!groups.size)sections.push({text:'No classified snapshots match these cutoffs. Issue an internal profitability report for a merchandise-only order.'});
+  if(!groups.size)sections.push({text:all?'No invoiced or paid merchandise orders match these cutoffs.':'No classified snapshots match these cutoffs. Issue an internal profitability report for a merchandise-only order.'});
+  if(outOfScope)sections.push({text:'Excluded '+outOfScope+' mixed or non-merchandise orders from this merchandise view.'});
   if(excluded)sections.push({text:'Some orders also have a newer unclassified snapshot. Review classification before relying on these results.'});
-  sections.push({text:'Only the latest matching snapshot per sales order is counted. The issued snapshot stays fixed. At the report cutoff, net billed subtracts issued credits from invoice totals rounded per document. Net cash subtracts cash refunds from recorded payments. Payments are order-level and do not allocate to individual invoices. Invoiced contribution uses net billed revenue less net tax, stock cost and delivery cost. Historical tax reconstructed from issued invoice lines is analysis only. The after-overhead result deducts the recorded cost allocations for each reconciled order. Full source pools are shown for reconciliation and may include orders in other channels or an unallocated balance. Review source coverage before relying on the after-overhead result as operating profit. Resolve the stated reconciliation issue before relying on an unavailable result. Currency totals remain separate.'});
+  sections.push({text:(all?'Each invoiced or paid merchandise-only order is included once, including unclassified orders. ':'Only the latest matching snapshot per sales order is counted. The issued snapshot stays fixed. ')+'At the report cutoff, net billed subtracts issued credits from invoice totals rounded per document. Net cash subtracts cash refunds from recorded payments. Payments are order-level and do not allocate to individual invoices. Invoiced contribution uses net billed revenue less net tax, stock cost and delivery cost. Historical tax reconstructed from issued invoice lines is analysis only. The after-overhead result deducts the recorded cost allocations for each reconciled order. Full source pools are shown for reconciliation and may include orders in other channels or an unallocated balance. Review source coverage before relying on the after-overhead result as operating profit. Resolve the stated reconciliation issue before relying on an unavailable result. Currency totals remain separate.'});
   return {title,sections};
  }
  const api={investment,merchandiseSales,merchandiseTurnover,

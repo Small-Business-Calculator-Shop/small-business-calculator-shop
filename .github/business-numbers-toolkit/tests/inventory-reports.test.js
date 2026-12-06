@@ -276,6 +276,14 @@ test('invoiced contribution reconciles tax, actual delivery, stock returns, cust
    const report=merchandiseSales('retail',journal);
    assert.deepEqual(report.sections.find(section=>section.headers?.includes('Unallocated balance')).rows,
     [['GL overhead 1 · Paid office rent · January','2026-01 · job hours','USD 9.00','USD 6.00']]);
+   const journalWithoutSnapshots={...journal,transactions:journal.transactions.filter(entry=>
+    entry.documentKind!=='internal profitability report')};
+   const universal=merchandiseSales('all',journalWithoutSnapshots);
+   assert.equal(universal.sections[0].text,'RPT-U-008');
+   assert.deepEqual(universal.sections.find(section=>section.headers?.includes('Recorded sales channel')).rows,
+    [['SO-0','Unclassified'],['SO-10','Unclassified']]);
+   assert.deepEqual(universal.sections.find(section=>section.headers?.includes('After recorded overhead')).rows,
+    [['SO-0','Unavailable','Unavailable','No recorded allocation'],['SO-10','USD 3.00','USD 3.09','GL overhead 1']]);
   }
  }
 });

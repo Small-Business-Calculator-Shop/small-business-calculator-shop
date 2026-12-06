@@ -311,6 +311,10 @@ async function verify(name, engine) {
         businessName:'Fixture',profitabilityVersion:1,merchandiseSalesClass:'retail'});
       post('issueCustomerDocument',{poId:customerId,documentKind:'credit note',documentNumber:'RET-PRICE-CREDIT',
         businessName:'Fixture',invoice:'RET-INV',creditLineId:'1',amount:'1',reason:'Price adjustment'});
+      const depositPO=post('customerPO',{party:'Fixture deposit customer',reference:'DEP-PO',currency:'USD',issuedOn:'2026-12-01',
+        expectedTotal:'10',lines:[{sku:'p',quantity:'1',price:'10'}]});
+      post('convertCustomerPO',{poId:depositPO,salesRef:'DEP-SO'});
+      post('commercialPayment',{poId:depositPO,paymentRef:'DEP-CASH',amount:'2'});
       const industryReports=[
         ['RPT-I-018-002',['500','2500','1500','3000','750']],
         ['RPT-I-018-004',['8000','6000']],
@@ -639,6 +643,7 @@ async function verify(name, engine) {
       ['startupReadiness','RPT-I-018-012','Startup capital'],
       ['expansionReadiness','RPT-I-019-014','No saved analysis for RPT-I-019-001.'],
       ['consolidatedRecords','RPT-U-024','Planning evidence · USD'],
+      ['merchandise-sales-all','RPT-U-008','Net cash USD 9.00'],
       ['merchandise-sales-retail','RPT-I-007-002','CONTRIB-retail'],
       ['merchandise-sales-wholesale','RPT-I-007-003','CONTRIB-wholesale'],
       ['merchandise-sales-clearance','RPT-I-007-008','CONTRIB-clearance'],
@@ -658,7 +663,12 @@ async function verify(name, engine) {
         assert.deepEqual(await row.locator('th,td').allTextContents(),['USD 10.00','USD 0.00','USD 5.00','USD 10.00','2','Recorded']);
       }else{
         assert(await output.getByText(evidence,{exact:true}).first().isVisible());
-        if(selection.startsWith('merchandise-sales-')){
+        if(selection==='merchandise-sales-all'){
+          for(const text of ['Net billed USD 4.00','Billed less cash -USD 5.00','No issued invoice',
+            'Contribution after recorded overhead USD 2.50 · 1 of 2 orders'])
+            assert(await output.getByText(text,{exact:true}).isVisible(),text);
+          assert(await output.getByText('Unclassified',{exact:true}).isVisible());
+        }else if(selection.startsWith('merchandise-sales-')){
           const trading=output.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Contribution',exact:true})});
           assert.deepEqual(await trading.getByRole('row').filter({has:page.getByRole('rowheader',{name:evidence,exact:true})}).locator('th,td').allTextContents(),
             [evidence,'USD 0.00','USD 0.00','USD 0.00','Recorded basis']);
@@ -689,7 +699,9 @@ async function verify(name, engine) {
           const lines=pdfLines(pdf);
           assert(lines.includes(id)&&lines.join('').replace(/\s/g,'').includes(evidence.replace(/\s/g,'')),id+' '+format);
           if(selection==='liveTurnover')assert(lines.includes('2'),id+' '+format+' turns');
-          if(selection.startsWith('merchandise-sales-'))assert(lines.includes('Snapshot contribution USD 0.00'),id+' '+format+' contribution');
+          if(selection.startsWith('merchandise-sales-')&&selection!=='merchandise-sales-all')assert(lines.includes('Snapshot contribution USD 0.00'),id+' '+format+' contribution');
+          if(selection==='merchandise-sales-all')for(const value of ['DEP-SO','Unclassified','Net billed USD 4.00','Net cash USD 9.00','Billed less cash -USD 5.00','USD 2.50'])
+            assert(lines.includes(value),id+' '+format+' '+value);
           if(selection==='merchandise-sales-retail')for(const value of ['CONTRIB-RETURN','RET-INV','USD 4.00','USD 7.00','-USD 3.00','Reconciled','RENT-DEC','USD 1.50','USD 2.50'])
             assert(lines.includes(value),id+' '+format+' '+value);
           checks.push(id+'/'+format+'/source-review-pdf');

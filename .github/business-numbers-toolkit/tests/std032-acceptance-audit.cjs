@@ -92,7 +92,10 @@ function audit(){
   if(savedProperty){statuses[1]='P';statuses[3]='P';statuses[4]='P';}
   const classifiedSales=['RPT-I-007-002','RPT-I-007-003','RPT-I-007-008'].includes(id);
   if(classifiedSales){statuses[1]='P';statuses[3]='P';statuses[4]='P';statuses[8]='P';}
-  rows.push({id,title,audience,contract,statuses,scope:classifiedSales
+  if(id==='RPT-U-008'){statuses[1]='P';statuses[3]='P';statuses[4]='P';statuses[8]='P';}
+  rows.push({id,title,audience,contract,statuses,scope:id==='RPT-U-008'
+   ?'Manual model and scoped operating result from merchandise journal. Orders reconcile across channels, with unclassified deposits separately visible, actual overhead and six-format evidence. Full period expenses, mixed orders and full acceptance remain open.'
+   :classifiedSales
    ?'Manual model and classified journal snapshots. Effective and recorded cutoffs, latest snapshot per order, invoice, credit, cash and fulfillment reconciliation, actual delivery provenance and six-format output. Linked and explicitly selected general line credits allocate against the issued invoice. Unambiguous historical allocation is separately disclosed. Dated and currency-matched actual overhead is allocated from sourced pools with a traceable remainder and historical corrections. Ambiguous credit tax, complete expense coverage, unclassified history and full acceptance remain open.'
    :savedProperty?'Saved property periods and manual planning. Property and period filtering, UTC revision cutoff, exact portfolio reconciliation and shared output. Independent and statutory gates remain open.':manual
    ?'Manual model. Independent baseline, per-required-field missing input, snapshot lineage, optional period metadata and offline six-format text and geometry. Authoritative mapping and all open criteria remain.'
