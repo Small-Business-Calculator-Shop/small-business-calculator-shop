@@ -126,6 +126,20 @@ function procedures(){
    action:'Generate with both cutoffs blank, select '+format+', and compare the downloaded report.',
    expected:'Page box '+width+' × '+height+' points, RPT-I-007-009, RET-1 and USD 10.00.',test:browserTest});
  }
+ for(const [id,title,value] of [
+  ['RPT-I-007-012','Retail supplier exposure','USD 12.00 booked invoice'],
+  ['RPT-I-007-013','Recorded merchandise purchase duty','USD 0.00 recorded duty']
+ ]){
+  const fixture='REPORT-PO with one unit received, USD 12.00 invoice booked and no recorded duty.';
+  const setup='Use the disposable purchase journal offline and select '+title+' with both UTC cutoffs blank.';
+  const expected=id+', REPORT-PO and '+value+'.';
+  rows.push({id:id+'/retail-supplier-result',fixture,setup,action:'Generate and verify the sourced result.',expected,test:browserTest});
+  for(const [format,[width,height]] of Object.entries(paperFormats)){
+   rows.push({id:id+'/'+format+'/retail-supplier-pdf',fixture,setup,
+    action:'Generate, select '+format+', download and compare the PDF.',
+    expected:expected+' Page box '+width+' × '+height+' points.',test:browserTest});
+  }
+ }
  return rows;
 }
 

@@ -32,7 +32,7 @@ Inventory journal, reservations, formulations, supplier lines and received lots.
 | RPT-I-007-001 | landed cost | 007 | CAL-001 scoped operations model | Bound |
 | RPT-I-007-004 | inventory investment | 007 | Merchandise inventory journal replay | Source-bound |
 | RPT-I-007-006 | replenishment | 007 | CAL-018 scoped operations model | Bound |
-| RPT-I-007-012 | supplier | 007 | Group candidates 001–013,018–020,037 | Unverified |
+| RPT-I-007-012 | supplier | 007 | Merchandise supplier commitments, receiving and active invoice bookings | Source-bound |
 | RPT-I-014-003 | livestock | 014 | Group candidates 001–006,018–020,036 | Unverified |
 | RPT-I-017-005 | shopping | 017 | Group candidates 005,007–009,018–020,035,038 | Unverified |
 
@@ -63,7 +63,7 @@ Orders, issued snapshots, customer and supplier terms, payments, returns and cor
 | RPT-I-007-007 | merchandise | 007 | Group candidates 001–013,018–020,037 | Unverified |
 | RPT-I-007-008 | clearance | 007 | CAL-008 scoped operations model | Bound |
 | RPT-I-007-009 | returns | 007 | Commercial return and inventory replay | Source-bound |
-| RPT-I-007-013 | duty | 007 | Group candidates 001–013,018–020,037 | Unverified |
+| RPT-I-007-013 | duty | 007 | Recorded merchandise duty and receipt allocations with historical replay | Source-bound |
 | RPT-I-007-014 | category | 007 | Group candidates 001–013,018–020,037 | Unverified |
 | RPT-I-008-005 | quote | 008 | Group candidates 004–009,014,024 | Unverified |
 | RPT-I-009-007 | deposit | 009 | Group candidates 024–025,027,039 | Unverified |

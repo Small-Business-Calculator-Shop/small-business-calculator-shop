@@ -4729,6 +4729,20 @@ The workflow ID identifies one observation when its full component sequence is p
 | RPT-I-007-009/letter-landscape/return-pdf | RPT-I-007-009 / STD-032 | Component of a larger eligible workflow | RPT-I-007-009/return-result | RPT-I-007-009/letter-landscape/return-pdf |
 | RPT-I-007-009/legal-portrait/return-pdf | RPT-I-007-009 / STD-032 | Component of a larger eligible workflow | RPT-I-007-009/return-result | RPT-I-007-009/legal-portrait/return-pdf |
 | RPT-I-007-009/legal-landscape/return-pdf | RPT-I-007-009 / STD-032 | Component of a larger eligible workflow | RPT-I-007-009/return-result | RPT-I-007-009/legal-landscape/return-pdf |
+| RPT-I-007-012/retail-supplier-result | RPT-I-007-012 / STD-032 | Eligible repeatable testing | RPT-I-007-012/retail-supplier-result | RPT-I-007-012/retail-supplier-result |
+| RPT-I-007-012/a4-portrait/retail-supplier-pdf | RPT-I-007-012 / STD-032 | Component of a larger eligible workflow | RPT-I-007-012/retail-supplier-result | RPT-I-007-012/a4-portrait/retail-supplier-pdf |
+| RPT-I-007-012/a4-landscape/retail-supplier-pdf | RPT-I-007-012 / STD-032 | Component of a larger eligible workflow | RPT-I-007-012/retail-supplier-result | RPT-I-007-012/a4-landscape/retail-supplier-pdf |
+| RPT-I-007-012/letter-portrait/retail-supplier-pdf | RPT-I-007-012 / STD-032 | Component of a larger eligible workflow | RPT-I-007-012/retail-supplier-result | RPT-I-007-012/letter-portrait/retail-supplier-pdf |
+| RPT-I-007-012/letter-landscape/retail-supplier-pdf | RPT-I-007-012 / STD-032 | Component of a larger eligible workflow | RPT-I-007-012/retail-supplier-result | RPT-I-007-012/letter-landscape/retail-supplier-pdf |
+| RPT-I-007-012/legal-portrait/retail-supplier-pdf | RPT-I-007-012 / STD-032 | Component of a larger eligible workflow | RPT-I-007-012/retail-supplier-result | RPT-I-007-012/legal-portrait/retail-supplier-pdf |
+| RPT-I-007-012/legal-landscape/retail-supplier-pdf | RPT-I-007-012 / STD-032 | Component of a larger eligible workflow | RPT-I-007-012/retail-supplier-result | RPT-I-007-012/legal-landscape/retail-supplier-pdf |
+| RPT-I-007-013/retail-supplier-result | RPT-I-007-013 / STD-032 | Eligible repeatable testing | RPT-I-007-013/retail-supplier-result | RPT-I-007-013/retail-supplier-result |
+| RPT-I-007-013/a4-portrait/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Component of a larger eligible workflow | RPT-I-007-013/retail-supplier-result | RPT-I-007-013/a4-portrait/retail-supplier-pdf |
+| RPT-I-007-013/a4-landscape/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Component of a larger eligible workflow | RPT-I-007-013/retail-supplier-result | RPT-I-007-013/a4-landscape/retail-supplier-pdf |
+| RPT-I-007-013/letter-portrait/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Component of a larger eligible workflow | RPT-I-007-013/retail-supplier-result | RPT-I-007-013/letter-portrait/retail-supplier-pdf |
+| RPT-I-007-013/letter-landscape/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Component of a larger eligible workflow | RPT-I-007-013/retail-supplier-result | RPT-I-007-013/letter-landscape/retail-supplier-pdf |
+| RPT-I-007-013/legal-portrait/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Component of a larger eligible workflow | RPT-I-007-013/retail-supplier-result | RPT-I-007-013/legal-portrait/retail-supplier-pdf |
+| RPT-I-007-013/legal-landscape/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Component of a larger eligible workflow | RPT-I-007-013/retail-supplier-result | RPT-I-007-013/legal-landscape/retail-supplier-pdf |
 
 ## Procedure-ready grouped workflows
 
@@ -4873,3 +4887,5 @@ The workflow ID identifies one observation when its full component sequence is p
 - RPT-I-007-004/merchandise-result includes 7 checkpoint(s).
 - RPT-U-023/data-quality-result includes 7 checkpoint(s).
 - RPT-I-007-009/return-result includes 7 checkpoint(s).
+- RPT-I-007-012/retail-supplier-result includes 7 checkpoint(s).
+- RPT-I-007-013/retail-supplier-result includes 7 checkpoint(s).

@@ -4729,3 +4729,17 @@ Candidate checkpoints and unresolved dispositions. These rows are not an approve
 | RPT-I-007-009/letter-landscape/return-pdf | RPT-I-007-009 / STD-032 | Generate with both cutoffs blank, select letter-landscape, and compare the downloaded report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-007-009/legal-portrait/return-pdf | RPT-I-007-009 / STD-032 | Generate with both cutoffs blank, select legal-portrait, and compare the downloaded report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-007-009/legal-landscape/return-pdf | RPT-I-007-009 / STD-032 | Generate with both cutoffs blank, select legal-landscape, and compare the downloaded report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-012/retail-supplier-result | RPT-I-007-012 / STD-032 | Generate and verify the sourced result. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-012/a4-portrait/retail-supplier-pdf | RPT-I-007-012 / STD-032 | Generate, select a4-portrait, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-012/a4-landscape/retail-supplier-pdf | RPT-I-007-012 / STD-032 | Generate, select a4-landscape, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-012/letter-portrait/retail-supplier-pdf | RPT-I-007-012 / STD-032 | Generate, select letter-portrait, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-012/letter-landscape/retail-supplier-pdf | RPT-I-007-012 / STD-032 | Generate, select letter-landscape, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-012/legal-portrait/retail-supplier-pdf | RPT-I-007-012 / STD-032 | Generate, select legal-portrait, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-012/legal-landscape/retail-supplier-pdf | RPT-I-007-012 / STD-032 | Generate, select legal-landscape, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-013/retail-supplier-result | RPT-I-007-013 / STD-032 | Generate and verify the sourced result. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-013/a4-portrait/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Generate, select a4-portrait, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-013/a4-landscape/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Generate, select a4-landscape, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-013/letter-portrait/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Generate, select letter-portrait, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-013/letter-landscape/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Generate, select letter-landscape, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-013/legal-portrait/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Generate, select legal-portrait, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-013/legal-landscape/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Generate, select legal-landscape, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |

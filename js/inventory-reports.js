@@ -78,7 +78,73 @@
   sections.push({text:'Reconcile refunds and credit notes separately. Restored cost reflects the original fulfillment cost basis.'});
   return {title,sections};
  }
- const api={investment,returns};
+ const retailSupplierDefinitions={
+  supplierExposure:['RPT-I-007-012','Retail supplier exposure'],
+  recordedDuty:['RPT-I-007-013','Recorded merchandise purchase duty']
+ };
+ function supplierMerchandise(type,journal,{effective,recorded}={}){
+  const [id,title]=retailSupplierDefinitions[type];
+  const duty=type==='recordedDuty';
+  const sections=[{text:id},{text:'Internal · merchandise purchase orders'},
+   {text:'Effective through '+(effective??'all dates')+' · Recorded through '+(recorded??'all dates')}];
+  if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}]};
+  const snapshot=inventory.snapshot(journal,effective,{recordedAsOf:recorded,compact:true});
+  const merchandise=new Set(snapshot.items.filter(item=>item.kind==='merchandise').map(item=>item.sku));
+  const zero=new kernel.Q(0n),groups=new Map();
+  for(const order of snapshot.commercial){
+   if(!order.supplier)continue;
+   const lines=order.lines.filter(line=>merchandise.has(line.sku));
+   if(!lines.length)continue;
+   const open=['issued','partially received'].includes(order.state);
+   if(!groups.has(order.currency))groups.set(order.currency,{rows:[],first:zero,second:zero,third:zero});
+   const group=groups.get(order.currency);
+   const keys=new Set(lines.map(line=>line.id));
+   const receipts=order.receipts.filter(receipt=>keys.has(receipt.lineId)&&!receipt.reversedBy);
+   const receiptIds=new Set(receipts.map(receipt=>receipt.id));
+   const bookings=order.invoices.filter(invoice=>receiptIds.has(invoice.receiptId)&&!invoice.reversedBy);
+   const amounts=(rows,field)=>rows.reduce((total,row)=>total.add(inventory.read(row[field])),zero);
+   const cash=value=>kernel.money(value,order.currency);
+   const identity=[order.partyName||order.party,order.reference,order.state];
+   if(duty){
+    // Match the purchasing journal's apportionment of freight and duty by net line value.
+    const orderNet=order.lines.reduce((sum,line)=>sum.add(line.subtotal),zero);
+    const allocation=line=>order.lines.length===1?order.duties:orderNet.n?order.duties.mul(line.subtotal.div(orderNet)):zero;
+    const stated=lines.reduce((sum,line)=>sum.add(allocation(line)),zero);
+    const received=lines.reduce((sum,line)=>sum.add(allocation(line).mul(line.received.div(line.quantity))),zero);
+    const unresolved=order.duties.n!==0n&&order.lines.length>1&&orderNet.n===0n;
+    group.rows.push([...identity,unresolved?'Unavailable':cash(stated),unresolved?'Unavailable':cash(received)]);
+    if(unresolved)group.incomplete=true;
+    if(order.documents.some(document=>document.kind==='supplier purchase order')&&order.state!=='cancelled')group.first=group.first.add(stated);
+    group.second=group.second.add(received);
+   }else{
+    const unreceived=open?lines.reduce((sum,line)=>sum.add(line.subtotal.add(line.tax)
+     .mul(line.quantity.sub(line.received).div(line.quantity))),zero):zero;
+    const received=amounts(receipts,'cost'),booked=amounts(bookings,'amount');
+    group.rows.push([...identity,cash(unreceived),cash(received),cash(booked)]);
+    group.first=group.first.add(unreceived);
+    group.second=group.second.add(received);
+    group.third=group.third.add(booked);
+   }
+  }
+  for(const [currency,group] of groups){
+   sections.push({text:currency,heading:true},{headers:['Supplier','Purchase order','State',
+    ...(duty?['Recorded merchandise duty','Duty allocated to receipts']:['Undelivered line commitment','Received cost','Booked invoices'])],rows:group.rows});
+   const cash=value=>kernel.money(value,currency);
+   if(duty){
+    sections.push({text:(group.incomplete?'Known active issued duty ':'Active issued duty ')+cash(group.first)},
+     {text:(group.incomplete?'Known duty allocated to receipts ':'Duty allocated to receipts ')+cash(group.second)});
+    if(group.incomplete)sections.push({text:'Some duty could not be allocated because the order has multiple zero-value lines.'});
+   }else sections.push({text:'Undelivered line commitment '+cash(group.first)},
+    {text:'Received cost '+cash(group.second)},{text:'Booked invoices '+cash(group.third)});
+  }
+  if(!groups.size)sections.push({text:'No merchandise supplier orders match these cutoffs.'});
+  sections.push({text:duty?'Recorded duty comes from purchase orders. Draft and cancelled orders are shown separately by state. Statutory liability and customs payments require separate evidence.':
+   'Undelivered line commitments exclude order-level freight and duties. Received cost and booked invoices are separate measures. Review payment settlement in the supplier commitments report.'});
+  return {title,sections};
+ }
+ const api={investment,returns,
+  supplierExposure:(journal,scope)=>supplierMerchandise('supplierExposure',journal,scope),
+  recordedDuty:(journal,scope)=>supplierMerchandise('recordedDuty',journal,scope)};
  if(typeof module==='object')module.exports=api;
  else root.ToolkitInventoryReports=api;
 })(globalThis);

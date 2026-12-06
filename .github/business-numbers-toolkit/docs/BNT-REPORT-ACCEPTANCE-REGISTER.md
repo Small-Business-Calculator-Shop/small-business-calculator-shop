@@ -131,8 +131,8 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-I-007-009 | returns | Internal | Partial / authoritative inventory ledger | Returns reconcile to fulfillment cost, with missing or estimated basis disclosed. | Historical native and browser export checks. | Engineering and Founder acceptance pending |
 | RPT-I-007-010 | marketplace fees | Internal | Partial / implemented subset | Inputs 400, 80, 170. Expected and actual 150 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-007-011 | bundles | Internal | Partial / implemented subset | Baseline only. Inputs 30, 12, 8, 0, 0. Expected and actual 30, 20, 10 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-007-012 | supplier | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-007-013 | duty | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-007-012 | supplier | Internal | Partial / authoritative supplier journal | Merchandise supplier commitments, receiving and active invoice bookings | Native and six-format browser evidence | Engineering and Founder acceptance pending |
+| RPT-I-007-013 | duty | Internal | Partial / authoritative supplier journal | Recorded merchandise duty and receipt allocations with historical replay | Native and six-format browser evidence | Engineering and Founder acceptance pending |
 | RPT-I-007-014 | category | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-008-001 | development | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-008-002 | participant | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |

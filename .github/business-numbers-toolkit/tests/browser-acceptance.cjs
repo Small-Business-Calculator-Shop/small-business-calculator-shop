@@ -507,6 +507,31 @@ async function verify(name, engine) {
         checks.push('RPT-I-007-009/'+format+'/return-pdf');
       }
     }
+    for(const [selection,id,result,amount] of [
+      ['retailSupplier','RPT-I-007-012','Booked invoices USD 12.00','USD 12.00'],
+      ['retailDuty','RPT-I-007-013','Active issued duty USD 0.00','USD 0.00']
+    ]){
+      await page.locator('#reportType').selectOption(selection);
+      await page.locator('#runReport').click();
+      const output=page.locator('#printReport');
+      assert(await output.getByText(id,{exact:true}).isVisible());
+      assert(await output.getByText(result,{exact:true}).isVisible());
+      checks.push(id+'/retail-supplier-result');
+      for(const [size,points] of Object.entries(paperSizes)){
+        for(const direction of ['portrait','landscape']){
+          const format=size+'-'+direction;
+          await page.locator('#report-paper').selectOption(format);
+          await page.evaluate(()=>{window.sourcePDF=null;});
+          await page.locator('#downloadPDF').click();
+          await page.waitForFunction(()=>window.sourcePDF!==null);
+          const pdf=await page.evaluate(()=>window.sourcePDF);
+          const dimensions=direction==='landscape'?[...points].reverse():points;
+          assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'));
+          for(const value of [id,'REPORT-PO',amount])assert(pdfLines(pdf).includes(value),id+' '+format+' '+value);
+          checks.push(id+'/'+format+'/retail-supplier-pdf');
+        }
+      }
+    }
     await page.locator('#reportType').selectOption('dataQuality');
     await page.locator('#runReport').click();
     const dataQuality=page.locator('#printReport');

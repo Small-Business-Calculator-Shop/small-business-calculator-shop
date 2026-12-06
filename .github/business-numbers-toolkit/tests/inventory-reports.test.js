@@ -25,3 +25,31 @@ test('saved merchandise investment reconciles historic receipts in their origina
   assert(!texts(scope).includes('EUR'));
  }
 });
+
+test('merchandise supplier reports reconcile mixed-order duty and exclude draft commitments',()=>{
+ const {supplierExposure,recordedDuty}=require('../../../js/inventory-reports');
+ let journal,sequence=0;
+ const post=(type,fields)=>{
+  const id='supplier-'+(++sequence);
+  journal=record(journal,{id,type,actorId:'owner',confirmed:true,...fields},'2026-01-01T00:00:0'+sequence+'Z');
+  return id;
+ };
+ for(const [sku,kind] of [['stock','merchandise'],['raw','raw material']])
+  post('item',{sku,name:sku,kind,currency:'USD',unit:'each',policy:'FIFO'});
+ const order={party:'Vendor',reference:'R-1',currency:'USD',issuedOn:'2026-01-01',expectedTotal:'110',duties:'10',
+  lines:[{sku:'stock',quantity:'2',price:'30'},{sku:'raw',quantity:'2',price:'20'}]};
+ const poId=post('supplierPO',order);
+ post('issueSupplierPO',{poId,documentNumber:'PO-R1',businessName:'Fixture'});
+ const receiptId=post('receiveSupplierPO',{poId,lineId:'1',delivery:'Receipt',location:'Main',quantity:'1'});
+ post('supplierInvoice',{poId,receiptId,quantity:'1',invoice:'INV',amount:'35'});
+ post('supplierPO',{...order,reference:'R-2'});
+ const texts=model=>model.sections.map(section=>section.text).filter(Boolean);
+ assert(texts(supplierExposure(journal)).includes('Undelivered line commitment USD 30.00'));
+ assert(texts(supplierExposure(journal)).includes('Received cost USD 33.00'));
+ assert(texts(supplierExposure(journal)).includes('Booked invoices USD 35.00'));
+ assert(texts(recordedDuty(journal)).includes('Active issued duty USD 6.00'));
+ assert(texts(recordedDuty(journal)).includes('Duty allocated to receipts USD 3.00'));
+ const prior={recorded:'2026-01-01T00:00:04Z'};
+ assert(texts(recordedDuty(journal,prior)).includes('Duty allocated to receipts USD 0.00'));
+ assert(texts(supplierExposure(journal,prior)).includes('Undelivered line commitment USD 60.00'));
+});
