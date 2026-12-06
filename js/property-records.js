@@ -62,6 +62,14 @@
   validate([...records,next]);
   return next;
  }
+ function latestPeriods(records,recordedThrough){
+  const latest=new Map();
+  for(const row of validate(records)){
+   if(recordedThrough&&row.recordedAt.slice(0,10)>recordedThrough)continue;
+   latest.set(JSON.stringify([row.kind,row.property.toLowerCase(),row.month,row.basis]),row);
+  }
+  return [...latest.values()];
+ }
  function report(selection,records,{month,endMonth,property,basis,recordedThrough}){
   const analysis=Object.hasOwn(analyses,selection)?analyses[selection]:null;
   const kind=analysis?.kind??selection;
@@ -76,7 +84,7 @@
   const propertyName=(property||'').trim();
   if(recordedThrough&&(!/^\d{4}-\d{2}-\d{2}$/.test(recordedThrough)||!Number.isFinite(Date.parse(recordedThrough))||
     new Date(recordedThrough).toISOString().slice(0,10)!==recordedThrough))throw Error('Enter a valid recorded-through date.');
-  validate(records);
+  const eligible=latestPeriods(records,recordedThrough);
   const definition=analysis??definitions[kind],sections=[
    {text:definition.id},{text:'Internal · '+month+(through===month?'':' through '+through)+' · '+basis},
    ...(propertyName?[{text:'Property scope '+propertyName}]:[]),
@@ -85,9 +93,9 @@
    {text:'Currency totals are separate. This internal analysis applies no regulatory calculation.'}
   ];
   const groups=new Map();
-  for(const row of records){
+  for(const row of eligible){
    if(row.kind!==kind||row.month<month||row.month>through||row.basis!==basis||
-    propertyName&&row.property.toLowerCase()!==propertyName.toLowerCase()||recordedThrough&&row.recordedAt.slice(0,10)>recordedThrough)continue;
+    propertyName&&row.property.toLowerCase()!==propertyName.toLowerCase())continue;
    if(!groups.has(row.currency))groups.set(row.currency,new Map());
    groups.get(row.currency).set(JSON.stringify([row.property.toLowerCase(),row.month]),row);
   }
@@ -137,7 +145,7 @@
   if(!groups.size)sections.push({text:'No matching property periods. Unknown values have not been treated as zero.'});
   return {title:definition.title,sections};
  }
- const api={fields,scheduledDebtLabel,definitions,analyses,validate,append,report};
+ const api={fields,scheduledDebtLabel,definitions,analyses,validate,append,latestPeriods,report};
  if(typeof module==='object')module.exports=api;
  else root.ToolkitPropertyRecords=api;
 })(globalThis);
