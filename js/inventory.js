@@ -560,7 +560,7 @@
     const numbered = ['issueSupplierPO','issueCustomerDocument'].includes(command.type);
     const next = {version: 1, transactions: [...previous.transactions,
       {...command, ...(numbered ? {numberingVersion:1} : {}),
-        ...(command.type==='issueCustomerDocument'&&command.documentKind==='credit note'?{creditTaxVersion:1}:{}),
+        ...(command.type==='issueCustomerDocument'&&command.documentKind==='credit note'?{creditTaxVersion:2}:{}),
         ...(command.type === 'commercialPayment' ? {paymentVersion:1} : {}), effectiveAt: command.effectiveAt || recordedAt, recordedAt}]};
     const revised = snapshot(next);
     if (command.historicalCorrection === true) checkHistorical(snapshot(previous), revised, command);

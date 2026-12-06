@@ -241,6 +241,25 @@ test('invoiced contribution reconciles tax, actual delivery, stock returns, cust
    assert.equal(row('Invoiced contribution')[4],'Actual delivery cost unavailable');
   }else{
    assert.deepEqual(row('Invoiced contribution'),['SNAP-10','USD 1.09','USD 4.00','USD 7.91','Reconciled']);
+   issue('credit note','GENERAL-10',{invoice:'INV-10',amount:'2',creditLineId:'1',reason:'Price adjustment'});
+   assert.deepEqual(journal.transactions.at(-1).issuedSnapshot.creditTax.tax,{numerator:'9',denominator:'50'});
+   assert.deepEqual(row('Invoiced contribution'),['SNAP-10','USD 0.91','USD 4.00','USD 6.09','Reconciled']);
+   // Replay the same partial credits as pre-allocation documents without changing issued bytes.
+   const legacy=structuredClone(journal);
+   for(const transaction of legacy.transactions.filter(entry=>entry.documentKind==='credit note'&&entry.invoice==='INV-10')){
+    delete transaction.creditTaxVersion;
+    delete transaction.issuedSnapshot.creditTax;
+    if(transaction.creditLineId)delete transaction.issuedSnapshot.creditLineId;
+   }
+   const before=JSON.stringify(legacy);
+   const history=merchandiseSales('retail',legacy).sections.find(section=>section.headers?.includes('Invoiced contribution'));
+   assert.deepEqual(history.rows.find(values=>values[0]==='SNAP-10'),
+    ['SNAP-10','Unavailable','USD 4.00','Unavailable','Credit tax allocation unavailable']);
+   const linkedHistory=merchandiseSales('retail',legacy,{recorded:legacy.transactions.at(-2).recordedAt})
+    .sections.find(section=>section.headers?.includes('Invoiced contribution'));
+   assert.deepEqual(linkedHistory.rows.find(values=>values[0]==='SNAP-10'),
+    ['SNAP-10','USD 1.09','USD 4.00','USD 7.91','Reconciled · historical credit tax reconstructed']);
+   assert.equal(JSON.stringify(legacy),before);
   }
  }
 });

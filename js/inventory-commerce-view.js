@@ -40,7 +40,7 @@ window.ToolkitInventoryCommerceView = (() => {
     issueCustomerDocument:['poId','documentNumber','numberPrefix','businessName','documentKind']
   };
   const optional = new Set(['partyName','receivedOn','requestedOn','billing','shippingAddress','terms','notes',
-    'shipping','duties','attachment','includeTax','replaces','documentNumber','salesRef','sameAddress','reserveAvailable','createContact','deliveryMethod','deliveryInstructions','numberPrefix','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost','returnId']);
+    'shipping','duties','attachment','includeTax','replaces','documentNumber','salesRef','sameAddress','reserveAvailable','createContact','deliveryMethod','deliveryInstructions','numberPrefix','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost','returnId','creditLineId']);
 
   const lineKeys=['sku','description','quantity','price','discount','tax','pack','unit','required','packPrice','discountRate','taxRate','taxRates','taxBasis'];
   const lineLabels=['Stock item','Description','Quantity','Unit price','Discount amount','Tax amount','Units per pack',
@@ -163,6 +163,7 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('type','Action',select('type',Object.entries(operations)))
       + field('poId','Purchase order',select('poId',stock.commercial.map(o => [o.id,o.reference + ' · ' + o.party + ' · ' + o.state])))
       + field('lineId','Order line',select('lineId',[]))
+      + field('creditLineId','Issued invoice line for general credit',select('creditLineId',[]))
       + Object.entries(labels).map(([name,label]) => {
         if(name==='terms')return field(name,label,select(name,[['','Select payment terms'],...paymentTerms.map(t=>[t,t])]));
         if (name === 'receiptId') return field(name,label,select(name,[]));
@@ -277,6 +278,16 @@ window.ToolkitInventoryCommerceView = (() => {
         control.innerHTML=options([['','No linked stock return'],...available.map(entry=>[entry.id,entry.reference+' · line '+entry.lineId])]);
         if(available.some(entry=>entry.id===previous))control.value=previous;
       }
+      if(fields.has('returnId')&&!controls('returnId').value){
+        const invoice=selected?.documents.find(doc=>doc.kind==='invoice'&&doc.id===controls('invoice').value.trim());
+        if(invoice){
+          fields.add('creditLineId');
+          const picker=controls('creditLineId'),previous=picker.dataset.invoice===invoice.id?picker.value:'';
+          picker.dataset.invoice=invoice.id;
+          picker.innerHTML=options([['','No line specified'],...invoice.lines.map(line=>[line.lineId,line.description])]);
+          if(invoice.lines.some(line=>line.lineId===previous))picker.value=previous;
+        }
+      }
       if (fields.has('receiptId')) {
         const previous = controls('receiptId').value;
         controls('receiptId').innerHTML = options((selected?.receipts ?? []).filter(r => !r.reversedBy)
@@ -307,6 +318,7 @@ window.ToolkitInventoryCommerceView = (() => {
     }
     let alternativeAddress='';
     form.addEventListener('input',event=>{
+      if(event.target===controls('invoice')&&controls('documentKind').value==='credit note')update();
       if(event.target===controls('billing'))syncAddress();
       if(event.target.closest('[data-commercial="lines"]')||['shipping','duties','currency'].includes(event.target.name))updateTotals();
     });

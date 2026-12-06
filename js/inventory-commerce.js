@@ -278,6 +278,40 @@
       ...(money ? {shipping: (contributionModel?deliveryRevenue:fulfills&&prior.length?zero:order.shipping).exact(),
         duties: (contributionModel||fulfills&&prior.length?zero:order.duties).exact()} : {})};
   }
+  function invoiceCreditAllocations(order,invoice,credits){
+    const digits=new Intl.NumberFormat('en',{style:'currency',currency:invoice.currency}).resolvedOptions().maximumFractionDigits;
+    const rows=new Map(invoice.lines.map(line=>{
+      const original=order.lines.find(entry=>entry.id===line.lineId);
+      const tax=line.taxDetails?rational(line.taxDetails.tax)
+        :original.tax.mul(rational(line.quantity).div(original.quantity));
+      return [line.lineId,{tax,gross:settle(rational(line.total),digits),credited:zero,allocated:zero}];
+    }));
+    const noCharges=!rational(invoice.shipping).n&&!rational(invoice.duties).n;
+    const taxable=[...rows.values()].some(row=>row.tax.n);
+    let ambiguous=false;
+    return credits.map(credit=>{
+      const returned=order.returns.find(entry=>entry.id===credit.returnId);
+      const lineId=credit.creditTax?.lineId||credit.creditLineId||returned?.lineId||
+        (noCharges&&invoice.lines.length===1?invoice.lines[0].lineId:undefined);
+      const row=rows.get(lineId),amount=rational(credit.amount);
+      if(row)row.credited=row.credited.add(amount);
+      if(credit.creditTax){
+        if(row)row.allocated=row.allocated.add(rational(credit.creditTax.tax));
+        return credit.creditTax;
+      }
+      if(row&&row.credited.sub(row.gross).n>0n)return null;
+      if(!taxable)return {lineId,method:'no issued invoice tax',tax:zero.exact(),net:amount.exact()};
+      if(!row){ambiguous=true;return null;}
+      if(!row.tax.n)return {lineId,method:'proportional issued line',tax:zero.exact(),net:amount.exact()};
+      if(ambiguous||!row.gross.n||row.credited.sub(row.gross).n>0n)return null;
+      const cumulative=settle(row.tax.mul(row.credited.div(row.gross)),digits);
+      const tax=cumulative.sub(row.allocated);
+      if(tax.n<0n||tax.sub(amount).n>0n)return null;
+      row.allocated=cumulative;
+      return {lineId,method:'proportional issued line',tax:tax.exact(),net:amount.sub(tax).exact()};
+    });
+  }
+
   function apply(work, cmd, post) {
     const {type, id, effectiveAt} = cmd;
     if(type==='saveFormulation'){
@@ -542,8 +576,20 @@
             }
           }
         }
+        if(cmd.creditTaxVersion===2){
+          const digits=new Intl.NumberFormat('en',{style:'currency',currency:invoice.currency}).resolvedOptions().maximumFractionDigits;
+          if(settle(amount,digits).sub(amount).n)throw Error('Enter a credit in currency minor units');
+          if(cmd.creditLineId&&(cmd.returnId||!invoice.lines.some(line=>line.lineId===cmd.creditLineId)))
+            throw Error('Choose a line from the issued invoice for a general credit');
+          const prior=order.documents.filter(doc=>doc.kind==='credit note'&&doc.invoice===invoice.id);
+          const proposed={amount:amount.exact(),returnId:cmd.returnId,creditLineId:cmd.creditLineId};
+          const allocation=invoiceCreditAllocations(order,invoice,[...prior,proposed]).at(-1);
+          if(cmd.creditLineId&&!allocation)throw Error('Credit exceeds the available line allocation or prior credits are unallocated');
+          creditTax=allocation;
+        }
         const document = documentSnapshot(cmd, order, work, kind);
         order.documents.push({...document, lines: [], invoice: invoice.id, amount: amount.exact(),
+          ...(cmd.creditTaxVersion===2&&cmd.creditLineId?{creditLineId:cmd.creditLineId}:{}),
           ...(cmd.returnId?{returnId:cmd.returnId}:{}),...(creditTax?{creditTax}:{}),
           reason: text(cmd.reason, 'credit reason')});
       } else order.documents.push(documentSnapshot(cmd, order, work, kind));
@@ -743,7 +789,7 @@
 
   const types = ['saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
     'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','customerRefund','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
-  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, quotationReports, quotationReport, merchandiseSalesReports};
+  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, quotationReports, quotationReport, merchandiseSalesReports, invoiceCreditAllocations};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;
 })(globalThis);

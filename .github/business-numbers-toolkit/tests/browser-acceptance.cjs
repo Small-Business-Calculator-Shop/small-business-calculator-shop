@@ -309,6 +309,8 @@ async function verify(name, engine) {
       }
       post('issueCustomerDocument',{poId:customerId,documentKind:'internal profitability report',documentNumber:'CONTRIB-RETURN',
         businessName:'Fixture',profitabilityVersion:1,merchandiseSalesClass:'retail'});
+      post('issueCustomerDocument',{poId:customerId,documentKind:'credit note',documentNumber:'RET-PRICE-CREDIT',
+        businessName:'Fixture',invoice:'RET-INV',creditLineId:'1',amount:'1',reason:'Price adjustment'});
       const industryReports=[
         ['RPT-I-018-002',['500','2500','1500','3000','750']],
         ['RPT-I-018-004',['8000','6000']],
@@ -655,9 +657,10 @@ async function verify(name, engine) {
             const cells=heading=>output.getByRole('table').filter({has:page.getByRole('columnheader',{name:heading,exact:true})})
               .getByRole('row').filter({has:page.getByRole('rowheader',{name:'CONTRIB-RETURN',exact:true})})
               .locator('th,td').allTextContents();
-            assert.deepEqual(await cells('Net billed'),['CONTRIB-RETURN','USD 10.00','USD 5.00','RET-INV']);
-            assert.deepEqual(await cells('Net cash'),['CONTRIB-RETURN','USD 10.00','USD 7.00','-USD 2.00']);
-            assert.deepEqual(await cells('Invoiced contribution'),['CONTRIB-RETURN','USD 0.00','USD 0.00','USD 5.00','Reconciled']);
+            assert.deepEqual(await cells('Net billed'),['CONTRIB-RETURN','USD 10.00','USD 4.00','RET-INV']);
+            assert.deepEqual(await cells('Net cash'),['CONTRIB-RETURN','USD 10.00','USD 7.00','-USD 3.00']);
+            assert.deepEqual(await cells('Invoiced contribution'),['CONTRIB-RETURN','USD 0.00','USD 0.00','USD 4.00','Reconciled']);
+            assert(await output.getByText('Reconciled invoiced contribution USD 4.00 · 1 of 2 orders',{exact:true}).isVisible());
           }
         }
       }
@@ -676,7 +679,7 @@ async function verify(name, engine) {
           assert(lines.includes(id)&&lines.join('').replace(/\s/g,'').includes(evidence.replace(/\s/g,'')),id+' '+format);
           if(selection==='liveTurnover')assert(lines.includes('2'),id+' '+format+' turns');
           if(selection.startsWith('merchandise-sales-'))assert(lines.includes('Snapshot contribution USD 0.00'),id+' '+format+' contribution');
-          if(selection==='merchandise-sales-retail')for(const value of ['CONTRIB-RETURN','RET-INV','USD 5.00','USD 7.00','-USD 2.00','Reconciled'])
+          if(selection==='merchandise-sales-retail')for(const value of ['CONTRIB-RETURN','RET-INV','USD 4.00','USD 7.00','-USD 3.00','Reconciled'])
             assert(lines.includes(value),id+' '+format+' '+value);
           checks.push(id+'/'+format+'/source-review-pdf');
         }
