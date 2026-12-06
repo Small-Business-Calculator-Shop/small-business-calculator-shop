@@ -7,7 +7,7 @@ window.ToolkitInventoryCommerceView = (() => {
     customerPO: 'Capture customer purchase order', supplierPO: 'Create supplier purchase order',
     revisePO: 'Revise a draft purchase order', issueSupplierPO: 'Issue supplier purchase order',
     receiveSupplierPO: 'Receive supplier delivery', cancelSupplierPO: 'Cancel supplier purchase order',
-    convertCustomerPO: 'Convert customer PO to sales order', cancelCustomerSO:'Cancel sales order', recordDelivery:'Record delivery status', customerReturn: 'Record a customer return', supplierInvoice: 'Match supplier invoice to a receipt', commercialPayment: 'Record payment', reverseSupplierInvoice: 'Reverse supplier invoice booking', reverseSupplierPayment: 'Reverse supplier payment',
+    convertCustomerPO: 'Convert customer PO to sales order', cancelCustomerSO:'Cancel sales order', recordDelivery:'Record delivery status', customerReturn: 'Record a customer return', supplierInvoice: 'Match supplier invoice to a receipt', commercialPayment: 'Record payment', customerRefund:'Record customer cash refund', reverseSupplierInvoice: 'Reverse supplier invoice booking', reverseSupplierPayment: 'Reverse supplier payment',
     issueCustomerDocument: 'Issue customer document'
   };
   const options = entries => entries.map(([value, name]) => '<option value="' + esc(value) + '">' + esc(name) + '</option>').join('');
@@ -35,6 +35,7 @@ window.ToolkitInventoryCommerceView = (() => {
     customerReturn:['poId','lineId','fulfillmentId','delivery','quantity','location','reason'],
     supplierInvoice:['poId','receiptId','invoice','quantity','amount','replaces'],
     reverseSupplierInvoice:['poId','reverses','reason'], reverseSupplierPayment:['poId','reverses','reason'],
+    customerRefund:['poId','creditId','paymentRef','amount','reason'],
     commercialPayment:['poId','paymentRef','amount','invoice','replaces'],
     issueCustomerDocument:['poId','documentNumber','numberPrefix','businessName','documentKind']
   };
@@ -186,6 +187,7 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('attachment','Original PDF or image (optional)','<input name="attachment" type="file" accept="application/pdf,image/png,image/jpeg,image/webp">')
       + field('includeTax','Include nonrecoverable tax in stock cost','<input name="includeTax" type="checkbox">')
       + field('documentKind','Document type',select('documentKind',ToolkitInventoryCommerce.customerKinds.map(x=>[x,x])))
+      + field('creditId','Issued return credit note',select('creditId',[['','Select a credit note']]))
       + field('returnId','Documented stock return (optional)',select('returnId',[['','No linked stock return']]))
       + field('quotationClass','Quotation classification',select('quotationClass',[['','General quotation'],...Object.entries(ToolkitInventoryCommerce.quotationReports).map(([key,value])=>[key,value.title])]))
       + '</div><label><input name="confirmed" required type="checkbox"> Confirm this commercial transaction</label>'
@@ -258,6 +260,12 @@ window.ToolkitInventoryCommerceView = (() => {
       if (type === 'issueCustomerDocument' && kind === 'payment receipt') fields.add('paymentRef');
       if (type === 'issueCustomerDocument' && kind === 'credit note') ['invoice','amount','reason','returnId'].forEach(x => fields.add(x));
       const selected = orders.find(o => o.id === controls('poId').value);
+      if(fields.has('creditId')){
+        const control=controls('creditId'),previous=control.value;
+        const credits=selected?.documents.filter(doc=>doc.kind==='credit note'&&doc.returnId)??[];
+        control.innerHTML=options([['','Select a credit note'],...credits.map(doc=>[doc.id,doc.id+' · '+money(doc.amount,doc.currency)])]);
+        if(credits.some(doc=>doc.id===previous))control.value=previous;
+      }
       if(fields.has('returnId')){
         const control=controls('returnId'),previous=control.value;
         const available=selected?.returns??[];

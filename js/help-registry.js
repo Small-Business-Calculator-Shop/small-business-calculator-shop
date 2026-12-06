@@ -87,6 +87,7 @@ const transactions={
     cancelCustomerSO:'Cancel an unfulfilled, unbilled sale to release reservations. Resolve existing shipments, invoices or payments first.',
     customerReturn:'Use a documented return against the original fulfillment. The system restores returned units and preserves their historical cost lineage.',
     supplierInvoice:'Match a supplier invoice to a recorded delivery. An invoice match does not add stock or automatically record a payment.',
+    customerRefund:'Record cash already returned to the customer against an issued return credit. Enter the actual payment reference and amount.',
     commercialPayment:'Enter the payment reference and amount against the order. A receipt can be issued from the recorded payment.',
     reverseSupplierInvoice:'Select the original booking and give a reason. Reverse linked payments first so the audit remains balanced.',
     reverseSupplierPayment:'Select a payment booking and give a reason. The original entry remains visible.',

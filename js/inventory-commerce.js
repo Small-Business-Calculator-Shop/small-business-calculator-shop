@@ -418,6 +418,24 @@
       const booked = rational(receipt.cost).mul(quantity.div(received));
       order.invoices.push({id,receiptId:receipt.id,reference,quantity:quantity.exact(),amount:amount.exact(),
         inventoryCost:booked.exact(),variance:amount.sub(booked).exact(),effectiveAt, ...(cmd.replaces ? {replaces:cmd.replaces} : {})});
+    } else if (type === 'customerRefund') {
+      if(order.supplier||order.state!=='converted')throw Error('Choose a converted customer order');
+      const credit=order.documents.find(doc=>doc.kind==='credit note'&&doc.id===cmd.creditId&&doc.returnId);
+      if(!credit)throw Error('Choose an issued credit note linked to a documented return');
+      const reference=text(cmd.paymentRef,'cash refund reference');
+      if(work.commercial.some(other=>!other.supplier&&other.party===order.party&&
+          other.refunds?.some(row=>row.reference.toUpperCase()===reference.toUpperCase())))
+        throw Error('Duplicate cash refund reference for this customer');
+      const amount=number(cmd.amount,'refund amount',true);
+      const digits=new Intl.NumberFormat('en',{style:'currency',currency:order.currency}).resolvedOptions().maximumFractionDigits;
+      if(settle(amount,digits).sub(amount).n)throw Error('Enter a refund in currency minor units');
+      const refunds=order.refunds??(order.refunds=[]);
+      const paid=order.payments.reduce((sum,row)=>sum.add(rational(row.amount)),zero);
+      const refunded=refunds.reduce((sum,row)=>sum.add(rational(row.amount)),zero);
+      const creditRefunded=refunds.filter(row=>row.creditId===credit.id).reduce((sum,row)=>sum.add(rational(row.amount)),zero);
+      if(creditRefunded.add(amount).sub(rational(credit.amount)).n>0n)throw Error('Refund exceeds the issued credit balance');
+      if(refunded.add(amount).sub(paid).n>0n)throw Error('Refund exceeds recorded customer payments');
+      refunds.push({id,creditId:credit.id,reference,effectiveAt,amount:amount.exact(),reason:text(cmd.reason,'refund reason')});
     } else if (type === 'commercialPayment') {
       if (!['converted','issued','partially received','received'].includes(order.state)) throw Error('Order must be issued before recording payment');
       const reference = text(cmd.paymentRef, 'payment reference');
@@ -687,7 +705,7 @@
   }
 
   const types = ['saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
-    'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
+    'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','customerRefund','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
   const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, quotationReports, quotationReport};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;

@@ -93,7 +93,7 @@ test('workflow reconciliation retains every candidate and groups report formats 
  const scope=plan(data,'a'.repeat(40));
  assert.equal(scope.dispositions.length,data.rows.length);
  assert.equal(scope.dispositions.filter(row=>row.kind==='overlap').length,1608);
- assert.equal(scope.dispositions.filter(row=>row.kind==='unresolved').length,3750);
+ assert.equal(scope.dispositions.filter(row=>row.kind==='unresolved').length,3751);
  assert(scope.dispositions.find(row=>row.checkpoints?.length===7).procedure.includes('go offline'));
 });
 

@@ -116,15 +116,15 @@ function procedures(){
    action:'Select '+format+', download PDF and compare with the onscreen report.',
    expected:'Page box '+width+' × '+height+' points and RPT-U-023, legacy-report and labor-only.',test:browserTest});
  }
- const returnFixture='Merchandise journal with one unit fulfilled at USD 10.00 carrying cost and documented as RET-1 at 2026-12-01T00:00:10Z with a subsequent linked USD 5.00 credit RET-CN.';
+ const returnFixture='Merchandise journal with one unit fulfilled at USD 10.00 carrying cost and documented as RET-1 at 2026-12-01T00:00:10Z with linked USD 5.00 credit RET-CN and recorded USD 3.00 cash refund RET-CASH.';
  const returnSetup='Open Reports offline with the disposable commercial journal. Select Merchandise returns and restored cost.';
  rows.push({id:'RPT-I-007-009/return-result',fixture:returnFixture,setup:returnSetup,
   action:'Generate at both UTC cutoffs 2026-12-01T00:00:04Z, then clear both cutoffs and regenerate.',
-  expected:'No earlier returns; RPT-I-007-009 shows RET-1 and USD 10.00 restored cost and USD 5.00 issued credit without a cash refund inference.',test:browserTest});
+  expected:'No earlier returns; RPT-I-007-009 shows RET-1 and USD 10.00 restored cost and USD 5.00 issued credit and a separate recorded USD 3.00 cash refund.',test:browserTest});
  for(const [format,[width,height]] of Object.entries(paperFormats)){
   rows.push({id:'RPT-I-007-009/'+format+'/return-pdf',fixture:returnFixture,setup:returnSetup,
    action:'Generate with both cutoffs blank, select '+format+', and compare the downloaded report.',
-   expected:'Page box '+width+' × '+height+' points, RPT-I-007-009, RET-1, USD 10.00, RET-CN and USD 5.00.',test:browserTest});
+   expected:'Page box '+width+' × '+height+' points, RPT-I-007-009, RET-1, USD 10.00, RET-CN, USD 5.00, RET-CASH and USD 3.00.',test:browserTest});
  }
  for(const [id,title,value] of [
   ['RPT-I-007-012','Retail supplier exposure','USD 12.00 booked invoice'],
