@@ -9,26 +9,26 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 
 | Report ID | Business scope | Audience | Specification / implementation | Calculation evidence | Format and regression evidence | Integration / acceptance |
 |---|---|---|---|---|---|---|
-| RPT-U-001 | feasibility | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-U-001 | feasibility | Internal, provisional | Partial / implemented subset | Inputs 400, 9, 2900. Expected and actual 700 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-U-002 | capital | Internal, provisional | Source-bound via authoritative saved records | Independent original-currency results from saved startup analysis | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-U-003 | funding | Internal, provisional | Source-bound via authoritative saved records | Independent original-currency results from saved startup analysis | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-U-004 | working capital | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-U-004 | working capital | Internal, provisional | Partial / implemented subset | Inputs 5200, 900, 1800, 2700. Expected and actual 1600 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-U-005 | runway | Internal, provisional | Source-bound via authoritative saved records | Independent original-currency results from saved startup analysis | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-U-006 | cost | Internal, provisional | Partial / authoritative saved records | Independent fixture. Saved activity amounts and included cost classifications, batch and unit cost | Exact source/currency and six offline paper checks | Open / engineering and Founder acceptance pending |
 | RPT-U-007 | price | Internal, provisional | Partial / authoritative saved records | Independent fixture. Saved source ID, recorded currency, target margin and target/regular prices | Exact source/currency and six offline paper checks | Open / engineering and Founder acceptance pending |
-| RPT-U-008 | profit | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-U-008 | profit | Internal, provisional | Partial / implemented subset | Inputs 12500, 5700, 4400. Expected and actual 2400 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-U-009 | break-even | Internal, provisional | Source-bound via authoritative saved records | Independent exact threshold and persisted monthly forecast fixtures | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-U-010 | owner pay | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-U-010 | owner pay | Internal, provisional | Partial / implemented subset | Inputs 2800, 2400. Expected and actual 400 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-U-011 | labor | Internal, provisional | Partial / authoritative saved records | Independent fixture. Saved activity hours, rate and batch labor amount | Exact source/currency and six offline paper checks | Open / engineering and Founder acceptance pending |
-| RPT-U-012 | hiring | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-U-013 | marketing | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-U-014 | mix | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-U-015 | capacity | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-U-012 | hiring | Internal, provisional | Partial / implemented subset | Inputs 6900, 4200, 650. Expected and actual 2050 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-U-013 | marketing | Internal, provisional | Partial / implemented subset | Inputs 1350, 900. Expected and actual 0.5 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-U-014 | mix | Internal, provisional | Partial / implemented subset | Inputs 8, 40, 13. Expected and actual 11 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-U-015 | capacity | Internal, provisional | Partial / implemented subset | Inputs 320, 8, 2100. Expected and actual 460 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-U-016 | supplier | Internal | Source-bound via authoritative supplier journal, scoped functional and reconciliation evidence | Independent expected receipt cost and active corrections in inventory-commerce.test.js | Six-format offline content and geometry fixture | Full presentation, integration and engineering acceptance open |
 | RPT-U-017 | variance | Internal | Source-bound via authoritative supplier journal, scoped functional and reconciliation evidence | Independent expected receipt cost and active corrections in inventory-commerce.test.js | Six-format offline content and geometry fixture | Full presentation, integration and engineering acceptance open |
 | RPT-U-018 | scenarios | Internal, provisional | Partial / authoritative saved records | Independent fixture. Saved source ID, recorded currency, baseline, projection and difference | Exact source/currency and six offline paper checks | Open / engineering and Founder acceptance pending |
-| RPT-U-019 | recovery | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-U-020 | expansion | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-U-019 | recovery | Internal, provisional | Partial / implemented subset | Inputs 6400, 3800. Expected and actual 2600 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-U-020 | expansion | Internal, provisional | Partial / implemented subset | Inputs 14000, 6700, 3800. Expected and actual 3500 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-U-021 | health | Internal, provisional | Source-bound via authoritative saved records | Independent exact threshold and persisted monthly forecast fixtures | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-U-022 | risk | Internal, provisional | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-U-023 | missing information | Internal, provisional | Partial / authoritative saved records | Original currency, sellable yield and inventory valuation exceptions. | Native and offline six-format evidence. | Engineering and Founder acceptance pending |
@@ -36,14 +36,14 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-I-001-001 | formula costing | Internal | Partial / implemented subset | Inputs 105, 15, 30, 30, 60. Expected and actual 3 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-001-002 | batch cost | Internal | Partial / implemented subset | Inputs 125, 50, 100, 25. Expected and actual 300 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-001-003 | yield | Internal | Partial / implemented subset | Inputs 120, 108. Expected and actual 0.90 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-001-004 | material and packaging requirements | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-001-004 | material and packaging requirements | Internal | Partial / authoritative inventory ledger | Saved yield and open orders reconcile to required and short quantities. | Native replay and six-format offline checks. | Engineering and Founder acceptance pending |
 | RPT-I-001-005 | shopping list | Internal | Partial / implemented subset | Baseline only. Inputs 200, 20, 60, 3, 0, 4. Expected and actual 9, 3 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-001-006 | inventory | Internal | Partial / authoritative inventory ledger | Source fixture: production carrying cost USD 1.00, missing receipt remains incomplete, actual correction raises total to USD 3.00 | SKU and cutoffs scope exports; applicable correction, six PDF geometries | Partial / engineering and Founder acceptance pending |
 | RPT-I-001-007 | order profitability | Internal | Partial / implemented subset | Inputs 900, 500, 80. Expected and actual 320 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-001-008 | waste | Internal | Partial / implemented subset | Inputs 32, 20. Expected and actual 12 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-001-009 | supplier packs | Internal | Partial / implemented subset | Inputs 10, 6. Expected and actual 2 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-001-010 | equipment | Internal | Partial / implemented subset | Inputs 450, 6, 30. Expected and actual 90 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-001-011 | portfolio | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-001-011 | portfolio | Internal | Partial / implemented subset | Inputs 4700, 2800, 3100, 1950. Expected and actual 3050 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-001-012 | wholesale | Internal | Partial / implemented subset | Inputs 20, 15, 9, 15. Expected and actual 105 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-001-013 | capacity | Internal | Partial / implemented subset | Inputs 350, 4, 900. Expected and actual 500 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-001-014 | shared cost impact | Internal | Partial / implemented subset | Inputs 660, 20, 60. Expected and actual 220 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
@@ -51,74 +51,74 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-I-002-001 | recipe | Internal | Partial / implemented subset | Inputs 80, 12, 20, 8, 30. Expected and actual 4 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-002 | portion | Internal | Partial / implemented subset | Baseline only. Inputs 60, 20. Expected and actual 3 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-002-003 | menu profitability | Internal | Partial / implemented subset | Inputs 350, 150, 35. Expected and actual 165 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-002-004 | menu engineering | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-002-004 | menu engineering | Internal | Partial / implemented subset | Inputs 16, 7, 45. Expected and actual 405 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-005 | food percentage | Internal | Partial / implemented subset | Inputs 150, 500. Expected and actual 0.30 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-006 | beverage | Internal | Partial / implemented subset | Inputs 54, 6, 20. Expected and actual 3 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-007 | raw-cooked yield | Internal | Partial / implemented subset | Inputs 25, 18. Expected and actual 0.72 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-008 | waste | Internal | Partial / implemented subset | Inputs 75, 45. Expected and actual 30 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-002-009 | grocery | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-002-009 | grocery | Internal | Partial / implemented subset | Inputs 1450, 1100. Expected and actual 350 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-010 | kitchen labor | Internal | Partial / implemented subset | Inputs 16, 18, 22. Expected and actual 310 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-011 | takeaway | Internal | Partial / implemented subset | Inputs 350, 140, 35. Expected and actual 175 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-012 | delivery | Internal | Partial / implemented subset | Inputs 800, 310, 200. Expected and actual 290 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-013 | daily break-even | Internal | Partial / implemented subset | Baseline only. Inputs 300.01, 6. Expected and actual 51 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-002-014 | seating | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-002-014 | seating | Internal | Partial / implemented subset | Inputs 180, 12, 1200. Expected and actual 960 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-015 | complimentary meals | Internal | Partial / implemented subset | Inputs 90, 30, 6. Expected and actual 18 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-002-016 | menu adjustment | Internal | Partial / implemented subset | Inputs 60, 10, 11.25. Expected and actual 75 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-003-001 | event cost | Internal | Partial / implemented subset | Baseline only. Inputs 300, 100, 8. Expected and actual 1100 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-003-002 | per guest | Internal | Partial / implemented subset | Inputs 960, 80. Expected and actual 12 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-003-003 | packages | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-003-003 | packages | Internal | Partial / implemented subset | Inputs 1500, 650, 350. Expected and actual 500 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-003-004 | quote | Customer-safe | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-003-005 | grocery | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-003-005 | grocery | Internal | Partial / implemented subset | Inputs 150, 50, 16. Expected and actual 48 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-003-006 | equipment | Internal | Partial / implemented subset | Inputs 190, 30, 20, 60. Expected and actual 4 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-003-007 | staffing | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-003-008 | gratuity | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-003-009 | service charge | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-003-010 | inclusive price | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-003-011 | funding | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-003-012 | guest sensitivity | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-003-007 | staffing | Internal | Partial / implemented subset | Inputs 10, 20, 4, 30, 25. Expected and actual 345 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-003-008 | gratuity | Internal | Partial / implemented subset | Inputs 150, 2, 5. Expected and actual 60 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-003-009 | service charge | Internal | Partial / implemented subset | Inputs 260, 185. Expected and actual 75 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-003-010 | inclusive price | Internal | Partial / implemented subset | Inputs 1250, 12. Expected and actual 1400 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-003-011 | funding | Internal | Partial / implemented subset | Inputs 1800, 1250. Expected and actual 550 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-003-012 | guest sensitivity | Internal | Partial / implemented subset | Inputs 60, 85, 12. Expected and actual 300 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-003-013 | buffet-plated | Internal | Partial / implemented subset | Inputs 850, 1100. Expected and actual 250 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-003-014 | transport | Internal | Partial / implemented subset | Inputs 70, 40, 10, 40. Expected and actual 3 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-003-015 | multi-event | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-003-016 | cancellation | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-003-015 | multi-event | Internal | Partial / implemented subset | Inputs 950, 500, 760, 420. Expected and actual 790 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-003-016 | cancellation | Internal | Partial / implemented subset | Inputs 180, 260. Expected and actual -80 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-004-001 | service cost | Internal | Partial / implemented subset | Inputs 240, 65, 55, 12. Expected and actual 30 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-004-002 | appointment profit | Internal | Partial / implemented subset | Inputs 100, 35, 5. Expected and actual 60 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-004-003 | hourly earnings | Internal | Partial / implemented subset | Baseline only. Inputs 100, 5. Expected and actual 20 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-004-004 | consumables | Internal | Partial / implemented subset | Inputs 150, 25. Expected and actual 6 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-004-005 | chair rental | Internal | Partial / implemented subset | Inputs 360, 90. Expected and actual 4 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-004-006 | commission | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-004-007 | tips | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-004-006 | commission | Internal | Partial / implemented subset | Inputs 950, 30. Expected and actual 285 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-004-007 | tips | Internal | Partial / implemented subset | Inputs 180, 3, 8. Expected and actual 67.5 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-004-008 | packages | Internal | Partial / implemented subset | Inputs 320, 140, 35. Expected and actual 145 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-004-009 | no-show | Internal | Partial / implemented subset | Inputs 25, 35. Expected and actual -10 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-004-010 | capacity | Internal | Partial / implemented subset | Baseline only. Inputs 420, 70. Expected and actual 6 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-004-011 | retail | Internal | Partial / implemented subset | Inputs 300, 125, 25. Expected and actual 150 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-004-012 | equipment | Internal | Partial / implemented subset | Inputs 275, 5, 25. Expected and actual 55 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-004-013 | portfolio | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-004-013 | portfolio | Internal | Partial / implemented subset | Inputs 1200, 510, 940, 440. Expected and actual 190 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-005-001 | hourly rate | Internal | Partial / implemented subset | Baseline only. Inputs 3000, 2000, 100. Expected and actual 50 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-005-002 | daily rate | Internal | Partial / implemented subset | Inputs 4000, 2000, 15. Expected and actual 400 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-005-003 | capacity | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-005-003 | capacity | Internal | Partial / implemented subset | Inputs 120, 50, 4500. Expected and actual 1500 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-005-004 | nonbillable time | Internal | Partial / implemented subset | Inputs 160, 104. Expected and actual 0.35 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-005-005 | project | Internal | Partial / implemented subset | Inputs 4000, 1500, 250. Expected and actual 2250 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-005-006 | retainer | Internal | Partial / implemented subset | Baseline only. Inputs 1200, 30, 600, 300. Expected and actual 40, 600, 30 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-005-007 | fixed-price | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-005-007 | fixed-price | Internal | Partial / implemented subset | Inputs 4500, 2600, 500. Expected and actual 1400 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-005-008 | subcontract | Internal | Partial / implemented subset | Inputs 3000, 1800, 300. Expected and actual 900 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-005-009 | scope change | Internal | Partial / implemented subset | Inputs 600, 420. Expected and actual 180 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-005-010 | effective hourly | Internal | Partial / implemented subset | Inputs 2400, 30, 10. Expected and actual 60 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-005-011 | client portfolio | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-005-011 | client portfolio | Internal | Partial / implemented subset | Inputs 2300, 1400, 1800, 1100. Expected and actual 200 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-005-012 | quote | Customer-safe | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-005-013 | workload | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-006-001 | job estimate | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-005-013 | workload | Internal | Partial / implemented subset | Inputs 120, 95. Expected and actual 25 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-006-001 | job estimate | Internal | Partial / implemented subset | Inputs 550, 700, 250, 420. Expected and actual 1920 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-006-002 | takeoff | Internal | Partial / implemented subset | Baseline only. Inputs 100, 0.2, 0, 5. Expected and actual 20, 100 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-006-003 | purchasing | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-006-004 | labor | Internal | Partial / implemented subset | Inputs 10, 18, 4, 27, 12. Expected and actual 300 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-006-005 | equipment | Internal | Partial / implemented subset | Inputs 600, 4, 12. Expected and actual 200 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-006-006 | subcontract | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-006-006 | subcontract | Internal | Partial / implemented subset | Inputs 3800, 2900, 350. Expected and actual 550 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-006-007 | mobilization | Internal | Partial / implemented subset | Inputs 360, 2, 6. Expected and actual 120 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-006-008 | contingency | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-006-008 | contingency | Internal | Partial / implemented subset | Inputs 2000, 12. Expected and actual 240 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-006-009 | quote | Customer-safe | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-006-010 | change order | Internal | Partial / implemented subset | Inputs 1000, 650. Expected and actual 350 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-006-011 | funding | Internal | Partial / implemented subset | Inputs 5600, 4200. Expected and actual 1400 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-006-012 | job profit | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-006-013 | multi-job | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-006-012 | job profit | Internal | Partial / implemented subset | Inputs 4200, 600, 3100, 400. Expected and actual 1300 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-006-013 | multi-job | Internal | Partial / implemented subset | Inputs 2700, 1750, 1800, 1250. Expected and actual 1500 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-006-014 | overruns | Internal | Partial / implemented subset | Inputs 3200, 3000. Expected and actual 200 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-007-001 | landed cost | Internal | Partial / implemented subset | Inputs 500, 50, 20, 30, 10, 15. Expected and actual 595 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-007-002 | retail | Internal | Partial / implemented subset | Inputs 300, 130, 20. Expected and actual 150 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
@@ -134,30 +134,30 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-I-007-012 | supplier | Internal | Partial / authoritative supplier journal | Merchandise supplier commitments, receiving and active invoice bookings | Native and six-format browser evidence | Engineering and Founder acceptance pending |
 | RPT-I-007-013 | duty | Internal | Partial / authoritative supplier journal | Recorded merchandise duty and receipt allocations with historical replay | Native and six-format browser evidence | Engineering and Founder acceptance pending |
 | RPT-I-007-014 | category | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-008-001 | development | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-008-002 | participant | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-008-001 | development | Internal | Partial / implemented subset | Inputs 900, 1200, 250, 150. Expected and actual 2500 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-008-002 | participant | Internal | Partial / implemented subset | Inputs 540, 18. Expected and actual 30 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-008-003 | enrollment break-even | Internal | Partial / implemented subset | Baseline only. Inputs 200, 30. Expected and actual 7 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-008-004 | class | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-008-004 | class | Internal | Partial / implemented subset | Inputs 900, 300, 175. Expected and actual 425 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-008-005 | quote | Customer-safe | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-008-006 | instructor | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-008-007 | materials | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-008-008 | venue | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-008-009 | online-in-person | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-008-010 | group-individual | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-008-006 | instructor | Internal | Partial / implemented subset | Inputs 6, 3, 45, 20. Expected and actual 425 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-008-007 | materials | Internal | Partial / implemented subset | Inputs 240, 32. Expected and actual 7.5 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-008-008 | venue | Internal | Partial / implemented subset | Inputs 600, 4, 12. Expected and actual 200 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-008-009 | online-in-person | Internal | Partial / implemented subset | Inputs 840, 240, 1000, 550. Expected and actual 150 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-008-010 | group-individual | Internal | Partial / implemented subset | Inputs 500, 190, 420, 240. Expected and actual 130 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-008-011 | capacity | Internal | Partial / implemented subset | Baseline only. Inputs 20, 15, 18. Expected and actual 15 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-008-012 | recovery | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-009-001 | acquisition | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-009-002 | rate | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-008-012 | recovery | Internal | Partial / implemented subset | Inputs 2500, 1850. Expected and actual 650 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-009-001 | acquisition | Internal | Partial / implemented subset | Inputs 4500, 220, 160, 340, 125. Expected and actual 5095 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-009-002 | rate | Internal | Partial / implemented subset | Inputs 2200, 500, 30. Expected and actual 90 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-009-003 | utilization | Internal | Partial / implemented subset | Baseline only. Inputs 25, 100. Expected and actual 0.25 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-009-004 | asset profit | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-009-005 | maintenance | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-009-006 | replacement | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-009-007 | deposit | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-009-008 | damage | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-009-009 | delivery | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-009-010 | purchase-lease | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-009-004 | asset profit | Internal | Partial / implemented subset | Inputs 1400, 220, 180. Expected and actual 1000 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-009-005 | maintenance | Internal | Partial / implemented subset | Inputs 450, 30. Expected and actual 15 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-009-006 | replacement | Internal | Partial / implemented subset | Inputs 8000, 4200, 600. Expected and actual 3200 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-009-007 | deposit | Internal | Partial / implemented subset | Inputs 300, 220, 180, 60. Expected and actual 280 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-009-008 | damage | Internal | Partial / implemented subset | Inputs 560, 420. Expected and actual 140 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-009-009 | delivery | Internal | Partial / implemented subset | Inputs 200, 75, 60. Expected and actual 65 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-009-010 | purchase-lease | Internal | Partial / implemented subset | Inputs 9000, 2500, 6000, 850. Expected and actual -350 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-009-011 | payback | Internal | Partial / implemented subset | Inputs 3000, 1000, -100, 2100. Expected and actual 3 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-009-012 | portfolio | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-009-012 | portfolio | Internal | Partial / implemented subset | Inputs 900, 330, 1500, 470. Expected and actual 1600 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-010-001 | acquisition | Internal | Partial / implemented subset | Inputs 240000, 6000, 4000, 180000. Expected and actual 70000 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-010-002 | furnishing | Internal | Partial / implemented subset | Inputs 3200, 1800, 450, 550. Expected and actual 6000 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-010-003 | nightly rate | Internal | Partial / implemented subset | Inputs 1800, 12. Expected and actual 150 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
@@ -205,84 +205,84 @@ Controlled reassessment of the 275 registry records. Read with the [acceptance s
 | RPT-I-012-011 | profitability | Internal | Partial / implemented subset | Inputs 12000, 4300. Expected and actual 7700 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-012-012 | DSCR | Internal | Partial / implemented subset | Baseline only. Inputs -1300, 1000. Expected and actual -1.3 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-012-013 | portfolio | Internal | Source-bound via authoritative property period records | Independent operating income and cash totals, correction replay and currency isolation | Six-format offline screen/PDF text and geometry; full visual layout scope open | Full engineering and Founder acceptance pending |
-| RPT-I-013-001 | acquisition | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-013-001 | acquisition | Internal | Partial / implemented subset | Inputs 22000, 890, 1600, 350. Expected and actual 24140 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-013-002 | distance cost | Internal | Partial / implemented subset | Baseline only. Inputs 80, 20, 80. Expected and actual 100, 0.8 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-013-003 | trip | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-013-004 | rate | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-013-003 | trip | Internal | Partial / implemented subset | Inputs 350, 80, 110, 40. Expected and actual 120 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-013-004 | rate | Internal | Partial / implemented subset | Inputs 2700, 900, 120. Expected and actual 30 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-013-005 | fuel sensitivity | Internal | Partial / implemented subset | Inputs 80, 20, 10, 2, 3.50. Expected and actual 20, 35, 15 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-013-006 | driver | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-013-007 | maintenance | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-013-008 | empty return | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-013-009 | utilization | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-013-010 | replacement | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-013-011 | contract | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-013-012 | fleet | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-014-001 | startup | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-014-002 | crop | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-014-003 | livestock | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-014-004 | cycle | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-013-006 | driver | Internal | Partial / implemented subset | Inputs 8, 2, 24, 30. Expected and actual 270 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-013-007 | maintenance | Internal | Partial / implemented subset | Inputs 1500, 6000. Expected and actual 0.25 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-013-008 | empty return | Internal | Partial / implemented subset | Inputs 90, 10, 1.5. Expected and actual 13.5 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-013-009 | utilization | Internal | Partial / implemented subset | Inputs 240, 320. Expected and actual 0.75 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-013-010 | replacement | Internal | Partial / implemented subset | Inputs 28000, 19500. Expected and actual 8500 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-013-011 | contract | Internal | Partial / implemented subset | Inputs 6400, 2100, 1900. Expected and actual 2400 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-013-012 | fleet | Internal | Partial / implemented subset | Inputs 3500, 1750, 4100, 2210. Expected and actual 3640 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-014-001 | startup | Internal | Partial / implemented subset | Inputs 1800, 1200, 3500, 1500. Expected and actual 8000 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-014-002 | crop | Internal | Partial / implemented subset | Inputs 3600, 1400, 750. Expected and actual 1450 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-014-003 | livestock | Internal | Partial / implemented subset | Inputs 4200, 1550, 650. Expected and actual 2000 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-014-004 | cycle | Internal | Partial / implemented subset | Inputs 5900, 2360, 1280. Expected and actual 2260 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-014-005 | harvest | Internal | Partial / implemented subset | Baseline only. Inputs 1000, 10, 450, 1. Expected and actual 900, 0.5, 450 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-014-006 | land cost | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-014-007 | irrigation | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-014-008 | feed | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-014-009 | seasonal | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-014-010 | loss | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-014-011 | equipment | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-014-012 | channels | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-014-013 | portfolio | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-015-001 | development | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-015-002 | pricing | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-015-003 | hosting | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-015-004 | platform | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-015-005 | licensing | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-014-006 | land cost | Internal | Partial / implemented subset | Inputs 3600, 4, 12. Expected and actual 1200 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-014-007 | irrigation | Internal | Partial / implemented subset | Inputs 480, 3, 8. Expected and actual 180 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-014-008 | feed | Internal | Partial / implemented subset | Inputs 240, 800, 120. Expected and actual 36 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-014-009 | seasonal | Internal | Partial / implemented subset | Inputs 6400, 3800, 5200, 3300. Expected and actual -700 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-014-010 | loss | Internal | Partial / implemented subset | Inputs 670, 400. Expected and actual 270 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-014-011 | equipment | Internal | Partial / implemented subset | Inputs 1200, 25, 100. Expected and actual 300 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-014-012 | channels | Internal | Partial / implemented subset | Inputs 1900, 1050, 1500, 850. Expected and actual 200 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-014-013 | portfolio | Internal | Partial / implemented subset | Inputs 4500, 2200, 3500, 1900. Expected and actual 3900 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-015-001 | development | Internal | Partial / implemented subset | Inputs 800, 430, 170. Expected and actual 1400 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-015-002 | pricing | Internal | Partial / implemented subset | Inputs 19, 2, 35, 5. Expected and actual 35 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-015-003 | hosting | Internal | Partial / implemented subset | Inputs 240, 35, 120. Expected and actual 70 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-015-004 | platform | Internal | Partial / implemented subset | Inputs 1900, 330, 480. Expected and actual 1090 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-015-005 | licensing | Internal | Partial / implemented subset | Inputs 1400, 310, 125. Expected and actual 965 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-015-006 | royalties | Internal | Partial / implemented subset | Baseline only. Inputs 1000, 8. Expected and actual 80 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-015-007 | subscription | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-015-007 | subscription | Internal | Partial / implemented subset | Inputs 3850, 940, 360. Expected and actual 2550 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-015-008 | CAC | Internal | Partial / implemented subset | Baseline only. Inputs 500, 20. Expected and actual 25 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-015-009 | LTV | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-015-009 | LTV | Internal | Partial / implemented subset | Inputs 10, 14, 5, 22. Expected and actual 68 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-015-010 | break-even | Internal | Partial / implemented subset | Baseline only. Inputs 600, 10. Expected and actual 60 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-015-011 | recovery | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-015-012 | portfolio | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-015-013 | channels | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-015-011 | recovery | Internal | Partial / implemented subset | Inputs 5400, 4400. Expected and actual 1000 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-015-012 | portfolio | Internal | Partial / implemented subset | Inputs 2400, 900, 1700, 500. Expected and actual 2700 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-015-013 | channels | Internal | Partial / implemented subset | Inputs 1500, 450, 1900, 1000. Expected and actual 150 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-016-001 | configurable cost | Internal | Partial / implemented subset | Baseline only. Inputs 20, 8. Expected and actual 2.5 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-016-002 | pricing | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-016-003 | resource | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-016-004 | scenario | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-016-005 | profitability and consolidated reports | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-017-001 | combined profitability | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-017-002 | activity comparison | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-016-002 | pricing | Internal | Partial / implemented subset | Inputs 34, 2, 14. Expected and actual 50 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-016-003 | resource | Internal | Partial / implemented subset | Inputs 380, 12, 40. Expected and actual 114 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-016-004 | scenario | Internal | Partial / implemented subset | Inputs 800, 400, 960, 460. Expected and actual 100 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-016-005 | profitability and consolidated reports | Internal | Partial / implemented subset | Inputs 1050, 410, 780, 330. Expected and actual 1090 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-017-001 | combined profitability | Internal | Partial / implemented subset | Inputs 4100, 1800, 2600, 1350, 1700. Expected and actual 1850 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-017-002 | activity comparison | Internal | Partial / implemented subset | Inputs 3200, 1700, 2100, 1450. Expected and actual 850 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-017-003 | overhead | Internal | Partial / implemented subset | Baseline only. Inputs 100, 60, 40. Expected and actual 60, 40, 0 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-017-004 | resources | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-017-004 | resources | Internal | Partial / implemented subset | Inputs 720, 30, 120. Expected and actual 180 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-017-005 | shopping | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-017-006 | diversification | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-017-007 | labor | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-017-008 | cost impact | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-017-009 | segment | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-017-010 | investment | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-017-006 | diversification | Internal | Partial / implemented subset | Inputs 5200, 700, 2300, 1050. Expected and actual 1150 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-017-007 | labor | Internal | Partial / implemented subset | Inputs 14, 22, 12, 18, 75. Expected and actual 599 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-017-008 | cost impact | Internal | Partial / implemented subset | Inputs 4600, 5100. Expected and actual 500 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-017-009 | segment | Internal | Partial / implemented subset | Inputs 3500, 1580, 520. Expected and actual 1400 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-017-010 | investment | Internal | Partial / implemented subset | Inputs 6400, 3200, 7200. Expected and actual 2400 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-018-001 | concept | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-018-002 | startup capital | Internal | Partial / implemented subset | Baseline only. Inputs 500, 2500, 1500, 3000, 750. Expected and actual 8250 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-018-003 | pre-opening | Internal | Partial / implemented subset | Inputs 150, 450, 200, 50. Expected and actual 850 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-018-004 | funding | Internal | Partial / implemented subset | Baseline only. Inputs 8000, 6000. Expected and actual 2000 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
 | RPT-I-018-005 | working capital | Internal | Partial / implemented subset | Inputs 900, 200, 500. Expected and actual 600 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-018-006 | runway | Internal | Partial / implemented subset | Baseline only. Inputs 3000, 500, -1000, -1500, -300. Expected and actual 3 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-018-007 | minimum launch | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-018-008 | financing | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-018-007 | minimum launch | Internal | Partial / implemented subset | Inputs 720, 2400, 900, 980. Expected and actual 5000 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-018-008 | financing | Internal | Partial / implemented subset | Inputs 9800, 3600, 4200. Expected and actual 2000 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-018-009 | sales targets | Internal | Partial / implemented subset | Inputs 301, 600, 6. Expected and actual 151 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-018-010 | owner income | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-018-010 | owner income | Internal | Partial / implemented subset | Inputs 900, 1500, 12. Expected and actual 200 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-018-011 | risk | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-018-012 | readiness | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 | RPT-I-019-001 | expansion | Internal | Partial / implemented subset | Inputs 5000, 3500. Expected and actual 1500 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-019-002 | location | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-019-003 | hiring | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-019-004 | outsource | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-019-005 | make-buy | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-019-006 | equipment | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-019-002 | location | Internal | Partial / implemented subset | Inputs 9800, 3700, 4300. Expected and actual 1800 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-019-003 | hiring | Internal | Partial / implemented subset | Inputs 6500, 3800, 850. Expected and actual 1850 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-019-004 | outsource | Internal | Partial / implemented subset | Inputs 3200, 2300, 360. Expected and actual 540 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-019-005 | make-buy | Internal | Partial / implemented subset | Inputs 2400, 1900, 210. Expected and actual 290 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-019-006 | equipment | Internal | Partial / implemented subset | Inputs 18500, 2400, 13000. Expected and actual 7900 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-019-007 | capacity | Internal | Partial / implemented subset | Baseline only. Inputs 100, 50, 60. Expected and actual 50 | Independent values, text and geometry in six offline formats. Exact and missing-input native regression | Open / engineering and Founder acceptance pending |
-| RPT-I-019-008 | scale | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-019-009 | product line | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-019-010 | market | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
-| RPT-I-019-011 | wholesale | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-019-008 | scale | Internal | Partial / implemented subset | Inputs 8500, 4600, 1750. Expected and actual 2150 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-019-009 | product line | Internal | Partial / implemented subset | Inputs 4300, 1950, 1050. Expected and actual 1300 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-019-010 | market | Internal | Partial / implemented subset | Inputs 7200, 2450, 2350. Expected and actual 2400 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
+| RPT-I-019-011 | wholesale | Internal | Partial / implemented subset | Inputs 4600, 2600, 620. Expected and actual 1380 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-019-012 | funding | Internal | Partial / implemented subset | Inputs 8000, 6000. Expected and actual 2000 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
-| RPT-I-019-013 | scenarios | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
+| RPT-I-019-013 | scenarios | Internal | Partial / implemented subset | Inputs 2400, 3300. Expected and actual 900 | Six-format offline content and geometry | Full engineering and Founder acceptance pending |
 | RPT-I-019-014 | readiness | Internal | Open specification / unbound | Fixture and result pending | Pending | Pending |
 
 ## Source-driven and forecast evidence scope

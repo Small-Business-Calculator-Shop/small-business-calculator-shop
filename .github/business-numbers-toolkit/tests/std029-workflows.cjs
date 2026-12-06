@@ -14,6 +14,7 @@ function reconcile(candidates=inventory(),catalog=procedures()){
   if(id.endsWith('/saved-startup-pdf'))return report+'/saved-startup-result';
   if(id.endsWith('/data-quality-pdf'))return report+'/data-quality-result';
   if(id.endsWith('/retail-supplier-pdf'))return report+'/retail-supplier-result';
+  if(id.endsWith('/saved-formulation-pdf'))return report+'/saved-formulation-result';
   if(id.endsWith('/return-pdf'))return report+'/return-result';
   if(id.endsWith('/merchandise-pdf'))return report+'/merchandise-result';
   if(id.endsWith('/property-period-pdf'))return report+'/property-period-result';

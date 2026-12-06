@@ -140,6 +140,17 @@ function procedures(){
     expected:expected+' Page box '+width+' × '+height+' points.',test:browserTest});
   }
  }
+ const materialId='RPT-I-001-004';
+ const materialFixture='Open Kit order for five units. Saved formula yields four kits from four boxes; no available kits or boxes.';
+ const materialSetup='Load the disposable purchase journal offline and select Manufacturing materials and packaging requirements.';
+ const materialExpected='RPT-I-001-004 with two production batches and eight boxes required and short.';
+ rows.push({id:materialId+'/saved-formulation-result',fixture:materialFixture,setup:materialSetup,
+  action:'Generate the requirements report and verify Box required, free and short quantities.',expected:materialExpected,test:browserTest});
+ for(const [format,[width,height]] of Object.entries(paperFormats)){
+  rows.push({id:materialId+'/'+format+'/saved-formulation-pdf',fixture:materialFixture,setup:materialSetup,
+   action:'Generate the report, select '+format+' and download PDF.',
+   expected:materialExpected+' Page box '+width+' × '+height+' points.',test:browserTest});
+ }
  return rows;
 }
 

@@ -43,6 +43,7 @@ const special={
  'RPT-I-007-013':'Recorded duty and historical allocation. Statutory treatment and complete acceptance open.',
  'RPT-I-007-009':'Documented merchandise returns and stock restoration. Refund linkage, independent acceptance and broader exception evidence remain open.',
  'RPT-I-007-004':'Authoritative merchandise journal replay. Separate currency and cost evidence with independent historical checkpoints. Independent presentation and engineering acceptance remain open.',
+ 'RPT-I-001-004':'Saved formulation and order replay. Stock, batch and shortage quantities reconcile under exact arithmetic. Review requirements remain open.',
  'RPT-I-001-006':'Inventory journal replay, SKU/date selection and valuation. Pending reconciliation of authorization, storage and historical conditions in scope.',
  'RPT-U-016':'Supplier commitments from commercial journal. Historical cutoffs are implemented. Pending supplier-level reconciliation and complete exception and visual reviews.',
  'RPT-U-017':'Supplier variance from matched receipts and invoice corrections. Historical cutoffs are implemented. Pending broader correction and cost-policy reconciliation.',
@@ -69,7 +70,7 @@ function audit(){
    'P',manual?'O':'P','P','O','O',manual?'P':'O','O','O','O',
    manual?'P':'O',manual?'P':'O','P','P','P','O','O','P','O','P','H'
   ];
-  if(!manual&&['RPT-I-001-006','RPT-I-007-004','RPT-I-007-009','RPT-I-007-012','RPT-I-007-013','RPT-I-010-018','RPT-I-011-016','RPT-I-012-013','RPT-U-016','RPT-U-017'].includes(id)){
+  if(!manual&&['RPT-I-001-004','RPT-I-001-006','RPT-I-007-004','RPT-I-007-009','RPT-I-007-012','RPT-I-007-013','RPT-I-010-018','RPT-I-011-016','RPT-I-012-013','RPT-U-016','RPT-U-017'].includes(id)){
    statuses[5]='P';
    statuses[10]='P';
   }

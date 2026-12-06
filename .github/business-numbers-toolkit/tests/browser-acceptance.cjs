@@ -283,6 +283,10 @@ async function verify(name, engine) {
       post('reserve',shipment);
       const fulfillmentId=post('fulfill',shipment);
       post('customerReturn',{poId:customerId,lineId:'1',fulfillmentId,delivery:'RET-1',quantity:'1',location:'Main',reason:'Fixture'});
+      post('item',{sku:'Kit',name:'Kit',kind:'finished good',currency:'USD',unit:'each',policy:'FIFO'});
+      post('item',{sku:'Box',name:'Box',kind:'packaging',currency:'USD',unit:'each',policy:'FIFO'});
+      post('saveFormulation',{sku:'Kit',yieldQuantity:'4',materials:[{sku:'Box',quantity:'4'}]});
+      post('order',{sku:'Kit',customer:'Fixture buyer',order:'MAT-1',orderedQuantity:'5'});
       const industryReports=[
         ['RPT-I-018-002',['500','2500','1500','3000','750']],
         ['RPT-I-018-004',['8000','6000']],
@@ -531,6 +535,28 @@ async function verify(name, engine) {
           for(const value of [id,'REPORT-PO',amount])assert(extracted.includes(value.replace(/\s/g,'')),id+' '+format+' '+value);
           checks.push(id+'/'+format+'/retail-supplier-pdf');
         }
+      }
+    }
+    await page.locator('#reportType').selectOption('materialRequirements');
+    await page.locator('#runReport').click();
+    const materials=page.locator('#printReport');
+    assert(await materials.getByText('RPT-I-001-004',{exact:true}).isVisible());
+    const box=materials.getByRole('row').filter({has:page.getByRole('rowheader',{name:'Box',exact:true})});
+    assert.deepEqual(await box.getByRole('cell').allTextContents(),['each','8','0','8']);
+    checks.push('RPT-I-001-004/saved-formulation-result');
+    for(const [size,points] of Object.entries(paperSizes)){
+      for(const direction of ['portrait','landscape']){
+        const format=size+'-'+direction;
+        await page.locator('#report-paper').selectOption(format);
+        await page.evaluate(()=>{window.sourcePDF=null;});
+        await page.locator('#downloadPDF').click();
+        await page.waitForFunction(()=>window.sourcePDF!==null);
+        const pdf=await page.evaluate(()=>window.sourcePDF);
+        const dimensions=direction==='landscape'?[...points].reverse():points;
+        assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'));
+        const lines=pdfLines(pdf);
+        for(const value of ['RPT-I-001-004','Kit','Box','8'])assert(lines.includes(value),format+' '+value);
+        checks.push('RPT-I-001-004/'+format+'/saved-formulation-pdf');
       }
     }
     await page.locator('#reportType').selectOption('dataQuality');

@@ -53,3 +53,22 @@ test('merchandise supplier reports reconcile mixed-order duty and exclude draft 
  assert(texts(recordedDuty(journal,prior)).includes('Duty allocated to receipts USD 0.00'));
  assert(texts(supplierExposure(journal,prior)).includes('Undelivered line commitment USD 60.00'));
 });
+
+test('materials requirements replay saved yields and aggregate open demand before rounding batches',()=>{
+ const {materialRequirements}=require('../../../js/inventory-reports');
+ let journal,sequence=0;
+ const post=(type,fields)=>{
+  const stamp='2026-01-02T00:00:'+String(++sequence).padStart(2,'0')+'Z';
+  journal=record(journal,{id:'material-'+sequence,type,actorId:'owner',confirmed:true,...fields},stamp);
+ };
+ for(const [sku,kind] of [['Kit','finished good'],['Mix','raw material'],['Box','packaging']])
+  post('item',{sku,name:sku,kind,currency:'USD',unit:'each',policy:'FIFO'});
+ post('saveFormulation',{sku:'Kit',yieldQuantity:'4',materials:[{sku:'Mix',quantity:'3'},{sku:'Box',quantity:'4'}]});
+ post('order',{sku:'Kit',customer:'Buyer',order:'A',orderedQuantity:'3'});
+ post('order',{sku:'Kit',customer:'Buyer',order:'B',orderedQuantity:'3'});
+ post('receive',{sku:'Mix',location:'Home',quantity:'2',unitCost:'1',status:'actual'});
+ const sections=materialRequirements(journal).sections;
+ assert.deepEqual(sections.find(section=>section.headers?.includes('Formulation ID')).rows,[['Kit','material-4','6','0','2']]);
+ assert.deepEqual(sections.find(section=>section.headers?.includes('Shortage')).rows,[['Mix','each','6','2','4'],['Box','each','8','0','8']]);
+ assert(materialRequirements(journal,{recorded:'2026-01-02T00:00:04Z'}).sections.some(section=>section.text?.startsWith('No unreserved demand')));
+});

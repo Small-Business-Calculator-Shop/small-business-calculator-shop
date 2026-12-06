@@ -142,7 +142,42 @@
    'Undelivered line commitments exclude order-level freight and duties. Received cost and booked invoices are separate measures. Review payment settlement in the supplier commitments report.'});
   return {title,sections};
  }
- const api={investment,returns,
+ function materialRequirements(journal,{effective,recorded}={}){
+  const title='Manufacturing materials and packaging requirements';
+  const sections=[{text:'RPT-I-001-004'},{text:'Internal · open production demand and saved formulations'},
+   {text:'Effective through '+(effective??'all dates')+' · Recorded through '+(recorded??'all dates')}];
+  if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}]};
+  const commerce=typeof module==='object'?require('./inventory-commerce'):root.ToolkitInventoryCommerce;
+  const stock=inventory.snapshot(journal,effective,{recordedAsOf:recorded,compact:true});
+  const items=new Map(stock.items.map(item=>[item.sku,item]));
+  const formulas=new Map(stock.formulations.map(formula=>[formula.sku,formula]));
+  const groups=new Map(),missing=[];
+  for(const order of stock.orders){
+   if(order.cancelled||order.requested.sub(order.fulfilled).sub(order.reserved).n<=0n)continue;
+   const item=items.get(order.sku);
+   if(item.kind!=='finished good')continue;
+   if(!formulas.has(order.sku)){
+    missing.push([order.sku,order.reference]);
+    continue;
+   }
+   if(!groups.has(item.currency))groups.set(item.currency,[]);
+   groups.get(item.currency).push({customer:order.customer,order:order.reference,orderSku:order.sku,useFormulation:true});
+  }
+  const quantity=value=>inventory.decimal(value);
+  for(const [currency,requirements] of groups){
+   const plan=commerce.purchasePlan(stock,{requirements,offers:[],currency,budget:'0',funds:'0'});
+   sections.push({text:currency,heading:true},
+    {headers:['Finished SKU','Formulation ID','Unreserved demand','Free finished stock','Whole batches'],
+     rows:plan.production.map(row=>[row.sku,formulas.get(row.sku).id,quantity(row.demand),quantity(row.available),quantity(row.batches)])},
+    {headers:['Material SKU','Unit','Required','Free stock','Shortage'],
+     rows:plan.lines.map(row=>[row.sku,items.get(row.sku).unit,quantity(row.gross),quantity(row.available),quantity(row.shortage)])});
+  }
+  if(missing.length)sections.push({text:'Finished orders missing a formulation',heading:true},{headers:['Finished SKU','Order'],rows:missing});
+  if(!groups.size)sections.push({text:'No unreserved demand with a saved formulation matches these cutoffs.'});
+  sections.push({text:'Plan for shortages before committing purchases. This view uses free stock across locations and makes no stock or purchasing changes.'});
+  return {title,sections};
+ }
+ const api={investment,returns,materialRequirements,
   supplierExposure:(journal,scope)=>supplierMerchandise('supplierExposure',journal,scope),
   recordedDuty:(journal,scope)=>supplierMerchandise('recordedDuty',journal,scope)};
  if(typeof module==='object')module.exports=api;
