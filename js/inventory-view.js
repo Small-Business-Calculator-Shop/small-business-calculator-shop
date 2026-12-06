@@ -134,7 +134,7 @@ window.ToolkitInventoryView = (() => {
       const movement = costs.get(t.id) ?? costs.get(t.id + ':input:0') ?? costs.get(t.id + ':0');
       const linked=stock.commercial.find(o=>o.id===(t.poId||t.id));
       const description = [actions[t.type] || ToolkitInventoryCommerceView.operations[t.type] || t.type, t.sku, t.location, t.quantity, t.actorId, t.customer||t.party||linked?.party, t.order||t.reference||linked?.salesRef||linked?.reference,
-        t.reason, t.evidenceRef, t.type === 'reverse' ? 'Reverses ' + [...(t.dependencies ?? []), t.reverses].join(', ') : ''].filter(Boolean).join(' · ');
+        t.reason, t.evidenceRef, t.overheadSource, t.costPeriod, t.type === 'reverse' ? 'Reverses ' + [...(t.dependencies ?? []), t.reverses].join(', ') : ''].filter(Boolean).join(' · ');
       const cost = movement && t.type !== 'production' ? (movement.reverses ? ' · Reverses cost of ' : ' · ') + ''
         + (movement.totalCost ? amount(movement.totalCost,movement.currency) : amount(movement.knownCost,movement.currency) + ' known, total incomplete')
         + (movement.estimated ? ' (estimated)' : '') : '';
@@ -143,7 +143,8 @@ window.ToolkitInventoryView = (() => {
         +'" data-audit-reference="'+escape(t.order||t.reference||linked?.salesRef||linked?.reference||'')+'"><summary>'
         +escape(description+cost)+'</summary><p>Effective '+escape(new Date(t.effectiveAt).toLocaleString())
         +' · recorded '+escape(new Date(t.recordedAt).toLocaleString())+'</p><p>UTC audit '+escape(t.effectiveAt+' · '+t.recordedAt)
-        +'</p><p>Reference '+escape(t.id)+'</p>'+ (t.formulationSnapshot?'<p>'+escape('Saved formulation '+t.formulationSnapshot.id+' · '+t.formulationSnapshot.batches+' batches'+(t.formulationSnapshot.materials.some(row=>row.estimated)?' · estimated drop conversions':''))+'</p>':'')+((t.inputs||t.materials||[]).filter(row=>row.unit&&row.unit!=='stock').map(row=>'<p>'+escape(row.sku+' · '+row.quantity+' '+row.unit+
+        +'</p><p>Reference '+escape(t.id)+'</p>' + (t.type==='recordSalesOverhead'?'<p>'+escape(t.overheadEvidence+' · '+t.overheadDriver+' · driver '+t.totalDriver+
+          (t.replaces?' · corrects '+t.replaces:''))+'</p>':'')+ (t.formulationSnapshot?'<p>'+escape('Saved formulation '+t.formulationSnapshot.id+' · '+t.formulationSnapshot.batches+' batches'+(t.formulationSnapshot.materials.some(row=>row.estimated)?' · estimated drop conversions':''))+'</p>':'')+((t.inputs||t.materials||[]).filter(row=>row.unit&&row.unit!=='stock').map(row=>'<p>'+escape(row.sku+' · '+row.quantity+' '+row.unit+
           (row.unit==='drop'?'; when converting liquid volume, estimated '+(row.dropsPerMl||'20')+' drops per mL':'')+
           (row.conversionReference?' · '+row.conversionReference:''))+'</p>').join(''))+valuationDetails(t)+'</details>';
     });

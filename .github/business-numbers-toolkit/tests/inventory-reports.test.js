@@ -260,6 +260,22 @@ test('invoiced contribution reconciles tax, actual delivery, stock returns, cust
    assert.deepEqual(linkedHistory.rows.find(values=>values[0]==='SNAP-10'),
     ['SNAP-10','USD 1.09','USD 4.00','USD 7.91','Reconciled · historical credit tax reconstructed']);
    assert.equal(JSON.stringify(legacy),before);
+   const pool={costPeriod:'2026-01',currency:'USD',amount:'6',overheadSource:'GL overhead 1',
+    overheadEvidence:'Paid office rent · January',overheadDriver:'job hours',totalDriver:'6',
+    overheadOrders:[{salesRef:'SO-10',weight:'2'}]};
+   const sourceId=post('recordSalesOverhead',pool);
+   const original=stamp();
+   assert.deepEqual(row('After recorded overhead'),['SNAP-10','USD 2.00','USD 4.09','GL overhead 1']);
+   assert.throws(()=>post('recordSalesOverhead',{...pool,overheadSource:'gl overhead 1'}),/already recorded/);
+   assert.throws(()=>post('recordSalesOverhead',{...pool,replaces:sourceId,reason:'Driver correction',
+    overheadOrders:[{salesRef:'SO-10',weight:'7'}]}),/exceed/);
+   post('recordSalesOverhead',{...pool,amount:'9',replaces:sourceId,reason:'Include confirmed rent adjustment'});
+   assert.deepEqual(row('After recorded overhead'),['SNAP-10','USD 3.00','USD 3.09','GL overhead 1']);
+   assert.deepEqual(row('After recorded overhead',{recorded:original, effective:original}),
+    ['SNAP-10','USD 2.00','USD 4.09','GL overhead 1']);
+   const report=merchandiseSales('retail',journal);
+   assert.deepEqual(report.sections.find(section=>section.headers?.includes('Unallocated balance')).rows,
+    [['GL overhead 1 · Paid office rent · January','2026-01 · job hours','USD 9.00','USD 6.00']]);
   }
  }
 });

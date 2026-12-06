@@ -327,6 +327,15 @@ async function verify(name, engine) {
           current:8,next:4,difference:-4,date:'2026-12-01'}]},revision);
     });
     await page.reload();
+    await page.getByRole('button',{name:'Inventory',exact:true}).click();
+    const overheadForm=page.locator('#inventory-commerce');
+    await overheadForm.locator('[name="type"]').selectOption('recordSalesOverhead');
+    for(const [name,value] of Object.entries({currency:'USD',costPeriod:'2026-12',amount:'3',overheadSource:'RENT-DEC',
+      overheadEvidence:'December rent ledger',overheadDriver:'job hours',totalDriver:'2',overheadOrders:'RET-SO, 1',actorId:'Fixture'}))
+      await overheadForm.locator('[name="'+name+'"]').fill(value);
+    await overheadForm.locator('[name="confirmed"]').check();
+    await overheadForm.getByRole('button',{name:'Save commercial transaction'}).click();
+    await page.locator('#commercial-status').getByText('Transaction recorded.',{exact:true}).waitFor();
     await page.getByRole('button',{name:'Business Health',exact:true}).click();
     await page.locator('#selected').selectOption('source-activity');
     await page.locator('#healthFixed').fill('9');
@@ -661,6 +670,8 @@ async function verify(name, engine) {
             assert.deepEqual(await cells('Net cash'),['CONTRIB-RETURN','USD 10.00','USD 7.00','-USD 3.00']);
             assert.deepEqual(await cells('Invoiced contribution'),['CONTRIB-RETURN','USD 0.00','USD 0.00','USD 4.00','Reconciled']);
             assert(await output.getByText('Reconciled invoiced contribution USD 4.00 · 1 of 2 orders',{exact:true}).isVisible());
+            assert.deepEqual(await cells('After recorded overhead'),['CONTRIB-RETURN','USD 1.50','USD 2.50','RENT-DEC']);
+            assert(await output.getByText('Contribution after recorded overhead USD 2.50 · 1 of 2 orders',{exact:true}).isVisible());
           }
         }
       }
@@ -679,7 +690,7 @@ async function verify(name, engine) {
           assert(lines.includes(id)&&lines.join('').replace(/\s/g,'').includes(evidence.replace(/\s/g,'')),id+' '+format);
           if(selection==='liveTurnover')assert(lines.includes('2'),id+' '+format+' turns');
           if(selection.startsWith('merchandise-sales-'))assert(lines.includes('Snapshot contribution USD 0.00'),id+' '+format+' contribution');
-          if(selection==='merchandise-sales-retail')for(const value of ['CONTRIB-RETURN','RET-INV','USD 4.00','USD 7.00','-USD 3.00','Reconciled'])
+          if(selection==='merchandise-sales-retail')for(const value of ['CONTRIB-RETURN','RET-INV','USD 4.00','USD 7.00','-USD 3.00','Reconciled','RENT-DEC','USD 1.50','USD 2.50'])
             assert(lines.includes(value),id+' '+format+' '+value);
           checks.push(id+'/'+format+'/source-review-pdf');
         }

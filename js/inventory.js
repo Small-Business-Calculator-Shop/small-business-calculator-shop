@@ -21,7 +21,7 @@
   }
 
   function blank() {
-    return {nextLotSequence: 0, ledger: ledger(), lotById: new Map(), stockLots: new Map(), estimates: new Map(), items: [], lots: [], events: [], commercial: [], formulations: [], valuationAudit: [], reservations: [], orders: [], targets: [], pools: {}, movements: []};
+    return {nextLotSequence: 0, ledger: ledger(), lotById: new Map(), stockLots: new Map(), estimates: new Map(), items: [], lots: [], events: [], commercial: [], salesOverhead: [], formulations: [], valuationAudit: [], reservations: [], orders: [], targets: [], pools: {}, movements: []};
   }
 
   function allocate(rows, demand) {
@@ -504,7 +504,7 @@
       const recent = new Set(inventory.transactions.slice(-100).map(cmd=>cmd.id));
       return {items:work.items, lots:work.lots.filter(lot=>lot.quantity!=='0'&&lot.status!=='actual'),
         estimatedReceipts:work.estimatedReceipts, balances:work.balances, orders:work.orders,
-        targets:work.targets, commercial:work.commercial, formulations:work.formulations,valuationAudit:work.valuationAudit.filter(entry=>recent.has(entry.id)),
+        targets:work.targets, commercial:work.commercial, salesOverhead:work.salesOverhead, formulations:work.formulations,valuationAudit:work.valuationAudit.filter(entry=>recent.has(entry.id)),
         movements:work.movements.filter(m=>recent.has(m.id.split(':',1)[0]))};
     }
     return work;

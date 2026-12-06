@@ -312,8 +312,43 @@
     });
   }
 
+  function recordSalesOverhead(work,cmd){
+    if(!/^[A-Z]{3}$/.test(cmd.currency))throw Error('Enter the overhead source currency');
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(cmd.costPeriod)||cmd.costPeriod>cmd.effectiveAt.slice(0,7))
+      throw Error('Enter an overhead month through the transaction month');
+    const source=text(cmd.overheadSource,'overhead source'),evidence=text(cmd.overheadEvidence,'overhead evidence');
+    const driver=text(cmd.overheadDriver,'allocation driver');
+    const amount=number(cmd.amount,'actual overhead amount'),totalDriver=number(cmd.totalDriver,'total driver',true);
+    const digits=new Intl.NumberFormat('en',{style:'currency',currency:cmd.currency}).resolvedOptions().maximumFractionDigits;
+    if(settle(amount,digits).sub(amount).n)throw Error('Enter actual overhead in currency minor units');
+    const previous=work.salesOverhead.find(row=>row.source.toUpperCase()===source.toUpperCase());
+    if(previous&&(previous.id!==cmd.replaces||previous.currency!==cmd.currency||previous.period!==cmd.costPeriod))
+      throw Error('Overhead source is already recorded. Reference its active entry to correct it.');
+    if(cmd.replaces&&!previous)throw Error('Choose an active overhead allocation to replace');
+    const reason=previous?text(cmd.reason,'overhead correction reason'):undefined;
+    if(!Array.isArray(cmd.overheadOrders)||!cmd.overheadOrders.length||cmd.overheadOrders.length>100)
+      throw Error('Enter between 1 and 100 order allocations');
+    const seen=new Set();
+    const rows=cmd.overheadOrders.map(row=>{
+      const order=work.commercial.find(entry=>entry.salesRef===row.salesRef&&entry.currency===cmd.currency);
+      if(!order||order.supplier||seen.has(order.id)||!order.documents.some(doc=>doc.kind==='invoice'&&doc.issuedAt.slice(0,7)===cmd.costPeriod))
+        throw Error('Choose distinct customer orders invoiced in the source month and currency');
+      seen.add(order.id);
+      return {orderId:order.id,salesRef:order.salesRef,weight:number(row.weight,'order driver quantity',true)};
+    });
+    const remaining=totalDriver.sub(rows.reduce((total,row)=>total.add(row.weight),zero));
+    if(remaining.n<0n)throw Error('Order quantities exceed the source driver total');
+    const shares=allocateSettlement(amount,[...rows.map(row=>row.weight),remaining],digits);
+    const allocations=rows.map((row,index)=>({...row,weight:row.weight.exact(),amount:shares[index].exact()}));
+    work.salesOverhead=work.salesOverhead.filter(row=>row!==previous);
+    work.salesOverhead.push({id:cmd.id,source,evidence,driver,period:cmd.costPeriod,currency:cmd.currency,
+      total:amount.exact(),totalDriver:totalDriver.exact(),unallocated:shares.at(-1).exact(),allocations,
+      ...(previous?{replaces:previous.id,reason}:{})});
+  }
+
   function apply(work, cmd, post) {
     const {type, id, effectiveAt} = cmd;
+    if(type==='recordSalesOverhead'){recordSalesOverhead(work,cmd);return;}
     if(type==='saveFormulation'){
       const product=work.items.find(item=>item.sku===cmd.sku);
       if(!product||!['finished good','merchandise'].includes(product.kind))
@@ -787,7 +822,7 @@
     return {title:supplierReportTitles[type],sections};
   }
 
-  const types = ['saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
+  const types = ['recordSalesOverhead','saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
     'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','customerRefund','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
   const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, quotationReports, quotationReport, merchandiseSalesReports, invoiceCreditAllocations};
   if (node) module.exports = api;
