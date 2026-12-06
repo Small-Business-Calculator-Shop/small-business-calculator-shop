@@ -287,3 +287,36 @@ test('invoiced contribution reconciles tax, actual delivery, stock returns, cust
   }
  }
 });
+
+test('mixed-order contribution requires documented service completion and preserves cost correction cutoffs',()=>{
+ const {merchandiseSales}=require('../../../js/inventory-reports');
+ let journal,sequence=0;
+ const stamp=()=>new Date(Date.UTC(2026,0,3,0,0,sequence)).toISOString().replace('.000Z','Z');
+ const post=(type,fields)=>{
+  const id='mixed-'+(++sequence);
+  journal=record(journal,{type,id,actorId:'owner',confirmed:true,...fields},stamp());
+  return id;
+ };
+ post('item',{sku:'Stock',name:'Stock',kind:'finished good',currency:'USD',unit:'each',policy:'FIFO'});
+ post('receive',{sku:'Stock',location:'Main',quantity:'1',unitCost:'4',status:'actual'});
+ const poId=post('customerPO',{party:'Buyer',reference:'MIXED-PO',currency:'USD',issuedOn:'2026-01-03',
+  expectedTotal:'18',deliveryMethod:'Not applicable',lines:[
+   {sku:'Stock',quantity:'1',price:'10'},{description:'Consultation',unit:'hour',quantity:'1',price:'8'}
+  ]});
+ post('convertCustomerPO',{poId,salesRef:'MIXED-SO'});
+ const stock={sku:'Stock',customer:'Buyer',order:'MIXED-SO',location:'Main',quantity:'1'};
+ post('reserve',stock);
+ post('fulfill',stock);
+ post('issueCustomerDocument',{poId,documentKind:'invoice',documentNumber:'MIXED-INV',businessName:'Fixture'});
+ const contribution=scope=>merchandiseSales('all',journal,scope).sections
+  .find(section=>section.headers?.includes('Invoiced contribution')).rows[0];
+ assert.equal(contribution()[4],'Invoiced and documented service quantities differ');
+ const source={poId,lineId:'2',quantity:'1',amount:'3',serviceEvidence:'Service ticket 44'};
+ const id=post('recordServiceFulfillment',source),before=stamp();
+ assert.deepEqual(contribution(),['MIXED-SO','USD 0.00','USD 4.00','USD 11.00','Reconciled']);
+ assert.throws(()=>post('recordServiceFulfillment',source),/already recorded/);
+ assert.throws(()=>post('recordServiceFulfillment',{...source,replaces:id,quantity:'2',reason:'Correction'}),/exceeds/);
+ post('recordServiceFulfillment',{...source,replaces:id,amount:'5',reason:'Payroll correction'});
+ assert.equal(contribution()[3],'USD 9.00');
+ assert.equal(contribution({recorded:before})[3],'USD 11.00');
+});

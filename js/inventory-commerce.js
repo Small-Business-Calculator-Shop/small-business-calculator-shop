@@ -436,6 +436,7 @@
       if(order.supplier||order.state!=='converted')throw Error('Select an open sales order');
       if(order.payments.some(payment=>!payment.reversedBy)||order.documents.some(doc=>['invoice','packing slip','delivery note'].includes(doc.kind)))
         throw Error('Resolve issued documents and payments before cancelling this sales order');
+      if(order.serviceFulfillments?.some(row=>!row.replacedBy))throw Error('Resolve recorded service completions before cancelling the sales order');
       order.cancelReason=text(cmd.reason,'cancellation reason');
       for(const line of order.lines.filter(line=>line.sku)){
         const identity=JSON.stringify([order.party,order.salesRef,line.sku]);
@@ -503,6 +504,28 @@
       const booked = rational(receipt.cost).mul(quantity.div(received));
       order.invoices.push({id,receiptId:receipt.id,reference,quantity:quantity.exact(),amount:amount.exact(),
         inventoryCost:booked.exact(),variance:amount.sub(booked).exact(),effectiveAt, ...(cmd.replaces ? {replaces:cmd.replaces} : {})});
+    } else if (type === 'recordServiceFulfillment') {
+      if(order.supplier||order.state!=='converted'||!line||line.sku)
+        throw Error('Choose a service line on a converted customer order');
+      const completed=number(cmd.quantity,'completed service quantity',true),cost=number(cmd.amount,'actual service cost');
+      const evidence=text(cmd.serviceEvidence,'service completion and cost reference');
+      const digits=new Intl.NumberFormat('en',{style:'currency',currency:order.currency}).resolvedOptions().maximumFractionDigits;
+      if(settle(cost,digits).sub(cost).n)throw Error('Enter actual service cost in currency minor units');
+      const entries=order.serviceFulfillments??(order.serviceFulfillments=[]);
+      const prior=cmd.replaces?entries.find(row=>row.id===cmd.replaces&&row.lineId===line.id&&!row.replacedBy):null;
+      if(cmd.replaces&&!prior)throw Error('Choose an active service completion on this line to correct');
+      const lineage=new Set();
+      for(let source=prior;source;source=entries.find(row=>row.id===source.replaces))lineage.add(source.id);
+      if(work.commercial.some(other=>other.serviceFulfillments?.some(row=>
+       !lineage.has(row.id)&&row.evidence.toUpperCase()===evidence.toUpperCase())))
+        throw Error('Service completion and cost reference is already recorded');
+      const total=entries.filter(row=>row.lineId===line.id&&!row.replacedBy&&row!==prior)
+        .reduce((sum,row)=>sum.add(rational(row.quantity)),completed);
+      if(total.sub(line.quantity).n>0n)throw Error('Service completion exceeds the ordered quantity');
+      const reason=prior?text(cmd.reason,'service completion correction reason'):undefined;
+      if(prior)prior.replacedBy=id;
+      entries.push({id,lineId:line.id,quantity:completed.exact(),cost:cost.exact(),evidence,effectiveAt,
+        ...(prior?{replaces:prior.id,reason}:{})});
     } else if (type === 'customerRefund') {
       if(order.supplier||order.state!=='converted')throw Error('Choose a converted customer order');
       const credit=order.documents.find(doc=>doc.kind==='credit note'&&doc.id===cmd.creditId&&doc.returnId);
@@ -823,7 +846,7 @@
   }
 
   const types = ['recordSalesOverhead','saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
-    'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','customerRefund','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
+    'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','recordServiceFulfillment','customerRefund','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
   const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, quotationReports, quotationReport, merchandiseSalesReports, invoiceCreditAllocations};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;

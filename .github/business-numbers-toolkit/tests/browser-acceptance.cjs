@@ -315,6 +315,10 @@ async function verify(name, engine) {
         expectedTotal:'10',lines:[{sku:'p',quantity:'1',price:'10'}]});
       post('convertCustomerPO',{poId:depositPO,salesRef:'DEP-SO'});
       post('commercialPayment',{poId:depositPO,paymentRef:'DEP-CASH',amount:'2'});
+      const servicePO=post('customerPO',{party:'Fixture service customer',reference:'SERVICE-PO',currency:'USD',issuedOn:'2026-12-01',
+        expectedTotal:'8',deliveryMethod:'Not applicable',lines:[{description:'Consultation',unit:'hour',quantity:'1',price:'8'}]});
+      post('convertCustomerPO',{poId:servicePO,salesRef:'SERVICE-SO'});
+      post('issueCustomerDocument',{poId:servicePO,documentKind:'invoice',documentNumber:'SERVICE-INV',businessName:'Fixture'});
       const industryReports=[
         ['RPT-I-018-002',['500','2500','1500','3000','750']],
         ['RPT-I-018-004',['8000','6000']],
@@ -333,9 +337,16 @@ async function verify(name, engine) {
     await page.reload();
     await page.getByRole('button',{name:'Inventory',exact:true}).click();
     const overheadForm=page.locator('#inventory-commerce');
+    await overheadForm.locator('[name="type"]').selectOption('recordServiceFulfillment');
+    await overheadForm.locator('[name="poId"]').selectOption({label:'SERVICE-PO · Fixture service customer · converted'});
+    for(const [name,value] of Object.entries({quantity:'1',amount:'3',serviceEvidence:'Service ticket 44',actorId:'Fixture'}))
+      await overheadForm.locator('[name="'+name+'"]').fill(value);
+    await overheadForm.locator('[name="confirmed"]').check();
+    await overheadForm.getByRole('button',{name:'Save commercial transaction'}).click();
+    await page.locator('#commercial-status').getByText('Transaction recorded.',{exact:true}).waitFor();
     await overheadForm.locator('[name="type"]').selectOption('recordSalesOverhead');
     for(const [name,value] of Object.entries({currency:'USD',costPeriod:'2026-12',amount:'3',overheadSource:'RENT-DEC',
-      overheadEvidence:'December rent ledger',overheadDriver:'job hours',totalDriver:'2',overheadOrders:'RET-SO, 1',actorId:'Fixture'}))
+      overheadEvidence:'December rent ledger',overheadDriver:'job hours',totalDriver:'2',overheadOrders:'RET-SO, 1\nSERVICE-SO, 1',actorId:'Fixture'}))
       await overheadForm.locator('[name="'+name+'"]').fill(value);
     await overheadForm.locator('[name="confirmed"]').check();
     await overheadForm.getByRole('button',{name:'Save commercial transaction'}).click();
@@ -664,10 +675,10 @@ async function verify(name, engine) {
       }else{
         assert(await output.getByText(evidence,{exact:true}).first().isVisible());
         if(selection==='merchandise-sales-all'){
-          for(const text of ['Net billed USD 4.00','Billed less cash -USD 5.00','No issued invoice',
-            'Contribution after recorded overhead USD 2.50 · 1 of 2 orders'])
+          for(const text of ['Net billed USD 12.00','Billed less cash USD 3.00','No issued invoice','Service ticket 44',
+            'Contribution after recorded overhead USD 6.00 · 2 of 3 orders'])
             assert(await output.getByText(text,{exact:true}).isVisible(),text);
-          assert(await output.getByText('Unclassified',{exact:true}).isVisible());
+          assert.equal(await output.getByText('Unclassified',{exact:true}).count(),2);
         }else if(selection.startsWith('merchandise-sales-')){
           const trading=output.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Contribution',exact:true})});
           assert.deepEqual(await trading.getByRole('row').filter({has:page.getByRole('rowheader',{name:evidence,exact:true})}).locator('th,td').allTextContents(),
@@ -700,7 +711,7 @@ async function verify(name, engine) {
           assert(lines.includes(id)&&lines.join('').replace(/\s/g,'').includes(evidence.replace(/\s/g,'')),id+' '+format);
           if(selection==='liveTurnover')assert(lines.includes('2'),id+' '+format+' turns');
           if(selection.startsWith('merchandise-sales-')&&selection!=='merchandise-sales-all')assert(lines.includes('Snapshot contribution USD 0.00'),id+' '+format+' contribution');
-          if(selection==='merchandise-sales-all')for(const value of ['DEP-SO','Unclassified','Net billed USD 4.00','Net cash USD 9.00','Billed less cash -USD 5.00','USD 2.50'])
+          if(selection==='merchandise-sales-all')for(const value of ['DEP-SO','Unclassified','Net billed USD 12.00','Net cash USD 9.00','Billed less cash USD 3.00','Service ticket 44','USD 3.50'])
             assert(lines.includes(value),id+' '+format+' '+value);
           if(selection==='merchandise-sales-retail')for(const value of ['CONTRIB-RETURN','RET-INV','USD 4.00','USD 7.00','-USD 3.00','Reconciled','RENT-DEC','USD 1.50','USD 2.50'])
             assert(lines.includes(value),id+' '+format+' '+value);

@@ -134,7 +134,7 @@ window.ToolkitInventoryView = (() => {
       const movement = costs.get(t.id) ?? costs.get(t.id + ':input:0') ?? costs.get(t.id + ':0');
       const linked=stock.commercial.find(o=>o.id===(t.poId||t.id));
       const description = [actions[t.type] || ToolkitInventoryCommerceView.operations[t.type] || t.type, t.sku, t.location, t.quantity, t.actorId, t.customer||t.party||linked?.party, t.order||t.reference||linked?.salesRef||linked?.reference,
-        t.reason, t.evidenceRef, t.overheadSource, t.costPeriod, t.type === 'reverse' ? 'Reverses ' + [...(t.dependencies ?? []), t.reverses].join(', ') : ''].filter(Boolean).join(' · ');
+        t.reason, t.evidenceRef, t.serviceEvidence, t.overheadSource, t.costPeriod, t.type === 'reverse' ? 'Reverses ' + [...(t.dependencies ?? []), t.reverses].join(', ') : ''].filter(Boolean).join(' · ');
       const cost = movement && t.type !== 'production' ? (movement.reverses ? ' · Reverses cost of ' : ' · ') + ''
         + (movement.totalCost ? amount(movement.totalCost,movement.currency) : amount(movement.knownCost,movement.currency) + ' known, total incomplete')
         + (movement.estimated ? ' (estimated)' : '') : '';
