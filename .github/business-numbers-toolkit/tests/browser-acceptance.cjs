@@ -623,7 +623,7 @@ async function verify(name, engine) {
       assert(await output.getByText(id,{exact:true}).isVisible());
       if(selection==='liveTurnover'){
         const row=output.getByRole('row').filter({has:page.getByRole('cell',{name:'USD 10.00',exact:true})});
-        assert.deepEqual(await row.getByRole('cell').allTextContents(),['USD 10.00','USD 0.00','USD 5.00','USD 10.00','2','Recorded']);
+        assert.deepEqual(await row.locator('th,td').allTextContents(),['USD 10.00','USD 0.00','USD 5.00','USD 10.00','2','Recorded']);
       }else assert(await output.getByText(evidence,{exact:true}).first().isVisible());
       checks.push(id+'/source-review-result');
       for(const [size,points] of Object.entries(paperSizes)){
@@ -638,6 +638,7 @@ async function verify(name, engine) {
           assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'));
           const lines=pdfLines(pdf);
           assert(lines.includes(id)&&lines.join('').replace(/\s/g,'').includes(evidence.replace(/\s/g,'')),id+' '+format);
+          if(selection==='liveTurnover')assert(lines.includes('2'),id+' '+format+' turns');
           checks.push(id+'/'+format+'/source-review-pdf');
         }
       }
