@@ -110,5 +110,24 @@ function salesPlan({price,variableCost,fixedCosts,goal,capacity}){
  return {contribution,breakEvenUnits:required(f),targetUnits:required(f.add(g)),
   operatingResult:contribution.mul(c).sub(f),goalGap:g.sub(contribution.mul(c).sub(f))};
 }
-const api={Q,decimal,money,evaluate,cost,margin,targetPrice,cashRunway,salesPlan,discountAmount,taxOnBase,settle,allocateSettlement};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
+// Drop measurements are estimates; no density or calibration is required.
+function stockInputQuantity(row,stockUnit){
+ const quantity=Q.parse(row.quantity);if(quantity.n<=0n)throw Error('Positive material quantity required');
+ if(row.unit===undefined||row.unit===''||row.unit==='stock')return {quantity,estimated:false};
+ if(row.unit!=='drop')throw Error('Choose stock units or drops');
+ const unit=String(stockUnit).trim().toLowerCase();
+ if(['drop','drops','gtt'].includes(unit))return {quantity,estimated:false};
+ const volumes={ml:'1',l:'1000',floz:'29.5735295625','fl oz':'29.5735295625'};
+ if(!Object.hasOwn(volumes,unit))throw Error('Drops require liquid stock recorded in mL, L or US fl oz; use stock units for other materials.');
+ const raw=row.dropsPerMl===undefined||row.dropsPerMl===null||row.dropsPerMl===''?'20':row.dropsPerMl;
+ const rate=Q.parse(raw);if(rate.n<=0n)throw Error('Drops per mL must be positive');
+ // Stock journal uses finite decimal quantities. Round to nine decimal places only
+ // when the conversion cannot be represented at that precision.
+ const converted=quantity.div(rate).div(Q.parse(volumes[unit]));
+ const scale=1000000000n, scaled=converted.n*scale;
+ let rounded=scaled/converted.d;if((scaled%converted.d)*2n>=converted.d)rounded++;
+ if(!rounded)throw Error('Converted amount is below supported stock precision; use a larger batch or mL stock units.');
+ return {quantity:new Q(rounded,scale),estimated:true,dropsPerMl:decimal(rate)};
+}
+const api={stockInputQuantity,Q,decimal,money,evaluate,cost,margin,targetPrice,cashRunway,salesPlan,discountAmount,taxOnBase,settle,allocateSettlement};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BNTFinancialKernel=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

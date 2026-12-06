@@ -79,6 +79,8 @@ window.ToolkitInventoryCommerceView = (() => {
     return '<div class="grid" data-formulation-line><label>Material or packaging<select>'
       +options([['','Select material'],...stock.items.filter(i=>['raw material','packaging'].includes(i.kind)).map(i=>[i.sku,i.name+' · '+i.unit])])
       +'</select></label><label>Quantity per batch<input inputmode="decimal" required></label>'
+      +'<label>Measurement<select data-material-unit><option value="stock">Stock unit</option><option value="drop">Drops</option></select></label>'
+      +'<label>Optional drops per mL<input data-drop-rate inputmode="decimal" placeholder="20 (estimate)"></label><p class="muted">Drops are estimated when converted to liquid volume. Leave the adjustment blank for 20 drops per mL.</p>'
       +'<button type="button" data-remove-formulation>Remove material</button></div>';
   }
   function renderFormulations(stock){
@@ -364,7 +366,9 @@ window.ToolkitInventoryCommerceView = (() => {
     const addMaterial=(row={})=>{
       materialRows.insertAdjacentHTML('beforeend',formulationLine(stock));
       materialRows.lastElementChild.querySelector('select').value=row.sku||'';
-      materialRows.lastElementChild.querySelector('input').value=row.quantity?qty(ToolkitInventory.read(row.quantity)):'';
+      materialRows.lastElementChild.querySelector('input').value=row.enteredQuantity??(row.quantity?qty(ToolkitInventory.read(row.quantity)):'');
+      materialRows.lastElementChild.querySelector('[data-material-unit]').value=row.enteredUnit||'stock';
+      materialRows.lastElementChild.querySelector('[data-drop-rate]').value=row.dropsPerMl||'';
     };
     formulation.elements.namedItem('sku').addEventListener('change',event=>{
       const saved=stock.formulations.find(f=>f.sku===event.target.value);
@@ -390,7 +394,7 @@ window.ToolkitInventoryCommerceView = (() => {
       try{
         const values=Object.fromEntries(new FormData(formulation));
         await submit({...values,type:'saveFormulation',id:crypto.randomUUID(),confirmed:values.confirmed==='on',
-          materials:[...materialRows.children].map(row=>({sku:row.querySelector('select').value,quantity:row.querySelector('input').value.trim()}))});
+          materials:[...materialRows.children].map(row=>({sku:row.querySelector('select').value,quantity:row.querySelector('input').value.trim(),unit:row.querySelector('[data-material-unit]').value,...(row.querySelector('[data-material-unit]').value==='drop'?{dropsPerMl:row.querySelector('[data-drop-rate]').value.trim()||'20'}:{})}))});
       }catch(error){formulation.querySelector('#formulation-status').textContent=error.message;}
       finally{button.disabled=!ready;}
     });

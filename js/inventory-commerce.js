@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
-  const {Q, decimal, money, allocateSettlement, discountAmount, taxOnBase, settle} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
+  const {Q, decimal, stockInputQuantity, money, allocateSettlement, discountAmount, taxOnBase, settle} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
   const zero = Q.parse('0');
   const text = (value, label) => {
     if (typeof value !== 'string' || !value.trim() || value.length > 500)
@@ -293,7 +293,8 @@
         if(!item||!['raw material','packaging'].includes(item.kind)||item.currency!==product.currency||seen.has(row.sku))
           throw Error('Use distinct material and packaging SKUs in the product currency');
         seen.add(row.sku);
-        return {sku:item.sku,quantity:number(row.quantity,'material quantity',true).exact()};
+        const conversion=stockInputQuantity(row,item.unit);
+        return {sku:item.sku,quantity:conversion.quantity.exact(),...(row.unit==='drop'?{enteredQuantity:row.quantity,enteredUnit:'drop',estimated:conversion.estimated,...(conversion.estimated?{dropsPerMl:conversion.dropsPerMl}:{})}:{})};
       });
       work.formulations=work.formulations.filter(formula=>formula.sku!==product.sku);
       work.formulations.push({id,sku:product.sku,yieldQuantity:yieldQuantity.exact(),materials});

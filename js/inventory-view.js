@@ -143,7 +143,7 @@ window.ToolkitInventoryView = (() => {
         +'" data-audit-reference="'+escape(t.order||t.reference||linked?.salesRef||linked?.reference||'')+'"><summary>'
         +escape(description+cost)+'</summary><p>Effective '+escape(new Date(t.effectiveAt).toLocaleString())
         +' · recorded '+escape(new Date(t.recordedAt).toLocaleString())+'</p><p>UTC audit '+escape(t.effectiveAt+' · '+t.recordedAt)
-        +'</p><p>Reference '+escape(t.id)+'</p>'+valuationDetails(t)+'</details>';
+        +'</p><p>Reference '+escape(t.id)+'</p>'+((t.inputs||t.materials||[]).filter(row=>row.unit==='drop').map(row=>'<p>'+escape(row.sku+' · '+row.quantity+' drops; when converting liquid volume, estimated '+(row.dropsPerMl||'20')+' drops per mL')+'</p>').join(''))+valuationDetails(t)+'</details>';
     });
     return '<nav class="row inventory-nav" aria-label="Inventory sections"><a href="#inventory-entry">Inventory</a>'
       + '<a href="#purchasing-workflow">Purchasing</a><a href="#commercial-orders">Sales orders</a>'
@@ -172,7 +172,7 @@ window.ToolkitInventoryView = (() => {
         .map(l => [l.id, l.sku + ' · ' + l.location + ' · ' + l.quantity + ' ' + l.unit + ' · ' + l.id])))
       + field('receiptId', 'Select receipt to correct', select('receiptId', [['','Select a receipt']]))
       + field('unitCost', 'Cost per stock unit', input('unitCost', 'inputmode="decimal"'))
-      + field('inputs', 'Materials used (one SKU, location, quantity per line)', '<textarea name="inputs" rows="4"></textarea>')
+      + field('inputs', 'Materials used (SKU, location, quantity; optional fourth field: drops)', '<textarea name="inputs" rows="4"></textarea>')
       + field('reason', 'Reason', input('reason', 'maxlength="160"'))
       + field('customer', 'Customer ID', input('customer', 'maxlength="160" list="inventory-customers"'))
       + '<datalist id="inventory-customers">' + options((state.contacts ?? []).filter(c => c.kind === 'customer')
@@ -321,9 +321,12 @@ window.ToolkitInventoryView = (() => {
       command.id = crypto.randomUUID();
       if (command.type === 'production') command.inputs = command.inputs.split(/\r?\n/).filter(line => line.trim()).map(line => {
         const parts = line.split(',').map(value => value.trim());
-        if (parts.length !== 3) return {};
-        const [sku, location, quantity] = parts;
-        return {sku, location, quantity};
+        if (parts.length===3){const [sku,location,quantity]=parts;return {sku,location,quantity};}
+        if(parts.length>=4&&parts.length<=5&&['drop','drops','gtt'].includes(parts[3].toLowerCase())){
+          const [sku,location,quantity,,rate]=parts;
+          return {sku,location,quantity,unit:'drop',dropsPerMl:rate||'20'};
+        }
+        return {};
       });
       if (command.type === 'item') command.sku = command.newSku;
       if (command.status === 'missing') command.unitCost = null;

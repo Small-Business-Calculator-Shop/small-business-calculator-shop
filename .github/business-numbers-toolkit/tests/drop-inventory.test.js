@@ -1,0 +1,30 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {stockInputQuantity,decimal}=require('../../../js/financial-kernel');
+const {record,snapshot}=require('../../../js/inventory');
+const x=(n,d='1')=>({numerator:n,denominator:d});
+test('drop conversion accepts stock units and refuses mass conversions',()=>{
+ assert.equal(decimal(stockInputQuantity({quantity:'10',unit:'drop'},'mL').quantity),'0.5');
+ assert.equal(decimal(stockInputQuantity({quantity:'10',unit:'drop',dropsPerMl:'25'},'ml').quantity),'0.4');
+ assert.equal(decimal(stockInputQuantity({quantity:'10',unit:'drop'},'L').quantity),'0.0005');
+ assert.equal(decimal(stockInputQuantity({quantity:'10',unit:'drop'},'drops').quantity),'10');
+ assert.throws(()=>stockInputQuantity({quantity:'10',unit:'drop'},'g'),/liquid stock/);
+ assert.throws(()=>stockInputQuantity({quantity:'10',unit:'drop',dropsPerMl:'0'},'ml'),/positive/);
+});
+for(const policy of ['FIFO','weightedAverage'])test('production drop deduction and valuation '+policy,()=>{
+ let j,n=0;
+ const add=(type,rest)=>{n++;j=record(j,{id:'d'+n,type,actorId:'owner',confirmed:true,sku:'oil',location:'A',...rest},'2026-01-01T00:00:'+String(n).padStart(2,'0')+'Z');};
+ add('item',{name:'Oil',kind:'raw material',unit:'ml',currency:'USD',policy});
+ add('receive',{quantity:'30',unitCost:'0.5',status:'actual'});
+ add('item',{sku:'product',name:'Product',kind:'finished good',unit:'unit',currency:'USD',policy});
+ add('saveFormulation',{sku:'product',yieldQuantity:'2',materials:[{sku:'oil',quantity:'10',unit:'drop',dropsPerMl:'20'}]});
+ assert.deepEqual(snapshot(j).formulations[0].materials[0].quantity,x('1','2'));
+ const prod={sku:'product',quantity:'2',inputs:[{sku:'oil',location:'A',quantity:'10',unit:'drop',dropsPerMl:'20'}]};
+ assert.throws(()=>add('production',{...prod,inputs:[{...prod.inputs[0],quantity:'1000'}]}));
+ add('production',prod);
+ const view=snapshot(j);
+ assert.deepEqual(view.balances.find(b=>b.sku==='oil').onHand,x('59','2'));
+ assert.deepEqual(view.balances.find(b=>b.sku==='product').value,x('1','4'));
+ assert.equal(view.balances.find(b=>b.sku==='product').estimated,true);
+ assert.deepEqual(snapshot(JSON.parse(JSON.stringify(j))).balances,view.balances);
+});

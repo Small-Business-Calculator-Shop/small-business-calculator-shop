@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
-  const {Q, decimal} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
+  const {Q, decimal, stockInputQuantity} = node ? require('./financial-kernel.js') : root.BNTFinancialKernel;
   const {ledger, replay} = node ? require('./inventory-ledger.js') : root.BNTInventoryLedger;
   const {availableLots, reconcileStock, unitCost: readUnitCost} = node ? require('./inventory-valuation.js') : root.BNTInventoryValuation;
   const commerce = node ? require('./inventory-commerce.js') : root.ToolkitInventoryCommerce;
@@ -248,7 +248,9 @@
         const material = work.items.find(x => x.sku === input.sku);
         if (!material || !['raw material', 'packaging'].includes(material.kind) || material.currency !== item.currency)
           throw Error('Production inputs must be materials or packaging in the output currency');
-        apply(work, {...cmd, sku: input.sku, location: input.location, quantity: input.quantity,
+        const conversion=stockInputQuantity(input,material.unit);
+        estimated ||= conversion.estimated;
+        apply(work, {...cmd, sku: input.sku, location: input.location, quantity: decimal(conversion.quantity),
           id: id + ':input:' + index, type: 'consume'});
         const movement = work.movements.at(-1);
         if (!movement.totalCost) throw Error('Complete the missing input costs before production');
