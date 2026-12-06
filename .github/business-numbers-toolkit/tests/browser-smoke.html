@@ -1,12 +1,530 @@
-<!doctype html><meta charset="utf-8"><base href="../../../"><title>Toolkit browser smoke tests</title><div id="result">RUNNING</div>
-<script src="js/templates.js"></script><script src="js/engine.js"></script><script src="js/storage.js"></script><script src="js/transfer.js"></script><script src="js/csv-import.js"></script><script>
-(async()=>{let tests=[];const check=(name,ok)=>{tests.push({name,ok:!!ok});if(!ok)throw Error(name)};try{
- check('industry templates loaded',typeof ToolkitTemplates!=='undefined');check('CSV importer loaded',typeof ToolkitCSV==='object');
- check('safe formula arithmetic',ToolkitEngine.evaluateFormula('(amount * quantity) / 2',{amount:12,quantity:3})===18);
- const data={profile:{name:'Test Business'},records:[{id:'a',name:'Test'}],prices:[],offers:[],scenarios:[],contacts:[{id:'c1',kind:'supplier',organization:'Supplier'}]};
- await ToolkitStorage.clear();await ToolkitStorage.save(data);check('IndexedDB active read', (await ToolkitStorage.readActive()).data.profile.name==='Test Business');await ToolkitStorage.save({...data,profile:{name:'Second'}});const history=await ToolkitStorage.readHistory();check('IndexedDB recovery history',history.length===2);const recovery=await ToolkitStorage.inspect(history[0].id);check('IndexedDB snapshot validation',recovery.data.profile.name==='Second');await ToolkitStorage.recover(history[1].id);check('IndexedDB recovery restore',(await ToolkitStorage.readActive()).data.profile.name==='Test Business');
- const legacy={profile:{name:'Legacy'},records:[],contacts:[]};localStorage.setItem('bnt-deliverable-v1',JSON.stringify(legacy));const migrated=JSON.parse(localStorage.getItem('bnt-deliverable-v1'));check('legacy localStorage migration source preserved',migrated.profile.name==='Legacy');
- const transfer={format:'fyscalos-toolkit-transfer',schemaVersion:1,business:data.profile,activities:data.records,pricingDecisions:[],sellingDecisions:[],planningScenarios:[],contacts:data.contacts};check('portable import retains contacts',ToolkitTransfer.parse(transfer).contacts[0].organization==='Supplier');
- check('offline cache includes CSV importer',String(await (await fetch('sw.js')).text()).includes('./js/csv-import.js'));
- document.querySelector('#result').textContent='PASS '+tests.length+' browser integration checks';
-}catch(e){document.querySelector('#result').textContent='FAIL '+e.message+' '+JSON.stringify(tests)}})();</script>
+<!doctype html>
+<meta charset="utf-8">
+<base href="../../../">
+<title>Toolkit browser smoke tests</title>
+<div id="result" role="status">RUNNING</div>
+<script src="js/financial-kernel.js"></script>
+<script src="js/inventory-ledger.js"></script>
+<script src="js/inventory-valuation.js"></script>
+<script src="js/inventory-commerce.js"></script>
+  <script src="js/inventory.js"></script>
+<script src="js/storage.js"></script>
+<script>
+(async () => {
+  const result = document.querySelector('#result');
+  const checks = [];
+  function check(name, condition) {
+    if (!condition) throw Error(name);
+    checks.push(name);
+  }
+  async function waitFor(read) {
+    for (let i = 0; i < 100; i++) {
+      const value = await read();
+      if (value) return value;
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    throw Error('Timed out waiting for the app');
+  }
+  function openLegacy() {
+    return new Promise((resolve, reject) => {
+      const legacyVersion = new URLSearchParams(location.search).get('legacy') === '2' ? 2 : 1;
+      const req = indexedDB.open('business-numbers-toolkit-v3', legacyVersion);
+      req.onupgradeneeded = event => {
+        if (event.oldVersion !== 0) {
+          req.transaction.abort();
+          return;
+        }
+        req.result.createObjectStore('active', {keyPath: 'id'});
+        const recovery = req.result.createObjectStore('snapshots', {keyPath: 'id'});
+        recovery.add({id:'legacy-recovery',savedAt:'2026-01-01T00:00:00.000Z',
+          payload:JSON.stringify({profile:{name:'Archived fixture'},records:[{id:'legacy-archive'}]})});
+        req.transaction.objectStore('active').add({id: 'current', savedAt: '2026-01-01T00:00:00.000Z',
+          payload: JSON.stringify({profile: {name: 'Browser fixture'}, records: [{id: 'legacy'}]})});
+      };
+      req.onsuccess = () => {
+        req.result.close();
+        // Existing databases are excluded from the disposable fixture.
+        if (!req.fixture) reject(Error('Use a fresh browser profile and localhost origin'));
+        else resolve();
+      };
+      req.addEventListener('upgradeneeded', event => { req.fixture = event.oldVersion === 0; });
+      req.onerror = () => reject(req.error);
+    });
+  }
+  try {
+    if (location.hostname !== '127.0.0.1' || !new URLSearchParams(location.search).has('disposable'))
+      throw Error('Use an isolated 127.0.0.1 origin and a fresh browser profile with ?disposable');
+    if (localStorage.getItem('bnt-deliverable-v1')) throw Error('Use a fresh browser profile');
+    await openLegacy();
+
+    const frame = document.createElement('iframe');
+    frame.title = 'Toolkit application under test';
+    frame.src = 'index.html';
+    document.body.append(frame);
+    const doc = await waitFor(() => frame.contentDocument?.querySelector('[data-page="Inventory"]') && frame.contentDocument);
+    doc.querySelector('[data-page="Inventory"]').click();
+    const form = await waitFor(() => {
+      const form = doc.querySelector('#inventory-command');
+      return form && !form.querySelector('button[type=submit]').disabled && form;
+    });
+    check('IndexedDB upgraded with legacy records intact', (await ToolkitStorage.readActive()).data.records[0].id === 'legacy');
+
+    check('legacy snapshot metadata and payload survive the index migration',
+      (await ToolkitStorage.readHistory()).some(row => row.id === 'legacy-recovery') &&
+      (await ToolkitStorage.inspect('legacy-recovery')).data.records[0].id === 'legacy-archive');
+
+    async function submit(type, fields, useForm = doc.querySelector('#inventory-command')) {
+      const controls = useForm.elements;
+      controls.namedItem('type').value = type;
+      controls.namedItem('type').dispatchEvent(new Event('change', {bubbles: true}));
+      for (const [name, value] of Object.entries({actorId: 'test operator', ...fields})) {
+        controls.namedItem(name).value = value;
+        controls.namedItem(name).dispatchEvent(new Event('change', {bubbles:true}));
+      }
+      controls.namedItem('status').dispatchEvent(new Event('change', {bubbles: true}));
+      controls.namedItem('confirmed').checked = true;
+      useForm.requestSubmit();
+      await waitFor(() => !useForm.isConnected || !useForm.querySelector('button[type=submit]').disabled);
+      check('UI saves ' + type, !useForm.isConnected && doc.querySelector('#inventory-status').textContent.includes('recorded'));
+    }
+    await submit('item', {newSku: 'A', name: 'Test stock', unit: 'unit', policy: 'weightedAverage'}, form);
+    await submit('receive', {sku: 'A', location: 'Home', quantity: '2', unitCost: '4'});
+    await submit('reserve', {sku: 'A', location: 'Home', quantity: '1.5', orderedQuantity: '3', order: 'PO-1', customer: 'C-1'});
+    await submit('fulfill', {sku: 'A', location: 'Home', quantity: '0.75', order: 'PO-1', customer: 'C-1'});
+    check('stock and backorder report reconcile', doc.querySelector('#inventory-report').textContent.includes('Outstanding2.25Reserved0.75Unreserved1.5'));
+
+    await submit('transfer', {sku: 'A', location: 'Home', toLocation: 'Shop', quantity: '0.25'});
+    check('transfer carries pooled cost to destination', doc.querySelector('#inventory-report').textContent.includes('LocationShopUnitunitOn hand0.25Reserved0Available0.25'));
+    await submit('reverse', {reason: 'Incorrect destination'});
+    check('reversal restores quantities and valuation', !doc.querySelector('#inventory-report').textContent.includes('LocationShopUnitunitOn hand0.25'));
+    await submit('target', {sku: 'A', location: 'Home', quantity: '2'});
+    check('purchasing requirements use unreserved stock', doc.querySelector('#inventory-report').textContent.includes('Replenish 1.5 unit'));
+    await submit('item', {newSku: 'B', name: 'Finished stock', unit: 'unit', kind: 'finished good'});
+    await submit('production', {sku: 'B', location: 'Shop', quantity: '3', inputs: 'A, Home, 0.25'});
+    check('production consumes available input and capitalizes exact cost',
+      doc.querySelector('#inventory-report').textContent.includes('Carrying valueUSD 1.00Cost statusActual'));
+
+    const stockFilter=doc.querySelector('#inventory-report-sku');
+    stockFilter.value='B';
+    stockFilter.dispatchEvent(new Event('change',{bubbles:true}));
+    await submit('receive', {sku: 'B', location: 'Other', quantity: '1', status: 'missing'});
+    check('scoped inventory report refreshes from an authorized ledger change',
+      doc.querySelector('#inventory-report-sku').value==='B' &&
+      doc.querySelector('#inventory-report').textContent.includes('Known carrying value USD 1.00') &&
+      !doc.querySelector('#inventory-report').textContent.includes('Test stock'));
+
+    check('a missing cost is visible as incomplete', doc.querySelector('#inventory-report').textContent.includes('Incomplete · known value shown'));
+    const unpriced = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1);
+    await submit('completeCost', {sku: 'B', location: 'Other', unitCost: '2', status: 'actual',
+      lotId: unpriced.id, reason: 'Invoice received'});
+    check('dated cost completion values remaining stock',
+      doc.querySelector('#inventory-report').textContent.includes('Carrying valueUSD 2.00Cost statusActual'));
+    check('cost correction updates scoped total without double counting',
+      doc.querySelector('#inventory-report').textContent.includes('Total carrying value USD 3.00'));
+    doc.querySelector('#inventory-report-sku').value='';
+    doc.querySelector('#inventory-report-sku').dispatchEvent(new Event('change',{bubbles:true}));
+
+
+    async function commercial(type, values, direct) {
+      const form = doc.querySelector('#inventory-commerce'), controls = form.elements;
+      if(direct)direct.click();
+      else {
+        controls.namedItem('type').value=type;
+        controls.namedItem('type').dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      for(const [name,value] of Object.entries({actorId:'test operator', ...values})){
+        if(name==='lines'){
+          for(const [index,line] of value.entries()){
+            if(index)form.querySelector('#add-order-line').click();
+            const row=form.querySelectorAll('.commerce-line')[index];
+            for(const [key,val] of Object.entries(line)){
+              const field=row.querySelector('[data-line="'+key+'"]');
+              field.value=val;field.dispatchEvent(new Event('change',{bubbles:true}));
+            }
+          }
+          continue;
+        }
+        const field=controls.namedItem(name);
+        if(field.type==='checkbox')field.checked=value;
+        else field.value=value;
+        field.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      controls.namedItem('confirmed').checked=true;
+      form.requestSubmit();
+      await waitFor(()=>!form.isConnected||!form.querySelector('button[type=submit]').disabled);
+      check('UI saves '+type,!form.isConnected&&doc.querySelector('#commercial-status').textContent.includes('recorded'));
+      return (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).id;
+    }
+    const terms = {issuedOn:'2026-01-01',expectedTotal:'4',lines:[{sku:'A',quantity:'2',price:'2'}],currency:'USD'};
+    const supplier = await commercial('supplierPO',{...terms, party:'supplier-1',reference:'PO-TEST'});
+    await commercial('issueSupplierPO',{poId:supplier,documentNumber:'SUP-1',businessName:'Test Business'});
+    const receipt = await commercial('receiveSupplierPO',{poId:supplier,lineId:'1',delivery:'delivery-1',quantity:'1',location:'Receiving'});
+    check('supplier receipt reaches inventory and leaves one outstanding',
+      doc.querySelector('#commercial-orders').textContent.includes('received 1 · outstanding 1') &&
+      doc.querySelector('#inventory-report').textContent.includes('LocationReceivingUnitunitOn hand1Reserved0Available1'));
+    const invoice = await commercial('supplierInvoice',{poId:supplier,receiptId:receipt,invoice:'INV-TEST',quantity:'1',amount:'2.50'});
+    const payment = await commercial('commercialPayment',{poId:supplier,invoice:'INV-TEST',paymentRef:'PAY-TEST',amount:'2'});
+    check('invoice variance and linked payment are shown separately',
+      doc.querySelector('#commercial-orders').textContent.includes('cost variance USD 0.50') &&
+      doc.querySelector('#commercial-orders').textContent.includes('PAY-TEST · paid USD 2.00'));
+    await commercial('reverseSupplierPayment',{poId:supplier,reverses:payment,reason:'Wrong payment reference'});
+    await commercial('reverseSupplierInvoice',{poId:supplier,reverses:invoice,reason:'Incorrect amount'});
+    await commercial('supplierInvoice',{poId:supplier,receiptId:receipt,invoice:'INV-TEST',quantity:'1',amount:'2',replaces:invoice});
+    check('supplier corrections retain original records and post one replacement',
+      doc.querySelector('#commercial-orders').textContent.match(/· reversed/g)?.length === 2);
+    const customer = await commercial('customerPO',{...terms,party:'customer-1',reference:'INCOMING-1'});
+    await commercial('convertCustomerPO',{poId:customer,salesRef:'SALES-1',reserveAvailable:false});
+    await submit('reserve',{sku:'A',location:'Receiving',quantity:'1',order:'SALES-1',customer:'customer-1'});
+    await submit('fulfill',{sku:'A',location:'Receiving',quantity:'1',order:'SALES-1',customer:'customer-1'});
+    await commercial('issueCustomerDocument',{poId:customer,documentKind:'packing slip',
+      documentNumber:'PACK-1',businessName:'Test Business'});
+    const issued = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).issuedSnapshot;
+    check('packing slip snapshot saves fulfilled quantities without pricing',
+      issued.lines[0].quantity.numerator === '1' && !Object.hasOwn(issued.lines[0],'total'));
+
+    await commercial('recordDelivery',{poId:customer,delivery:'TEST-TRACK',deliveryState:'dispatched',actualDeliveryCost:'1'});
+    await commercial('recordDelivery',{poId:customer,delivery:'TEST-TRACK',deliveryState:'delivered'});
+    await commercial('issueCustomerDocument',{poId:customer,documentKind:'delivery note',
+      documentNumber:'DEL-TEST',businessName:'Test Business'});
+    const deliveryNote=(await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).issuedSnapshot;
+    check('delivery status and reference flow to a price-free customer delivery note',
+      deliveryNote.deliveryState==='delivered'&&deliveryNote.deliveryReference==='TEST-TRACK'
+      &&!Object.hasOwn(deliveryNote,'profitability')&&!Object.hasOwn(deliveryNote.lines[0],'unitPrice'));
+
+    const planner = doc.querySelector('#inventory-purchase-plan'), planFields = planner.elements;
+    planner.querySelector('[data-add-plan="requirements"]').click();
+    const requirementRows=planner.querySelectorAll('[data-plan-rows="requirements"] fieldset');
+    for(const [index,identity] of [['C-1','PO-1','A'],['customer-1','SALES-1','A']].entries()){
+      const select=requirementRows[index].querySelector('[data-plan-field="orderId"]');
+      select.value=JSON.stringify(identity);
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    for(const [key,value] of Object.entries({sku:'A',supplier:'supplier-1',pack:'3',price:'5',freight:'1',duties:'0.5'}))
+      planner.querySelector('[data-plan-rows="offers"] [data-plan-field="'+key+'"]').value=value;
+    planFields.namedItem('budget').value = '5';
+    planFields.namedItem('funds').value = '4';
+    planner.requestSubmit();
+    const results = doc.querySelector('#purchase-plan-result');
+    check('shared purchasing plan rounds stock shortages and shows funding', results.textContent.includes('funding needed'));
+    if(!results.querySelector('button'))throw Error('Plan did not offer a supplier draft '+results.textContent);
+    results.querySelector('button').click();
+    check('purchasing plan hands exact pack pricing into supplier draft',
+      doc.querySelector('#inventory-commerce').querySelector('[data-line="pack"]').value==='3');
+
+    await submit('item',{newSku:'Test-001',name:'Botanical Oil',unit:'unit',kind:'raw material',policy:'weightedAverage'});
+    await submit('receive',{sku:'Test-001',location:'Estimate',quantity:'2',unitCost:'3',status:'estimated'});
+    const firstEstimate = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).id;
+    await submit('receive',{sku:'Test-001',location:'Estimate',quantity:'2',unitCost:'5',status:'estimated'});
+    await submit('actualCost',{sku:'Test-001',location:'Estimate',receiptId:firstEstimate,unitCost:'4',reason:'Invoice matched'});
+    check('receipt revaluation leaves the other estimate active',
+      doc.querySelector('#inventory-report').textContent.includes('Carrying valueUSD 18.00Cost statusEstimated'));
+    const secondEstimate = (await ToolkitStorage.readActive()).data.inventory.transactions.at(-2).id;
+    await submit('actualCost',{sku:'Test-001',location:'Estimate',receiptId:secondEstimate,unitCost:'5',reason:'Invoice matched'});
+    await submit('policy',{sku:'Test-001',policy:'FIFO',reason:'Prospective valuation policy'});
+    check('on-hand FIFO conversion preserves reconciled book value',
+      doc.querySelector('#inventory-report').textContent.includes('Carrying valueUSD 18.00Cost statusActualValuation policyFIFO'));
+
+    await submit('reserve',{sku:'Test-001',location:'Estimate',customer:'Initial-Customer',order:'Initial-stock',
+      orderedQuantity:'1',quantity:'1'});
+    await submit('fulfill',{sku:'Test-001',location:'Estimate',customer:'Initial-Customer',order:'Initial-stock',quantity:'1'});
+    const founderPO=await commercial('customerPO',{party:'Founder-test',partyName:'Founder test customer',
+      reference:'FOUNDER-PO',currency:'USD',issuedOn:'2026-01-01',expectedTotal:'20',billing:'123 Test Road',sameAddress:true,
+      lines:[{sku:'Test-001',quantity:'2',price:'10'}]});
+    const direct=(kind)=>doc.querySelector('[data-direct="issueCustomerDocument"][data-order="'+founderPO+'"][data-kind="'+kind+'"]');
+    await commercial('convertCustomerPO',{},doc.querySelector('[data-direct="convertCustomerPO"][data-order="'+founderPO+'"]'));
+    let activeFounder=await ToolkitStorage.readActive();
+    const projected=ToolkitInventory.snapshot(activeFounder.data.inventory);
+    const balance=projected.balances.find(b=>b.sku==='Test-001');
+    check('Founder workflow reserves two units without deducting stock or revaluing',balance.onHand.numerator==='3'&&
+      balance.reserved.numerator==='2'&&balance.available.numerator==='1'&&balance.value.numerator==='27');
+    check('Founder contact is linked and address is synchronized',activeFounder.data.contacts.some(c=>c.id==='Founder-test'&&
+      c.shippingAddress==='123 Test Road'));
+    await commercial('issueCustomerDocument',{businessName:'Test Business'},direct('invoice'));
+    activeFounder=await ToolkitStorage.readActive();
+    const founderInvoice=activeFounder.data.inventory.transactions.at(-1).issuedSnapshot;
+    check('direct invoice includes two ordered units valued at USD 20',founderInvoice.lines[0].quantity.numerator==='2'&&
+      founderInvoice.lines[0].total.numerator==='20');
+    await commercial('issueCustomerDocument',{businessName:'Test Business'},direct('packing slip'));
+    const founderPacking=(await ToolkitStorage.readActive()).data.inventory.transactions.at(-1).issuedSnapshot;
+    check('direct packing slip uses reserved units and excludes pricing',founderPacking.lines[0].quantity.numerator==='2'&&
+      !Object.hasOwn(founderPacking.lines[0],'total'));
+    doc.querySelector('[data-preview-doc="'+founderInvoice.id+'"]').click();
+    check('invoice preview uses formatted amounts from issued snapshot',
+      doc.querySelector('#commercial-preview').textContent.includes('Total USD 20.00'));
+
+    await submit('item',{newSku:'FORM-RAW',name:'Formulation material',kind:'raw material',unit:'unit'});
+    await submit('order',{sku:'B',customer:'FORM-CUSTOMER',order:'FORM-ORDER',orderedQuantity:'5'});
+    const formulation=doc.querySelector('#inventory-formulations');
+    const product=formulation.elements.namedItem('sku');
+    product.value='B';product.dispatchEvent(new Event('change',{bubbles:true}));
+    formulation.elements.namedItem('yieldQuantity').value='4';
+    formulation.elements.namedItem('actorId').value='Fixture';
+    formulation.elements.namedItem('confirmed').checked=true;
+    formulation.querySelector('[data-formulation-line] select').value='FORM-RAW';
+    formulation.querySelector('[data-formulation-line] input').value='2';
+    formulation.requestSubmit();
+    await waitFor(()=>!formulation.isConnected||!formulation.querySelector('[type="submit"]').disabled);
+    check('formulation is saved through the production form',!formulation.isConnected);
+    const automaticPlan=doc.querySelector('#inventory-purchase-plan');
+    const orderChoice=automaticPlan.querySelector('[data-plan-field="orderId"]');
+    orderChoice.value=JSON.stringify(['FORM-CUSTOMER','FORM-ORDER','B']);
+    orderChoice.dispatchEvent(new Event('change',{bubbles:true}));
+    automaticPlan.elements.namedItem('budget').value='10';
+    automaticPlan.elements.namedItem('funds').value='10';
+    automaticPlan.requestSubmit();
+    const automaticResult=doc.querySelector('#purchase-plan-result').textContent;
+    check('purchasing retrieves the saved formulation and rounds production batches',
+      automaticPlan.querySelector('[data-use-formulation]').checked&&automaticResult.includes('1 batches at 4')
+      &&automaticResult.includes('FORM-RAW'));
+    const installmentPO=await commercial('customerPO',{party:'Installment-fixture',reference:'PAYMENT-SCHEDULE',
+      issuedOn:'2026-01-01',currency:'USD',expectedTotal:'20',terms:'Installment payments',installmentCount:'3',
+      paymentStart:'2026-01-05',paymentInterval:'14',lines:[{sku:'A',quantity:'2',price:'10'}]});
+    await commercial('convertCustomerPO',{poId:installmentPO,salesRef:'PAYMENT-SCHEDULE-SO',reserveAvailable:false});
+    await commercial('commercialPayment',{poId:installmentPO,paymentRef:'PAYMENT-8',amount:'8'});
+    const orderCard=[...doc.querySelectorAll('#commercial-orders article')].find(row=>row.textContent.includes('PAYMENT-SCHEDULE-SO'));
+    check('installment schedule reconciles and applies payment in the commercial screen',
+      orderCard.textContent.includes('2026-01-05USD 6.67USD 6.67USD 0.00')
+      &&orderCard.textContent.includes('2026-01-19USD 6.67USD 1.33USD 5.34'));
+    for(const [id,value] of [['audit-sku','Test-001'],['audit-contact','Initial-Customer'],['audit-reference','Initial-stock']]){
+      const input=doc.getElementById(id);input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    const stockAudits=[...doc.querySelectorAll('[data-audit-type]')].filter(row=>!row.hidden);
+    check('audit filters match stock, contact and reference together',
+      stockAudits.length>0&&stockAudits.every(row=>row.dataset.auditSku==='Test-001'&&row.dataset.auditContact==='Initial-Customer'&&
+        row.dataset.auditReference.includes('Initial-stock')));
+    const shipment=(await ToolkitStorage.readActive()).data.inventory.transactions.find(row=>row.type==='fulfill'&&row.order==='SALES-1');
+    await commercial('customerReturn',{poId:customer,lineId:'1',fulfillmentId:shipment.id,delivery:'RET-1',
+      quantity:'1',location:'Returns',reason:'Returned sealed'});
+    const cancelled=await commercial('customerPO',{party:'cancel-fixture',reference:'CANCEL-ORDER',
+      issuedOn:'2026-01-01',currency:'USD',expectedTotal:'2',lines:[{sku:'B',quantity:'1',price:'2'}]});
+    await commercial('convertCustomerPO',{poId:cancelled,salesRef:'CANCEL-SO'});
+    await commercial('cancelCustomerSO',{poId:cancelled,reason:'Cancelled before fulfillment'});
+    const stockAfterChanges=ToolkitInventory.snapshot((await ToolkitStorage.readActive()).data.inventory);
+    const returned=stockAfterChanges.balances.find(row=>row.sku==='A'&&row.location==='Returns');
+    const cancelledOrder=stockAfterChanges.orders.find(row=>row.reference==='CANCEL-SO');
+    check('commercial return and cancellation reconcile without losing document or reservation history',
+      returned.onHand.numerator==='1'&&cancelledOrder.cancelled&&cancelledOrder.reserved.n===0n&&
+      stockAfterChanges.commercial.find(row=>row.id===customer).documents.some(doc=>doc.id==='PACK-1'));
+
+    doc.querySelector('[data-page="Contacts"]').click();
+    doc.querySelector('[data-id="customer-1"].editContact').click();
+    for(const fixture of [{sku:'A',price:'8',minimum:'0'},{sku:'A',price:'5',minimum:'10'},{sku:'B',price:'7',minimum:'0'}]){
+      doc.querySelector('#contact-price-add').click();
+      const priceRows=doc.querySelectorAll('[data-customer-price]'), row=priceRows[priceRows.length-1];
+      for(const [field,value] of Object.entries(fixture))row.querySelector('[data-price="'+field+'"]').value=value;
+    }
+    const contactForm=doc.querySelector('#contactForm');
+    contactForm.requestSubmit();
+    await waitFor(()=>!contactForm.isConnected);
+    doc.querySelector('[data-page="Inventory"]').click();
+    const pricedOrder=await commercial('customerPO',{party:'customer-1',reference:'WHOLESALE',issuedOn:'2026-01-01',
+      currency:'USD',expectedTotal:'52',lines:[{sku:'A',quantity:'10',discountRate:'10'},{sku:'B',quantity:'1'}]});
+    const priced=ToolkitInventory.snapshot((await ToolkitStorage.readActive()).data.inventory).commercial.find(order=>order.id===pricedOrder);
+    check('customer-specific multi-SKU wholesale pricing and discount reconcile in the UI',
+      priced.lines[0].price.n===5n&&priced.lines[1].price.n===7n&&priced.lines[0].discount.n===5n&&priced.total.n===52n);
+    const compound=await commercial('supplierPO',{party:'supplier-1',reference:'COMPOUND-UI',currency:'USD',
+      issuedOn:'2026-01-01',expectedTotal:'115.50',lines:[{sku:'A',quantity:'2',price:'50',taxRates:'10, 5+',taxBasis:'exclusive'}]});
+    await commercial('issueSupplierPO',{poId:compound,documentNumber:'COMPOUND-UI-1',businessName:'Test Business'});
+    const compoundSnapshot=ToolkitInventory.snapshot((await ToolkitStorage.readActive()).data.inventory)
+      .commercial.find(order=>order.id===compound).documents[0];
+    check('operator-entered compound tax survives UI posting and issued supplier document replay',
+      compoundSnapshot.lines[0].taxDetails.shares[1].numerator==='11'&&compoundSnapshot.lines[0].taxDetails.shares[1].denominator==='2');
+    const costHelp=doc.querySelector('#inventory-command label[data-field="unitCost"] .help-toggle');
+    check('contextual help exists for transaction cost and describes the input',!!costHelp&&
+      costHelp.closest('label').querySelector('.field-explanation').textContent.includes('cost per stock unit'));
+
+    const command = {id: 'storage-cut', type: 'consume', sku: 'A', location: 'Home', quantity: '0.25',
+      confirmed: true, actorId: 'test operator'};
+    const before = await ToolkitStorage.readActive();
+    const history = await ToolkitStorage.readHistory();
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (this.name === 'snapshots') throw Error('Injected snapshot write interruption');
+      return put.apply(this, args);
+    };
+    let error;
+    try { await ToolkitStorage.inventoryTransaction(command, before.revision); }
+    catch (failure) { error = failure; }
+    finally { IDBObjectStore.prototype.put = put; }
+    check('interruption aborts both writes', error?.message.includes('Injected') &&
+      (await ToolkitStorage.readActive()).revision === before.revision &&
+      (await ToolkitStorage.readHistory()).length === history.length);
+
+    const attempts = await Promise.allSettled([
+      ToolkitStorage.inventoryTransaction(command, before.revision),
+      ToolkitStorage.inventoryTransaction({...command, id: 'concurrent'}, before.revision)
+    ]);
+    check('concurrent writes reject stale revision', attempts.filter(r => r.status === 'fulfilled').length === 1 &&
+      attempts.some(r => r.status === 'rejected' && r.reason.message.includes('another tab')));
+    const current = await ToolkitStorage.readActive();
+    const committed = attempts.find(r => r.status === 'fulfilled').value.data.inventory.transactions.at(-1);
+    let duplicate;
+    try { await ToolkitStorage.inventoryTransaction(committed, current.revision); }
+    catch (failure) { duplicate = failure; }
+    check('duplicate leaves active revision intact', duplicate?.message.includes('duplicate') &&
+      (await ToolkitStorage.readActive()).revision === current.revision);
+    let invalid;
+    try { await ToolkitStorage.save({...current.data, inventory: {version: 1, transactions: [{}]}}, current.revision); }
+    catch (failure) { invalid = failure; }
+    check('corrupt restore is rejected', invalid && (await ToolkitStorage.readActive()).revision === current.revision);
+    const restored = JSON.parse(JSON.stringify((await ToolkitStorage.inspect(before.revision)).data));
+    await ToolkitStorage.save(restored, current.revision);
+    check('recovery restores inventory and legacy records', JSON.stringify((await ToolkitStorage.readActive()).data) === JSON.stringify(before.data));
+
+    const win = frame.contentWindow;
+    const createObjectURL = win.URL.createObjectURL;
+    const anchorClick = win.HTMLAnchorElement.prototype.click;
+    const confirm = win.confirm;
+    let downloaded;
+    try {
+      win.URL.createObjectURL = blob => { downloaded = blob; return createObjectURL.call(win.URL, blob); };
+      // Capture the generated files without adding entries to the browser download history.
+      win.HTMLAnchorElement.prototype.click = function () {};
+      win.confirm = () => true;
+      doc.querySelector('#inventory-download').click();
+      const inventoryReport = JSON.parse(await waitFor(() => downloaded).then(blob => blob.text()));
+      check('inventory download contains exact valuation and journal cutoff',
+        inventoryReport.format === 'business-numbers-toolkit-inventory-report' &&
+        inventoryReport.lastTransactionId === restored.inventory.transactions.at(-1).id &&
+        inventoryReport.balances.some(balance => balance.sku === 'B' && balance.value.numerator === '1'));
+      const reportSKU=doc.querySelector('#inventory-report-sku');
+      reportSKU.value='B';
+      reportSKU.dispatchEvent(new Event('change',{bubbles:true}));
+      downloaded=undefined;
+      doc.querySelector('#inventory-download').click();
+      const scopedInventory=JSON.parse(await waitFor(()=>downloaded).then(blob=>blob.text()));
+      check('scoped inventory export preserves authority and excludes other stock',
+        scopedInventory.reportId==='RPT-I-001-006'&&scopedInventory.sku==='B'&&
+        scopedInventory.balances.length>0&&scopedInventory.balances.every(balance=>balance.sku==='B')&&
+        scopedInventory.items.length===1&&scopedInventory.items[0].sku==='B'&&
+        !JSON.stringify(scopedInventory.sections).includes('Test stock'));
+      const geometries={'a4-portrait':'595 842','a4-landscape':'842 595',
+        'letter-portrait':'612 792','letter-landscape':'792 612',
+        'legal-portrait':'612 1008','legal-landscape':'1008 612'};
+      for(const [format,geometry] of Object.entries(geometries)){
+        downloaded=undefined;
+        doc.querySelector('#inventory-paper').value=format;
+        doc.querySelector('#inventory-pdf').click();
+        const pdf=await waitFor(()=>downloaded).then(blob=>blob.text());
+        if(!pdf.includes('/MediaBox [0 0 '+geometry+']'))throw Error('Incorrect inventory PDF geometry '+format);
+      }
+      check('scoped inventory report renders all six PDF paper geometries',true);
+      reportSKU.value='';
+      reportSKU.dispatchEvent(new Event('change',{bubbles:true}));
+
+
+      downloaded = undefined;
+      doc.querySelector('#commercial-paper').value = 'letter-landscape';
+      doc.querySelector('[data-commercial-doc="PACK-1"]').click();
+      const pdfBlob = await waitFor(() => downloaded);
+      check('issued packing slip generates a PDF in the selected format',
+        pdfBlob.type === 'application/pdf' && (await pdfBlob.text()).includes('/MediaBox [0 0 792 612]'));
+
+      downloaded = undefined;
+      doc.querySelector('[data-preview-doc="'+founderInvoice.id+'"]').click();
+      doc.querySelector('[data-preview-download]').click();
+      function pdfText(pdf){
+        const map=new Map([...pdf.matchAll(/^<([0-9A-F]{4})> <([0-9A-F]+)>$/gm)].map(match=>[
+          match[1],String.fromCharCode(...match[2].match(/.{4}/g).map(code=>parseInt(code,16)))
+        ]));
+        return [...pdf.matchAll(/<([0-9A-F]+)> Tj/g)].map(match=>
+          match[1].match(/.{4}/g).map(cid=>map.get(cid)||'').join('')).join(' ');
+      }
+      const text=pdfText(await waitFor(()=>downloaded).then(blob=>blob.text()));
+      check('invoice preview and PDF share the USD 20.00 total',text.includes('Total USD 20.00')
+        &&doc.querySelector('#commercial-preview').textContent.includes('Total USD 20.00'));
+      downloaded=undefined;
+      doc.querySelector('[data-preview-doc="'+compoundSnapshot.id+'"]').click();
+      doc.querySelector('[data-preview-download]').click();
+      const compoundPDF=pdfText(await waitFor(()=>downloaded).then(blob=>blob.text()));
+      const compoundPreview=doc.querySelector('#commercial-preview').textContent;
+      check('compound tax and commercial total match in the issued preview and PDF',
+        ['Tax USD 15.50','5% compound · USD 5.50','Total USD 115.50']
+          .every(text=>compoundPDF.includes(text)&&compoundPreview.includes(text)));
+      downloaded=undefined;
+      doc.querySelector('[data-page="Settings"]').click();
+      doc.querySelector('#backup').click();
+      const backupBlob = await waitFor(() => downloaded);
+      const backup = JSON.parse(await backupBlob.text());
+      check('full backup file contains inventory and legacy records',
+        backup.data.inventory.transactions.length === restored.inventory.transactions.length &&
+        backup.data.records[0].id === 'legacy');
+      // The harness directly exercised storage above, so refresh this tab's optimistic revision.
+      frame.contentWindow.location.reload();
+      const docAfterReload = await waitFor(() => {
+        const candidate = frame.contentDocument;
+        return candidate !== doc && candidate?.querySelector('[data-page="Settings"]') && candidate;
+      });
+      docAfterReload.querySelector('[data-page="Inventory"]').click();
+      await waitFor(() => {
+        const button = docAfterReload.querySelector('#inventory-command button[type=submit]');
+        return button && !button.disabled;
+      });
+      docAfterReload.querySelector('[data-page="Settings"]').click();
+      frame.contentWindow.confirm = () => true;
+      const restoreInput = docAfterReload.querySelector('#restore');
+      const files = new DataTransfer();
+      files.items.add(new File([JSON.stringify(backup)], 'inventory-backup.json', {type: 'application/json'}));
+      restoreInput.files = files.files;
+      const revision = (await ToolkitStorage.readActive()).revision;
+      restoreInput.dispatchEvent(new frame.contentWindow.Event('change', {bubbles: true}));
+      const saved = await waitFor(async () => {
+        const active = await ToolkitStorage.readActive();
+        return active.revision !== revision && active;
+      });
+      check('application restores the downloaded inventory backup file',
+        JSON.stringify(saved.data.inventory) === JSON.stringify(restored.inventory) &&
+        saved.data.records[0].id === 'legacy' && !saved.data.issuanceRecoveryHold);
+    } finally {
+      win.URL.createObjectURL = createObjectURL;
+      win.HTMLAnchorElement.prototype.click = anchorClick;
+      win.confirm = confirm;
+    }
+
+    const earlier=await ToolkitStorage.readActive();
+    const quote={type:'issueCustomerDocument',poId:founderPO,documentKind:'quotation',autoNumber:true,
+      businessName:'Test Business',actorId:'test operator',confirmed:true};
+    const issuedLater=await ToolkitStorage.inventoryTransaction({...quote,id:'later-quote'},earlier.revision);
+    const number=issuedLater.data.inventory.transactions.at(-1).issuedSnapshot.id;
+    const restoredEarlier=await ToolkitStorage.save(earlier.data,issuedLater.revision);
+    const newQuote=await ToolkitStorage.inventoryTransaction({...quote,id:'replacement-quote'},restoredEarlier.revision);
+    check('same-browser recovery retains retired document numbers',
+      newQuote.data.inventory.transactions.at(-1).issuedSnapshot.id!==number&&
+      newQuote.data.numberingRegistry.documents.includes(number));
+
+    const preReplacementDoc=frame.contentDocument;
+    frame.contentWindow.location.reload();
+    const replacementDoc=await waitFor(()=> {
+      const candidate=frame.contentDocument;
+      return candidate!==preReplacementDoc&&candidate?.querySelector('[data-page="Settings"]')&&candidate;
+    });
+    replacementDoc.querySelector('[data-page="Settings"]').click();
+    frame.contentWindow.confirm=()=>true;
+    const replacementFile=new DataTransfer();
+    replacementFile.items.add(new File([JSON.stringify({format:'business-numbers-toolkit-backup',schemaVersion:2,
+      data:newQuote.data,originSeal:'0'.repeat(64)})],'replacement.json',{type:'application/json'}));
+    const backupInput=replacementDoc.querySelector('#restore');
+    backupInput.files=replacementFile.files;
+    backupInput.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+    const replacement=await waitFor(async()=>{
+      const active=await ToolkitStorage.readActive();
+      return active.data.issuanceRecoveryHold&&active;
+    });
+    let issuanceBlocked=false;
+    try{await ToolkitStorage.inventoryTransaction({...quote,id:'blocked-replacement-quote'},replacement.revision);}
+    catch(error){issuanceBlocked=error.message.includes('issuance is paused');}
+    check('unverified replacement backup cannot resume document issuance',
+      issuanceBlocked&&(await ToolkitStorage.readActive()).revision===replacement.revision);
+    const persistedHold=await ToolkitStorage.save(newQuote.data,replacement.revision);
+    check('ordinary saves cannot clear the issuance recovery hold',persistedHold.data.issuanceRecoveryHold);
+
+    const registration = await navigator.serviceWorker.ready;
+    const cache = await caches.match(new URL('js/inventory.js', document.baseURI));
+    check('active service worker precaches journal code', registration.active && cache?.ok);
+    window.inventoryBrowserChecks = checks;
+    result.textContent = 'PASS ' + checks.length + ' browser integration checks';
+  } catch (error) {
+    result.textContent = 'FAIL ' + error.message + ' after ' + checks.join(', ');
+  }
+})();
+</script>

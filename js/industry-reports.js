@@ -1,0 +1,147 @@
+'use strict';
+
+window.ToolkitIndustryReports = (() => {
+  function snapshot({id, date, industry, mode, reportId, currency, businessName, inputs, periodStart, periodEnd}) {
+    if (!Object.hasOwn(ToolkitIndustryMeasures.definitions, industry)) throw Error('Choose a supported industry.');
+    if (mode === 'registered' && !reportId) throw Error('Choose a registered industry report.');
+    const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value||'')&&Number.isFinite(Date.parse(value))&&
+      new Date(value).toISOString().slice(0,10)===value;
+    const hasPeriod=Boolean(periodStart||periodEnd);
+    if(hasPeriod&&(!validDate(periodStart)||!validDate(periodEnd)||periodStart>periodEnd))
+      throw Error('Enter both reporting dates in chronological order.');
+    const period=hasPeriod?{start:periodStart,end:periodEnd}:null;
+    const base = ToolkitIndustryMeasures.definitions[industry];
+    const specificationId = 'BNT-SPEC-' + base[0];
+    const registry = ToolkitRegisteredIndustryReports;
+    if (reportId && registry.definition(reportId).industry !== industry) {
+      throw Error('Choose a report registered for this industry.');
+    }
+    const data = reportId ? registry.calculate(reportId, inputs)
+      : mode === 'workflow' ? ToolkitIndustryWorkflows.calculate(industry, inputs) : {
+        title: base[1],
+        fields: base[2],
+        action: 'Review the inputs before using this measure in a decision.',
+        results: [ToolkitIndustryMeasures.calculate(industry, inputs)]
+      };
+    const source = {
+      version: 1, specificationId, industry, mode, currency, inputs: [...inputs], results: data.results,
+      ...(period?{period}:{}),
+      ...(reportId ? {reportId, audience: 'internal'} : {}),
+      ...(data.contract ? {contractId: data.contract} : {}),
+      ...(data.forecast ? {forecast: data.forecast} : {})
+    };
+    const sections = [
+      {text: [businessName || 'Business', ToolkitTemplates[industry].name, specificationId, currency].join(' · ')},
+      ...(reportId ? [{text: reportId + ' · Internal'}, {text: 'Snapshot date (UTC) ' + date.slice(0, 10)}] : []),
+      ...(period?[{text:'Reporting period '+period.start+' through '+period.end}]:[]),
+      {text: 'Entered inputs', heading: true},
+      {headers: ['Input','Value'], rows: data.fields.map((label, index) => [label, inputs[index]])},
+      ...(data.forecast ? [{text:data.forecast.balanceLabel||'Projected monthly balances',heading:true},
+        {headers:['Month',data.forecast.balanceLabel?'Cumulative cash':'Closing cash'],rows:data.forecast.balances.map((value,index)=>[String(index+1),ToolkitIndustryResultText({format:'m',value},currency)])}] : []),
+      {text: 'Calculated results', heading: true},
+      {headers: ['Measure','Value'], rows: data.results.map(row => [row.label, ToolkitIndustryResultText(row, currency)])},
+      {text: 'Decision guidance', heading: true},
+      {text: data.action},
+      {text: 'Results depend on the quantities and amounts entered.'}
+    ];
+    return {id, date, title: data.title, sections, source};
+  }
+
+  const savedPlanningDefinitions={
+    startupCapital:{id:'RPT-U-002',source:'RPT-I-018-002',title:'Saved startup capital requirement'},
+    startupFunding:{id:'RPT-U-003',source:'RPT-I-018-004',title:'Saved startup funding gap'},
+    startupRunway:{id:'RPT-U-005',source:'RPT-I-018-006',title:'Saved startup cash runway'}
+  };
+  for(const [id,title] of [
+    ['001','Business feasibility'],['004','Working-cash funding gap'],['008','Operating profit bridge'],
+    ['010','Owner pay target gap'],['012','Hiring operating result'],['013','Marketing return'],
+    ['014','Weighted product contribution'],['015','Capacity constrained surplus'],['019','Investment recovery'],
+    ['020','Expansion operating surplus'],['022','Operating downside sensitivity']
+  ]){
+    const reportId='RPT-U-'+id;
+    savedPlanningDefinitions['savedUniversal'+id]={id:reportId,source:reportId,title:'Saved '+title};
+  }
+
+  function planningReport(type,report){
+    const definition=savedPlanningDefinitions[type];
+    if(!definition||report?.source?.reportId!==definition.source||report.source.audience!=='internal')
+      throw Error('Choose a matching saved planning analysis.');
+    return {title:definition.title,sections:[
+      {text:definition.id},
+      {text:'Internal planning snapshot · Original currency '+report.source.currency},
+      {text:'Source '+definition.source+' · '+report.id+' · '+report.date},
+      ...report.sections.filter(section=>section.text!==definition.source+' · Internal')
+    ]};
+  }
+
+  const readinessDefinitions={
+    startupReadiness:{id:'RPT-I-018-012',title:'Startup readiness evidence',sources:[
+      ['RPT-I-018-002','Startup capital'],['RPT-I-018-004','Funding gap'],['RPT-I-018-006','Cash runway']]},
+    expansionReadiness:{id:'RPT-I-019-014',title:'Expansion readiness evidence',sources:[
+      ['RPT-I-019-001','Expansion operating result'],['RPT-I-019-007','Capacity planning'],['RPT-I-019-012','Expansion funding gap']]}
+  };
+  function readinessReport(type,reports){
+    const definition=readinessDefinitions[type];
+    const sections=[{text:definition.id},{text:'Internal · evidence inventory'},
+      {text:'Saved analyses may use different scenarios, periods and currencies. Review each source before making a readiness decision.'}];
+    for(const [id,label] of definition.sources){
+      sections.push({text:label,heading:true});
+      const matching=reports.filter(report=>report.source?.reportId===id&&report.source?.audience==='internal');
+      if(!matching.length){
+        sections.push({text:'No saved analysis for '+id+'.'});
+        continue;
+      }
+      sections.push({headers:['Snapshot ID','Date','Currency','Reporting period'],rows:matching.map(report=>{
+        const period=report.source.period;
+        return [report.id,report.date,report.source.currency,period?period.start+' through '+period.end:'Unspecified'];
+      })});
+    }
+    sections.push({text:'Confirm scope, funding availability, regulatory obligations and authorized approvals before proceeding.'});
+    return {title:definition.title,sections};
+  }
+
+  function consolidatedReport(reports, inventory){
+    const sections=[{text:'RPT-U-024'},{text:'Internal · saved planning, journal operating results and merchandise carrying value'},
+      {text:'Planning snapshots are shown separately. No cross-currency total or business-wide profit is inferred.'}];
+    const saved=reports.filter(report=>report.source?.audience==='internal'&&report.source?.reportId);
+    const groups=new Map();
+    for(const report of saved){
+      const currency=report.source.currency;
+      if(!groups.has(currency))groups.set(currency,[]);
+      groups.get(currency).push(report);
+    }
+    for(const [currency,entries] of groups){
+      sections.push({text:'Planning evidence · '+currency,heading:true},
+       {headers:['Report','Saved snapshot','Measure','Result'],rows:entries.flatMap(report=>{
+        const heading=report.sections.findIndex(section=>section.heading&&section.text==='Calculated results');
+        const table=heading>=0?report.sections[heading+1]:null;
+        return table?.headers?.join('/')==='Measure/Value'&&Array.isArray(table.rows)
+         ?table.rows.map(([label,value])=>[report.source.reportId,report.id,label,value])
+         :[[report.source.reportId,report.id,'Saved results unavailable','Review original analysis']];
+       })});
+    }
+    if(!saved.length)sections.push({text:'No internal planning snapshots are available.'});
+    const stock=ToolkitInventoryReports.investment(inventory);
+    sections.push({text:stock.title,heading:true},...stock.sections.slice(1));
+    if(inventory){
+      const {operatingSummary}=ToolkitInventoryReports.merchandiseSales('all',inventory);
+      if(operatingSummary?.length){
+        sections.push({text:'Recorded sales and expenses · Source RPT-U-008',heading:true},
+         {headers:['Currency','Net billed','Net customer cash','Recorded expenses','Operating result','Reconciled issued orders'],
+          rows:operatingSummary.map(row=>{
+           const cash=value=>value===null?'Unavailable':BNTFinancialKernel.money(value,row.currency);
+           return [row.currency,cash(row.netBilled),cash(row.netCash),cash(row.recordedExpenses),cash(row.result),
+            row.reconciledOrders+' of '+row.issuedOrders];
+          })},
+         {text:'Includes recorded sales and expense sources. Review period expense control coverage in the recorded sales operating report.'});
+      }
+    }
+    return {title:'Consolidated planning and merchandise records',sections};
+  }
+  function download(report, paper) {
+    const filename = (report.source?.reportId || 'industry-analysis') + '.pdf';
+    return ToolkitPDF.download(report.title, [], filename, paper, {sections: report.sections});
+  }
+
+  return {snapshot, download, savedPlanningDefinitions, planningReport, readinessDefinitions, readinessReport, consolidatedReport};
+})();
