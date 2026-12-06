@@ -28,3 +28,28 @@ for(const policy of ['FIFO','weightedAverage'])test('production drop deduction a
  assert.equal(view.balances.find(b=>b.sku==='product').estimated,true);
  assert.deepEqual(snapshot(JSON.parse(JSON.stringify(j))).balances,view.balances);
 });
+
+test('saved formulation production scales, freezes evidence, rejects stale revision and replays',()=>{
+ let j,n=0;
+ const add=(type,rest)=>{n++;j=record(j,{id:'f'+n,type,actorId:'owner',confirmed:true,sku:'oil',location:'A',...rest},'2026-01-01T00:00:'+String(n).padStart(2,'0')+'Z');};
+ add('item',{name:'Oil',kind:'raw material',unit:'ml',currency:'USD',policy:'FIFO'});
+ add('receive',{quantity:'30',unitCost:'0.5',status:'actual'});
+ add('item',{sku:'product',name:'Product',kind:'finished good',unit:'unit',currency:'USD',policy:'FIFO'});
+ const formula={sku:'product',yieldQuantity:'2',materials:[{sku:'oil',quantity:'10',unit:'drop',dropsPerMl:'20'}]};
+ add('saveFormulation',formula);
+ const production={sku:'product',formulationId:'f4',batches:'3'};
+ assert.throws(()=>add('production',{...production,batches:'0.5'}),/whole number/);
+ assert.throws(()=>add('production',{...production,batches:'1000'}));
+ add('production',production);
+ const posted=j.transactions.at(-1), before=snapshot(j);
+ assert.equal(posted.quantity,'6');
+ assert.equal(posted.inputs[0].quantity,'1.5');
+ assert.deepEqual(before.balances.find(b=>b.sku==='oil').onHand,x('57','2'));
+ assert.deepEqual(before.balances.find(b=>b.sku==='product').value,x('3','4'));
+ assert.equal(before.balances.find(b=>b.sku==='product').estimated,true);
+ add('saveFormulation',{...formula,materials:[{sku:'oil',quantity:'20',unit:'drop'}]});
+ assert.throws(()=>add('production',production),/changed/);
+ assert.deepEqual(snapshot(JSON.parse(JSON.stringify(j))).balances,before.balances);
+ const tampered=JSON.parse(JSON.stringify(j));tampered.transactions.find(t=>t.id===posted.id).inputs[0].quantity='1';
+ assert.throws(()=>snapshot(tampered),/does not reconcile/);
+});

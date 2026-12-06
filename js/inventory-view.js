@@ -143,7 +143,7 @@ window.ToolkitInventoryView = (() => {
         +'" data-audit-reference="'+escape(t.order||t.reference||linked?.salesRef||linked?.reference||'')+'"><summary>'
         +escape(description+cost)+'</summary><p>Effective '+escape(new Date(t.effectiveAt).toLocaleString())
         +' · recorded '+escape(new Date(t.recordedAt).toLocaleString())+'</p><p>UTC audit '+escape(t.effectiveAt+' · '+t.recordedAt)
-        +'</p><p>Reference '+escape(t.id)+'</p>'+((t.inputs||t.materials||[]).filter(row=>row.unit==='drop').map(row=>'<p>'+escape(row.sku+' · '+row.quantity+' drops; when converting liquid volume, estimated '+(row.dropsPerMl||'20')+' drops per mL')+'</p>').join(''))+valuationDetails(t)+'</details>';
+        +'</p><p>Reference '+escape(t.id)+'</p>'+ (t.formulationSnapshot?'<p>'+escape('Saved formulation '+t.formulationSnapshot.id+' · '+t.formulationSnapshot.batches+' batches'+(t.formulationSnapshot.materials.some(row=>row.estimated)?' · estimated drop conversions':''))+'</p>':'')+((t.inputs||t.materials||[]).filter(row=>row.unit==='drop').map(row=>'<p>'+escape(row.sku+' · '+row.quantity+' drops; when converting liquid volume, estimated '+(row.dropsPerMl||'20')+' drops per mL')+'</p>').join(''))+valuationDetails(t)+'</details>';
     });
     return '<nav class="row inventory-nav" aria-label="Inventory sections"><a href="#inventory-entry">Inventory</a>'
       + '<a href="#purchasing-workflow">Purchasing</a><a href="#commercial-orders">Sales orders</a>'
@@ -172,6 +172,8 @@ window.ToolkitInventoryView = (() => {
         .map(l => [l.id, l.sku + ' · ' + l.location + ' · ' + l.quantity + ' ' + l.unit + ' · ' + l.id])))
       + field('receiptId', 'Select receipt to correct', select('receiptId', [['','Select a receipt']]))
       + field('unitCost', 'Cost per stock unit', input('unitCost', 'inputmode="decimal"'))
+      + field('productionSource', 'Production source', select('productionSource', [['manual','Enter materials manually'],['formula','Use saved formulation']]))
+      + field('batches', 'Number of batches', input('batches', 'inputmode="numeric"'))
       + field('inputs', 'Materials used (SKU, location, quantity; optional fourth field: drops)', '<textarea name="inputs" rows="4"></textarea>')
       + field('reason', 'Reason', input('reason', 'maxlength="160"'))
       + field('customer', 'Customer ID', input('customer', 'maxlength="160" list="inventory-customers"'))
@@ -278,7 +280,19 @@ window.ToolkitInventoryView = (() => {
         names.add('historicalCorrection');
         if (form.elements.namedItem('historicalCorrection').checked) ['evidenceRef','reason'].forEach(x => names.add(x));
       }
-      if (current === 'production') names.add('inputs');
+      if (current === 'production') {
+        names.add('productionSource');
+        if(control('productionSource').value==='formula'){
+          names.delete('quantity');names.add('batches');
+          const saved=projection.formulations.find(f=>f.sku===sku);
+          try{
+            const plan=ToolkitInventory.planProduction(projection,sku,control('location').value.trim(),control('batches').value.trim(),saved?.id);
+            context.push('Planned output '+plan.quantity+'; materials: '+plan.inputs.map(row=>row.sku+' '+row.quantity+' '+(items.find(i=>i.sku===row.sku)?.unit||'')).join(', '));
+            if(plan.formulationSnapshot.materials.some(row=>row.estimated))context.push('Includes estimated drop conversions');
+          }catch(error){context.push(saved?'Enter location and whole batch count to preview.':'Save a formulation for this finished good first.');}
+          form.querySelector('#stock-context').textContent=context.join(' · ');
+        }else names.add('inputs');
+      }
       if (current === 'transfer') names.add('toLocation');
       const missingOption = form.elements.namedItem('status').querySelector('[value="missing"]');
       missingOption.disabled = current === 'completeCost';
@@ -306,6 +320,7 @@ window.ToolkitInventoryView = (() => {
         topic.hidden=!topic.textContent.toLowerCase().includes(event.target.value.toLowerCase());
     });
     form.addEventListener('change', fields);
+    form.elements.namedItem('batches').addEventListener('input',fields);
     fields();
     button.disabled = !ready;
     form.addEventListener('submit', async event => {
@@ -319,7 +334,10 @@ window.ToolkitInventoryView = (() => {
       command.confirmed = command.confirmed === 'on';
       if (command.effectiveAt) command.effectiveAt += command.effectiveAt.length === 16 ? ':00Z' : 'Z';
       command.id = crypto.randomUUID();
-      if (command.type === 'production') command.inputs = command.inputs.split(/\r?\n/).filter(line => line.trim()).map(line => {
+      if(command.type==='production'&&command.productionSource==='formula'){
+        command.formulationId=projection.formulations.find(f=>f.sku===command.sku)?.id||'';
+      }
+      if (command.type === 'production' && command.productionSource!=='formula') command.inputs = command.inputs.split(/\r?\n/).filter(line => line.trim()).map(line => {
         const parts = line.split(',').map(value => value.trim());
         if (parts.length===3){const [sku,location,quantity]=parts;return {sku,location,quantity};}
         if(parts.length>=4&&parts.length<=5&&['drop','drops','gtt'].includes(parts[3].toLowerCase())){
@@ -328,6 +346,7 @@ window.ToolkitInventoryView = (() => {
         }
         return {};
       });
+      delete command.productionSource;
       if (command.type === 'item') command.sku = command.newSku;
       if (command.status === 'missing') command.unitCost = null;
       button.disabled = true;

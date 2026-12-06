@@ -244,6 +244,13 @@
       if (item.kind !== 'finished good' || !Array.isArray(cmd.inputs) || !cmd.inputs.length || cmd.inputs.length > 50)
         throw Error('Production requires a finished good and 1 to 50 inputs');
       let cost = zero, estimated = false;
+      if(cmd.formulationSnapshot){
+        const planned=planProduction(work,cmd.sku,cmd.location,cmd.batches,cmd.formulationId);
+        if(JSON.stringify(planned.formulationSnapshot)!==JSON.stringify(cmd.formulationSnapshot)||
+           planned.quantity!==cmd.quantity||JSON.stringify(planned.inputs)!==JSON.stringify(cmd.inputs))
+          throw Error('Stored production formulation does not reconcile');
+        estimated=planned.formulationSnapshot.materials.some(row=>row.estimated===true);
+      }else if(cmd.formulationId!==undefined)throw Error('Missing production formulation evidence');
       for (const [index, input] of cmd.inputs.entries()) {
         const material = work.items.find(x => x.sku === input.sku);
         if (!material || !['raw material', 'packaging'].includes(material.kind) || material.currency !== item.currency)
@@ -528,8 +535,28 @@
     return result;
   }
 
+  function planProduction(stock, sku, location, batches, formulationId) {
+    const count=Q.parse(batches);
+    if(count.n<=0n||count.d!==1n)throw Error('Enter a positive whole number of batches');
+    label(location,'stock location');
+    const product=stock.items.find(item=>item.sku===sku);
+    if(!product||product.kind!=='finished good')throw Error('Choose a finished good');
+    const formula=stock.formulations.find(f=>f.sku===sku);
+    if(!formula||formula.id!==formulationId)throw Error('Saved formulation changed or is missing. Refresh and review it before production.');
+    const inputs=formula.materials.map(row=>({
+      sku:row.sku,location,quantity:decimal(read(row.quantity).mul(count)),
+      ...(row.estimated?{formulaEstimate:true,enteredQuantity:row.enteredQuantity,enteredUnit:row.enteredUnit,dropsPerMl:row.dropsPerMl}:{})
+    }));
+    return {quantity:decimal(read(formula.yieldQuantity).mul(count)),inputs,
+      formulationSnapshot:{id:formula.id,batches:decimal(count),yieldQuantity:formula.yieldQuantity,materials:structuredClone(formula.materials)}};
+  }
+
   function record(inventory, command, recordedAt = now()) {
     const previous = inventory ?? {version: 1, transactions: []};
+    if(command.type==='production'&&command.formulationId!==undefined){
+      if(command.inputs!==undefined||command.quantity!==undefined)throw Error('Choose saved formulation or manual inputs, not both');
+      command={...command,...planProduction(snapshot(previous),command.sku,command.location,command.batches,command.formulationId)};
+    }
     const numbered = ['issueSupplierPO','issueCustomerDocument'].includes(command.type);
     const next = {version: 1, transactions: [...previous.transactions,
       {...command, ...(numbered ? {numberingVersion:1} : {}),
@@ -541,7 +568,7 @@
     return next;
   }
 
-  const api = {record, snapshot, validate, decimal, read, types};
+  const api = {record, snapshot, validate, decimal, read, types, planProduction};
   if (node) module.exports = api;
   else root.ToolkitInventory = api;
 })(globalThis);
