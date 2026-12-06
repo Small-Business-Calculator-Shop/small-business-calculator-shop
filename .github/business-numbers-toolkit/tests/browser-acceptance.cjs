@@ -638,7 +638,7 @@ async function verify(name, engine) {
       }else{
         assert(await output.getByText(evidence,{exact:true}).first().isVisible());
         if(selection.startsWith('merchandise-sales-')){
-          const trading=output.getByRole('table').filter({has:output.getByRole('columnheader',{name:'Contribution',exact:true})});
+          const trading=output.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Contribution',exact:true})});
           assert.deepEqual(await trading.getByRole('row').last().locator('th,td').allTextContents(),
             [evidence,'USD 0.00','USD 0.00','USD 0.00','Recorded basis']);
         }
