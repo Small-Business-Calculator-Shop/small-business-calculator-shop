@@ -1,0 +1,48 @@
+name: Isolated Northstar client conformance
+on:
+  pull_request:
+    branches: [bnt-inventory-integration]
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/business-numbers-toolkit/tests/northstar/**'
+      - '.github/workflows/northstar-client-conformance.yml'
+permissions:
+  contents: read
+jobs:
+  browser-conformance:
+    if: github.head_ref == 'engineering/northstar-client-conformance'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install cryptography==46.0.3
+      - run: python .github/business-numbers-toolkit/tests/northstar/fixture.py > /tmp/northstar-fixture.json
+      - run: |
+          npm install --prefix /tmp/northstar-lab playwright@1.65.1
+          /tmp/northstar-lab/node_modules/.bin/playwright install --with-deps chromium firefox webkit
+      - name: Execute offline browser conformance
+        env:
+          NODE_PATH: /tmp/northstar-lab/node_modules
+          CONSUMER_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then break; fi
+            sleep 0.2
+          done
+          node .github/business-numbers-toolkit/tests/northstar/browser-runner.cjs /tmp/northstar-fixture.json /tmp/northstar-browser-evidence.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: northstar-browser-evidence
+          path: /tmp/northstar-browser-evidence.json
+          if-no-files-found: error
