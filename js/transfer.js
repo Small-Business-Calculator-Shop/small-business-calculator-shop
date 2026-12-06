@@ -48,7 +48,7 @@ window.ToolkitTransfer=(()=>{
   if(JSON.stringify(clean).length>15e6)throw Error('Transfer file exceeds the safe import size.');
   return clean;
  }
- async function migrationSource(active){
+ async function encodeMigrationSource(active){
   if(!active?.data||active.revision==null)throw Error('Save the active workspace before exporting a migration source.');
   const state=active.data,id=businessId(state.profile);
   if(!id)throw Error('The active workspace needs a Business ID.');
@@ -56,12 +56,22 @@ window.ToolkitTransfer=(()=>{
   const profile=pick(state.profile,['businessId','name','stage','currency','brand','templates']);
   const selected=pick(state,['records','prices','offers','scenarios','healthPlans','industryReports','contacts',
    'customCategories','monthlyFixedCosts','monthlyGoal','propertyPeriods','inventory','numberingRegistry']);
-  const source=JSON.parse(JSON.stringify({businessId:id,revision:active.revision,savedAt:active.savedAt,
-   workspace:{profile,...selected}}));
-  const bytes=new TextEncoder().encode(JSON.stringify(source));
+  const source=JSON.stringify({businessId:id,revision:active.revision,savedAt:active.savedAt,
+   workspace:{profile,...selected}},(_key,value)=>{
+    if(typeof value==='number'&&!Number.isFinite(value))throw Error('Migration source contains a non-finite number.');
+    return value;
+   });
+  const bytes=new TextEncoder().encode(source);
   const digest=await crypto.subtle.digest('SHA-256',bytes);
   const sha256=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
-  return {format:'bnt-migration-source',schemaVersion:1,source,sha256};
+  return {source,sha256};
  }
- return {parse,contacts,businessId,forBusiness,migrationSource};
+ async function migrationSourceFile(active){
+  const {source,sha256}=await encodeMigrationSource(active);
+  return '{"format":"bnt-migration-source","schemaVersion":1,"source":'+source+',"sha256":"'+sha256+'"}';
+ }
+ async function migrationSource(active){
+  return JSON.parse(await migrationSourceFile(active));
+ }
+ return {parse,contacts,businessId,forBusiness,migrationSource,migrationSourceFile};
 })();

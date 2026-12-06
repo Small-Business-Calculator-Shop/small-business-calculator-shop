@@ -650,8 +650,8 @@ $('#migrationSourceExport')?.addEventListener('click',async()=>{
  try{
   await storageStartup;
   const active=await ToolkitStorage.readActive();
-  const artifact=await ToolkitTransfer.migrationSource(active);
-  downloadText(JSON.stringify(artifact),'business-numbers-toolkit-migration-source-v1.json','application/json;charset=utf-8');
+  const artifact=await ToolkitTransfer.migrationSourceFile(active);
+  downloadText(artifact,'business-numbers-toolkit-migration-source-v1.json','application/json;charset=utf-8');
   message('#exportStatus','Migration source prepared. Store it securely. Receiver approval is pending.');
  }catch(error){message('#exportStatus','Could not create the migration source: '+error.message,'error');}
 });

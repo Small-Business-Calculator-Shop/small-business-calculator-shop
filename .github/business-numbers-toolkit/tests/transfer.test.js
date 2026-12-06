@@ -54,3 +54,24 @@ require('node:test')('receiver handoff matches versioned Toolkit artifacts and i
  ]);
  assert.equal(journal.transactions.at(-1).issuedSnapshot.id,'SOURCE-INV-00001');
 });
+
+require('node:test')('compact migration export embeds the exact hashed source bytes',async()=>{
+ const input={revision:'source-revision',savedAt:'2026-12-06T10:00:00Z',data:{
+  profile:{businessId:businessA,name:'Café · 香り'},
+  records:[{id:'exact',quantity:'0.000000000000000001',value:{numerator:'9007199254740993',denominator:'17'}}],
+  entitlements:{privateBinding:'excluded'}
+ }};
+ const file=await t.migrationSourceFile(input);
+ const envelope=JSON.parse(file);
+ const prefix='{"format":"bnt-migration-source","schemaVersion":1,"source":';
+ const rawSource=file.slice(prefix.length,file.lastIndexOf(',"sha256":'));
+ assert(file.startsWith(prefix));
+ assert.equal(require('node:crypto').createHash('sha256').update(rawSource,'utf8').digest('hex'),envelope.sha256);
+ assert.equal(envelope.source.workspace.profile.name,'Café · 香り');
+ assert.equal(envelope.source.workspace.records[0].quantity,'0.000000000000000001');
+ assert.equal(envelope.source.workspace.records[0].value.numerator,'9007199254740993');
+ assert.equal(envelope.source.revision,'source-revision');
+ assert(!file.includes('privateBinding'));
+ input.data.records[0].invalid=Infinity;
+ await assert.rejects(t.migrationSourceFile(input),/non-finite/);
+});
