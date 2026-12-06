@@ -290,7 +290,10 @@ async function verify(name, engine) {
       post('customerRefund',{poId:customerId,creditId:'RET-CN',paymentRef:'RET-CASH',amount:'3',reason:'Cash paid'});
       post('item',{sku:'Kit',name:'Kit',kind:'finished good',currency:'USD',unit:'each',policy:'FIFO'});
       post('item',{sku:'Box',name:'Box',kind:'packaging',currency:'USD',unit:'each',policy:'FIFO'});
-      post('saveFormulation',{sku:'Kit',yieldQuantity:'4',materials:[{sku:'Box',quantity:'4'}]});
+      post('item',{sku:'Oil',name:'Batch oil',kind:'raw material',currency:'USD',unit:'mL',policy:'weightedAverage'});
+      post('saveFormulation',{sku:'Kit',yieldQuantity:'4',materials:[{sku:'Box',quantity:'4'},{
+        sku:'Oil',quantity:'20',unit:'drop',dropsPerMl:'20',conversionReference:'Fixture dropper'
+      }]});
       post('order',{sku:'Kit',customer:'Fixture buyer',order:'MAT-1',orderedQuantity:'5'});
       for(const key of ['catering','professional','trades','education']){
         post('issueCustomerDocument',{poId:customerId,documentKind:'quotation',documentNumber:'Q-'+key,
@@ -567,6 +570,9 @@ async function verify(name, engine) {
     assert(await materials.getByText('RPT-I-001-004',{exact:true}).isVisible());
     const box=materials.getByRole('row').filter({has:page.getByRole('rowheader',{name:'Box',exact:true})});
     assert.deepEqual(await box.getByRole('cell').allTextContents(),['each','8','0','8']);
+    const oil=materials.getByRole('row').filter({has:page.getByRole('rowheader',{name:'Oil',exact:true})});
+    assert.deepEqual(await oil.getByRole('cell').allTextContents(),['mL','2','0','2']);
+    assert(await materials.getByText('Estimated · 20 drops/mL · Fixture dropper',{exact:true}).isVisible());
     checks.push('RPT-I-001-004/saved-formulation-result');
     for(const [size,points] of Object.entries(paperSizes)){
       for(const direction of ['portrait','landscape']){
@@ -579,7 +585,9 @@ async function verify(name, engine) {
         const dimensions=direction==='landscape'?[...points].reverse():points;
         assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'));
         const lines=pdfLines(pdf);
-        for(const value of ['RPT-I-001-004','Kit','Box','8'])assert(lines.includes(value),format+' '+value);
+        for(const value of ['RPT-I-001-004','Kit','Box','8','Oil','2','20 drops','1 mL'])
+          assert(lines.includes(value),format+' '+value);
+        assert(lines.join(' ').includes('Fixture dropper'),format+' conversion provenance');
         checks.push('RPT-I-001-004/'+format+'/saved-formulation-pdf');
       }
     }

@@ -5550,7 +5550,7 @@ Candidate checkpoints and unresolved dispositions. These rows are not an approve
 | RPT-I-007-013/letter-landscape/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Generate, select letter-landscape, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-007-013/legal-portrait/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Generate, select legal-portrait, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-007-013/legal-landscape/retail-supplier-pdf | RPT-I-007-013 / STD-032 | Generate, select legal-landscape, download and compare the PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
-| RPT-I-001-004/saved-formulation-result | RPT-I-001-004 / STD-032 | Generate the requirements report and verify Box required, free and short quantities. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-001-004/saved-formulation-result | RPT-I-001-004 / STD-032 | Generate the requirements report and verify box and oil requirements, available stock, shortages and conversion evidence. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-001-004/a4-portrait/saved-formulation-pdf | RPT-I-001-004 / STD-032 | Generate the report, select a4-portrait and download PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-001-004/a4-landscape/saved-formulation-pdf | RPT-I-001-004 / STD-032 | Generate the report, select a4-landscape and download PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-001-004/letter-portrait/saved-formulation-pdf | RPT-I-001-004 / STD-032 | Generate the report, select letter-portrait and download PDF. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |

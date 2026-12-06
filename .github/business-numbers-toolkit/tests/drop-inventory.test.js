@@ -8,6 +8,11 @@ test('drop conversion accepts stock units and refuses mass conversions',()=>{
  assert.equal(decimal(stockInputQuantity({quantity:'10',unit:'drop',dropsPerMl:'25'},'ml').quantity),'0.4');
  assert.equal(decimal(stockInputQuantity({quantity:'10',unit:'drop'},'L').quantity),'0.0005');
  assert.equal(decimal(stockInputQuantity({quantity:'10',unit:'drop'},'drops').quantity),'10');
+ assert.equal(decimal(stockInputQuantity({quantity:'1',unit:'drop',dropsPerMl:'25'},'µL').quantity),'40');
+ const volume=stockInputQuantity({quantity:'25',unit:'ul'},'mL');
+ assert.equal(decimal(volume.quantity),'0.025');
+ assert.equal(volume.estimated,false);
+ assert.throws(()=>stockInputQuantity({quantity:'10',unit:'drop',conversionReference:'Calibration A'},'ml'),/explicit rate/);
  assert.throws(()=>stockInputQuantity({quantity:'10',unit:'drop'},'g'),/liquid stock/);
  assert.throws(()=>stockInputQuantity({quantity:'10',unit:'drop',dropsPerMl:'0'},'ml'),/positive/);
 });
@@ -35,7 +40,7 @@ test('saved formulation production scales, freezes evidence, rejects stale revis
  add('item',{name:'Oil',kind:'raw material',unit:'ml',currency:'USD',policy:'FIFO'});
  add('receive',{quantity:'30',unitCost:'0.5',status:'actual'});
  add('item',{sku:'product',name:'Product',kind:'finished good',unit:'unit',currency:'USD',policy:'FIFO'});
- const formula={sku:'product',yieldQuantity:'2',materials:[{sku:'oil',quantity:'10',unit:'drop',dropsPerMl:'20'}]};
+ const formula={sku:'product',yieldQuantity:'2',materials:[{sku:'oil',quantity:'10',unit:'drop',dropsPerMl:'20',conversionReference:'Dropper A'}]};
  add('saveFormulation',formula);
  const production={sku:'product',formulationId:'f4',batches:'3'};
  assert.throws(()=>add('production',{...production,batches:'0.5'}),/whole number/);
@@ -44,6 +49,7 @@ test('saved formulation production scales, freezes evidence, rejects stale revis
  const posted=j.transactions.at(-1), before=snapshot(j);
  assert.equal(posted.quantity,'6');
  assert.equal(posted.inputs[0].quantity,'1.5');
+ assert.equal(posted.formulationSnapshot.materials[0].conversionReference,'Dropper A');
  assert.deepEqual(before.balances.find(b=>b.sku==='oil').onHand,x('57','2'));
  assert.deepEqual(before.balances.find(b=>b.sku==='product').value,x('3','4'));
  assert.equal(before.balances.find(b=>b.sku==='product').estimated,true);

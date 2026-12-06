@@ -141,11 +141,11 @@ function procedures(){
   }
  }
  const materialId='RPT-I-001-004';
- const materialFixture='Open Kit order for five units. Saved formula yields four kits from four boxes; no available kits or boxes.';
+ const materialFixture='Open Kit order for five units. Saved formula yields four kits from four boxes and 20 drops at an estimated 0.05 mL per drop, with no available stock.';
  const materialSetup='Load the disposable purchase journal offline and select Manufacturing materials and packaging requirements.';
- const materialExpected='RPT-I-001-004 with two production batches and eight boxes required and short.';
+ const materialExpected='RPT-I-001-004 with two production batches, eight boxes and 2 mL of oil required and short, and the original conversion basis.';
  rows.push({id:materialId+'/saved-formulation-result',fixture:materialFixture,setup:materialSetup,
-  action:'Generate the requirements report and verify Box required, free and short quantities.',expected:materialExpected,test:browserTest});
+  action:'Generate the requirements report and verify box and oil requirements, available stock, shortages and conversion evidence.',expected:materialExpected,test:browserTest});
  for(const [format,[width,height]] of Object.entries(paperFormats)){
   rows.push({id:materialId+'/'+format+'/saved-formulation-pdf',fixture:materialFixture,setup:materialSetup,
    action:'Generate the report, select '+format+' and download PDF.',

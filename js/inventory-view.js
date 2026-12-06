@@ -143,7 +143,9 @@ window.ToolkitInventoryView = (() => {
         +'" data-audit-reference="'+escape(t.order||t.reference||linked?.salesRef||linked?.reference||'')+'"><summary>'
         +escape(description+cost)+'</summary><p>Effective '+escape(new Date(t.effectiveAt).toLocaleString())
         +' · recorded '+escape(new Date(t.recordedAt).toLocaleString())+'</p><p>UTC audit '+escape(t.effectiveAt+' · '+t.recordedAt)
-        +'</p><p>Reference '+escape(t.id)+'</p>'+ (t.formulationSnapshot?'<p>'+escape('Saved formulation '+t.formulationSnapshot.id+' · '+t.formulationSnapshot.batches+' batches'+(t.formulationSnapshot.materials.some(row=>row.estimated)?' · estimated drop conversions':''))+'</p>':'')+((t.inputs||t.materials||[]).filter(row=>row.unit==='drop').map(row=>'<p>'+escape(row.sku+' · '+row.quantity+' drops; when converting liquid volume, estimated '+(row.dropsPerMl||'20')+' drops per mL')+'</p>').join(''))+valuationDetails(t)+'</details>';
+        +'</p><p>Reference '+escape(t.id)+'</p>'+ (t.formulationSnapshot?'<p>'+escape('Saved formulation '+t.formulationSnapshot.id+' · '+t.formulationSnapshot.batches+' batches'+(t.formulationSnapshot.materials.some(row=>row.estimated)?' · estimated drop conversions':''))+'</p>':'')+((t.inputs||t.materials||[]).filter(row=>row.unit&&row.unit!=='stock').map(row=>'<p>'+escape(row.sku+' · '+row.quantity+' '+row.unit+
+          (row.unit==='drop'?'; when converting liquid volume, estimated '+(row.dropsPerMl||'20')+' drops per mL':'')+
+          (row.conversionReference?' · '+row.conversionReference:''))+'</p>').join(''))+valuationDetails(t)+'</details>';
     });
     return '<nav class="row inventory-nav" aria-label="Inventory sections"><a href="#inventory-entry">Inventory</a>'
       + '<a href="#purchasing-workflow">Purchasing</a><a href="#commercial-orders">Sales orders</a>'
@@ -174,7 +176,7 @@ window.ToolkitInventoryView = (() => {
       + field('unitCost', 'Cost per stock unit', input('unitCost', 'inputmode="decimal"'))
       + field('productionSource', 'Production source', select('productionSource', [['manual','Enter materials manually'],['formula','Use saved formulation']]))
       + field('batches', 'Number of batches', input('batches', 'inputmode="numeric"'))
-      + field('inputs', 'Materials used (SKU, location, quantity; optional fourth field: drops)', '<textarea name="inputs" rows="4"></textarea>')
+      + field('inputs', 'Materials used (SKU, location, quantity; optional unit: µL, mL, L or drops)', '<textarea name="inputs" rows="4"></textarea>')
       + field('reason', 'Reason', input('reason', 'maxlength="160"'))
       + field('customer', 'Customer ID', input('customer', 'maxlength="160" list="inventory-customers"'))
       + '<datalist id="inventory-customers">' + options((state.contacts ?? []).filter(c => c.kind === 'customer')
@@ -340,6 +342,10 @@ window.ToolkitInventoryView = (() => {
       if (command.type === 'production' && command.productionSource!=='formula') command.inputs = command.inputs.split(/\r?\n/).filter(line => line.trim()).map(line => {
         const parts = line.split(',').map(value => value.trim());
         if (parts.length===3){const [sku,location,quantity]=parts;return {sku,location,quantity};}
+        if(parts.length===4&&['ul','ml','l'].includes(parts[3].toLowerCase().replace(/[µμ]/g,'u'))){
+          const [sku,location,quantity,unit]=parts;
+          return {sku,location,quantity,unit:unit.toLowerCase().replace(/[µμ]/g,'u')};
+        }
         if(parts.length>=4&&parts.length<=5&&['drop','drops','gtt'].includes(parts[3].toLowerCase())){
           const [sku,location,quantity,,rate]=parts;
           return {sku,location,quantity,unit:'drop',dropsPerMl:rate||'20'};

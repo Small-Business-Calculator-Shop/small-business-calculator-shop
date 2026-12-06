@@ -226,7 +226,12 @@ test('invoiced contribution reconciles tax, actual delivery, stock returns, cust
   post('commercialPayment',{poId,paymentRef:'PAY-'+rate,amount:rate==='0'?'23':'25'});
   const returnId=post('customerReturn',{poId,lineId:'1',fulfillmentId,delivery:'RET-'+rate,location:'Main',quantity:'1',reason:'Fixture'});
   assert.equal(row('Invoiced contribution')[4],'Return missing an issued credit');
-  issue('credit note','CN-'+rate,{invoice:'INV-'+rate,amount:'10',returnId,reason:'Fixture'});
+  if(rate==='10'){
+   issue('credit note','FIRST-10',{invoice:'INV-10',amount:'1',returnId,reason:'First partial credit'});
+   assert.equal(journal.transactions.at(-1).issuedSnapshot.creditTax.tax.numerator,'9');
+  }
+  issue('credit note','CN-'+rate,{invoice:'INV-'+rate,amount:rate==='10'?'9':'10',returnId,reason:'Fixture'});
+  if(rate==='10')assert.deepEqual(journal.transactions.at(-1).issuedSnapshot.creditTax.tax,{numerator:'41',denominator:'50'});
   const beforeRefund=stamp();
   post('customerRefund',{poId,creditId:'CN-'+rate,paymentRef:'CASH-'+rate,amount:'7',reason:'Fixture'});
   if(rate==='0'){
@@ -235,7 +240,7 @@ test('invoiced contribution reconciles tax, actual delivery, stock returns, cust
    assert.deepEqual(row('Net cash',{recorded:beforeRefund}),['SNAP-0','USD 23.00','USD 23.00','-USD 10.00']);
    assert.equal(row('Invoiced contribution')[4],'Actual delivery cost unavailable');
   }else{
-   assert.deepEqual(row('Invoiced contribution'),['SNAP-10','USD 2.00','USD 4.00','Unavailable','Credit tax allocation unavailable']);
+   assert.deepEqual(row('Invoiced contribution'),['SNAP-10','USD 1.09','USD 4.00','USD 7.91','Reconciled']);
   }
  }
 });

@@ -79,8 +79,9 @@ window.ToolkitInventoryCommerceView = (() => {
     return '<div class="grid" data-formulation-line><label>Material or packaging<select>'
       +options([['','Select material'],...stock.items.filter(i=>['raw material','packaging'].includes(i.kind)).map(i=>[i.sku,i.name+' · '+i.unit])])
       +'</select></label><label>Quantity per batch<input inputmode="decimal" required></label>'
-      +'<label>Measurement<select data-material-unit><option value="stock">Stock unit</option><option value="drop">Drops</option></select></label>'
+      +'<label>Measurement<select data-material-unit><option value="stock">Stock unit</option><option value="drop">Drops</option><option value="ul">µL</option><option value="ml">mL</option><option value="l">L</option></select></label>'
       +'<label>Optional drops per mL<input data-drop-rate inputmode="decimal" placeholder="20 (estimate)"></label><p class="muted">Drops are estimated when converted to liquid volume. Leave the adjustment blank for 20 drops per mL.</p>'
+      +'<label>Calibration or rate source (optional)<input data-drop-reference maxlength="160"></label>'
       +'<button type="button" data-remove-formulation>Remove material</button></div>';
   }
   function renderFormulations(stock){
@@ -369,6 +370,7 @@ window.ToolkitInventoryCommerceView = (() => {
       materialRows.lastElementChild.querySelector('input').value=row.enteredQuantity??(row.quantity?qty(ToolkitInventory.read(row.quantity)):'');
       materialRows.lastElementChild.querySelector('[data-material-unit]').value=row.enteredUnit||'stock';
       materialRows.lastElementChild.querySelector('[data-drop-rate]').value=row.dropsPerMl||'';
+      materialRows.lastElementChild.querySelector('[data-drop-reference]').value=row.conversionReference||'';
     };
     formulation.elements.namedItem('sku').addEventListener('change',event=>{
       const saved=stock.formulations.find(f=>f.sku===event.target.value);
@@ -394,7 +396,7 @@ window.ToolkitInventoryCommerceView = (() => {
       try{
         const values=Object.fromEntries(new FormData(formulation));
         await submit({...values,type:'saveFormulation',id:crypto.randomUUID(),confirmed:values.confirmed==='on',
-          materials:[...materialRows.children].map(row=>({sku:row.querySelector('select').value,quantity:row.querySelector('input').value.trim(),unit:row.querySelector('[data-material-unit]').value,...(row.querySelector('[data-material-unit]').value==='drop'?{dropsPerMl:row.querySelector('[data-drop-rate]').value.trim()||'20'}:{})}))});
+          materials:[...materialRows.children].map(row=>({sku:row.querySelector('select').value,quantity:row.querySelector('input').value.trim(),unit:row.querySelector('[data-material-unit]').value,...(row.querySelector('[data-material-unit]').value==='drop'?{dropsPerMl:row.querySelector('[data-drop-rate]').value.trim(),conversionReference:row.querySelector('[data-drop-reference]').value.trim()}:{})}))});
       }catch(error){formulation.querySelector('#formulation-status').textContent=error.message;}
       finally{button.disabled=!ready;}
     });
@@ -603,6 +605,8 @@ window.ToolkitInventoryCommerceView = (() => {
       if (doc.amount) {
         table.headers = ['Reference','Amount'];
         table.rows.push([doc.paymentRef || doc.invoice, format(doc.amount,doc.currency)]);
+        if(doc.creditTax)summary.push('Credit excluding tax '+format(doc.creditTax.net,doc.currency),
+          'Allocated credit tax '+format(doc.creditTax.tax,doc.currency));
         if (doc.reason) summary.push(doc.reason);
       }
       const download=async()=>{

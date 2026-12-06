@@ -294,7 +294,7 @@
           throw Error('Use distinct material and packaging SKUs in the product currency');
         seen.add(row.sku);
         const conversion=stockInputQuantity(row,item.unit);
-        return {sku:item.sku,quantity:conversion.quantity.exact(),...(row.unit==='drop'?{enteredQuantity:row.quantity,enteredUnit:'drop',estimated:conversion.estimated,...(conversion.estimated?{dropsPerMl:conversion.dropsPerMl}:{})}:{})};
+        return {sku:item.sku,quantity:conversion.quantity.exact(),...(row.unit&&row.unit!=='stock'?{enteredQuantity:row.quantity,enteredUnit:row.unit,estimated:conversion.estimated,...(conversion.estimated?{dropsPerMl:conversion.dropsPerMl,...(conversion.conversionReference?{conversionReference:conversion.conversionReference}:{})}:{})}:{})};
       });
       work.formulations=work.formulations.filter(formula=>formula.sku!==product.sku);
       work.formulations.push({id,sku:product.sku,yieldQuantity:yieldQuantity.exact(),materials});
@@ -508,6 +508,7 @@
         const credited = order.documents.filter(d => d.invoice === invoice.id)
           .reduce((sum, doc) => sum.add(asQ(doc.amount)), zero);
         if (amount.add(credited).sub(invoiced).n > 0n) throw Error('Credit exceeds invoice balance');
+        let creditTax;
         if(cmd.returnId){
           const returned=order.returns.find(entry=>entry.id===cmd.returnId);
           const line=returned&&invoice.lines.find(row=>row.lineId===returned.lineId);
@@ -520,10 +521,30 @@
           const limit=settle(asQ(line.total).mul(eligibleQuantity.div(invoiceQuantity)),digits);
           const prior=linked.reduce((sum,doc)=>sum.add(asQ(doc.amount)),zero);
           if(amount.add(prior).sub(limit).n>0n)throw Error('Credit exceeds the invoiced amount for the returned quantity');
+          if(cmd.creditTaxVersion===1){
+            if(settle(amount,digits).sub(amount).n)throw Error('Enter a credit in currency minor units');
+            const gross=settle(asQ(line.total),digits);
+            const priorCredits=order.documents.filter(doc=>doc.kind==='credit note'&&doc.invoice===invoice.id);
+            const sameLine=priorCredits.filter(doc=>doc.creditTax?.lineId===line.lineId);
+            const already=sameLine.reduce((sum,doc)=>sum.add(asQ(doc.amount)),zero);
+            if(already.add(amount).sub(gross).n>0n)throw Error('Credits exceed the issued line amount');
+            const sourceLine=order.lines.find(row=>row.id===line.lineId);
+            const issuedTax=line.taxDetails?asQ(line.taxDetails.tax)
+              :sourceLine.tax.mul(invoiceQuantity.div(sourceLine.quantity));
+            const priorUnallocated=priorCredits.some(doc=>!doc.creditTax);
+            // A legacy, unclassified credit can already have used some of the original tax.
+            if(!issuedTax.n||!priorUnallocated){
+              const cumulative=issuedTax.n?settle(issuedTax.mul(already.add(amount).div(gross)),digits):zero;
+              const previous=sameLine.reduce((sum,doc)=>sum.add(asQ(doc.creditTax.tax)),zero);
+              const tax=cumulative.sub(previous);
+              if(tax.n<0n||tax.sub(amount).n>0n)throw Error('Cannot allocate credit tax to this amount');
+              creditTax={lineId:line.lineId,method:'proportional issued line',tax:tax.exact(),net:amount.sub(tax).exact()};
+            }
+          }
         }
         const document = documentSnapshot(cmd, order, work, kind);
         order.documents.push({...document, lines: [], invoice: invoice.id, amount: amount.exact(),
-          ...(cmd.returnId?{returnId:cmd.returnId}:{}),
+          ...(cmd.returnId?{returnId:cmd.returnId}:{}),...(creditTax?{creditTax}:{}),
           reason: text(cmd.reason, 'credit reason')});
       } else order.documents.push(documentSnapshot(cmd, order, work, kind));
     } else throw Error('Unsupported commercial transaction');

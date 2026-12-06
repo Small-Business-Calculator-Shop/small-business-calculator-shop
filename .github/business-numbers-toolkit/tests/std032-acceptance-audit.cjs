@@ -56,7 +56,7 @@ const special={
  'RPT-I-007-013':'Recorded duty and historical allocation. Statutory treatment and complete acceptance open.',
  'RPT-I-007-009':'Documented merchandise returns and stock restoration. Linked credit and cash refund reconciled separately. Independent acceptance and broader exception evidence remain open.',
  'RPT-I-007-004':'Authoritative merchandise journal replay. Separate currency and cost evidence with independent historical checkpoints. Independent presentation and engineering acceptance remain open.',
- 'RPT-I-001-004':'Saved formulation and order replay. Stock, batch and shortage quantities reconcile under exact arithmetic. Review requirements remain open.',
+ 'RPT-I-001-004':'Saved formulation and order replay. Stock, batch and shortage quantities reconcile with converted stock units and estimated conversion provenance. Review requirements remain open.',
  'RPT-I-001-006':'Inventory journal replay, SKU/date selection and valuation. Pending reconciliation of authorization, storage and historical conditions in scope.',
  'RPT-U-016':'Supplier commitments from commercial journal. Historical cutoffs are implemented. Pending supplier-level reconciliation and complete exception and visual reviews.',
  'RPT-U-017':'Supplier variance from matched receipts and invoice corrections. Historical cutoffs are implemented. Pending broader correction and cost-policy reconciliation.',
@@ -93,7 +93,7 @@ function audit(){
   const classifiedSales=['RPT-I-007-002','RPT-I-007-003','RPT-I-007-008'].includes(id);
   if(classifiedSales){statuses[1]='P';statuses[3]='P';statuses[4]='P';statuses[8]='P';}
   rows.push({id,title,audience,contract,statuses,scope:classifiedSales
-   ?'Manual model and classified journal snapshots. Effective and recorded cutoffs, latest snapshot per order, invoice, credit, cash and fulfillment reconciliation, actual delivery provenance and six-format output. Unallocated credit tax, overhead, unclassified history and full acceptance remain open.'
+   ?'Manual model and classified journal snapshots. Effective and recorded cutoffs, latest snapshot per order, invoice, credit, cash and fulfillment reconciliation, actual delivery provenance and six-format output. Linked line credit tax allocates against the issued invoice. Unallocated historical and general credit tax, overhead, unclassified history and full acceptance remain open.'
    :savedProperty?'Saved property periods and manual planning. Property and period filtering, UTC revision cutoff, exact portfolio reconciliation and shared output. Independent and statutory gates remain open.':manual
    ?'Manual model. Independent baseline, per-required-field missing input, snapshot lineage, optional period metadata and offline six-format text and geometry. Authoritative mapping and all open criteria remain.'
    :special[id]});

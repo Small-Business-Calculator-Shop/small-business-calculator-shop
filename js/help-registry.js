@@ -71,7 +71,7 @@ const transactions={
     target:'Set a stock target so the report identifies replenishment requirements.',
     consume:'Deduct unreserved stock used for work. For example, consuming 2 available units leaves 2 fewer on hand and records their carrying cost.',
     produce:'Receive finished output with a separately established cost. Use Produce from materials when the inputs should be deducted in the same transaction.',
-    production:'Enter output and input lines with stock locations. Production removes the inputs and carries their cost to the output atomically.',
+    production:'Enter actual material quantities or scale the selected formulation to the output quantity. Production deducts from available material stock and carries the cost into output. An estimated drop conversion results in estimated output valuation.',
     adjustIn:'Use a counted surplus as the quantity, enter an actual or provisional cost and record the reason for the discrepancy.',
     adjustOut:'Use a counted loss as the quantity and record the reason. Reserved units must be released before an adjustment can remove them.',
     release:'Return unused reserved units to available stock. A release leaves physical stock and book value unchanged.',
@@ -92,7 +92,7 @@ const transactions={
     reverseSupplierInvoice:'Select the original booking and give a reason. Reverse linked payments first so the audit remains balanced.',
     reverseSupplierPayment:'Select a payment booking and give a reason. The original entry remains visible.',
     issueCustomerDocument:'Choose an eligible order and document. Preview or download the issued snapshot. Packing slips omit prices.',
-    saveFormulation:'Choose a finished product, enter its sellable yield and list each material quantity per batch. Purchasing uses the saved version on selection.'
+    saveFormulation:'Enter sellable yield and each material quantity per batch. For drops, enter drops per millilitre and an optional rate or calibration reference. The converted volume stays estimated. Saved revisions drive purchasing and scaled production. Measure actual usage when planned conversion is unsuitable.'
   };
  const additionalFields={
   experience:'Select the amount of guidance shown while working. The calculations and saved records remain available in every mode.',

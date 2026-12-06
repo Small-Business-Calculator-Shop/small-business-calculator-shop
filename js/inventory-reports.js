@@ -67,7 +67,8 @@
     group.lineage.push([entry.id,order.salesRef,entry.fulfillmentId,entry.effectiveAt,commands.get(entry.id).recordedAt]);
     for(const doc of order.documents.filter(doc=>doc.kind==='credit note'&&doc.returnId===entry.id))
     {
-     group.credits.push([entry.reference,doc.id,doc.invoice,kernel.money(doc.amount,item.currency)]);
+     group.credits.push([entry.reference,doc.id,doc.invoice,kernel.money(doc.amount,item.currency),
+      doc.creditTax?kernel.money(doc.creditTax.tax,item.currency):'Unavailable']);
      for(const refund of order.refunds??[])if(refund.creditId===doc.id)
       group.refunds.push([entry.reference,doc.id,refund.reference,kernel.money(refund.amount,item.currency),refund.effectiveAt]);
     }
@@ -79,7 +80,7 @@
     {text:(group.incomplete?'Known restored cost subtotal ':'Restored cost total ')+kernel.money(group.known,currency)+
      (group.incomplete?' · incomplete':'')+(group.estimated?' · includes estimates':'')},
     {headers:['Return ID','Sales order','Fulfillment ID','Effective (UTC)','Recorded (UTC)'],rows:group.lineage});
-   if(group.credits.length)sections.push({headers:['Return reference','Credit note','Invoice','Issued credit'],rows:group.credits});
+   if(group.credits.length)sections.push({headers:['Return reference','Credit note','Invoice','Issued credit','Allocated tax'],rows:group.credits});
    if(group.refunds.length)sections.push({headers:['Return reference','Credit note','Cash reference','Cash refunded','Effective (UTC)'],rows:group.refunds});
   }
   if(!groups.size)sections.push({text:'No documented merchandise returns match these cutoffs.'});
@@ -187,6 +188,12 @@
      rows:plan.production.map(row=>[row.sku,formulas.get(row.sku).id,quantity(row.demand),quantity(row.available),quantity(row.batches)])},
     {headers:['Material SKU','Unit','Required','Free stock','Shortage'],
      rows:plan.lines.map(row=>[row.sku,items.get(row.sku).unit,quantity(row.gross),quantity(row.available),quantity(row.shortage)])});
+   const conversions=plan.production.filter(row=>row.batches.n).flatMap(row=>formulas.get(row.sku).materials
+    .filter(material=>material.enteredUnit).map(material=>[row.sku,material.sku,
+     material.enteredQuantity+' '+({drop:'drops',ul:'µL',ml:'mL',l:'L'}[material.enteredUnit]),quantity(inventory.read(material.quantity))+' '+items.get(material.sku).unit,
+     material.estimated?'Estimated · '+material.dropsPerMl+' drops/mL'+
+      (material.conversionReference?' · '+material.conversionReference:''):material.enteredUnit==='drop'?'Counted in stock units':'Exact metric volume conversion']));
+   if(conversions.length)sections.push({headers:['Finished SKU','Material','Entered per batch','Stock per batch','Conversion evidence'],rows:conversions});
   }
   if(missing.length)sections.push({text:'Finished orders missing a formulation',heading:true},{headers:['Finished SKU','Order'],rows:missing});
   if(!groups.size)sections.push({text:mixed?'No actionable unreserved stock demand matches these cutoffs.':'No unreserved demand with a saved formulation matches these cutoffs.'});
@@ -362,6 +369,7 @@
   const taxFor=(row,line)=>row.taxDetails?inventory.read(row.taxDetails.tax)
    :line.tax.mul(inventory.read(row.quantity).div(line.quantity));
   const tax=active.reduce((total,{line,invoiced})=>invoiced.reduce((subtotal,row)=>subtotal.add(taxFor(row,line)),total),new kernel.Q(0n));
+  const creditTax=sumAmounts(credits.filter(doc=>doc.creditTax),doc=>doc.creditTax.tax);
   const delivered=['delivered','collected'].includes(order.deliveryState);
   const knownNoDelivery=['Customer collection','Not applicable','Digital delivery'].includes(order.deliveryMethod);
   let reason='';
@@ -370,14 +378,14 @@
    .sub(sumAmounts(fulfilled,row=>row.quantity)).n))reason='Invoiced and fulfilled quantities differ';
   else if(stockCosts.some(row=>row.totalCost===null||row.estimated)||order.returns.some(row=>row.cost===null||row.estimated))
    reason='Stock cost missing or estimated';
-  else if(credited.n&&tax.n)reason='Credit tax allocation unavailable';
+  else if(tax.n&&credits.some(doc=>!doc.creditTax))reason='Credit tax allocation unavailable';
   else if(order.returns.some(returned=>!credits.some(credit=>credit.returnId===returned.id)))reason='Return missing an issued credit';
   else if(duties.n)reason='Customer duty treatment unresolved';
   else if((freight.n||deliveryCost?.n)&&!delivered)reason='Delivery completion unconfirmed';
   else if((freight.n||(order.deliveryMethod&&!knownNoDelivery))&&deliveryCost===null)reason='Actual delivery cost unavailable';
   else if(!order.deliveryMethod&&deliveryCost===null)reason='Delivery basis unavailable';
-  const contribution=reason?null:netBilled.sub(tax).sub(netCost).sub(deliveryCost??new kernel.Q(0n));
-  return {gross,credited,paid,refunded,netBilled,netCash,unsettled:netBilled.sub(netCash),tax,netCost,contribution,reason,
+  const contribution=reason?null:netBilled.sub(tax.sub(creditTax)).sub(netCost).sub(deliveryCost??new kernel.Q(0n));
+  return {gross,credited,paid,refunded,netBilled,netCash,unsettled:netBilled.sub(netCash),tax:tax.sub(creditTax),netCost,contribution,reason,
    invoiceIds:invoices.map(doc=>doc.id)};
  }
  function merchandiseSales(type,journal,{effective,recorded}={}){
@@ -441,7 +449,7 @@
    {headers:['Snapshot','Credits at cutoff','Cash refunds at cutoff'],rows:group.rows.map(row=>row.adjustments)},
    {headers:['Snapshot','Gross invoiced','Net billed','Issued invoices'],rows:group.rows.map(row=>row.billing)},
    {headers:['Snapshot','Payments','Net cash','Billed less cash'],rows:group.rows.map(row=>row.cash)},
-   {headers:['Snapshot','Invoice tax','Known net stock cost','Invoiced contribution','Reconciliation'],rows:group.rows.map(row=>row.realized)},
+   {headers:['Snapshot','Tax net of credits','Known net stock cost','Invoiced contribution','Reconciliation'],rows:group.rows.map(row=>row.realized)},
    {text:(group.missing?'Known snapshot contribution subtotal ':'Snapshot contribution ')+kernel.money(group.known,currency)+
     (group.estimated?' · includes estimates':'')});
   if(!groups.size)sections.push({text:'No classified snapshots match these cutoffs. Issue an internal profitability report for a merchandise-only order.'});
