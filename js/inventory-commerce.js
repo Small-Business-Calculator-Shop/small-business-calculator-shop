@@ -470,7 +470,7 @@
       if(order.supplier||order.state!=='converted')throw Error('Select an open sales order');
       if(order.payments.some(payment=>!payment.reversedBy)||order.documents.some(doc=>['invoice','packing slip','delivery note'].includes(doc.kind)))
         throw Error('Resolve issued documents and payments before cancelling this sales order');
-      if(order.serviceFulfillments?.some(row=>!row.replacedBy))throw Error('Resolve recorded service completions before cancelling the sales order');
+      if(order.serviceFulfillments?.some(row=>!row.replacedBy&&rational(row.quantity).n>0n))throw Error('Resolve recorded service completions before cancelling the sales order');
       order.cancelReason=text(cmd.reason,'cancellation reason');
       for(const line of order.lines.filter(line=>line.sku)){
         const identity=JSON.stringify([order.party,order.salesRef,line.sku]);
@@ -541,13 +541,14 @@
     } else if (type === 'recordServiceFulfillment') {
       if(order.supplier||order.state!=='converted'||!line||line.sku)
         throw Error('Choose a service line on a converted customer order');
-      const completed=number(cmd.quantity,'completed service quantity',true),cost=number(cmd.amount,'actual service cost');
+      const completed=number(cmd.quantity,'completed service quantity'),cost=number(cmd.amount,'actual service cost');
       const evidence=text(cmd.serviceEvidence,'service completion and cost reference');
       const digits=new Intl.NumberFormat('en',{style:'currency',currency:order.currency}).resolvedOptions().maximumFractionDigits;
       if(settle(cost,digits).sub(cost).n)throw Error('Enter actual service cost in currency minor units');
       const entries=order.serviceFulfillments??(order.serviceFulfillments=[]);
       const prior=cmd.replaces?entries.find(row=>row.id===cmd.replaces&&row.lineId===line.id&&!row.replacedBy):null;
       if(cmd.replaces&&!prior)throw Error('Choose an active service completion on this line to correct');
+      if(!completed.n&&(!prior||cost.n))throw Error('A zero quantity requires an active completion correction and zero actual cost');
       const lineage=new Set();
       for(let source=prior;source;source=entries.find(row=>row.id===source.replaces))lineage.add(source.id);
       if(work.commercial.some(other=>other.serviceFulfillments?.some(row=>

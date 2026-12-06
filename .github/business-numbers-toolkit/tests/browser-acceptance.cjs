@@ -685,6 +685,7 @@ async function verify(name, engine) {
       ['mixedShopping','RPT-I-017-005','Box'],
       ['startupReadiness','RPT-I-018-012','Startup capital'],
       ['expansionReadiness','RPT-I-019-014','No saved analysis for RPT-I-019-001.'],
+      ['liveWorkingCapital','RPT-U-004','Net customer receivables'],
       ['consolidatedRecords','RPT-U-024','Planning evidence · USD'],
       ['merchandise-sales-all','RPT-U-008','Net cash USD 9.00'],
       ['merchandise-sales-retail','RPT-I-007-002','CONTRIB-retail'],
@@ -706,7 +707,13 @@ async function verify(name, engine) {
         assert.deepEqual(await row.locator('th,td').allTextContents(),['USD 10.00','USD 0.00','USD 5.00','USD 10.00','2','Recorded']);
       }else{
         assert(await output.getByText(evidence,{exact:true}).first().isVisible());
-        if(selection==='consolidatedRecords'){
+        if(selection==='liveWorkingCapital'){
+          for(const [label,amount] of [['Net customer receivables','USD 8.00'],['Pre-invoice customer advances','USD 2.00'],
+            ['Invoiced order excess cash','USD 3.00'],['Booked supplier payables','USD 10.00']]){
+            const total=output.getByRole('row').filter({has:page.getByRole('rowheader',{name:label,exact:true})});
+            assert.deepEqual(await total.locator('th,td').allTextContents(),[label,amount]);
+          }
+        }else if(selection==='consolidatedRecords'){
           const table=output.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Reconciled issued orders',exact:true})});
           assert.deepEqual(await table.getByRole('row').last().locator('th,td').allTextContents(),
             ['USD','USD 12.00','USD 9.00','USD 4.00','USD 5.00','2 of 2']);
@@ -746,6 +753,8 @@ async function verify(name, engine) {
           const lines=pdfLines(pdf);
           assert(lines.includes(id)&&lines.join('').replace(/\s/g,'').includes(evidence.replace(/\s/g,'')),id+' '+format);
           if(selection==='liveTurnover')assert(lines.includes('2'),id+' '+format+' turns');
+          if(selection==='liveWorkingCapital')for(const value of ['USD 8.00','USD 2.00','USD 3.00','USD 10.00'])
+            assert(lines.includes(value),id+' '+format+' '+value);
           if(selection==='consolidatedRecords')for(const value of ['USD 12.00','USD 9.00','USD 4.00','USD 5.00','2 of 2'])
             assert(lines.includes(value),id+' '+format+' '+value);
           if(selection.startsWith('merchandise-sales-')&&selection!=='merchandise-sales-all')assert(lines.includes('Snapshot contribution USD 0.00'),id+' '+format+' contribution');

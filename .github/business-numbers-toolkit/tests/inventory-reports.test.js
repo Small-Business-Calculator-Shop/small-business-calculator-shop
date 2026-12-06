@@ -59,6 +59,10 @@ test('merchandise supplier reports reconcile mixed-order duty and exclude draft 
  const prior={recorded:'2026-01-01T00:00:04Z'};
  assert(texts(recordedDuty(journal,prior)).includes('Duty allocated to receipts USD 0.00'));
  assert(texts(supplierExposure(journal,prior)).includes('Undelivered line commitment USD 60.00'));
+ const {workingCapital}=require('../../../js/inventory-reports');
+ const capital=scope=>workingCapital(journal,scope).sections.find(section=>section.headers?.includes('Recorded component')).rows;
+ assert(capital().some(([label,value])=>label==='Booked supplier payables'&&value==='USD 50.00'));
+ assert(capital(prior).some(([label,value])=>label==='Booked supplier payables'&&value==='USD 0.00'));
  assert(texts(merchandiseLandedCost(journal)).includes('Recorded landed cost USD 33.00'));
  assert(texts(merchandiseLandedCost(journal,prior)).includes('No active merchandise supplier receipts at these cutoffs.'));
  post('order',{sku:'stock',customer:'A',order:'A1',orderedQuantity:'2'});
@@ -352,4 +356,9 @@ test('mixed-order contribution requires documented service completion and preser
   overheadEvidence:'Misidentified statement line',replaces:previous,reason:'Corrected statement total',
   expenseStatement:[{source:'Unrelated utilities',amount:'3'}]});
  assert.equal(coverage()[4],'Statement lines differ');
+ const priorCompletion=journal.transactions.find(entry=>entry.type==='recordServiceFulfillment'&&entry.replaces===id).id;
+ assert.throws(()=>post('recordServiceFulfillment',{...source,replaces:priorCompletion,quantity:'0',reason:'Void'}),/zero actual cost/);
+ post('recordServiceFulfillment',{...source,replaces:priorCompletion,quantity:'0',amount:'0',reason:'Void'});
+ assert.equal(contribution()[4],'Invoiced and documented service quantities differ');
+ assert.equal(contribution({recorded:before})[3],'USD 11.00');
 });

@@ -92,8 +92,8 @@ function audit(){
   if(savedProperty){statuses[1]='P';statuses[3]='P';statuses[4]='P';}
   const classifiedSales=['RPT-I-007-002','RPT-I-007-003','RPT-I-007-008'].includes(id);
   if(classifiedSales){statuses[1]='P';statuses[3]='P';statuses[4]='P';statuses[8]='P';}
-  if(id==='RPT-U-008'){statuses[1]='P';statuses[3]='P';statuses[4]='P';statuses[8]='P';}
-  rows.push({id,title,audience,contract,statuses,scope:id==='RPT-U-008'
+  if(['RPT-U-004','RPT-U-008'].includes(id)){statuses[1]='P';statuses[3]='P';statuses[4]='P';statuses[8]='P';}
+  rows.push({id,title,audience,contract,statuses,scope:id==='RPT-U-004'?'Manual funding-gap model and live working-capital exposure from journals. Receivables, deposits, supplier balances and stock remain distinct by currency, with six-format evidence. Cash availability and timing remain separate inputs.':id==='RPT-U-008'
    ?'Manual model and operating result from the sales journal. Stock and service orders reconcile against observed fulfillment costs, with unclassified deposits separately visible, allocated overhead, unallocated period expenses, statement source and amount reconciliation and six-format evidence. Incomplete source coverage, independent period completeness and full acceptance remain open.'
    :classifiedSales
    ?'Manual model and classified journal snapshots. Effective and recorded cutoffs, latest snapshot per order, invoice, credit, cash and fulfillment reconciliation, actual delivery provenance and six-format output. Linked and explicitly selected general line credits allocate against the issued invoice. Unambiguous historical allocation is separately disclosed. Dated and currency-matched actual overhead is allocated from sourced pools with a traceable remainder and historical corrections. Ambiguous credit tax, complete expense coverage, unclassified history and full acceptance remain open.'

@@ -6,6 +6,7 @@ const {verifyArtifact}=require('./std029-procedures.cjs');
 
 // Reviewed repeatable scenarios within critical financial integrity controls.
 const criticalEvidence=new Map([
+ ['RPT-U-004/source-review-result','STD-032 · reconcile working-capital components without offsetting deposits and receivables'],
  ['RPT-U-008/source-review-result','STD-032 · reconcile stock and service orders, document actual costs and separate a pre-invoice deposit'],
  ['RPT-U-017/historical-cutoffs','STD-006/032 · distinguish receipt and invoice at historical cutoffs'],
  ['RPT-I-007-009/return-result','STD-006/032 · isolate restored cost, linked issued credit, cash refund and cutoff'],

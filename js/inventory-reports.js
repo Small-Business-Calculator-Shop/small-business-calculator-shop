@@ -393,7 +393,7 @@
   return {title,sections};
  }
  const sumAmounts=(rows,value)=>rows.reduce((total,row)=>total.add(inventory.read(value(row))),new kernel.Q(0n));
- function merchandiseSettlement(order,movements,deliveryCost){
+ function customerSettlement(order){
   const invoices=order.documents.filter(doc=>doc.kind==='invoice');
   const credits=order.documents.filter(doc=>doc.kind==='credit note');
   const invoiceLines=invoices.flatMap(doc=>doc.lines);
@@ -405,6 +405,10 @@
   const paid=sumAmounts(order.payments.filter(row=>!row.reversedBy),row=>row.amount);
   const refunded=sumAmounts(order.refunds??[],row=>row.amount);
   const netBilled=gross.sub(credited),netCash=paid.sub(refunded);
+  return {invoices,credits,invoiceLines,freight,duties,gross,credited,paid,refunded,netBilled,netCash};
+ }
+ function merchandiseSettlement(order,movements,deliveryCost){
+  const {invoices,credits,invoiceLines,freight,duties,gross,credited,paid,refunded,netBilled,netCash}=customerSettlement(order);
   const active=order.lines.map(line=>({
    line,
    invoiced:invoiceLines.filter(row=>row.lineId===line.id),
@@ -604,7 +608,69 @@
   sections.push({text:(all?'Each invoiced or paid customer order is included once. Invoiced service lines require actual costs and completion evidence before contribution can be determined. ':'Only the latest matching snapshot per sales order is counted. The issued snapshot stays fixed. ')+'At the report cutoff, net billed subtracts issued credits from invoice totals rounded per document. Net cash subtracts cash refunds from recorded payments. Payments are order-level and do not allocate to individual invoices. Invoiced contribution uses net billed revenue less net tax, stock cost, documented service cost and delivery cost. Historical tax reconstructed from issued invoice lines is analysis only. The after-overhead result deducts the recorded cost allocations for each reconciled order. Full source pools are shown for reconciliation and may include orders in other channels or an unallocated balance. The all-orders result deducts each recorded pool once, including unallocated period expenses, and requires all issued orders to reconcile. Expense controls compare the statement total, source count and any supplied statement lines with the recorded pools for each month and currency. A matching control covers only the stated period. Resolve the stated reconciliation issue before relying on an unavailable result. Currency totals remain separate.'});
   return {title,sections,...(all?{operatingSummary}:{})};
  }
- const api={investment,merchandiseSales,merchandiseTurnover,
+ function workingCapital(journal,{effective,recorded}={}){
+  const title='Recorded working capital exposure';
+  const sections=[{text:'RPT-U-004'},{text:'Internal · recorded balances by currency'},
+   {text:'Effective through '+(effective??'all dates')+' · Recorded through '+(recorded??'all dates')}];
+  if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}]};
+  const commerce=typeof module==='object'?require('./inventory-commerce'):root.ToolkitInventoryCommerce;
+  const stock=inventory.snapshot(journal,effective,{recordedAsOf:recorded,compact:true});
+  const zero=new kernel.Q(0n),groups=new Map(),items=new Map(stock.items.map(item=>[item.sku,item]));
+  const groupFor=currency=>{
+   if(!groups.has(currency))groups.set(currency,{customers:[],suppliers:[],receivable:zero,advance:zero,excess:zero,
+    payable:zero,unbilled:zero,commitments:zero,unapplied:zero,inventoryValue:zero,costIncomplete:false,estimated:false});
+   return groups.get(currency);
+  };
+  for(const order of stock.commercial){
+   const cash=value=>kernel.money(value,order.currency);
+   if(order.supplier){
+    const {payable,undelivered,unapplied}=commerce.supplierPosition(order);
+    const unbilled=commerce.unbilledSupplierReceipts(order).reduce((sum,row)=>sum.add(row.value),zero);
+    if(!payable.n&&!undelivered.n&&!unapplied.n&&!unbilled.n)continue;
+    const group=groupFor(order.currency);
+    group.payable=group.payable.add(payable);
+    group.unbilled=group.unbilled.add(unbilled);
+    group.commitments=group.commitments.add(undelivered);
+    group.unapplied=group.unapplied.add(unapplied);
+    group.suppliers.push([order.reference,cash(payable),cash(unbilled),cash(undelivered),cash(unapplied)]);
+   }else{
+    const {invoices,netBilled,netCash}=customerSettlement(order);
+    const balance=netBilled.sub(netCash);
+    if(!balance.n)continue;
+    const group=groupFor(order.currency);
+    const receivable=balance.n>0n?balance:zero;
+    const excess=balance.n<0n?zero.sub(balance):zero;
+    group.receivable=group.receivable.add(receivable);
+    if(invoices.length)group.excess=group.excess.add(excess);
+    else group.advance=group.advance.add(excess);
+    group.customers.push([order.salesRef??order.reference,cash(receivable),cash(invoices.length?zero:excess),cash(invoices.length?excess:zero)]);
+   }
+  }
+  for(const line of stock.balances){
+   if(!inventory.read(line.onHand).n)continue;
+   const group=groupFor(items.get(line.sku).currency);
+   group.inventoryValue=group.inventoryValue.add(inventory.read(line.knownValue));
+   group.costIncomplete||=line.value===null;
+   group.estimated||=line.estimated;
+  }
+  for(const [currency,group] of groups){
+   const cash=value=>kernel.money(value,currency);
+   sections.push({text:currency,heading:true});
+   if(group.customers.length)sections.push({headers:['Sales order','Net receivable','Pre-invoice advance','Invoiced order excess'],rows:group.customers});
+   if(group.suppliers.length)sections.push({headers:['Purchase order','Booked payable','Unbilled receipt cost','Undelivered lines','Unapplied payments'],rows:group.suppliers});
+   sections.push({headers:['Recorded component','Amount'],rows:[
+    ['Net customer receivables',cash(group.receivable)],['Pre-invoice customer advances',cash(group.advance)],
+    ['Invoiced order excess cash',cash(group.excess)],['Booked supplier payables',cash(group.payable)],
+    ['Unbilled supplier receipt cost',cash(group.unbilled)],['Undelivered supplier lines',cash(group.commitments)],
+    ['Unapplied supplier payments',cash(group.unapplied)],
+    [group.costIncomplete?'Known inventory value · incomplete':group.estimated?'Inventory carrying value · includes estimates':'Inventory carrying value',cash(group.inventoryValue)]
+   ]});
+  }
+  if(!groups.size)sections.push({text:'No open recorded exposures or on-hand inventory at these cutoffs.'});
+  sections.push({text:'Balances are shown separately. Supplier commitments exclude order-level freight and duties. Unbilled receipt cost estimates cost exposure, not an issued bill. Customer advances and excess cash are separate from receivables. To determine a funding gap, reconcile available cash, confirmed funding, timing and other obligations using the working-capital planning model.'});
+  return {title,sections};
+ }
+ const api={investment,workingCapital,merchandiseSales,merchandiseTurnover,
   merchandiseReplenishment:(journal,scope)=>merchandiseOperations('replenishment',journal,scope),
   merchandiseLandedCost:(journal,scope)=>merchandiseOperations('landedCost',journal,scope),returns,materialRequirements,merchandiseCatalog,
   mixedShopping:(journal,scope)=>materialRequirements(journal,scope,true),
