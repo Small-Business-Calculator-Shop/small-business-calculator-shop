@@ -188,3 +188,54 @@ test('turnover cancels an estimated fulfillment and its reversal within the same
   .sections.find(section=>section.headers?.includes('Turns'));
  assert.deepEqual(table.rows[0].slice(3),['USD 0.00','0','Recorded']);
 });
+
+test('invoiced contribution reconciles tax, actual delivery, stock returns, customer credit and cash at each cutoff',()=>{
+ const {merchandiseSales}=require('../../../js/inventory-reports');
+ let journal,sequence=0;
+ const stamp=()=>new Date(Date.UTC(2026,0,3,0,0,sequence)).toISOString().replace('.000Z','Z');
+ const post=(type,fields)=>{
+  const id='settlement-'+(++sequence);
+  journal=record(journal,{type,id,actorId:'owner',confirmed:true,...fields},stamp());
+  return id;
+ };
+ post('item',{sku:'SKU',name:'Stock',kind:'merchandise',currency:'USD',unit:'each',policy:'FIFO'});
+ post('receive',{sku:'SKU',location:'Main',quantity:'8',unitCost:'4',status:'actual'});
+ for(const rate of ['0','10']){
+  const poId=post('customerPO',{party:'buyer',reference:'PO-'+rate,currency:'USD',issuedOn:'2026-01-03',
+   expectedTotal:rate==='0'?'23':'25',shipping:'3',workflowVersion:1,deliveryMethod:'Courier',
+   estimatedDeliveryCost:'1',lines:[{sku:'SKU',quantity:'2',price:'10',taxRates:rate,taxBasis:'exclusive'}]});
+  const salesRef='SO-'+rate;
+  const shipment={sku:'SKU',customer:'buyer',order:salesRef,location:'Main',quantity:'2'};
+  post('convertCustomerPO',{poId,salesRef});
+  post('reserve',shipment);
+  const fulfillmentId=post('fulfill',shipment);
+  const issue=(documentKind,documentNumber,fields={})=>post('issueCustomerDocument',{
+   poId,documentKind,documentNumber,businessName:'Fixture',...fields
+  });
+  issue('internal profitability report','SNAP-'+rate,{profitabilityVersion:1,merchandiseSalesClass:'retail'});
+  issue('invoice','INV-'+rate);
+  post('recordDelivery',{poId,delivery:'D-'+rate,deliveryState:'dispatched'});
+  post('recordDelivery',{poId,delivery:'D-'+rate,deliveryState:'delivered',...(rate==='0'?{}:{actualDeliveryCost:'2'})});
+  const row=(header,scope)=>merchandiseSales('retail',journal,scope).sections
+   .find(section=>section.headers?.includes(header)).rows.find(values=>values[0]==='SNAP-'+rate);
+  if(rate==='0'){
+   assert.equal(row('Invoiced contribution')[4],'Actual delivery cost unavailable');
+  }else{
+   assert.deepEqual(row('Invoiced contribution'),['SNAP-10','USD 2.00','USD 8.00','USD 13.00','Reconciled']);
+  }
+  post('commercialPayment',{poId,paymentRef:'PAY-'+rate,amount:rate==='0'?'23':'25'});
+  const returnId=post('customerReturn',{poId,lineId:'1',fulfillmentId,delivery:'RET-'+rate,location:'Main',quantity:'1',reason:'Fixture'});
+  assert.equal(row('Invoiced contribution')[4],'Return missing an issued credit');
+  issue('credit note','CN-'+rate,{invoice:'INV-'+rate,amount:'10',returnId,reason:'Fixture'});
+  const beforeRefund=stamp();
+  post('customerRefund',{poId,creditId:'CN-'+rate,paymentRef:'CASH-'+rate,amount:'7',reason:'Fixture'});
+  if(rate==='0'){
+   assert.deepEqual(row('Net billed'),['SNAP-0','USD 23.00','USD 13.00','INV-0']);
+   assert.deepEqual(row('Net cash'),['SNAP-0','USD 23.00','USD 16.00','-USD 3.00']);
+   assert.deepEqual(row('Net cash',{recorded:beforeRefund}),['SNAP-0','USD 23.00','USD 23.00','-USD 10.00']);
+   assert.equal(row('Invoiced contribution')[4],'Actual delivery cost unavailable');
+  }else{
+   assert.deepEqual(row('Invoiced contribution'),['SNAP-10','USD 2.00','USD 4.00','Unavailable','Credit tax allocation unavailable']);
+  }
+ }
+});

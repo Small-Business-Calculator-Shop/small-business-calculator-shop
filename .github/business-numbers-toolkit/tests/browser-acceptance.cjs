@@ -277,7 +277,7 @@ async function verify(name, engine) {
       const receiptId=post('receiveSupplierPO',{poId,lineId:'1',delivery:'report delivery',quantity:'1',location:'Main'});
       post('supplierInvoice',{poId,receiptId,invoice:'REPORT-BILL',quantity:'1',amount:'12'});
       const customerId=post('customerPO',{party:'Fixture customer',reference:'RET-PO',currency:'USD',issuedOn:'2026-12-01',
-        expectedTotal:'20',lines:[{sku:'p',quantity:'2',price:'10'}]});
+        expectedTotal:'20',deliveryMethod:'Customer collection',lines:[{sku:'p',quantity:'2',price:'10'}]});
       post('convertCustomerPO',{poId:customerId,salesRef:'RET-SO'});
       const shipment={sku:'p',location:'Main',customer:'Fixture customer',order:'RET-SO',quantity:'1'};
       post('reserve',shipment);
@@ -304,6 +304,8 @@ async function verify(name, engine) {
           businessName:'Fixture',profitabilityVersion:1,merchandiseSalesClass:channel});
         post('cancelCustomerSO',{poId,reason:'Closed fixture order'});
       }
+      post('issueCustomerDocument',{poId:customerId,documentKind:'internal profitability report',documentNumber:'CONTRIB-RETURN',
+        businessName:'Fixture',profitabilityVersion:1,merchandiseSalesClass:'retail'});
       const industryReports=[
         ['RPT-I-018-002',['500','2500','1500','3000','750']],
         ['RPT-I-018-004',['8000','6000']],
@@ -639,8 +641,16 @@ async function verify(name, engine) {
         assert(await output.getByText(evidence,{exact:true}).first().isVisible());
         if(selection.startsWith('merchandise-sales-')){
           const trading=output.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Contribution',exact:true})});
-          assert.deepEqual(await trading.getByRole('row').last().locator('th,td').allTextContents(),
+          assert.deepEqual(await trading.getByRole('row').filter({has:page.getByRole('rowheader',{name:evidence,exact:true})}).locator('th,td').allTextContents(),
             [evidence,'USD 0.00','USD 0.00','USD 0.00','Recorded basis']);
+          if(selection==='merchandise-sales-retail'){
+            const cells=heading=>output.getByRole('table').filter({has:page.getByRole('columnheader',{name:heading,exact:true})})
+              .getByRole('row').filter({has:page.getByRole('rowheader',{name:'CONTRIB-RETURN',exact:true})})
+              .locator('th,td').allTextContents();
+            assert.deepEqual(await cells('Net billed'),['CONTRIB-RETURN','USD 10.00','USD 5.00','RET-INV']);
+            assert.deepEqual(await cells('Net cash'),['CONTRIB-RETURN','USD 10.00','USD 7.00','-USD 2.00']);
+            assert.deepEqual(await cells('Invoiced contribution'),['CONTRIB-RETURN','USD 0.00','USD 0.00','USD 5.00','Reconciled']);
+          }
         }
       }
       checks.push(id+'/source-review-result');
@@ -658,6 +668,8 @@ async function verify(name, engine) {
           assert(lines.includes(id)&&lines.join('').replace(/\s/g,'').includes(evidence.replace(/\s/g,'')),id+' '+format);
           if(selection==='liveTurnover')assert(lines.includes('2'),id+' '+format+' turns');
           if(selection.startsWith('merchandise-sales-'))assert(lines.includes('Snapshot contribution USD 0.00'),id+' '+format+' contribution');
+          if(selection==='merchandise-sales-retail')for(const value of ['CONTRIB-RETURN','RET-INV','USD 5.00','USD 7.00','-USD 2.00','Reconciled'])
+            assert(lines.includes(value),id+' '+format+' '+value);
           checks.push(id+'/'+format+'/source-review-pdf');
         }
       }

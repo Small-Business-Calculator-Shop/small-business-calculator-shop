@@ -10,7 +10,7 @@ const criticalEvidence=new Map([
  ['RPT-I-007-009/return-result','STD-006/032 · isolate restored cost, linked issued credit, cash refund and cutoff'],
  ['RPT-I-003-004/issued-quotation-result','STD-027/030 · classified immutable customer quotation and export'],
  ['RPT-I-006-003/source-review-result','STD-006/032 · project purchase requirements scoped to the saved job order'],
- ['RPT-I-007-002/source-review-result','STD-006/032 · separate classified retail contribution snapshot from other channels'],
+ ['RPT-I-007-002/source-review-result','STD-006/032 · reconcile classified retail posting, issued credit, return cost and cash refund'],
  ['RPT-I-007-003/source-review-result','STD-006/032 · separate classified wholesale contribution snapshot from other channels'],
  ['RPT-I-007-008/source-review-result','STD-006/032 · separate classified clearance contribution snapshot from other channels'],
  ['RPT-I-007-005/source-review-result','STD-006/032 · turnover from posted costs at effective and recorded cutoffs'],

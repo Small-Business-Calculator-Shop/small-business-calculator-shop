@@ -93,7 +93,7 @@ function audit(){
   const classifiedSales=['RPT-I-007-002','RPT-I-007-003','RPT-I-007-008'].includes(id);
   if(classifiedSales){statuses[1]='P';statuses[3]='P';statuses[4]='P';statuses[8]='P';}
   rows.push({id,title,audience,contract,statuses,scope:classifiedSales
-   ?'Manual model and classified journal snapshots. Effective and recorded cutoffs, latest snapshot per order, separate credit and cash refund and six-format output. Unclassified history, realized-profit reconciliation and full acceptance remain open.'
+   ?'Manual model and classified journal snapshots. Effective and recorded cutoffs, latest snapshot per order, invoice, credit, cash and fulfillment reconciliation, actual delivery provenance and six-format output. Unallocated credit tax, overhead, unclassified history and full acceptance remain open.'
    :savedProperty?'Saved property periods and manual planning. Property and period filtering, UTC revision cutoff, exact portfolio reconciliation and shared output. Independent and statutory gates remain open.':manual
    ?'Manual model. Independent baseline, per-required-field missing input, snapshot lineage, optional period metadata and offline six-format text and geometry. Authoritative mapping and all open criteria remain.'
    :special[id]});
