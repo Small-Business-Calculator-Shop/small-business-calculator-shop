@@ -277,7 +277,7 @@ window.ToolkitInventoryCommerceView = (() => {
         wrapper.hidden = !fields.has(name);
         if(name==='lines')continue;
         controls(name).disabled = wrapper.hidden;
-        controls(name).required = !wrapper.hidden && !optional.has(name) && !(name === 'invoice' && ['receiveSupplierPO','commercialPayment'].includes(type)) && !(name==='reference'&&type==='supplierPO');
+        controls(name).required = !wrapper.hidden && !optional.has(name) && name!=='quotationClass' && !(name === 'invoice' && ['receiveSupplierPO','commercialPayment'].includes(type)) && !(name==='reference'&&type==='supplierPO');
       }
     }
     function syncAddress(){

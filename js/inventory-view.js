@@ -288,7 +288,7 @@ window.ToolkitInventoryView = (() => {
         group.hidden = !names.has(group.dataset.field);
         const control = group.querySelector('input, select, textarea');
         control.disabled = group.hidden;
-        control.required = !group.hidden && !['effectiveAt','historicalCorrection','dependencies'].includes(group.dataset.field)
+        control.required = !group.hidden && !['effectiveAt','historicalCorrection','dependencies','category'].includes(group.dataset.field)
           && (group.dataset.field !== 'orderedQuantity' || current === 'order');
       }
     }
