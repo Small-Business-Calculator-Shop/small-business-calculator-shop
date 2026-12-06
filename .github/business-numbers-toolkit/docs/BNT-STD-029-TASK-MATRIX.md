@@ -5633,3 +5633,4 @@ Candidate checkpoints and unresolved dispositions. These rows are not an approve
 | RPT-U-024/letter-landscape/source-review-pdf | RPT-U-024 / STD-032 | Select letter-landscape, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-U-024/legal-portrait/source-review-pdf | RPT-U-024 / STD-032 | Select legal-portrait, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-U-024/legal-landscape/source-review-pdf | RPT-U-024 / STD-032 | Select legal-landscape, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-U-013/persisted-planning-source | RPT-U-013 / STD-032 | Select Saved Marketing return, choose the matching snapshot and generate. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |

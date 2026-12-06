@@ -299,9 +299,10 @@ async function verify(name, engine) {
       const industryReports=[
         ['RPT-I-018-002',['500','2500','1500','3000','750']],
         ['RPT-I-018-004',['8000','6000']],
-        ['RPT-I-018-006',['3000','500','-1000, -1500, -300']]
+        ['RPT-I-018-006',['3000','500','-1000, -1500, -300']],
+        ['RPT-U-013',['1350','900']]
       ].map(([reportId,inputs])=>ToolkitIndustryReports.snapshot({
-        id:'saved-'+reportId,date:'2026-12-01T00:00:00Z',industry:'startup',mode:'registered',
+        id:'saved-'+reportId,date:'2026-12-01T00:00:00Z',industry:ToolkitRegisteredIndustryReports.definition(reportId).industry,mode:'registered',
         reportId,currency:'USD',businessName:'Fixture',inputs
       }));
       await ToolkitStorage.save({...data,inventory,industryReports,profile:{...data.profile,currency:'EUR'},records:[record,{...record,id:'legacy-report',currency:undefined},{...record,id:'labor-only',yield:0,hours:'3',rate:'12.345'}],
@@ -631,6 +632,15 @@ async function verify(name, engine) {
         }
       }
     }
+    await page.locator('#reportType').selectOption('savedUniversal013');
+    await page.locator('#reportRecord').selectOption('0');
+    await page.locator('#runReport').click();
+    const savedMarketing=page.locator('#printReport');
+    assert(await savedMarketing.getByText('RPT-U-013',{exact:true}).isVisible());
+    assert(await savedMarketing.getByText('50%',{exact:true}).isVisible());
+    assert(await savedMarketing.getByText(/Source RPT-U-013 · saved-RPT-U-013/).isVisible());
+    assert(!(await savedMarketing.innerText()).includes('EUR'));
+    checks.push('RPT-U-013/persisted-planning-source');
     await page.locator('#reportType').selectOption('dataQuality');
     await page.locator('#runReport').click();
     const dataQuality=page.locator('#printReport');

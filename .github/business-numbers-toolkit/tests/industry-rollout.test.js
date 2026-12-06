@@ -275,7 +275,7 @@ test('Founder audit indexes each preserved source line and every standard and di
 test('startup views preserve original saved financial values, inputs, business and currency',()=>{
  for(const [type,definition] of Object.entries(snapshotter.savedPlanningDefinitions)){
   const [inputs,expected]=financialFixtures[definition.source];
-  const source=snapshotter.snapshot({id:'historical',date:'2026-12-01T12:00:00Z',industry:'startup',
+  const source=snapshotter.snapshot({id:'historical',date:'2026-12-01T12:00:00Z',industry:registered.definition(definition.source).industry,
    mode:'registered',reportId:definition.source,currency:'USD',businessName:'Original business',inputs});
   const restored=JSON.parse(JSON.stringify(source));
   const view=snapshotter.planningReport(type,restored);
@@ -285,7 +285,7 @@ test('startup views preserve original saved financial values, inputs, business a
   assert(view.sections.some(section=>section.text?.includes('Original business')));
   assert.deepEqual(restored.source.results.map(row=>row.value),expected.map(value=>Q.parse(value).exact()));
   assert.deepEqual(restored,JSON.parse(JSON.stringify(source)));
-  assert.throws(()=>snapshotter.planningReport(type,{...restored,source:{...restored.source,audience:'customer'}}),/matching saved startup/);
+  assert.throws(()=>snapshotter.planningReport(type,{...restored,source:{...restored.source,audience:'customer'}}),/matching saved planning/);
  }
 });
 

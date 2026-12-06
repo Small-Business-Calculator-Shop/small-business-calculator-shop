@@ -52,11 +52,20 @@ window.ToolkitIndustryReports = (() => {
     startupFunding:{id:'RPT-U-003',source:'RPT-I-018-004',title:'Saved startup funding gap'},
     startupRunway:{id:'RPT-U-005',source:'RPT-I-018-006',title:'Saved startup cash runway'}
   };
+  for(const [id,title] of [
+    ['001','Business feasibility'],['004','Working-cash funding gap'],['008','Operating profit bridge'],
+    ['010','Owner pay target gap'],['012','Hiring operating result'],['013','Marketing return'],
+    ['014','Weighted product contribution'],['015','Capacity constrained surplus'],['019','Investment recovery'],
+    ['020','Expansion operating surplus'],['022','Operating downside sensitivity']
+  ]){
+    const reportId='RPT-U-'+id;
+    savedPlanningDefinitions['savedUniversal'+id]={id:reportId,source:reportId,title:'Saved '+title};
+  }
 
   function planningReport(type,report){
     const definition=savedPlanningDefinitions[type];
     if(!definition||report?.source?.reportId!==definition.source||report.source.audience!=='internal')
-      throw Error('Choose a matching saved startup analysis.');
+      throw Error('Choose a matching saved planning analysis.');
     return {title:definition.title,sections:[
       {text:definition.id},
       {text:'Internal planning snapshot · Original currency '+report.source.currency},

@@ -5633,6 +5633,7 @@ The workflow ID identifies one observation when its full component sequence is p
 | RPT-U-024/letter-landscape/source-review-pdf | RPT-U-024 / STD-032 | Component of a larger eligible workflow | RPT-U-024/source-review-result | RPT-U-024/letter-landscape/source-review-pdf |
 | RPT-U-024/legal-portrait/source-review-pdf | RPT-U-024 / STD-032 | Component of a larger eligible workflow | RPT-U-024/source-review-result | RPT-U-024/legal-portrait/source-review-pdf |
 | RPT-U-024/legal-landscape/source-review-pdf | RPT-U-024 / STD-032 | Component of a larger eligible workflow | RPT-U-024/source-review-result | RPT-U-024/legal-landscape/source-review-pdf |
+| RPT-U-013/persisted-planning-source | RPT-U-013 / STD-032 | Eligible repeatable testing | RPT-U-013/persisted-planning-source | RPT-U-013/persisted-planning-source |
 
 ## Procedure-ready grouped workflows
 
@@ -5906,3 +5907,4 @@ The workflow ID identifies one observation when its full component sequence is p
 - RPT-I-018-012/source-review-result includes 7 checkpoint(s).
 - RPT-I-019-014/source-review-result includes 7 checkpoint(s).
 - RPT-U-024/source-review-result includes 7 checkpoint(s).
+- RPT-U-013/persisted-planning-source includes 1 checkpoint(s).

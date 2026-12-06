@@ -179,6 +179,11 @@ function procedures(){
     expected:expected+' Page box '+width+' × '+height+' points.',test:browserTest});
   }
  }
+ rows.push({id:'RPT-U-013/persisted-planning-source',
+  fixture:'Saved USD marketing snapshot with attributable contribution USD 1,350 and cost USD 900; current profile is EUR.',
+  setup:'Open Reports offline with the disposable browser fixture.',
+  action:'Select Saved Marketing return, choose the matching snapshot and generate.',
+  expected:'RPT-U-013 shows 50% return, original USD and the saved snapshot reference. No EUR conversion.',test:browserTest});
  return rows;
 }
 
