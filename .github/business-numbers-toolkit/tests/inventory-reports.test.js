@@ -319,4 +319,14 @@ test('mixed-order contribution requires documented service completion and preser
  post('recordServiceFulfillment',{...source,replaces:id,amount:'5',reason:'Payroll correction'});
  assert.equal(contribution()[3],'USD 9.00');
  assert.equal(contribution({recorded:before})[3],'USD 11.00');
+ const expense=post('recordSalesOverhead',{currency:'USD',costPeriod:'2026-01',amount:'2',overheadSource:'Period utilities',
+  overheadEvidence:'GL-24',overheadDriver:'Unallocated period expense',totalDriver:'0',overheadOrders:[]});
+ const operating=scope=>merchandiseSales('all',journal,scope).sections.map(section=>section.text)
+  .find(text=>text?.startsWith('Operating result after all recorded overhead'));
+ assert.equal(operating(),'Operating result after all recorded overhead USD 7.00');
+ assert.equal(operating({recorded:before}),'Operating result after all recorded overhead Unavailable');
+ post('recordSalesOverhead',{currency:'USD',costPeriod:'2026-01',amount:'3',overheadSource:'Period utilities',
+  overheadEvidence:'GL-25',overheadDriver:'Unallocated period expense',totalDriver:'0',overheadOrders:[],
+  replaces:expense,reason:'Final utility invoice'});
+ assert.equal(operating(),'Operating result after all recorded overhead USD 6.00');
 });

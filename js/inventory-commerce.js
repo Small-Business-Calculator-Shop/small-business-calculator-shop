@@ -318,7 +318,7 @@
       throw Error('Enter an overhead month through the transaction month');
     const source=text(cmd.overheadSource,'overhead source'),evidence=text(cmd.overheadEvidence,'overhead evidence');
     const driver=text(cmd.overheadDriver,'allocation driver');
-    const amount=number(cmd.amount,'actual overhead amount'),totalDriver=number(cmd.totalDriver,'total driver',true);
+    const amount=number(cmd.amount,'actual overhead amount'),totalDriver=number(cmd.totalDriver,'total driver');
     const digits=new Intl.NumberFormat('en',{style:'currency',currency:cmd.currency}).resolvedOptions().maximumFractionDigits;
     if(settle(amount,digits).sub(amount).n)throw Error('Enter actual overhead in currency minor units');
     const previous=work.salesOverhead.find(row=>row.source.toUpperCase()===source.toUpperCase());
@@ -326,8 +326,8 @@
       throw Error('Overhead source is already recorded. Reference its active entry to correct it.');
     if(cmd.replaces&&!previous)throw Error('Choose an active overhead allocation to replace');
     const reason=previous?text(cmd.reason,'overhead correction reason'):undefined;
-    if(!Array.isArray(cmd.overheadOrders)||!cmd.overheadOrders.length||cmd.overheadOrders.length>100)
-      throw Error('Enter between 1 and 100 order allocations');
+    if(!Array.isArray(cmd.overheadOrders)||cmd.overheadOrders.length>100)
+      throw Error('Enter no more than 100 order allocations');
     const seen=new Set();
     const rows=cmd.overheadOrders.map(row=>{
       const order=work.commercial.find(entry=>entry.salesRef===row.salesRef&&entry.currency===cmd.currency);
@@ -338,7 +338,7 @@
     });
     const remaining=totalDriver.sub(rows.reduce((total,row)=>total.add(row.weight),zero));
     if(remaining.n<0n)throw Error('Order quantities exceed the source driver total');
-    const shares=allocateSettlement(amount,[...rows.map(row=>row.weight),remaining],digits);
+    const shares=rows.length?allocateSettlement(amount,[...rows.map(row=>row.weight),remaining],digits):[amount];
     const allocations=rows.map((row,index)=>({...row,weight:row.weight.exact(),amount:shares[index].exact()}));
     work.salesOverhead=work.salesOverhead.filter(row=>row!==previous);
     work.salesOverhead.push({id:cmd.id,source,evidence,driver,period:cmd.costPeriod,currency:cmd.currency,

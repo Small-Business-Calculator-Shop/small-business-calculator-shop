@@ -48,5 +48,20 @@ window.ToolkitTransfer=(()=>{
   if(JSON.stringify(clean).length>15e6)throw Error('Transfer file exceeds the safe import size.');
   return clean;
  }
- return {parse,contacts,businessId,forBusiness};
+ async function migrationSource(active){
+  if(!active?.data||active.revision==null)throw Error('Save the active workspace before exporting a migration source.');
+  const state=active.data,id=businessId(state.profile);
+  if(!id)throw Error('The active workspace needs a Business ID.');
+  const pick=(source,keys)=>Object.fromEntries(keys.filter(key=>Object.hasOwn(source,key)).map(key=>[key,source[key]]));
+  const profile=pick(state.profile,['businessId','name','stage','currency','brand','templates']);
+  const selected=pick(state,['records','prices','offers','scenarios','healthPlans','industryReports','contacts',
+   'customCategories','monthlyFixedCosts','monthlyGoal','propertyPeriods','inventory','numberingRegistry']);
+  const source=JSON.parse(JSON.stringify({businessId:id,revision:active.revision,savedAt:active.savedAt,
+   workspace:{profile,...selected}}));
+  const bytes=new TextEncoder().encode(JSON.stringify(source));
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  const sha256=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+  return {format:'bnt-migration-source',schemaVersion:1,source,sha256};
+ }
+ return {parse,contacts,businessId,forBusiness,migrationSource};
 })();

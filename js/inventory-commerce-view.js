@@ -44,7 +44,7 @@ window.ToolkitInventoryCommerceView = (() => {
     issueCustomerDocument:['poId','documentNumber','numberPrefix','businessName','documentKind']
   };
   const optional = new Set(['partyName','receivedOn','requestedOn','billing','shippingAddress','terms','notes',
-    'shipping','duties','attachment','includeTax','replaces','documentNumber','salesRef','sameAddress','reserveAvailable','createContact','deliveryMethod','deliveryInstructions','numberPrefix','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost','returnId','creditLineId']);
+    'shipping','duties','attachment','includeTax','replaces','documentNumber','salesRef','sameAddress','reserveAvailable','createContact','deliveryMethod','deliveryInstructions','numberPrefix','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost','returnId','creditLineId','overheadOrders']);
 
   const lineKeys=['sku','description','quantity','price','discount','tax','pack','unit','required','packPrice','discountRate','taxRate','taxRates','taxBasis'];
   const lineLabels=['Stock item','Description','Quantity','Unit price','Discount amount','Tax amount','Units per pack',
@@ -172,7 +172,7 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('overheadEvidence','Evidence for actual overhead, excluding costs already charged to stock or delivery')
       + field('overheadDriver','Allocation driver (for example, labor hours)')
       + field('totalDriver','Total driver across all costs in the source')
-      + field('overheadOrders','Sales order and driver quantity per line', '<textarea name="overheadOrders" rows="4" placeholder="SO-00001, 2"></textarea>')
+      + field('overheadOrders','Sales order and driver quantity per line (optional)', '<textarea name="overheadOrders" rows="4" placeholder="SO-00001, 2"></textarea>')
       + field('lineId','Order line',select('lineId',[]))
       + field('creditLineId','Issued invoice line for general credit',select('creditLineId',[]))
       + Object.entries(labels).map(([name,label]) => {

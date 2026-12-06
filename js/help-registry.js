@@ -89,7 +89,7 @@ const transactions={
     supplierInvoice:'Match a supplier invoice to a recorded delivery. An invoice match does not add stock or automatically record a payment.',
     customerRefund:'Record cash already returned to the customer against an issued return credit. Enter the actual payment reference and amount.',
     recordServiceFulfillment:'Choose the service line and enter the completed quantity, actual direct cost and source reference. Enter a recorded zero only when the direct cost was zero. Exclude costs already included in stock, delivery or overhead.',
-    recordSalesOverhead:'Enter the actual cost, month, currency and unique ledger source. Exclude costs already in stock or delivery. Enter each invoiced sales order and its measured driver quantity. The remaining portion stays unallocated. To correct a source, enter its active transaction ID and the reason.',
+    recordSalesOverhead:'Enter the actual cost, month, currency and unique ledger source. Exclude costs already in stock or delivery. Enter each invoiced sales order and its measured driver quantity. Leave the order list empty for a period expense with no order allocations. The remaining portion stays unallocated. To correct a source, enter its active transaction ID and the reason.',
     commercialPayment:'Enter the payment reference and amount against the order. A receipt can be issued from the recorded payment.',
     reverseSupplierInvoice:'Select the original booking and give a reason. Reverse linked payments first so the audit remains balanced.',
     reverseSupplierPayment:'Select a payment booking and give a reason. The original entry remains visible.',
