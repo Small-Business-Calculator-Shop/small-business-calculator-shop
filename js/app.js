@@ -625,6 +625,7 @@ $('#property-period-form')?.addEventListener('submit',async event=>{
  event.preventDefault();
  const form=event.currentTarget,button=form.querySelector('button[type=submit]'),data=new FormData(form);
  button.disabled=true;
+ message('#property-period-status','Saving property period…');
  try{
   const draft={id:uid(),recordedAt:new Date().toISOString(),
    ...Object.fromEntries(['property','kind','month','currency','basis','reference'].map(key=>[key,data.get(key).trim()])),
