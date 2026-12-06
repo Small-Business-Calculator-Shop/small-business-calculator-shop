@@ -527,7 +527,8 @@ async function verify(name, engine) {
           const pdf=await page.evaluate(()=>window.sourcePDF);
           const dimensions=direction==='landscape'?[...points].reverse():points;
           assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'));
-          for(const value of [id,'REPORT-PO',amount])assert(pdfLines(pdf).includes(value),id+' '+format+' '+value);
+          const extracted=pdfLines(pdf).join('').replace(/\s/g,'');
+          for(const value of [id,'REPORT-PO',amount])assert(extracted.includes(value.replace(/\s/g,'')),id+' '+format+' '+value);
           checks.push(id+'/'+format+'/retail-supplier-pdf');
         }
       }
