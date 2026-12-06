@@ -412,7 +412,7 @@
   const contribution=reason?null:netBilled.sub(tax.sub(creditTax)).sub(netCost).sub(serviceCost).sub(deliveryCost??new kernel.Q(0n));
   return {gross,credited,paid,refunded,netBilled,netCash,unsettled:netBilled.sub(netCash),tax:creditTaxIncomplete?null:tax.sub(creditTax),netCost,serviceCost,service,contribution,reason,
    reconstructed:credits.some(doc=>allocations.has(doc.id)&&!allocations.get(doc.id).issued),
-   invoiceIds:invoices.map(doc=>doc.id)};
+   invoiceIds:invoices.map(doc=>doc.id),invoiceMonths:invoices.map(doc=>doc.issuedAt.slice(0,7))};
  }
  function merchandiseSales(type,journal,{effective,recorded}={}){
   const definitions=(typeof module==='object'?require('./inventory-commerce'):root.ToolkitInventoryCommerce).merchandiseSalesReports;
@@ -448,10 +448,13 @@
   const zero=new kernel.Q(0n),groups=new Map();
   const groupFor=currency=>{
    if(!groups.has(currency))groups.set(currency,{rows:[],known:zero,missing:false,estimated:false,invoiced:zero,reconciled:0,
-    issuedOrders:0,afterOverhead:zero,overheadReconciled:0,pools:new Map(),netBilled:zero,netCash:zero});
+    issuedOrders:0,invoiceMonths:new Set(),afterOverhead:zero,overheadReconciled:0,pools:new Map(),netBilled:zero,netCash:zero});
    return groups.get(currency);
   };
-  if(all)for(const pool of replay.salesOverhead)groupFor(pool.currency).pools.set(pool.id,pool);
+  if(all){
+   for(const pool of replay.salesOverhead)groupFor(pool.currency).pools.set(pool.id,pool);
+   for(const control of replay.expenseControls)groupFor(control.currency);
+  }
   let excluded=0;
   for(const order of commercial){
    if(order.supplier)continue;
@@ -470,6 +473,7 @@
    // These are later or separate financial records, never part of the immutable result.
    const settlement=merchandiseSettlement(order,movements,deliveryCosts.get(order.id)??null);
    if(settlement.invoiceIds.length)group.issuedOrders++;
+   for(const month of settlement.invoiceMonths)group.invoiceMonths.add(month);
    group.netBilled=group.netBilled.add(settlement.netBilled);
    group.netCash=group.netCash.add(settlement.netCash);
    if(settlement.contribution!==null){
@@ -509,6 +513,23 @@
    const totalOverhead=sumAmounts(pools,pool=>pool.total);
    const unallocated=sumAmounts(pools,pool=>pool.unallocated);
    const operating=group.issuedOrders===group.reconciled&&pools.length?group.invoiced.sub(totalOverhead):null;
+   const controls=all?replay.expenseControls.filter(control=>control.currency===currency):[];
+   const periods=new Map(controls.map(control=>[control.period,{control,pools:[]}]));
+   for(const period of group.invoiceMonths)if(!periods.has(period))periods.set(period,{pools:[]});
+   for(const pool of pools){
+    if(!periods.has(pool.period))periods.set(pool.period,{pools:[]});
+    periods.get(pool.period).pools.push(pool);
+   }
+   const coverage=all?[...periods].sort(([left],[right])=>left.localeCompare(right)).map(([period,scope])=>{
+    const {control}=scope;
+    const recordedTotal=sumAmounts(scope.pools,pool=>pool.total);
+    const expected=control?inventory.read(control.amount):null;
+    const pinned=new Set(control?.sources);
+    const current=Boolean(control&&pinned.size===scope.pools.length&&scope.pools.every(pool=>pinned.has(pool.id)));
+    const matched=Boolean(current&&scope.pools.length===control.count&&!recordedTotal.sub(expected).n);
+    return [period,kernel.money(recordedTotal,currency),expected===null?'Unavailable':kernel.money(expected,currency),
+     control?.evidence??'No expense statement',matched?'Matched':!control?'Unverified':!current?'Sources changed':'Control differs'];
+   }):[];
    sections.push({text:currency,heading:true},
    {headers:all?['Sales order','Recorded sales channel']:['Sales order','Snapshot','Effective (UTC)'],rows:group.rows.map(row=>row.identity)},
    ...(all?[]:[
@@ -524,6 +545,7 @@
    ...(group.pools.size?[{headers:['Cost source','Period and driver','Full pool','Unallocated balance'],rows:[...group.pools.values()].map(pool=>[
     pool.source+' · '+pool.evidence,pool.period+' · '+pool.driver,kernel.money(pool.total,currency),kernel.money(pool.unallocated,currency)
    ])}]:[]),
+   ...(coverage.length?[{headers:['Expense month','Recorded overhead','Control total','Statement reference','Coverage'],rows:coverage}]:[]),
    ...(all?[
     {text:'Net billed '+kernel.money(group.netBilled,currency)},
     {text:'Net cash '+kernel.money(group.netCash,currency)},
@@ -540,7 +562,7 @@
   }
   if(!groups.size)sections.push({text:all?'No invoiced or paid customer orders match these cutoffs.':'No classified snapshots match these cutoffs. Issue an internal profitability report for a merchandise-only order.'});
   if(excluded)sections.push({text:'Some orders also have a newer unclassified snapshot. Review classification before relying on these results.'});
-  sections.push({text:(all?'Each invoiced or paid customer order is included once. Invoiced service lines require actual costs and completion evidence before contribution can be determined. ':'Only the latest matching snapshot per sales order is counted. The issued snapshot stays fixed. ')+'At the report cutoff, net billed subtracts issued credits from invoice totals rounded per document. Net cash subtracts cash refunds from recorded payments. Payments are order-level and do not allocate to individual invoices. Invoiced contribution uses net billed revenue less net tax, stock cost, documented service cost and delivery cost. Historical tax reconstructed from issued invoice lines is analysis only. The after-overhead result deducts the recorded cost allocations for each reconciled order. Full source pools are shown for reconciliation and may include orders in other channels or an unallocated balance. The all-orders result deducts each recorded pool once, including unallocated period expenses, and requires all issued orders to reconcile. Review expense coverage before relying on it as complete operating profit. Resolve the stated reconciliation issue before relying on an unavailable result. Currency totals remain separate.'});
+  sections.push({text:(all?'Each invoiced or paid customer order is included once. Invoiced service lines require actual costs and completion evidence before contribution can be determined. ':'Only the latest matching snapshot per sales order is counted. The issued snapshot stays fixed. ')+'At the report cutoff, net billed subtracts issued credits from invoice totals rounded per document. Net cash subtracts cash refunds from recorded payments. Payments are order-level and do not allocate to individual invoices. Invoiced contribution uses net billed revenue less net tax, stock cost, documented service cost and delivery cost. Historical tax reconstructed from issued invoice lines is analysis only. The after-overhead result deducts the recorded cost allocations for each reconciled order. Full source pools are shown for reconciliation and may include orders in other channels or an unallocated balance. The all-orders result deducts each recorded pool once, including unallocated period expenses, and requires all issued orders to reconcile. Expense controls compare the statement total and source count with the recorded pools for each month and currency. A matching control covers only the stated period. Resolve the stated reconciliation issue before relying on an unavailable result. Currency totals remain separate.'});
   return {title,sections};
  }
  const api={investment,merchandiseSales,merchandiseTurnover,

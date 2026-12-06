@@ -30,3 +30,27 @@ require('node:test')('migration source export preserves revision and journal wit
  assert.throws(()=>t.parse(artifact),/Unsupported transfer/);
  await assert.rejects(t.migrationSource({revision:'rev-4',data:{profile:{name:'Missing ID'}}}),/Business ID/);
 });
+
+require('node:test')('receiver handoff matches versioned Toolkit artifacts and independent stock expectations',async()=>{
+ const {generate}=require('../migration/generate-fixtures.cjs');
+ const {snapshot}=require('../../../js/inventory');
+ const base='.github/business-numbers-toolkit/migration';
+ const schema=JSON.parse(fs.readFileSync(base+'/bnt-migration-source-v1.schema.json','utf8'));
+ const fixtures=await generate();
+ const digest=artifact=>require('node:crypto').createHash('sha256').update(JSON.stringify(artifact.source)).digest('hex');
+ for(const [name,artifact] of Object.entries(fixtures)){
+  assert.equal(JSON.stringify(JSON.parse(fs.readFileSync(base+'/fixtures/'+name+'.json','utf8'))),JSON.stringify(artifact));
+  assert.equal(artifact.format,schema.properties.format.const);
+  assert.equal(artifact.schemaVersion,schema.properties.schemaVersion.const);
+ }
+ assert.equal(digest(fixtures.valid),fixtures.valid.sha256);
+ assert.notEqual(digest(fixtures.tampered),fixtures.tampered.sha256);
+ assert.equal(digest(fixtures['wrong-business']),fixtures['wrong-business'].sha256);
+ assert.notEqual(fixtures['wrong-business'].source.businessId,fixtures.valid.source.businessId);
+ const journal=fixtures.valid.source.workspace.inventory;
+ assert.deepEqual(snapshot(journal).balances.map(row=>[row.sku,row.onHand,row.value]),[
+  ['USD-item',{numerator:'3',denominator:'2'},{numerator:'6',denominator:'1'}],
+  ['EUR-item',{numerator:'3',denominator:'2'},{numerator:'3',denominator:'1'}]
+ ]);
+ assert.equal(journal.transactions.at(-1).issuedSnapshot.id,'SOURCE-INV-00001');
+});

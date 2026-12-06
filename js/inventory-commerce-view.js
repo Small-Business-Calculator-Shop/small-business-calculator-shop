@@ -8,6 +8,7 @@ window.ToolkitInventoryCommerceView = (() => {
     revisePO: 'Revise a draft purchase order', issueSupplierPO: 'Issue supplier purchase order',
     receiveSupplierPO: 'Receive supplier delivery', cancelSupplierPO: 'Cancel supplier purchase order',
     convertCustomerPO: 'Convert customer PO to sales order', cancelCustomerSO:'Cancel sales order', recordDelivery:'Record delivery status', customerReturn: 'Record a customer return', supplierInvoice: 'Match supplier invoice to a receipt', commercialPayment: 'Record payment', customerRefund:'Record customer cash refund', reverseSupplierInvoice: 'Reverse supplier invoice booking', reverseSupplierPayment: 'Reverse supplier payment',
+    recordExpenseControl:'Record period expense control',
     recordSalesOverhead:'Record actual sales overhead',
     recordServiceFulfillment:'Record completed service and actual cost',
     issueCustomerDocument: 'Issue customer document'
@@ -40,6 +41,7 @@ window.ToolkitInventoryCommerceView = (() => {
     customerRefund:['poId','creditId','paymentRef','amount','reason'],
     commercialPayment:['poId','paymentRef','amount','invoice','replaces'],
     recordServiceFulfillment:['poId','lineId','quantity','amount','serviceEvidence','replaces','reason'],
+    recordExpenseControl:['currency','costPeriod','amount','expenseSourceCount','overheadEvidence','replaces','reason'],
     recordSalesOverhead:['currency','amount','costPeriod','overheadSource','overheadEvidence','overheadDriver','totalDriver','overheadOrders','replaces','reason'],
     issueCustomerDocument:['poId','documentNumber','numberPrefix','businessName','documentKind']
   };
@@ -167,6 +169,7 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('type','Action',select('type',Object.entries(operations)))
       + field('poId','Purchase order',select('poId',stock.commercial.map(o => [o.id,o.reference + ' · ' + o.party + ' · ' + o.state])))
       + field('serviceEvidence','Unique service completion and actual cost reference')
+      + field('expenseSourceCount','Number of expense sources on the control statement')
       + field('costPeriod','Cost period (YYYY-MM)')
       + field('overheadSource','Unique source reference')
       + field('overheadEvidence','Evidence for actual overhead, excluding costs already charged to stock or delivery')
@@ -266,9 +269,10 @@ window.ToolkitInventoryCommerceView = (() => {
     function update() {
       form.querySelector('#commercial-action-help').textContent=ToolkitInventoryView.help[controls('type').value]||'';
       const type = controls('type').value, kind = controls('documentKind').value;
+      controls('overheadEvidence').closest('label').firstChild.textContent=type==='recordExpenseControl'?'Independent expense statement reference':'Evidence for actual overhead, excluding costs already charged to stock or delivery';
       controls('quantity').closest('label').firstChild.textContent=type==='recordServiceFulfillment'?'Completed service quantity':labels.quantity;
-      controls('amount').closest('label').firstChild.textContent=type==='recordSalesOverhead'?'Actual overhead amount':type==='recordServiceFulfillment'?'Actual service cost':labels.amount;
-      controls('replaces').closest('label').firstChild.textContent=type==='recordSalesOverhead'?'Active overhead transaction ID (correction only)':type==='recordServiceFulfillment'?'Active service completion ID (correction only)':labels.replaces;
+      controls('amount').closest('label').firstChild.textContent=type==='recordSalesOverhead'?'Actual overhead amount':type==='recordExpenseControl'?'Expense statement total':type==='recordServiceFulfillment'?'Actual service cost':labels.amount;
+      controls('replaces').closest('label').firstChild.textContent=type==='recordSalesOverhead'?'Active overhead transaction ID (correction only)':type==='recordExpenseControl'?'Active expense control ID (correction only)':type==='recordServiceFulfillment'?'Active service completion ID (correction only)':labels.replaces;
       const fields = new Set(['type','actorId',...visible[type]]);
       if(fields.has('terms')){
         if(controls('terms').value==='Custom terms')fields.add('customTerms');
@@ -322,7 +326,7 @@ window.ToolkitInventoryCommerceView = (() => {
         wrapper.hidden = !fields.has(name);
         if(name==='lines')continue;
         controls(name).disabled = wrapper.hidden;
-        controls(name).required = !wrapper.hidden && !optional.has(name) && !(['recordSalesOverhead','recordServiceFulfillment'].includes(type)&&name==='reason'&&!controls('replaces').value.trim()) && !['quotationClass','merchandiseSalesClass'].includes(name) && !(name === 'invoice' && ['receiveSupplierPO','commercialPayment'].includes(type)) && !(name==='reference'&&type==='supplierPO');
+        controls(name).required = !wrapper.hidden && !optional.has(name) && !(['recordSalesOverhead','recordServiceFulfillment','recordExpenseControl'].includes(type)&&name==='reason'&&!controls('replaces').value.trim()) && !['quotationClass','merchandiseSalesClass'].includes(name) && !(name === 'invoice' && ['receiveSupplierPO','commercialPayment'].includes(type)) && !(name==='reference'&&type==='supplierPO');
       }
     }
     function syncAddress(){

@@ -324,9 +324,20 @@ test('mixed-order contribution requires documented service completion and preser
  const operating=scope=>merchandiseSales('all',journal,scope).sections.map(section=>section.text)
   .find(text=>text?.startsWith('Operating result after all recorded overhead'));
  assert.equal(operating(),'Operating result after all recorded overhead USD 7.00');
+ const control=post('recordExpenseControl',{currency:'USD',costPeriod:'2026-01',amount:'2',expenseSourceCount:'1',
+  overheadEvidence:'January expense statement'});
+ const controlCutoff=stamp();
+ const coverage=scope=>merchandiseSales('all',journal,scope).sections
+  .find(section=>section.headers?.includes('Coverage')).rows[0];
+ assert.deepEqual(coverage(),['2026-01','USD 2.00','USD 2.00','January expense statement','Matched']);
  assert.equal(operating({recorded:before}),'Operating result after all recorded overhead Unavailable');
  post('recordSalesOverhead',{currency:'USD',costPeriod:'2026-01',amount:'3',overheadSource:'Period utilities',
   overheadEvidence:'GL-25',overheadDriver:'Unallocated period expense',totalDriver:'0',overheadOrders:[],
   replaces:expense,reason:'Final utility invoice'});
  assert.equal(operating(),'Operating result after all recorded overhead USD 6.00');
+ assert.equal(coverage()[4],'Sources changed');
+ assert.equal(coverage({recorded:controlCutoff})[4],'Matched');
+ post('recordExpenseControl',{currency:'USD',costPeriod:'2026-01',amount:'2',expenseSourceCount:'1',
+  overheadEvidence:'Replacement statement',replaces:control,reason:'New cutoff'});
+ assert.equal(coverage()[4],'Control differs');
 });

@@ -3565,6 +3565,7 @@ Candidate checkpoints and unresolved dispositions. These rows are not an approve
 | HELP/orderPrice | BNT-STD-018 | Keyboard help, field guidance and offline behavior for orderPrice | js/help-registry.js | procedure-gap |
 | HELP/supplier | BNT-STD-018 | Keyboard help, field guidance and offline behavior for supplier | js/help-registry.js | procedure-gap |
 | HELP/offer | BNT-STD-018 | Keyboard help, field guidance and offline behavior for offer | js/help-registry.js | procedure-gap |
+| COMMERCIAL/recordExpenseControl | FD-03/06/14 | Post, deny invalid input, reconcile dependent effects and preserve audit for recordExpenseControl | js/inventory-commerce.js | procedure-gap |
 | COMMERCIAL/recordSalesOverhead | FD-03/06/14 | Post, deny invalid input, reconcile dependent effects and preserve audit for recordSalesOverhead | js/inventory-commerce.js | procedure-gap |
 | COMMERCIAL/saveFormulation | FD-03/06/14 | Post, deny invalid input, reconcile dependent effects and preserve audit for saveFormulation | js/inventory-commerce.js | procedure-gap |
 | COMMERCIAL/supplierPO | FD-03/06/14 | Post, deny invalid input, reconcile dependent effects and preserve audit for supplierPO | js/inventory-commerce.js | procedure-gap |

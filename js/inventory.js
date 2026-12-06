@@ -21,7 +21,7 @@
   }
 
   function blank() {
-    return {nextLotSequence: 0, ledger: ledger(), lotById: new Map(), stockLots: new Map(), estimates: new Map(), items: [], lots: [], events: [], commercial: [], salesOverhead: [], formulations: [], valuationAudit: [], reservations: [], orders: [], targets: [], pools: {}, movements: []};
+    return {nextLotSequence: 0, ledger: ledger(), lotById: new Map(), stockLots: new Map(), estimates: new Map(), items: [], lots: [], events: [], commercial: [], salesOverhead: [], expenseControls: [], formulations: [], valuationAudit: [], reservations: [], orders: [], targets: [], pools: {}, movements: []};
   }
 
   function allocate(rows, demand) {

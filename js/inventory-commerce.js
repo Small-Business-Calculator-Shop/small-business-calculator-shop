@@ -346,8 +346,25 @@
       ...(previous?{replaces:previous.id,reason}:{})});
   }
 
+  function recordExpenseControl(work,cmd){
+    if(!/^[A-Z]{3}$/.test(cmd.currency)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(cmd.costPeriod)||
+       cmd.costPeriod>cmd.effectiveAt.slice(0,7))throw Error('Enter a currency and an expense month through the transaction month');
+    const amount=number(cmd.amount,'expense control total');
+    const digits=new Intl.NumberFormat('en',{style:'currency',currency:cmd.currency}).resolvedOptions().maximumFractionDigits;
+    if(settle(amount,digits).sub(amount).n)throw Error('Enter the expense control in currency minor units');
+    if(!/^\d{1,6}$/.test(cmd.expenseSourceCount))throw Error('Enter the number of overhead sources in the control statement');
+    const evidence=text(cmd.overheadEvidence,'expense statement reference');
+    const previous=work.expenseControls.find(row=>row.period===cmd.costPeriod&&row.currency===cmd.currency);
+    if((previous?.id??'')!==(cmd.replaces||''))throw Error('Reference the active control transaction when correcting an expense period');
+    const reason=previous?text(cmd.reason,'expense control correction reason'):undefined;
+    const sources=work.salesOverhead.filter(row=>row.period===cmd.costPeriod&&row.currency===cmd.currency).map(row=>row.id);
+    work.expenseControls=work.expenseControls.filter(row=>row!==previous);
+    work.expenseControls.push({id:cmd.id,period:cmd.costPeriod,currency:cmd.currency,amount:amount.exact(),
+      count:Number(cmd.expenseSourceCount),evidence,sources,...(previous?{replaces:previous.id,reason}:{})});
+  }
   function apply(work, cmd, post) {
     const {type, id, effectiveAt} = cmd;
+    if(type==='recordExpenseControl'){recordExpenseControl(work,cmd);return;}
     if(type==='recordSalesOverhead'){recordSalesOverhead(work,cmd);return;}
     if(type==='saveFormulation'){
       const product=work.items.find(item=>item.sku===cmd.sku);
@@ -845,7 +862,7 @@
     return {title:supplierReportTitles[type],sections};
   }
 
-  const types = ['recordSalesOverhead','saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
+  const types = ['recordExpenseControl','recordSalesOverhead','saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
     'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','recordServiceFulfillment','customerRefund','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
   const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, quotationReports, quotationReport, merchandiseSalesReports, invoiceCreditAllocations};
   if (node) module.exports = api;
