@@ -13,7 +13,8 @@ const fixture=JSON.parse(fs.readFileSync(process.argv[2],"utf8"));
      await page.waitForFunction(()=>typeof window.runNorthstarFixture==="function");
      await context.setOffline(true);
      const checks=await page.evaluate(f=>window.runNorthstarFixture(f),fixture);
-     if(checks.length!==7)throw Error("Unexpected checkpoint count");
+     const expected=["canonical","valid","wrong-business","unlicensed","local-perpetual","retired","missing-state","workspace-binding","imported-entitlements-denied","wrong-package-business","wrong-workspace-business","workspace-revision-race"];
+     if(JSON.stringify(checks)!==JSON.stringify(expected))throw Error("Unexpected checkpoint identities");
      evidence.push({engine:name,version:browser.version(),checks,offline:true});
    }finally{if(browser)await browser.close()}
  }

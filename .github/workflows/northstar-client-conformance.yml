@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   browser-conformance:
-    if: github.head_ref == 'engineering/northstar-client-conformance'
+    if: github.head_ref == 'engineering/northstar-client-conformance' || github.head_ref == 'engineering/northstar-workspace-boundary'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
