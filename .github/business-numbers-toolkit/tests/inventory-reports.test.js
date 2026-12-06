@@ -129,3 +129,62 @@ test('inventory turnover uses effective fulfillment and return costs known at th
  assert.deepEqual(row({}),['USD 8.00','USD 4.00','USD 6.00','USD 4.00','0.6667','Recorded']);
  assert.throws(()=>merchandiseTurnover(journal,{...scope,start:scope.effective}),/opening cutoff/i);
 });
+
+test('classified merchandise snapshots reconcile by order without duplicating snapshots or cash',()=>{
+ const {merchandiseSales}=require('../../../js/inventory-reports');
+ let journal,sequence=0;
+ const stamp=()=>new Date(Date.UTC(2026,0,2,0,0,sequence)).toISOString().replace('.000Z','Z');
+ const post=(type,fields)=>{
+  const id='sales-'+(++sequence);
+  journal=record(journal,{type,id,actorId:'owner',confirmed:true,...fields},stamp());
+  return id;
+ };
+ post('item',{sku:'SKU',name:'Stock',kind:'merchandise',currency:'USD',unit:'each',policy:'FIFO'});
+ post('receive',{sku:'SKU',location:'Main',quantity:'6',unitCost:'4',status:'actual'});
+ for(const [channel,price] of [['retail','12'],['wholesale','8'],['clearance','3']]){
+  const poId=post('customerPO',{party:'buyer',reference:channel,currency:'USD',issuedOn:'2026-01-02',
+   expectedTotal:price,lines:[{sku:'SKU',quantity:'1',price}]});
+  const salesRef='SO-'+channel;
+  post('convertCustomerPO',{poId,salesRef});
+  const shipment={sku:'SKU',customer:'buyer',order:salesRef,location:'Main',quantity:'1'};
+  post('reserve',shipment);
+  post('fulfill',shipment);
+  const fields={poId,documentKind:'internal profitability report',businessName:'Fixture',profitabilityVersion:1,merchandiseSalesClass:channel};
+  post('issueCustomerDocument',{...fields,documentNumber:'first-'+channel});
+  const before=stamp();
+  post('issueCustomerDocument',{...fields,documentNumber:'latest-'+channel});
+  const rows=scope=>merchandiseSales(channel,journal,scope).sections.find(section=>section.rows).rows;
+  assert.equal(rows().length,1);
+  assert.equal(rows()[0][1],'latest-'+channel);
+  assert.equal(rows({recorded:before})[0][1],'first-'+channel);
+  assert.throws(()=>post('issueCustomerDocument',{...fields,documentNumber:'wrong-'+channel,
+   merchandiseSalesClass:channel==='retail'?'wholesale':'retail'}),/different recorded/);
+ }
+ for(const [channel,expected] of [['retail','USD 8.00'],['wholesale','USD 4.00'],['clearance','-USD 1.00']]){
+  assert.equal(merchandiseSales(channel,journal).sections.find(section=>section.headers?.includes('Contribution')).rows[0][3],expected);
+ }
+ assert(!merchandiseSales('retail',journal).sections.flatMap(section=>section.rows??[]).flat().includes('buyer'));
+});
+
+
+test('turnover cancels an estimated fulfillment and its reversal within the same period',()=>{
+ const {merchandiseTurnover}=require('../../../js/inventory-reports');
+ let journal,sequence=0;
+ const post=(type,fields)=>{
+  const id='correction-'+(++sequence);
+  journal=record(journal,{id,type,actorId:'owner',confirmed:true,...fields},'2026-01-02T00:00:0'+sequence+'Z');
+  return id;
+ };
+ const identity={sku:'A',location:'Main',customer:'buyer',order:'ORDER'};
+ post('item',{sku:'A',name:'Stock',kind:'merchandise',currency:'USD',unit:'each',policy:'FIFO'});
+ post('receive',{sku:'A',location:'Main',quantity:'1',unitCost:'4',status:'actual'});
+ const lotId=post('receive',{sku:'A',location:'Overflow',quantity:'1',unitCost:'3',status:'estimated'});
+ post('order',{sku:'A',customer:'buyer',order:'ORDER',orderedQuantity:'1'});
+ post('reserve',{...identity,location:'Overflow',quantity:'1'});
+ const fulfillment=post('fulfill',{...identity,location:'Overflow',quantity:'1'});
+ post('reverse',{reverses:fulfillment,reason:'Correct posting'});
+ post('actualCost',{sku:'A',location:'Overflow',lotId,unitCost:'3',status:'actual',reason:'Invoice verified'});
+ const table=merchandiseTurnover(journal,{start:'2026-01-02T00:00:02Z',effective:'2026-01-02T00:00:08Z'})
+  .sections.find(section=>section.headers?.includes('Turns'));
+ assert.deepEqual(table.rows[0].slice(3),['USD 0.00','0','Recorded']);
+});

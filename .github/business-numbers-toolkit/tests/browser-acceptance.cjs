@@ -296,6 +296,14 @@ async function verify(name, engine) {
         post('issueCustomerDocument',{poId:customerId,documentKind:'quotation',documentNumber:'Q-'+key,
           businessName:'Fixture',quotationClass:key});
       }
+      for(const channel of ['retail','wholesale','clearance']){
+        const poId=post('customerPO',{party:'Fixture customer',reference:'REPORT-'+channel,currency:'USD',issuedOn:'2026-12-01',
+          expectedTotal:'10',lines:[{sku:'p',quantity:'1',price:'10'}]});
+        post('convertCustomerPO',{poId,salesRef:'SO-'+channel});
+        post('issueCustomerDocument',{poId,documentKind:'internal profitability report',documentNumber:'CONTRIB-'+channel,
+          businessName:'Fixture',profitabilityVersion:1,merchandiseSalesClass:channel});
+        post('cancelCustomerSO',{poId,reason:'Closed fixture order'});
+      }
       const industryReports=[
         ['RPT-I-018-002',['500','2500','1500','3000','750']],
         ['RPT-I-018-004',['8000','6000']],
@@ -610,6 +618,9 @@ async function verify(name, engine) {
       ['startupReadiness','RPT-I-018-012','Startup capital'],
       ['expansionReadiness','RPT-I-019-014','No saved analysis for RPT-I-019-001.'],
       ['consolidatedRecords','RPT-U-024','Planning evidence · USD'],
+      ['merchandise-sales-retail','RPT-I-007-002','CONTRIB-retail'],
+      ['merchandise-sales-wholesale','RPT-I-007-003','CONTRIB-wholesale'],
+      ['merchandise-sales-clearance','RPT-I-007-008','CONTRIB-clearance'],
       ['liveTurnover','RPT-I-007-005','2']
     ]){
       await page.locator('#reportType').selectOption(selection);
@@ -624,7 +635,14 @@ async function verify(name, engine) {
       if(selection==='liveTurnover'){
         const row=output.getByRole('row').filter({has:page.getByRole('cell',{name:'USD 10.00',exact:true})});
         assert.deepEqual(await row.locator('th,td').allTextContents(),['USD 10.00','USD 0.00','USD 5.00','USD 10.00','2','Recorded']);
-      }else assert(await output.getByText(evidence,{exact:true}).first().isVisible());
+      }else{
+        assert(await output.getByText(evidence,{exact:true}).first().isVisible());
+        if(selection.startsWith('merchandise-sales-')){
+          const trading=output.getByRole('table').filter({has:output.getByRole('columnheader',{name:'Contribution',exact:true})});
+          assert.deepEqual(await trading.getByRole('row').last().locator('th,td').allTextContents(),
+            [evidence,'USD 0.00','USD 0.00','USD 0.00','Recorded basis']);
+        }
+      }
       checks.push(id+'/source-review-result');
       for(const [size,points] of Object.entries(paperSizes)){
         for(const direction of ['portrait','landscape']){
@@ -639,6 +657,7 @@ async function verify(name, engine) {
           const lines=pdfLines(pdf);
           assert(lines.includes(id)&&lines.join('').replace(/\s/g,'').includes(evidence.replace(/\s/g,'')),id+' '+format);
           if(selection==='liveTurnover')assert(lines.includes('2'),id+' '+format+' turns');
+          if(selection.startsWith('merchandise-sales-'))assert(lines.includes('Snapshot contribution USD 0.00'),id+' '+format+' contribution');
           checks.push(id+'/'+format+'/source-review-pdf');
         }
       }

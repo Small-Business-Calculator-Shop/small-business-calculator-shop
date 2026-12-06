@@ -54,7 +54,7 @@ const special={
  'RPT-I-012-013':'Versioned property-period register. Scoped actual and estimate separation, historical correction, currency and operating-to-cash reconciliation. Independent six-format PDF text and geometry fixtures; full exception and visual evidence open.',
  'RPT-I-007-012':'Merchandise receipts, open commitments and active matched invoice amounts. Settlement excluded. Complete acceptance open.',
  'RPT-I-007-013':'Recorded duty and historical allocation. Statutory treatment and complete acceptance open.',
- 'RPT-I-007-009':'Documented merchandise returns and stock restoration. Refund linkage, independent acceptance and broader exception evidence remain open.',
+ 'RPT-I-007-009':'Documented merchandise returns and stock restoration. Linked credit and cash refund reconciled separately. Independent acceptance and broader exception evidence remain open.',
  'RPT-I-007-004':'Authoritative merchandise journal replay. Separate currency and cost evidence with independent historical checkpoints. Independent presentation and engineering acceptance remain open.',
  'RPT-I-001-004':'Saved formulation and order replay. Stock, batch and shortage quantities reconcile under exact arithmetic. Review requirements remain open.',
  'RPT-I-001-006':'Inventory journal replay, SKU/date selection and valuation. Pending reconciliation of authorization, storage and historical conditions in scope.',
@@ -90,7 +90,11 @@ function audit(){
   const propertySources=['RPT-I-010-011','RPT-I-010-014','RPT-I-011-006','RPT-I-011-011','RPT-I-012-011','RPT-I-011-012','RPT-I-012-012'];
   const savedProperty=propertySources.includes(id);
   if(savedProperty){statuses[1]='P';statuses[3]='P';statuses[4]='P';}
-  rows.push({id,title,audience,contract,statuses,scope:savedProperty?'Saved property periods and manual planning. Property and period filtering, UTC revision cutoff, exact portfolio reconciliation and shared output. Independent and statutory gates remain open.':manual
+  const classifiedSales=['RPT-I-007-002','RPT-I-007-003','RPT-I-007-008'].includes(id);
+  if(classifiedSales){statuses[1]='P';statuses[3]='P';statuses[4]='P';statuses[8]='P';}
+  rows.push({id,title,audience,contract,statuses,scope:classifiedSales
+   ?'Manual model and classified journal snapshots. Effective and recorded cutoffs, latest snapshot per order, separate credit and cash refund and six-format output. Unclassified history, realized-profit reconciliation and full acceptance remain open.'
+   :savedProperty?'Saved property periods and manual planning. Property and period filtering, UTC revision cutoff, exact portfolio reconciliation and shared output. Independent and statutory gates remain open.':manual
    ?'Manual model. Independent baseline, per-required-field missing input, snapshot lineage, optional period metadata and offline six-format text and geometry. Authoritative mapping and all open criteria remain.'
    :special[id]});
  }

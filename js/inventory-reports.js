@@ -302,8 +302,12 @@
    }
   }
   const inPeriod=stamp=>stamp>start&&stamp<=effective;
-  for(const movement of closing.movements){
-   if(movement.type!=='fulfill'||!items.has(movement.sku)||!inPeriod(commands.get(movement.id.split(':')[0])?.effectiveAt))continue;
+  const periodFulfillments=closing.movements.filter(movement=>movement.type==='fulfill'&&items.has(movement.sku)&&
+   inPeriod(commands.get(movement.id.split(':',1)[0])?.effectiveAt));
+  const periodIds=new Set(periodFulfillments.map(movement=>movement.id));
+  const reversedInPeriod=new Set(periodFulfillments.filter(movement=>movement.reverses).map(movement=>movement.reverses));
+  for(const movement of periodFulfillments){
+   if(reversedInPeriod.has(movement.id)||periodIds.has(movement.reverses))continue;
    const group=groupFor(movement.currency);
    group.cost=group.cost.add(inventory.read(movement.knownCost));
    group.missing||=movement.totalCost===null;
@@ -334,7 +338,53 @@
   sections.push({text:'Uses posted fulfillment costs less documented returns and averages the opening and closing carrying values. A zero average, negative net cost or incomplete cost makes turns unavailable. No cross-currency or annualized result is calculated.'});
   return {title,sections};
  }
- const api={investment,merchandiseTurnover,
+ function merchandiseSales(type,journal,{effective,recorded}={}){
+  const definitions=(typeof module==='object'?require('./inventory-commerce'):root.ToolkitInventoryCommerce).merchandiseSalesReports;
+  if(!Object.hasOwn(definitions,type))throw Error('Choose a merchandise sales report.');
+  const {id,title}=definitions[type];
+  const sections=[{text:id},{text:'Internal · immutable order contribution snapshots'},
+   {text:'Effective through '+(effective??'all dates')+' · Recorded through '+(recorded??'all dates')}];
+  if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}]};
+  const {commercial}=inventory.snapshot(journal,effective,{recordedAsOf:recorded,compact:true});
+  const zero=new kernel.Q(0n),groups=new Map();
+  let excluded=0;
+  for(const order of commercial){
+   if(order.supplier)continue;
+   const sources=order.documents.filter(doc=>doc.kind==='internal profitability report');
+   const snapshot=sources.filter(doc=>doc.merchandiseSalesClass===type).at(-1);
+   if(!snapshot)continue;
+   const source=snapshot.profitability;
+   if(!groups.has(snapshot.currency))groups.set(snapshot.currency,{rows:[],known:zero,missing:false,estimated:false});
+   const group=groups.get(snapshot.currency),cash=value=>kernel.money(value,snapshot.currency);
+   const known=source.contribution!==null;
+   if(known)group.known=group.known.add(inventory.read(source.contribution));
+   group.missing||=!known;
+   group.estimated||=source.estimated;
+   // These are later or separate financial records, never part of the immutable result.
+   const credits=order.documents.filter(doc=>doc.kind==='credit note').reduce((sum,doc)=>sum.add(inventory.read(doc.amount)),zero);
+   const refunds=(order.refunds??[]).reduce((sum,refund)=>sum.add(inventory.read(refund.amount)),zero);
+   if(sources.at(-1)!==snapshot)excluded++;
+   group.rows.push({
+    identity:[snapshot.reference,snapshot.id,snapshot.issuedAt],
+    trading:[snapshot.id,cash(source.itemRevenue),cash(source.knownStockCost),known?cash(source.contribution):'Unavailable',
+     !known?'Incomplete':source.estimated?'Estimated':'Recorded basis'],
+    delivery:[snapshot.id,cash(source.deliveryRevenue),source.deliveryCost===null?'Unavailable':cash(source.deliveryCost)],
+    adjustments:[snapshot.id,cash(credits),cash(refunds)]
+   });
+  }
+  for(const [currency,group] of groups)sections.push({text:currency,heading:true},
+   {headers:['Sales order','Snapshot','Effective (UTC)'],rows:group.rows.map(row=>row.identity)},
+   {headers:['Snapshot','Item revenue','Known stock cost','Contribution','Cost evidence'],rows:group.rows.map(row=>row.trading)},
+   {headers:['Snapshot','Delivery revenue','Delivery cost'],rows:group.rows.map(row=>row.delivery)},
+   {headers:['Snapshot','Credits at cutoff','Cash refunds at cutoff'],rows:group.rows.map(row=>row.adjustments)},
+   {text:(group.missing?'Known snapshot contribution subtotal ':'Snapshot contribution ')+kernel.money(group.known,currency)+
+    (group.estimated?' · includes estimates':'')});
+  if(!groups.size)sections.push({text:'No classified snapshots match these cutoffs. Issue an internal profitability report for a merchandise-only order.'});
+  if(excluded)sections.push({text:'Some orders also have a newer unclassified snapshot. Review classification before relying on these results.'});
+  sections.push({text:'Only the latest matching snapshot per sales order is counted. Credits and refunds are shown separately and are not subtracted from the snapshot; reconcile them before using this as a measure of realized profit. Currency totals remain separate.'});
+  return {title,sections};
+ }
+ const api={investment,merchandiseSales,merchandiseTurnover,
   merchandiseReplenishment:(journal,scope)=>merchandiseOperations('replenishment',journal,scope),
   merchandiseLandedCost:(journal,scope)=>merchandiseOperations('landedCost',journal,scope),returns,materialRequirements,merchandiseCatalog,
   mixedShopping:(journal,scope)=>materialRequirements(journal,scope,true),

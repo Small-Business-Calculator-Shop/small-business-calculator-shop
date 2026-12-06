@@ -160,6 +160,7 @@ const transactions={
   businessType:'Select every business type you work with. This makes relevant templates easier to find.',
   stockType:'Choose the stock action. Review its specific instructions before confirming any ledger change.',
   commercialType:'Choose the commercial action. Its required references, documents and validation depend on the selection.',
+  merchandiseSalesClass:'Choose retail, wholesale or clearance for a merchandise-only order. The classification is saved with the internal snapshot and determines which contribution report includes it. Leave unclassified to keep it out of these reports.',
   sourceItemName:'Enter the material or packaging item name for this costing line.',
   stockItemName:'Enter a recognizable name for the stock item and pair it with a unique SKU.',
   stockClassification:'Choose the stock classification so production and inventory reports group the item correctly.',

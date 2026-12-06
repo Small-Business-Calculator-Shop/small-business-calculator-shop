@@ -186,7 +186,22 @@
       {text:'Total '+cash(total)}
     ]};
   }
+  const merchandiseSalesReports = {
+    retail:{id:'RPT-I-007-002',title:'Recorded retail merchandise contribution'},
+    wholesale:{id:'RPT-I-007-003',title:'Recorded wholesale merchandise contribution'},
+    clearance:{id:'RPT-I-007-008',title:'Recorded clearance merchandise contribution'}
+  };
   function documentSnapshot(cmd, order, work, kind) {
+    if(cmd.merchandiseSalesClass){
+      if(kind!=='internal profitability report'||cmd.profitabilityVersion!==1||
+        !Object.hasOwn(merchandiseSalesReports,cmd.merchandiseSalesClass))
+        throw Error('Choose a supported internal merchandise sales classification.');
+      if(!order.lines.length||order.lines.some(line=>!work.items.some(item=>item.sku===line.sku&&item.kind==='merchandise')))
+        throw Error('Classify only merchandise-only orders.');
+      if(order.documents.some(doc=>doc.merchandiseSalesClass&&doc.merchandiseSalesClass!==cmd.merchandiseSalesClass))
+        throw Error('The order already has a different recorded merchandise sales classification.');
+    }
+
     if(cmd.quotationClass&&(kind!=='quotation'||!Object.hasOwn(quotationReports,cmd.quotationClass)))
       throw Error('Choose a supported quotation classification.');
     const id = cmd.autoNumber && !cmd.documentNumber
@@ -250,7 +265,7 @@
         :order.internalDeliveryCost?{deliveryContribution:order.shipping.sub(rational(order.internalDeliveryCost)).exact()}:{})
     } : undefined;
     return {id, kind, ...(orderBasis ? {basis:'order'} : packingBasis ? {basis:'ready'} : {}), issuedAt: cmd.effectiveAt, businessName: text(cmd.businessName, 'issuing business name'),
-      reference: order.salesRef ?? order.reference, ...(cmd.quotationClass?{quotationClass:cmd.quotationClass}:{}), ...(internal ? {internal:true} : {}), ...(profitability ? {profitability} : {}), party: order.partyName || order.party,
+      reference: order.salesRef ?? order.reference, ...(cmd.merchandiseSalesClass?{merchandiseSalesClass:cmd.merchandiseSalesClass}:{}), ...(cmd.quotationClass?{quotationClass:cmd.quotationClass}:{}), ...(internal ? {internal:true} : {}), ...(profitability ? {profitability} : {}), party: order.partyName || order.party,
       billing: order.billing, shippingAddress: order.shippingAddress, terms: order.customTerms||order.terms,
       ...(!stockOnly&&order.depositAmount ? {depositAmount:order.depositAmount} : {}),
       ...(!stockOnly&&order.installmentCount ? {installmentCount:order.installmentCount} : {}),
@@ -706,7 +721,7 @@
 
   const types = ['saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
     'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','customerRefund','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
-  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, quotationReports, quotationReport};
+  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, quotationReports, quotationReport, merchandiseSalesReports};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;
 })(globalThis);

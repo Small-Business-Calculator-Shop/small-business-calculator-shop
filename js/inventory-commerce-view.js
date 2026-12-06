@@ -189,6 +189,7 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('documentKind','Document type',select('documentKind',ToolkitInventoryCommerce.customerKinds.map(x=>[x,x])))
       + field('creditId','Issued return credit note',select('creditId',[['','Select a credit note']]))
       + field('returnId','Documented stock return (optional)',select('returnId',[['','No linked stock return']]))
+      + field('merchandiseSalesClass','Internal merchandise sales classification',select('merchandiseSalesClass',[['','Unclassified'],...Object.entries(ToolkitInventoryCommerce.merchandiseSalesReports).map(([key,value])=>[key,value.title])]))
       + field('quotationClass','Quotation classification',select('quotationClass',[['','General quotation'],...Object.entries(ToolkitInventoryCommerce.quotationReports).map(([key,value])=>[key,value.title])]))
       + '</div><label><input name="confirmed" required type="checkbox"> Confirm this commercial transaction</label>'
       + '<button class="primary" type="submit">Save commercial transaction</button></form>'
@@ -256,6 +257,7 @@ window.ToolkitInventoryCommerceView = (() => {
         if(controls('terms').value==='Deposit and balance')['depositAmount','paymentStart'].forEach(key=>fields.add(key));
         if(controls('terms').value==='Installment payments')['installmentCount','paymentStart','paymentInterval'].forEach(key=>fields.add(key));
       }
+      if (type === 'issueCustomerDocument' && kind === 'internal profitability report') fields.add('merchandiseSalesClass');
       if (type === 'issueCustomerDocument' && kind === 'quotation') fields.add('quotationClass');
       if (type === 'issueCustomerDocument' && kind === 'payment receipt') fields.add('paymentRef');
       if (type === 'issueCustomerDocument' && kind === 'credit note') ['invoice','amount','reason','returnId'].forEach(x => fields.add(x));
@@ -292,7 +294,7 @@ window.ToolkitInventoryCommerceView = (() => {
         wrapper.hidden = !fields.has(name);
         if(name==='lines')continue;
         controls(name).disabled = wrapper.hidden;
-        controls(name).required = !wrapper.hidden && !optional.has(name) && name!=='quotationClass' && !(name === 'invoice' && ['receiveSupplierPO','commercialPayment'].includes(type)) && !(name==='reference'&&type==='supplierPO');
+        controls(name).required = !wrapper.hidden && !optional.has(name) && !['quotationClass','merchandiseSalesClass'].includes(name) && !(name === 'invoice' && ['receiveSupplierPO','commercialPayment'].includes(type)) && !(name==='reference'&&type==='supplierPO');
       }
     }
     function syncAddress(){
