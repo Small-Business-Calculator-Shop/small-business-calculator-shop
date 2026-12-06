@@ -41,7 +41,44 @@
   }
   return {title,sections};
  }
- const api={investment};
+ function returns(journal,{effective,recorded}={}){
+  const title='Merchandise returns and restored inventory cost';
+  const sections=[{text:'RPT-I-007-009'},{text:'Internal · documented merchandise returns'},
+   {text:'Effective through '+(effective??'all dates')+' · Recorded through '+(recorded??'all dates')}];
+  if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}]};
+  const projection=inventory.snapshot(journal,effective,{recordedAsOf:recorded,compact:true});
+  const merchandise=new Map(projection.items.filter(item=>item.kind==='merchandise').map(item=>[item.sku,item]));
+  const groups=new Map(),commands=new Map(journal.transactions.map(entry=>[entry.id,entry]));
+  for(const order of projection.commercial){
+   if(order.supplier)continue;
+   const lines=new Map(order.lines.map(line=>[line.id,line]));
+   for(const entry of order.returns){
+    const sku=lines.get(entry.lineId)?.sku,item=merchandise.get(sku);
+    if(!item)continue;
+    const cost=entry.cost===null?null:inventory.read(entry.cost);
+    const evidence=cost===null?'Missing':entry.estimated?'Estimated':'Actual';
+    if(!groups.has(item.currency))groups.set(item.currency,{rows:[],lineage:[],known:new kernel.Q(0n),incomplete:false,estimated:false});
+    const group=groups.get(item.currency);
+    if(cost)group.known=group.known.add(cost);
+    group.incomplete||=cost===null;
+    group.estimated||=entry.estimated;
+    group.rows.push([sku,entry.reference,inventory.decimal(inventory.read(entry.quantity))+' '+item.unit,
+     cost===null?'Unavailable':kernel.money(cost,item.currency),evidence]);
+    group.lineage.push([entry.id,order.salesRef,entry.fulfillmentId,entry.effectiveAt,commands.get(entry.id).recordedAt]);
+   }
+  }
+  for(const [currency,group] of groups){
+   sections.push({text:currency,heading:true},
+    {headers:['SKU','Return reference','Returned quantity','Restored cost','Cost evidence'],rows:group.rows},
+    {text:(group.incomplete?'Known restored cost subtotal ':'Restored cost total ')+kernel.money(group.known,currency)+
+     (group.incomplete?' · incomplete':'')+(group.estimated?' · includes estimates':'')},
+    {headers:['Return ID','Sales order','Fulfillment ID','Effective (UTC)','Recorded (UTC)'],rows:group.lineage});
+  }
+  if(!groups.size)sections.push({text:'No documented merchandise returns match these cutoffs.'});
+  sections.push({text:'Reconcile refunds and credit notes separately. Restored cost reflects the original fulfillment cost basis.'});
+  return {title,sections};
+ }
+ const api={investment,returns};
  if(typeof module==='object')module.exports=api;
  else root.ToolkitInventoryReports=api;
 })(globalThis);

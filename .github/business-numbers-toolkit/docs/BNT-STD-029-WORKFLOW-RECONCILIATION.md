@@ -4722,6 +4722,13 @@ The workflow ID identifies one observation when its full component sequence is p
 | RPT-U-023/letter-landscape/data-quality-pdf | RPT-U-023 / STD-032 | Component of a larger eligible workflow | RPT-U-023/data-quality-result | RPT-U-023/letter-landscape/data-quality-pdf |
 | RPT-U-023/legal-portrait/data-quality-pdf | RPT-U-023 / STD-032 | Component of a larger eligible workflow | RPT-U-023/data-quality-result | RPT-U-023/legal-portrait/data-quality-pdf |
 | RPT-U-023/legal-landscape/data-quality-pdf | RPT-U-023 / STD-032 | Component of a larger eligible workflow | RPT-U-023/data-quality-result | RPT-U-023/legal-landscape/data-quality-pdf |
+| RPT-I-007-009/return-result | RPT-I-007-009 / STD-032 | Eligible repeatable testing | RPT-I-007-009/return-result | RPT-I-007-009/return-result |
+| RPT-I-007-009/a4-portrait/return-pdf | RPT-I-007-009 / STD-032 | Component of a larger eligible workflow | RPT-I-007-009/return-result | RPT-I-007-009/a4-portrait/return-pdf |
+| RPT-I-007-009/a4-landscape/return-pdf | RPT-I-007-009 / STD-032 | Component of a larger eligible workflow | RPT-I-007-009/return-result | RPT-I-007-009/a4-landscape/return-pdf |
+| RPT-I-007-009/letter-portrait/return-pdf | RPT-I-007-009 / STD-032 | Component of a larger eligible workflow | RPT-I-007-009/return-result | RPT-I-007-009/letter-portrait/return-pdf |
+| RPT-I-007-009/letter-landscape/return-pdf | RPT-I-007-009 / STD-032 | Component of a larger eligible workflow | RPT-I-007-009/return-result | RPT-I-007-009/letter-landscape/return-pdf |
+| RPT-I-007-009/legal-portrait/return-pdf | RPT-I-007-009 / STD-032 | Component of a larger eligible workflow | RPT-I-007-009/return-result | RPT-I-007-009/legal-portrait/return-pdf |
+| RPT-I-007-009/legal-landscape/return-pdf | RPT-I-007-009 / STD-032 | Component of a larger eligible workflow | RPT-I-007-009/return-result | RPT-I-007-009/legal-landscape/return-pdf |
 
 ## Procedure-ready grouped workflows
 
@@ -4865,3 +4872,4 @@ The workflow ID identifies one observation when its full component sequence is p
 - RPT-I-012-013/property-period-result includes 7 checkpoint(s).
 - RPT-I-007-004/merchandise-result includes 7 checkpoint(s).
 - RPT-U-023/data-quality-result includes 7 checkpoint(s).
+- RPT-I-007-009/return-result includes 7 checkpoint(s).

@@ -365,7 +365,7 @@
       const cost = fulfillment.totalCost ? rational(fulfillment.totalCost).div(fulfilled) : null;
       post({id,type:'receive',sku:line.sku,location:cmd.location,quantity:cmd.quantity,effectiveAt,
         status:cost ? fulfillment.estimated ? 'estimated' : 'actual' : 'missing',unitCost:null},cost ?? undefined);
-      order.returns.push({id,reference,reason,lineId:line.id,fulfillmentId:fulfillment.id,quantity:quantity.exact(),cost:cost?.mul(quantity).exact() ?? null,effectiveAt});
+      order.returns.push({id,reference,reason,lineId:line.id,fulfillmentId:fulfillment.id,quantity:quantity.exact(),cost:cost?.mul(quantity).exact() ?? null,estimated:Boolean(cost&&fulfillment.estimated),effectiveAt});
     } else if (type === 'supplierInvoice') {
       if (!order.supplier || !order.receipts.length) throw Error('A supplier invoice requires recorded receiving');
       const receipt = order.receipts.find(r => r.id === cmd.receiptId && !r.reversedBy);

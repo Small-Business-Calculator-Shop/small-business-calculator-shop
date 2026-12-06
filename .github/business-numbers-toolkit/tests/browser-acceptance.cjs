@@ -267,7 +267,7 @@ async function verify(name, engine) {
       function post(type,input){
         const id='report-journal-'+(++sequence);
         inventory=ToolkitInventory.record(inventory,{id,type,actorId:'test operator',confirmed:true,...input},
-          '2026-12-01T00:00:0'+sequence+'Z');
+          '2026-12-01T00:00:'+String(sequence).padStart(2,'0')+'Z');
         return id;
       }
       post('item',{sku:'p',name:'Report stock',kind:'merchandise',currency:'USD',unit:'each',policy:'FIFO'});
@@ -276,6 +276,13 @@ async function verify(name, engine) {
       post('issueSupplierPO',{poId,documentNumber:'REPORT-ISSUED',businessName:'Fixture'});
       const receiptId=post('receiveSupplierPO',{poId,lineId:'1',delivery:'report delivery',quantity:'1',location:'Main'});
       post('supplierInvoice',{poId,receiptId,invoice:'REPORT-BILL',quantity:'1',amount:'12'});
+      const customerId=post('customerPO',{party:'Fixture customer',reference:'RET-PO',currency:'USD',issuedOn:'2026-12-01',
+        expectedTotal:'20',lines:[{sku:'p',quantity:'2',price:'10'}]});
+      post('convertCustomerPO',{poId:customerId,salesRef:'RET-SO'});
+      const shipment={sku:'p',location:'Main',customer:'Fixture customer',order:'RET-SO',quantity:'1'};
+      post('reserve',shipment);
+      const fulfillmentId=post('fulfill',shipment);
+      post('customerReturn',{poId:customerId,lineId:'1',fulfillmentId,delivery:'RET-1',quantity:'1',location:'Main',reason:'Fixture'});
       const industryReports=[
         ['RPT-I-018-002',['500','2500','1500','3000','750']],
         ['RPT-I-018-004',['8000','6000']],
@@ -472,6 +479,32 @@ async function verify(name, engine) {
         assert(pdfLines(pdf).includes('RPT-I-007-004'));
         assert(pdfLines(pdf).includes('USD 10.00'));
         checks.push('RPT-I-007-004/'+format+'/merchandise-pdf');
+      }
+    }
+    await page.locator('#reportType').selectOption('retailReturns');
+    await page.locator('#runReport').click();
+    const returns=page.locator('#printReport');
+    assert(await returns.getByText('No documented merchandise returns match these cutoffs.',{exact:true}).isVisible());
+    await page.locator('#supplierEffective').fill('');
+    await page.locator('#supplierRecorded').fill('');
+    await page.locator('#runReport').click();
+    assert(await returns.getByText('RPT-I-007-009',{exact:true}).isVisible());
+    assert(await returns.getByText('RET-1',{exact:true}).isVisible());
+    assert(await returns.getByText('USD 10.00',{exact:true}).isVisible());
+    checks.push('RPT-I-007-009/return-result');
+    for(const [size,points] of Object.entries(paperSizes)){
+      for(const direction of ['portrait','landscape']){
+        const format=size+'-'+direction;
+        await page.locator('#report-paper').selectOption(format);
+        await page.evaluate(()=>{window.sourcePDF=null;});
+        await page.locator('#downloadPDF').click();
+        await page.waitForFunction(()=>window.sourcePDF!==null);
+        const pdf=await page.evaluate(()=>window.sourcePDF);
+        const dimensions=direction==='landscape'?[...points].reverse():points;
+        assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'));
+        const lines=pdfLines(pdf);
+        for(const value of ['RPT-I-007-009','RET-1','USD 10.00'])assert(lines.includes(value));
+        checks.push('RPT-I-007-009/'+format+'/return-pdf');
       }
     }
     await page.locator('#reportType').selectOption('dataQuality');

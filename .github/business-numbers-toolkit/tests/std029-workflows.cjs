@@ -13,6 +13,7 @@ function reconcile(candidates=inventory(),catalog=procedures()){
   if(id.endsWith('/saved-forecast-pdf'))return report+'/saved-forecast-result';
   if(id.endsWith('/saved-startup-pdf'))return report+'/saved-startup-result';
   if(id.endsWith('/data-quality-pdf'))return report+'/data-quality-result';
+  if(id.endsWith('/return-pdf'))return report+'/return-result';
   if(id.endsWith('/merchandise-pdf'))return report+'/merchandise-result';
   if(id.endsWith('/property-period-pdf'))return report+'/property-period-result';
   return null;

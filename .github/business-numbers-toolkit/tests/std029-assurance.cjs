@@ -4,6 +4,12 @@ const fs=require('node:fs');
 const {reconcile}=require('./std029-workflows.cjs');
 const {verifyArtifact}=require('./std029-procedures.cjs');
 
+// Reviewed repeatable scenarios within critical financial integrity controls.
+const criticalEvidence=new Map([
+ ['RPT-U-017/historical-cutoffs','STD-006/032 · distinguish receipt and invoice at historical cutoffs'],
+ ['RPT-I-007-009/return-result','STD-006/032 · isolate return quantity, restored cost and cutoff']
+]);
+
 function assess(commit,artifact){
  const {inventoryDigest,rows,workflows}=reconcile();
  const catalog=verifyArtifact(artifact,commit);
@@ -14,6 +20,9 @@ function assess(commit,artifact){
   commit,runReference:artifact.runReference,inventoryDigest,evidenceType:'automated-engineering',
   verifiedCatalogCheckpoints:catalog.verifiedCatalogCheckpoints,
   catalogWorkflows:workflows.length,
+  verifiedCriticalScope:workflows.filter(row=>criticalEvidence.has(row.id)).map(row=>({
+   workflow:row.id,criterion:criticalEvidence.get(row.id),checkpoints:row.components
+  })),
   candidateRows:rows.length,
   pendingEngineering:pending.filter(row=>!separate.includes(row.classification)).map(({id})=>id),
   pendingSeparateEvidence:pending.filter(row=>separate.includes(row.classification)).map(({id,classification})=>({id,classification})),

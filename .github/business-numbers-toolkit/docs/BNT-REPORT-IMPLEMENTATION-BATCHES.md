@@ -62,7 +62,7 @@ Orders, issued snapshots, customer and supplier terms, payments, returns and cor
 | RPT-I-007-003 | wholesale | 007 | CAL-008 scoped operations model | Bound |
 | RPT-I-007-007 | merchandise | 007 | Group candidates 001–013,018–020,037 | Unverified |
 | RPT-I-007-008 | clearance | 007 | CAL-008 scoped operations model | Bound |
-| RPT-I-007-009 | returns | 007 | Group candidates 001–013,018–020,037 | Unverified |
+| RPT-I-007-009 | returns | 007 | Commercial return and inventory replay | Source-bound |
 | RPT-I-007-013 | duty | 007 | Group candidates 001–013,018–020,037 | Unverified |
 | RPT-I-007-014 | category | 007 | Group candidates 001–013,018–020,037 | Unverified |
 | RPT-I-008-005 | quote | 008 | Group candidates 004–009,014,024 | Unverified |

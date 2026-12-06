@@ -11,7 +11,7 @@ function setup() {
     return id;
   };
   post('item',{name:'Parts',kind:'merchandise',currency:'USD',unit:'each',policy:'FIFO'});
-  return {post,view:(asOf,options)=>snapshot(j,asOf,options)};
+  return {post,journal:()=>j,view:(asOf,options)=>snapshot(j,asOf,options)};
 }
 const details = {currency:'USD',issuedOn:'2026-01-01',expectedTotal:'12',shipping:'2',
   lines:[{sku:'a',quantity:'4',price:'2',tax:'2',pack:'2'}]};
@@ -83,7 +83,7 @@ test('shopping needs round up to supplier packs and receipt reversal reopens the
 });
 
 test('documented return restores original cost and preserves issued invoice and fulfilled history', () => {
-  const {post,view} = setup();
+  const {post,view,journal} = setup();
   const poId = post('customerPO',{...details,party:'customer',reference:'RET-PO'});
   post('convertCustomerPO',{poId,salesRef:'RET-ORDER'});
   post('receive',{location:'Main',quantity:'2',unitCost:'1.75',status:'actual'});
@@ -101,6 +101,12 @@ test('documented return restores original cost and preserves issued invoice and 
   assert.deepEqual(after.commercial[0].documents[0],before);
   assert.equal(after.orders[0].fulfilled.n,2n);
   assert.deepEqual(after.balances[0].value,{numerator:'7',denominator:'4'});
+  const {returns}=require('../../../js/inventory-reports');
+  const report=returns(journal());
+  assert.deepEqual(report.sections.find(section=>section.headers?.includes('Restored cost')).rows,
+   [['a','return-1','1 each','USD 1.75','Actual']]);
+  const cutoff={recorded:'2026-01-01T00:00:07Z'};
+  assert(returns(journal(),cutoff).sections.some(section=>section.text?.startsWith('No documented merchandise returns')));
 });
 
 test('persistence rejects issued snapshots with altered customer line values', () => {
