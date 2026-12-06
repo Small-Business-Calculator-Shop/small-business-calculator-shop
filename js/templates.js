@@ -178,6 +178,18 @@ window.ToolkitRegisteredIndustryReports = (() => {
   return base.mul(rate).div(hundred).add(flat);
  }
  const reportContracts={
+  'CAL-017-U-022':{title:"Operating downside sensitivity",fields:["Baseline net earned revenue", "Baseline variable operating costs", "Baseline fixed costs", "Downside earned revenue", "Downside variable operating costs", "Downside fixed costs"],
+   help:["Use baseline net earned revenue for the same scope and measurement basis.", "Use baseline variable operating costs for the same scope and measurement basis.", "Use baseline fixed costs for the same scope and measurement basis.", "Use downside earned revenue for the same scope and measurement basis.", "Use downside variable operating costs for the same scope and measurement basis.", "Use downside fixed costs for the same scope and measurement basis."],
+   result:"Operating downside sensitivity",format:'m',nonnegative:[0, 1, 2, 3, 4, 5],action:"Negative shows deterioration in the stated downside scenario. Review cash timing and nonfinancial risks separately.",
+   calculate:([baseSales,baseVariable,baseFixed,lowSales,lowVariable,lowFixed])=>{return lowSales.sub(lowVariable).sub(lowFixed).sub(baseSales.sub(baseVariable).sub(baseFixed));}},
+  'CAL-016-018-001':{title:"Startup concept operating case",fields:["Expected saleable volume", "Contribution per sale", "Fixed operating costs"],
+   help:["Use expected saleable volume for the same scope and measurement basis.", "Use contribution per sale for the same scope and measurement basis.", "Use fixed operating costs for the same scope and measurement basis."],
+   result:"Startup concept operating case",format:'m',nonnegative:[0, 1, 2],action:"Assess the concept's demand assumptions and confirm runway and preopening funding separately.",
+   calculate:([volume,contribution,fixed])=>{return volume.mul(contribution).sub(fixed);}},
+  'CAL-021-018-011':{title:"Startup downside funding shortfall",fields:["Cash required in downside scenario", "Usable opening cash", "Confirmed funding within the horizon"],
+   help:["Use cash required in downside scenario for the same scope and measurement basis.", "Use usable opening cash for the same scope and measurement basis.", "Use confirmed funding within the horizon for the same scope and measurement basis."],
+   result:"Startup downside funding shortfall",format:'m',nonnegative:[0, 1, 2],action:"Use a defined downside cash horizon and exclude financing that may be unavailable in that scenario.",
+   calculate:([need,funds,outside])=>{const gap=need.sub(funds.add(outside));return gap.n<0n?new window.BNTFinancialKernel.Q(0n):gap;}},
   'CAL-016-U-001':{title:"Business feasibility at projected volume",fields:["Expected unit volume", "Unit contribution", "Fixed operating costs"],
    help:["Use expected unit volume for the same scope and measurement basis.", "Use unit contribution for the same scope and measurement basis.", "Use fixed operating costs for the same scope and measurement basis."],
    result:"Business feasibility at projected volume",format:'m',nonnegative:[0, 1, 2],action:"Compare the operating surplus with startup funding and cash runway separately.",
@@ -1079,6 +1091,9 @@ window.ToolkitRegisteredIndustryReports = (() => {
    result:'Acquisition cost per customer',format:'m',action:'Compare acquisition cost against attributable customer contribution before increasing spend.'}
  };
  const contractReports={
+  'RPT-U-022':['mixed','CAL-017-U-022',"Operating downside sensitivity"],
+  'RPT-I-018-001':['startup','CAL-016-018-001',"Startup concept operating case"],
+  'RPT-I-018-011':['startup','CAL-021-018-011',"Startup downside funding shortfall"],
   'RPT-U-001':['startup','CAL-016-U-001',"Business feasibility at projected volume"],
   'RPT-U-004':['startup','CAL-021-U-004',"Operating working-cash funding gap"],
   'RPT-U-008':['mixed','CAL-008-U-008',"Operating profit planning bridge"],

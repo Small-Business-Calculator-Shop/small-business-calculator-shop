@@ -36,6 +36,19 @@ const closureOwners=[
 ];
 
 const special={
+ 'RPT-I-007-007':'Registered merchandise identity, stock unit, currency and category. Complete acceptance remains open.',
+ 'RPT-I-007-014':'Category carrying value, separate currencies and incomplete cost status. Complete acceptance remains open.',
+ 'RPT-I-006-003':'Selected trade job stock order and projected material shortages. Complete acceptance remains open.',
+ 'RPT-I-017-005':'Open stock and formulation demand reconciled against shared free stock. Complete acceptance remains open.',
+ 'RPT-I-018-012':'Saved startup capital, funding and runway evidence with missing records disclosed. Complete acceptance remains open.',
+ 'RPT-I-019-014':'Expansion operating, capacity and funding evidence inventory. Complete acceptance remains open.',
+ 'RPT-U-024':'Separate currency planning results and merchandise carrying value. Complete acceptance remains open.',
+
+ 'RPT-I-003-004':'Classified issued quotation and customer-safe fields. Full engineering acceptance remains open.',
+ 'RPT-I-005-012':'Classified issued quotation and customer-safe fields. Full engineering acceptance remains open.',
+ 'RPT-I-006-009':'Classified issued quotation and customer-safe fields. Full engineering acceptance remains open.',
+ 'RPT-I-008-005':'Classified issued quotation and customer-safe fields. Full engineering acceptance remains open.',
+
  'RPT-I-010-018':'Versioned property-period register. Scoped actual and estimate separation, historical correction, currency and operating-to-cash reconciliation. Independent six-format PDF text and geometry fixtures; full exception and visual evidence open.',
  'RPT-I-011-016':'Versioned property-period register. Scoped actual and estimate separation, historical correction, currency and operating-to-cash reconciliation. Independent six-format PDF text and geometry fixtures; full exception and visual evidence open.',
  'RPT-I-012-013':'Versioned property-period register. Scoped actual and estimate separation, historical correction, currency and operating-to-cash reconciliation. Independent six-format PDF text and geometry fixtures; full exception and visual evidence open.',

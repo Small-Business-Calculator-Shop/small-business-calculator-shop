@@ -157,7 +157,38 @@
     result.setUTCDate(result.getUTCDate()+Number(net[1]));
     return result.toISOString().slice(0,10);
   }
+  const quotationReports={
+    catering:{id:'RPT-I-003-004',title:'Catering quotation'},
+    professional:{id:'RPT-I-005-012',title:'Professional services quotation'},
+    trades:{id:'RPT-I-006-009',title:'Trades quotation'},
+    education:{id:'RPT-I-008-005',title:'Education quotation'}
+  };
+  function quotationReport(key,doc){
+    const definition=Object.hasOwn(quotationReports,key)?quotationReports[key]:null;
+    if(!definition||doc?.kind!=='quotation'||doc.quotationClass!==key||doc.internal)
+      throw Error('Choose an issued quotation in this classification.');
+    const cash=value=>money(value,doc.currency);
+    const amounts=[doc.shipping,doc.duties,...doc.lines.map(line=>line.total)].map(rational);
+    const total=amounts.reduce((sum,value)=>sum.add(value),zero);
+    const digits=new Intl.NumberFormat('en',{style:'currency',currency:doc.currency}).resolvedOptions().maximumFractionDigits;
+    const difference=settle(total,digits).sub(amounts.reduce((sum,value)=>sum.add(settle(value,digits)),zero));
+    return {title:definition.title,sections:[
+      {text:definition.id},{text:doc.businessName},{text:doc.id+' · Issued '+doc.issuedAt},
+      {text:'Order '+doc.reference},{text:doc.party},
+      ...[['Billing address',doc.billing],['Delivery address',doc.shippingAddress],['Terms',doc.terms],
+       ['Delivery method',doc.deliveryMethod],['Requested delivery',doc.requestedOn]].filter(([,value])=>value)
+       .map(([label,value])=>({text:label+' · '+value})),
+      {headers:['Description','Quantity','Unit price','Amount'],rows:doc.lines.map(line=>
+       [line.description,decimal(rational(line.quantity))+' '+line.unit,cash(line.unitPrice),cash(line.total)])},
+      ...doc.lines.filter(line=>line.taxDetails).map(line=>({text:line.description+' · Tax '+cash(line.taxDetails.tax)})),
+      {text:'Shipping '+cash(doc.shipping)},{text:'Duties '+cash(doc.duties)},
+      ...(difference.n?[{text:'Rounding adjustment '+cash(difference)}]:[]),
+      {text:'Total '+cash(total)}
+    ]};
+  }
   function documentSnapshot(cmd, order, work, kind) {
+    if(cmd.quotationClass&&(kind!=='quotation'||!Object.hasOwn(quotationReports,cmd.quotationClass)))
+      throw Error('Choose a supported quotation classification.');
     const id = cmd.autoNumber && !cmd.documentNumber
       ? nextNumber(documentPrefixes[kind],work.commercial.flatMap(o=>o.documents.map(d=>d.id)),cmd.numberPrefix)
       : text(cmd.documentNumber, 'document number');
@@ -219,7 +250,7 @@
         :order.internalDeliveryCost?{deliveryContribution:order.shipping.sub(rational(order.internalDeliveryCost)).exact()}:{})
     } : undefined;
     return {id, kind, ...(orderBasis ? {basis:'order'} : packingBasis ? {basis:'ready'} : {}), issuedAt: cmd.effectiveAt, businessName: text(cmd.businessName, 'issuing business name'),
-      reference: order.salesRef ?? order.reference, ...(internal ? {internal:true} : {}), ...(profitability ? {profitability} : {}), party: order.partyName || order.party,
+      reference: order.salesRef ?? order.reference, ...(cmd.quotationClass?{quotationClass:cmd.quotationClass}:{}), ...(internal ? {internal:true} : {}), ...(profitability ? {profitability} : {}), party: order.partyName || order.party,
       billing: order.billing, shippingAddress: order.shippingAddress, terms: order.customTerms||order.terms,
       ...(!stockOnly&&order.depositAmount ? {depositAmount:order.depositAmount} : {}),
       ...(!stockOnly&&order.installmentCount ? {installmentCount:order.installmentCount} : {}),
@@ -643,7 +674,7 @@
 
   const types = ['saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
     'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
-  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport};
+  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, quotationReports, quotationReport};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;
 })(globalThis);

@@ -34,7 +34,7 @@ Inventory journal, reservations, formulations, supplier lines and received lots.
 | RPT-I-007-006 | replenishment | 007 | CAL-018 scoped operations model | Bound |
 | RPT-I-007-012 | supplier | 007 | Merchandise supplier commitments, receiving and active invoice bookings | Source-bound |
 | RPT-I-014-003 | livestock | 014 | CAL-008 scoped model | Bound |
-| RPT-I-017-005 | shopping | 017 | Group candidates 005,007–009,018–020,035,038 | Unverified |
+| RPT-I-017-005 | shopping | 017 | Open stock and formulation demand reconciled against shared free stock | Source-bound |
 
 ## Terms, orders and issued documents
 
@@ -46,7 +46,7 @@ Orders, issued snapshots, customer and supplier terms, payments, returns and cor
 | RPT-I-001-012 | wholesale | 001 | CAL-008 scoped operations model | Bound |
 | RPT-I-002-012 | delivery | 002 | CAL-008 scoped operations model | Bound |
 | RPT-I-003-002 | per guest | 003 | CAL-006 scoped operations model | Bound |
-| RPT-I-003-004 | quote | 003 | Group candidates 004–015,020–021,026 | Unverified |
+| RPT-I-003-004 | quote | 003 | Classified issued quotation snapshot | Source-bound |
 | RPT-I-003-006 | equipment | 003 | CAL-006 scoped operations model | Bound |
 | RPT-I-003-008 | gratuity | 003 | CAL-026 scoped model | Bound |
 | RPT-I-003-009 | service charge | 003 | CAL-008 scoped model | Bound |
@@ -55,17 +55,17 @@ Orders, issued snapshots, customer and supplier terms, payments, returns and cor
 | RPT-I-003-014 | transport | 003 | CAL-006 scoped operations model | Bound |
 | RPT-I-003-015 | multi-event | 003 | CAL-020 scoped model | Bound |
 | RPT-I-003-016 | cancellation | 003 | CAL-008 scoped model | Bound |
-| RPT-I-005-012 | quote | 005 | Group candidates 004–009,014–016,032,039 | Unverified |
-| RPT-I-006-009 | quote | 006 | Group candidates 001–006,018–021,036 | Unverified |
+| RPT-I-005-012 | quote | 005 | Classified issued quotation snapshot | Source-bound |
+| RPT-I-006-009 | quote | 006 | Classified issued quotation snapshot | Source-bound |
 | RPT-I-006-010 | change order | 006 | CAL-020 scoped operations model | Bound |
 | RPT-I-007-002 | retail | 007 | CAL-008 scoped operations model | Bound |
 | RPT-I-007-003 | wholesale | 007 | CAL-008 scoped operations model | Bound |
-| RPT-I-007-007 | merchandise | 007 | Group candidates 001–013,018–020,037 | Unverified |
+| RPT-I-007-007 | merchandise | 007 | Registered merchandise identity, stock unit, currency and category | Source-bound |
 | RPT-I-007-008 | clearance | 007 | CAL-008 scoped operations model | Bound |
 | RPT-I-007-009 | returns | 007 | Commercial return and inventory replay | Source-bound |
 | RPT-I-007-013 | duty | 007 | Recorded merchandise duty and receipt allocations with historical replay | Source-bound |
-| RPT-I-007-014 | category | 007 | Group candidates 001–013,018–020,037 | Unverified |
-| RPT-I-008-005 | quote | 008 | Group candidates 004–009,014,024 | Unverified |
+| RPT-I-007-014 | category | 007 | Category carrying value, separate currencies and incomplete cost status | Source-bound |
+| RPT-I-008-005 | quote | 008 | Classified issued quotation snapshot | Source-bound |
 | RPT-I-009-007 | deposit | 009 | CAL-007 scoped model | Bound |
 | RPT-I-009-009 | delivery | 009 | CAL-008 scoped model | Bound |
 | RPT-I-011-010 | deposits | 011 | CAL-007 scoped property model | Bound |
@@ -146,14 +146,14 @@ Dated cash flows, actual vs projected basis, reserve, funding evidence, investme
 | RPT-I-014-001 | startup | 014 | CAL-023 scoped model | Bound |
 | RPT-I-015-011 | recovery | 015 | CAL-021 scoped model | Bound |
 | RPT-I-017-010 | investment | 017 | CAL-021 scoped model | Bound |
-| RPT-I-018-001 | concept | 018 | Group candidates 014–016,021–024,032 | Unverified |
+| RPT-I-018-001 | concept | 018 | CAL-016 scoped model | Bound |
 | RPT-I-018-003 | pre-opening | 018 | CAL-023 | Bound |
 | RPT-I-018-005 | working capital | 018 | CAL-023 | Bound |
 | RPT-I-018-007 | minimum launch | 018 | CAL-023 scoped model | Bound |
 | RPT-I-018-008 | financing | 018 | CAL-021 scoped model | Bound |
 | RPT-I-018-009 | sales targets | 018 | CAL-015 | Bound |
 | RPT-I-018-010 | owner income | 018 | CAL-015 scoped model | Bound |
-| RPT-I-018-012 | readiness | 018 | Group candidates 014–016,021–024,032 | Unverified |
+| RPT-I-018-012 | readiness | 018 | Saved startup capital, funding and runway evidence with missing records disclosed | Source-bound |
 | RPT-I-019-001 | expansion | 019 | CAL-025 | Bound |
 | RPT-I-019-002 | location | 019 | CAL-025 scoped model | Bound |
 | RPT-I-019-004 | outsource | 019 | CAL-017 scoped model | Bound |
@@ -163,7 +163,7 @@ Dated cash flows, actual vs projected basis, reserve, funding evidence, investme
 | RPT-I-019-009 | product line | 019 | CAL-025 scoped model | Bound |
 | RPT-I-019-010 | market | 019 | CAL-025 scoped model | Bound |
 | RPT-I-019-012 | funding | 019 | CAL-021 | Bound |
-| RPT-I-019-014 | readiness | 019 | Group candidates 021–025,032,036,040 | Unverified |
+| RPT-I-019-014 | readiness | 019 | Expansion operating, capacity and funding evidence inventory | Source-bound |
 
 ## Property and rentals
 
@@ -219,7 +219,7 @@ Saved inputs and scenario snapshots, actual sales and classified expenses. CAL-0
 | RPT-U-009 | break-even | Universal | CAL-008/014 saved planning snapshot | Source-bound |
 | RPT-U-018 | scenarios | Universal | Universal crosswalk pending | Source-bound |
 | RPT-U-021 | health | Universal | CAL-008/014/015 saved planning snapshot | Source-bound |
-| RPT-U-022 | risk | Universal | Universal crosswalk pending | Unverified |
+| RPT-U-022 | risk | Universal | CAL-017 scoped model | Bound |
 | RPT-I-002-003 | menu profitability | 002 | CAL-008 scoped operations model | Bound |
 | RPT-I-003-010 | inclusive price | 003 | CAL-012 scoped model | Bound |
 | RPT-I-004-002 | appointment profit | 004 | CAL-008 scoped operations model | Bound |
@@ -236,7 +236,7 @@ Saved inputs and scenario snapshots, actual sales and classified expenses. CAL-0
 | RPT-I-016-004 | scenario | 016 | CAL-017 scoped model | Bound |
 | RPT-I-016-005 | profitability and consolidated reports | 016 | CAL-008 scoped model | Bound |
 | RPT-I-017-001 | combined profitability | 017 | CAL-016 scoped model | Bound |
-| RPT-I-018-011 | risk | 018 | Group candidates 014–016,021–024,032 | Unverified |
+| RPT-I-018-011 | risk | 018 | CAL-021 scoped model | Bound |
 | RPT-I-019-013 | scenarios | 019 | CAL-017 scoped model | Bound |
 
 ## Production, yield and costing
@@ -267,7 +267,7 @@ Activity inputs, materials, yield, failed stock, labor, and allocated overhead. 
 | RPT-I-002-016 | menu adjustment | 002 | CAL-017 scoped operations model | Bound |
 | RPT-I-004-001 | service cost | 004 | CAL-006 scoped operations model | Bound |
 | RPT-I-006-001 | job estimate | 006 | CAL-003 scoped model | Bound |
-| RPT-I-006-003 | purchasing | 006 | Group candidates 001–006,018–021,036 | Unverified |
+| RPT-I-006-003 | purchasing | 006 | Selected trade job stock order and projected material shortages | Source-bound |
 | RPT-I-006-005 | equipment | 006 | CAL-005 scoped operations model | Bound |
 | RPT-I-006-006 | subcontract | 006 | CAL-008 scoped model | Bound |
 | RPT-I-006-007 | mobilization | 006 | CAL-005 scoped operations model | Bound |
@@ -310,7 +310,7 @@ Named submodel adapter, required primary evidence, authorized workflow, report a
 | Report ID | Purpose label | Industry group | Registry contract candidates | Current binding |
 |---|---|---|---|---|
 | RPT-U-023 | missing information | Universal | Saved activity and inventory diagnostic | Source-bound |
-| RPT-U-024 | consolidated | Universal | Universal crosswalk pending | Unverified |
+| RPT-U-024 | consolidated | Universal | Separate currency planning results and merchandise carrying value | Source-bound |
 | RPT-I-016-003 | resource | 016 | CAL-005 scoped model | Bound |
 | RPT-I-017-002 | activity comparison | 017 | CAL-017 scoped model | Bound |
 | RPT-I-017-004 | resources | 017 | CAL-005 scoped model | Bound |

@@ -151,6 +151,34 @@ function procedures(){
    action:'Generate the report, select '+format+' and download PDF.',
    expected:materialExpected+' Page box '+width+' × '+height+' points.',test:browserTest});
  }
+ for(const [key,{id,title}] of Object.entries(require('../../../js/inventory-commerce').quotationReports)){
+  const fixture='Classified issued quotation Q-'+key+' with original USD 20.00 total.';
+  const setup='Load the disposable commerce journal offline and choose '+title+' and the matching issued snapshot.';
+  const expected=id+', Q-'+key+', Total USD 20.00. Only quotation fields are disclosed.';
+  rows.push({id:id+'/issued-quotation-result',fixture,setup,action:'Generate and verify the immutable quote.',expected,test:browserTest});
+  for(const [format,[width,height]] of Object.entries(paperFormats)){
+   rows.push({id:id+'/'+format+'/issued-quotation-pdf',fixture,setup,action:'Select '+format+' and compare the downloaded quote.',
+    expected:expected+' Page box '+width+' × '+height+' points.',test:browserTest});
+  }
+ }
+ for(const [id,scenario,evidence] of [
+  ['RPT-I-007-007','Registered merchandise identity, stock unit, currency and category','Hardware'],
+  ['RPT-I-007-014','Category carrying value, separate currencies and incomplete cost status','Hardware'],
+  ['RPT-I-006-003','Selected trade job stock order and projected material shortages','Job order reference MAT-1'],
+  ['RPT-I-017-005','Open stock and formulation demand reconciled against shared free stock','Box'],
+  ['RPT-I-018-012','Saved startup capital, funding and runway evidence with missing records disclosed','Startup capital'],
+  ['RPT-I-019-014','Expansion operating, capacity and funding evidence inventory','No saved analysis for RPT-I-019-001.'],
+  ['RPT-U-024','Separate currency planning results and merchandise carrying value','Planning evidence · USD'],
+ ]){
+  const fixture='Disposable commercial and planning fixture in browser-acceptance.cjs. '+scenario+'.';
+  const setup='Open Reports offline and select the '+id+' source report. Use MAT-1 for the trade job.';
+  const expected=id+' and '+evidence+'.';
+  rows.push({id:id+'/source-review-result',fixture,setup,action:'Generate the report and compare the snapshot evidence.',expected,test:browserTest});
+  for(const [format,[width,height]] of Object.entries(paperFormats)){
+   rows.push({id:id+'/'+format+'/source-review-pdf',fixture,setup,action:'Select '+format+', download and compare the report.',
+    expected:expected+' Page box '+width+' × '+height+' points.',test:browserTest});
+  }
+ }
  return rows;
 }
 

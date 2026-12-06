@@ -270,7 +270,7 @@ async function verify(name, engine) {
           '2026-12-01T00:00:'+String(sequence).padStart(2,'0')+'Z');
         return id;
       }
-      post('item',{sku:'p',name:'Report stock',kind:'merchandise',currency:'USD',unit:'each',policy:'FIFO'});
+      post('item',{sku:'p',name:'Report stock',kind:'merchandise',category:'Hardware',currency:'USD',unit:'each',policy:'FIFO'});
       const poId=post('supplierPO',{party:'Report vendor',reference:'REPORT-PO',currency:'USD',issuedOn:'2026-12-01',
         expectedTotal:'20',lines:[{sku:'p',quantity:'2',price:'10'}]});
       post('issueSupplierPO',{poId,documentNumber:'REPORT-ISSUED',businessName:'Fixture'});
@@ -287,6 +287,10 @@ async function verify(name, engine) {
       post('item',{sku:'Box',name:'Box',kind:'packaging',currency:'USD',unit:'each',policy:'FIFO'});
       post('saveFormulation',{sku:'Kit',yieldQuantity:'4',materials:[{sku:'Box',quantity:'4'}]});
       post('order',{sku:'Kit',customer:'Fixture buyer',order:'MAT-1',orderedQuantity:'5'});
+      for(const key of ['catering','professional','trades','education']){
+        post('issueCustomerDocument',{poId:customerId,documentKind:'quotation',documentNumber:'Q-'+key,
+          businessName:'Fixture',quotationClass:key});
+      }
       const industryReports=[
         ['RPT-I-018-002',['500','2500','1500','3000','750']],
         ['RPT-I-018-004',['8000','6000']],
@@ -557,6 +561,65 @@ async function verify(name, engine) {
         const lines=pdfLines(pdf);
         for(const value of ['RPT-I-001-004','Kit','Box','8'])assert(lines.includes(value),format+' '+value);
         checks.push('RPT-I-001-004/'+format+'/saved-formulation-pdf');
+      }
+    }
+    for(const [key,id] of [['catering','RPT-I-003-004'],['professional','RPT-I-005-012'],
+      ['trades','RPT-I-006-009'],['education','RPT-I-008-005']]){
+      await page.locator('#reportType').selectOption('quote-'+key);
+      await page.locator('#reportRecord').selectOption('0');
+      await page.locator('#runReport').click();
+      const output=page.locator('#printReport');
+      assert(await output.getByText(id,{exact:true}).isVisible());
+      assert(await output.getByText('Total USD 20.00',{exact:true}).isVisible());
+      assert((await output.innerText()).includes('Q-'+key));
+      checks.push(id+'/issued-quotation-result');
+      for(const [size,points] of Object.entries(paperSizes)){
+        for(const direction of ['portrait','landscape']){
+          const format=size+'-'+direction;
+          await page.locator('#report-paper').selectOption(format);
+          await page.evaluate(()=>{window.sourcePDF=null;});
+          await page.locator('#downloadPDF').click();
+          await page.waitForFunction(()=>window.sourcePDF!==null);
+          const pdf=await page.evaluate(()=>window.sourcePDF);
+          const dimensions=direction==='landscape'?[...points].reverse():points;
+          assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'));
+          const lines=pdfLines(pdf);
+          assert(lines.includes(id)&&lines.includes('Total USD 20.00'),id+' '+format);
+          assert(lines.join(' ').includes('Q-'+key),id+' '+format);
+          checks.push(id+'/'+format+'/issued-quotation-pdf');
+        }
+      }
+    }
+    for(const [selection,id,evidence] of [
+      ['merchandiseCatalog','RPT-I-007-007','Hardware'],
+      ['merchandiseCategories','RPT-I-007-014','Hardware'],
+      ['tradePurchasing','RPT-I-006-003','Job order reference MAT-1'],
+      ['mixedShopping','RPT-I-017-005','Box'],
+      ['startupReadiness','RPT-I-018-012','Startup capital'],
+      ['expansionReadiness','RPT-I-019-014','No saved analysis for RPT-I-019-001.'],
+      ['consolidatedRecords','RPT-U-024','Planning evidence · USD']
+    ]){
+      await page.locator('#reportType').selectOption(selection);
+      if(selection==='tradePurchasing')await page.locator('#tradeJobReference').fill('MAT-1');
+      await page.locator('#runReport').click();
+      const output=page.locator('#printReport');
+      assert(await output.getByText(id,{exact:true}).isVisible());
+      assert(await output.getByText(evidence,{exact:true}).first().isVisible());
+      checks.push(id+'/source-review-result');
+      for(const [size,points] of Object.entries(paperSizes)){
+        for(const direction of ['portrait','landscape']){
+          const format=size+'-'+direction;
+          await page.locator('#report-paper').selectOption(format);
+          await page.evaluate(()=>{window.sourcePDF=null;});
+          await page.locator('#downloadPDF').click();
+          await page.waitForFunction(()=>window.sourcePDF!==null);
+          const pdf=await page.evaluate(()=>window.sourcePDF);
+          const dimensions=direction==='landscape'?[...points].reverse():points;
+          assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'));
+          const lines=pdfLines(pdf);
+          assert(lines.includes(id)&&lines.join('').replace(/\s/g,'').includes(evidence.replace(/\s/g,'')),id+' '+format);
+          checks.push(id+'/'+format+'/source-review-pdf');
+        }
       }
     }
     await page.locator('#reportType').selectOption('dataQuality');

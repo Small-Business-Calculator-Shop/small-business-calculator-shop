@@ -65,10 +65,61 @@ window.ToolkitIndustryReports = (() => {
     ]};
   }
 
+  const readinessDefinitions={
+    startupReadiness:{id:'RPT-I-018-012',title:'Startup readiness evidence',sources:[
+      ['RPT-I-018-002','Startup capital'],['RPT-I-018-004','Funding gap'],['RPT-I-018-006','Cash runway']]},
+    expansionReadiness:{id:'RPT-I-019-014',title:'Expansion readiness evidence',sources:[
+      ['RPT-I-019-001','Expansion operating result'],['RPT-I-019-007','Capacity planning'],['RPT-I-019-012','Expansion funding gap']]}
+  };
+  function readinessReport(type,reports){
+    const definition=readinessDefinitions[type];
+    const sections=[{text:definition.id},{text:'Internal · evidence inventory'},
+      {text:'Saved analyses may use different scenarios, periods and currencies. Review each source before making a readiness decision.'}];
+    for(const [id,label] of definition.sources){
+      sections.push({text:label,heading:true});
+      const matching=reports.filter(report=>report.source?.reportId===id&&report.source?.audience==='internal');
+      if(!matching.length){
+        sections.push({text:'No saved analysis for '+id+'.'});
+        continue;
+      }
+      sections.push({headers:['Snapshot ID','Date','Currency','Reporting period'],rows:matching.map(report=>{
+        const period=report.source.period;
+        return [report.id,report.date,report.source.currency,period?period.start+' through '+period.end:'Unspecified'];
+      })});
+    }
+    sections.push({text:'Confirm scope, funding availability, regulatory obligations and authorized approvals before proceeding.'});
+    return {title:definition.title,sections};
+  }
+
+  function consolidatedReport(reports, inventory){
+    const sections=[{text:'RPT-U-024'},{text:'Internal · saved planning evidence and merchandise carrying value'},
+      {text:'Planning snapshots are shown separately. No cross-currency total or business-wide profit is inferred.'}];
+    const saved=reports.filter(report=>report.source?.audience==='internal'&&report.source?.reportId);
+    const groups=new Map();
+    for(const report of saved){
+      const currency=report.source.currency;
+      if(!groups.has(currency))groups.set(currency,[]);
+      groups.get(currency).push(report);
+    }
+    for(const [currency,entries] of groups){
+      sections.push({text:'Planning evidence · '+currency,heading:true},
+       {headers:['Report','Saved snapshot','Measure','Result'],rows:entries.flatMap(report=>{
+        const heading=report.sections.findIndex(section=>section.heading&&section.text==='Calculated results');
+        const table=heading>=0?report.sections[heading+1]:null;
+        return table?.headers?.join('/')==='Measure/Value'&&Array.isArray(table.rows)
+         ?table.rows.map(([label,value])=>[report.source.reportId,report.id,label,value])
+         :[[report.source.reportId,report.id,'Saved results unavailable','Review original analysis']];
+       })});
+    }
+    if(!saved.length)sections.push({text:'No internal planning snapshots are available.'});
+    const stock=ToolkitInventoryReports.investment(inventory);
+    sections.push({text:stock.title,heading:true},...stock.sections.slice(1));
+    return {title:'Consolidated planning and merchandise records',sections};
+  }
   function download(report, paper) {
     const filename = (report.source?.reportId || 'industry-analysis') + '.pdf';
     return ToolkitPDF.download(report.title, [], filename, paper, {sections: report.sections});
   }
 
-  return {snapshot, download, savedPlanningDefinitions, planningReport};
+  return {snapshot, download, savedPlanningDefinitions, planningReport, readinessDefinitions, readinessReport, consolidatedReport};
 })();

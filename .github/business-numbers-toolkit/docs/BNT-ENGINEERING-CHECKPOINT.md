@@ -1,8 +1,8 @@
 # Engineering checkpoint
 
-Resume on draft PR #3 at the last successful exact-head CI run. Baseline `07fb5ad` passed run 47603439300. This pass adds 112 scoped input models and one source-backed manufacturing materials and packaging report. Native fixtures cover exact arithmetic, required inputs, historical cutoffs and shared demand. The purchasing journal remains read-only during report generation.
+Baseline `db29690` passed run 47608130738 on draft PR #3. This increment adds the final 14 initial report bindings, including four explicitly classified issued quotations, category and merchandise records, job and mixed shopping requirements, readiness inventories and consolidated records. Three new planning models cover concept and downside risk.
 
-- Registry: 261 of 275 bound, 14 unbound. The new input models still need applicable authoritative adapters and full STD-032 evidence. No new formal acceptance.
-- Remaining report work: bind customer-safe quotations to approved immutable document classifications, and implement distinct purchasing, merchandise, category and shopping sources. Resolve authoritative records, completeness and approval requirements for risk, consolidated, concept and readiness views. The unbound IDs remain in the existing report register.
-- STD-029: 1,780 catalog checkpoints across 256 workflow groups. Scope reconciliation and essential human verification remain open. The historical effort metric remains unverified.
-- External gates: Northstar production licensing, recovery and issuer authority, actual FyscalOS receiver and applicable production regulatory requirements. All HOLD conditions remain.
+- Registry: 275 indexed and bound, including 243 input models and 32 saved-source bindings. Initial binding does not establish full STD-032 acceptance. Source adapters and case evidence remain incomplete for applicable planning reports. The consolidated model separates snapshot results and merchandise carrying value. It does not establish audited profit. Readiness views show available evidence and gaps without granting approval.
+- STD-029: 1,878 catalog checkpoints across 270 workflow groups. Three newly mapped scoped critical workflows. Full reconciliation, essential human evidence and the historical effort metric remain open.
+- Resume from the exact verified PR head. Next areas include source expansion and individual acceptance evidence, journal refund/credit linkage and jurisdiction/physical-device cases. Northstar production licensing, recovery and issuer authority, and the actual FyscalOS receiver remain external.
+- All existing HOLD conditions remain.

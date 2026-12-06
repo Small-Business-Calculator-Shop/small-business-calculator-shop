@@ -3754,6 +3754,27 @@ The workflow ID identifies one observation when its full component sequence is p
 | DEVICE | STD-016/031 | Physical-device verification |  |  |
 | AT | STD-016/031 | Human judgment or presentation review |  |  |
 | JUDGMENT | STD-032/031 | Human judgment or presentation review |  |  |
+| RPT-U-022/independent-financial-result | RPT-U-022 / STD-032 | Eligible repeatable testing | RPT-U-022/independent-financial-result | RPT-U-022/independent-financial-result |
+| RPT-U-022/a4-portrait/pdf-content-and-geometry | RPT-U-022 / STD-032 | Component of a larger eligible workflow | RPT-U-022/independent-financial-result | RPT-U-022/a4-portrait/pdf-content-and-geometry |
+| RPT-U-022/a4-landscape/pdf-content-and-geometry | RPT-U-022 / STD-032 | Component of a larger eligible workflow | RPT-U-022/independent-financial-result | RPT-U-022/a4-landscape/pdf-content-and-geometry |
+| RPT-U-022/letter-portrait/pdf-content-and-geometry | RPT-U-022 / STD-032 | Component of a larger eligible workflow | RPT-U-022/independent-financial-result | RPT-U-022/letter-portrait/pdf-content-and-geometry |
+| RPT-U-022/letter-landscape/pdf-content-and-geometry | RPT-U-022 / STD-032 | Component of a larger eligible workflow | RPT-U-022/independent-financial-result | RPT-U-022/letter-landscape/pdf-content-and-geometry |
+| RPT-U-022/legal-portrait/pdf-content-and-geometry | RPT-U-022 / STD-032 | Component of a larger eligible workflow | RPT-U-022/independent-financial-result | RPT-U-022/legal-portrait/pdf-content-and-geometry |
+| RPT-U-022/legal-landscape/pdf-content-and-geometry | RPT-U-022 / STD-032 | Component of a larger eligible workflow | RPT-U-022/independent-financial-result | RPT-U-022/legal-landscape/pdf-content-and-geometry |
+| RPT-I-018-001/independent-financial-result | RPT-I-018-001 / STD-032 | Eligible repeatable testing | RPT-I-018-001/independent-financial-result | RPT-I-018-001/independent-financial-result |
+| RPT-I-018-001/a4-portrait/pdf-content-and-geometry | RPT-I-018-001 / STD-032 | Component of a larger eligible workflow | RPT-I-018-001/independent-financial-result | RPT-I-018-001/a4-portrait/pdf-content-and-geometry |
+| RPT-I-018-001/a4-landscape/pdf-content-and-geometry | RPT-I-018-001 / STD-032 | Component of a larger eligible workflow | RPT-I-018-001/independent-financial-result | RPT-I-018-001/a4-landscape/pdf-content-and-geometry |
+| RPT-I-018-001/letter-portrait/pdf-content-and-geometry | RPT-I-018-001 / STD-032 | Component of a larger eligible workflow | RPT-I-018-001/independent-financial-result | RPT-I-018-001/letter-portrait/pdf-content-and-geometry |
+| RPT-I-018-001/letter-landscape/pdf-content-and-geometry | RPT-I-018-001 / STD-032 | Component of a larger eligible workflow | RPT-I-018-001/independent-financial-result | RPT-I-018-001/letter-landscape/pdf-content-and-geometry |
+| RPT-I-018-001/legal-portrait/pdf-content-and-geometry | RPT-I-018-001 / STD-032 | Component of a larger eligible workflow | RPT-I-018-001/independent-financial-result | RPT-I-018-001/legal-portrait/pdf-content-and-geometry |
+| RPT-I-018-001/legal-landscape/pdf-content-and-geometry | RPT-I-018-001 / STD-032 | Component of a larger eligible workflow | RPT-I-018-001/independent-financial-result | RPT-I-018-001/legal-landscape/pdf-content-and-geometry |
+| RPT-I-018-011/independent-financial-result | RPT-I-018-011 / STD-032 | Eligible repeatable testing | RPT-I-018-011/independent-financial-result | RPT-I-018-011/independent-financial-result |
+| RPT-I-018-011/a4-portrait/pdf-content-and-geometry | RPT-I-018-011 / STD-032 | Component of a larger eligible workflow | RPT-I-018-011/independent-financial-result | RPT-I-018-011/a4-portrait/pdf-content-and-geometry |
+| RPT-I-018-011/a4-landscape/pdf-content-and-geometry | RPT-I-018-011 / STD-032 | Component of a larger eligible workflow | RPT-I-018-011/independent-financial-result | RPT-I-018-011/a4-landscape/pdf-content-and-geometry |
+| RPT-I-018-011/letter-portrait/pdf-content-and-geometry | RPT-I-018-011 / STD-032 | Component of a larger eligible workflow | RPT-I-018-011/independent-financial-result | RPT-I-018-011/letter-portrait/pdf-content-and-geometry |
+| RPT-I-018-011/letter-landscape/pdf-content-and-geometry | RPT-I-018-011 / STD-032 | Component of a larger eligible workflow | RPT-I-018-011/independent-financial-result | RPT-I-018-011/letter-landscape/pdf-content-and-geometry |
+| RPT-I-018-011/legal-portrait/pdf-content-and-geometry | RPT-I-018-011 / STD-032 | Component of a larger eligible workflow | RPT-I-018-011/independent-financial-result | RPT-I-018-011/legal-portrait/pdf-content-and-geometry |
+| RPT-I-018-011/legal-landscape/pdf-content-and-geometry | RPT-I-018-011 / STD-032 | Component of a larger eligible workflow | RPT-I-018-011/independent-financial-result | RPT-I-018-011/legal-landscape/pdf-content-and-geometry |
 | RPT-U-001/independent-financial-result | RPT-U-001 / STD-032 | Eligible repeatable testing | RPT-U-001/independent-financial-result | RPT-U-001/independent-financial-result |
 | RPT-U-001/a4-portrait/pdf-content-and-geometry | RPT-U-001 / STD-032 | Component of a larger eligible workflow | RPT-U-001/independent-financial-result | RPT-U-001/a4-portrait/pdf-content-and-geometry |
 | RPT-U-001/a4-landscape/pdf-content-and-geometry | RPT-U-001 / STD-032 | Component of a larger eligible workflow | RPT-U-001/independent-financial-result | RPT-U-001/a4-landscape/pdf-content-and-geometry |
@@ -5534,9 +5555,89 @@ The workflow ID identifies one observation when its full component sequence is p
 | RPT-I-001-004/letter-landscape/saved-formulation-pdf | RPT-I-001-004 / STD-032 | Component of a larger eligible workflow | RPT-I-001-004/saved-formulation-result | RPT-I-001-004/letter-landscape/saved-formulation-pdf |
 | RPT-I-001-004/legal-portrait/saved-formulation-pdf | RPT-I-001-004 / STD-032 | Component of a larger eligible workflow | RPT-I-001-004/saved-formulation-result | RPT-I-001-004/legal-portrait/saved-formulation-pdf |
 | RPT-I-001-004/legal-landscape/saved-formulation-pdf | RPT-I-001-004 / STD-032 | Component of a larger eligible workflow | RPT-I-001-004/saved-formulation-result | RPT-I-001-004/legal-landscape/saved-formulation-pdf |
+| RPT-I-003-004/issued-quotation-result | RPT-I-003-004 / STD-032 | Eligible repeatable testing | RPT-I-003-004/issued-quotation-result | RPT-I-003-004/issued-quotation-result |
+| RPT-I-003-004/a4-portrait/issued-quotation-pdf | RPT-I-003-004 / STD-032 | Component of a larger eligible workflow | RPT-I-003-004/issued-quotation-result | RPT-I-003-004/a4-portrait/issued-quotation-pdf |
+| RPT-I-003-004/a4-landscape/issued-quotation-pdf | RPT-I-003-004 / STD-032 | Component of a larger eligible workflow | RPT-I-003-004/issued-quotation-result | RPT-I-003-004/a4-landscape/issued-quotation-pdf |
+| RPT-I-003-004/letter-portrait/issued-quotation-pdf | RPT-I-003-004 / STD-032 | Component of a larger eligible workflow | RPT-I-003-004/issued-quotation-result | RPT-I-003-004/letter-portrait/issued-quotation-pdf |
+| RPT-I-003-004/letter-landscape/issued-quotation-pdf | RPT-I-003-004 / STD-032 | Component of a larger eligible workflow | RPT-I-003-004/issued-quotation-result | RPT-I-003-004/letter-landscape/issued-quotation-pdf |
+| RPT-I-003-004/legal-portrait/issued-quotation-pdf | RPT-I-003-004 / STD-032 | Component of a larger eligible workflow | RPT-I-003-004/issued-quotation-result | RPT-I-003-004/legal-portrait/issued-quotation-pdf |
+| RPT-I-003-004/legal-landscape/issued-quotation-pdf | RPT-I-003-004 / STD-032 | Component of a larger eligible workflow | RPT-I-003-004/issued-quotation-result | RPT-I-003-004/legal-landscape/issued-quotation-pdf |
+| RPT-I-005-012/issued-quotation-result | RPT-I-005-012 / STD-032 | Eligible repeatable testing | RPT-I-005-012/issued-quotation-result | RPT-I-005-012/issued-quotation-result |
+| RPT-I-005-012/a4-portrait/issued-quotation-pdf | RPT-I-005-012 / STD-032 | Component of a larger eligible workflow | RPT-I-005-012/issued-quotation-result | RPT-I-005-012/a4-portrait/issued-quotation-pdf |
+| RPT-I-005-012/a4-landscape/issued-quotation-pdf | RPT-I-005-012 / STD-032 | Component of a larger eligible workflow | RPT-I-005-012/issued-quotation-result | RPT-I-005-012/a4-landscape/issued-quotation-pdf |
+| RPT-I-005-012/letter-portrait/issued-quotation-pdf | RPT-I-005-012 / STD-032 | Component of a larger eligible workflow | RPT-I-005-012/issued-quotation-result | RPT-I-005-012/letter-portrait/issued-quotation-pdf |
+| RPT-I-005-012/letter-landscape/issued-quotation-pdf | RPT-I-005-012 / STD-032 | Component of a larger eligible workflow | RPT-I-005-012/issued-quotation-result | RPT-I-005-012/letter-landscape/issued-quotation-pdf |
+| RPT-I-005-012/legal-portrait/issued-quotation-pdf | RPT-I-005-012 / STD-032 | Component of a larger eligible workflow | RPT-I-005-012/issued-quotation-result | RPT-I-005-012/legal-portrait/issued-quotation-pdf |
+| RPT-I-005-012/legal-landscape/issued-quotation-pdf | RPT-I-005-012 / STD-032 | Component of a larger eligible workflow | RPT-I-005-012/issued-quotation-result | RPT-I-005-012/legal-landscape/issued-quotation-pdf |
+| RPT-I-006-009/issued-quotation-result | RPT-I-006-009 / STD-032 | Eligible repeatable testing | RPT-I-006-009/issued-quotation-result | RPT-I-006-009/issued-quotation-result |
+| RPT-I-006-009/a4-portrait/issued-quotation-pdf | RPT-I-006-009 / STD-032 | Component of a larger eligible workflow | RPT-I-006-009/issued-quotation-result | RPT-I-006-009/a4-portrait/issued-quotation-pdf |
+| RPT-I-006-009/a4-landscape/issued-quotation-pdf | RPT-I-006-009 / STD-032 | Component of a larger eligible workflow | RPT-I-006-009/issued-quotation-result | RPT-I-006-009/a4-landscape/issued-quotation-pdf |
+| RPT-I-006-009/letter-portrait/issued-quotation-pdf | RPT-I-006-009 / STD-032 | Component of a larger eligible workflow | RPT-I-006-009/issued-quotation-result | RPT-I-006-009/letter-portrait/issued-quotation-pdf |
+| RPT-I-006-009/letter-landscape/issued-quotation-pdf | RPT-I-006-009 / STD-032 | Component of a larger eligible workflow | RPT-I-006-009/issued-quotation-result | RPT-I-006-009/letter-landscape/issued-quotation-pdf |
+| RPT-I-006-009/legal-portrait/issued-quotation-pdf | RPT-I-006-009 / STD-032 | Component of a larger eligible workflow | RPT-I-006-009/issued-quotation-result | RPT-I-006-009/legal-portrait/issued-quotation-pdf |
+| RPT-I-006-009/legal-landscape/issued-quotation-pdf | RPT-I-006-009 / STD-032 | Component of a larger eligible workflow | RPT-I-006-009/issued-quotation-result | RPT-I-006-009/legal-landscape/issued-quotation-pdf |
+| RPT-I-008-005/issued-quotation-result | RPT-I-008-005 / STD-032 | Eligible repeatable testing | RPT-I-008-005/issued-quotation-result | RPT-I-008-005/issued-quotation-result |
+| RPT-I-008-005/a4-portrait/issued-quotation-pdf | RPT-I-008-005 / STD-032 | Component of a larger eligible workflow | RPT-I-008-005/issued-quotation-result | RPT-I-008-005/a4-portrait/issued-quotation-pdf |
+| RPT-I-008-005/a4-landscape/issued-quotation-pdf | RPT-I-008-005 / STD-032 | Component of a larger eligible workflow | RPT-I-008-005/issued-quotation-result | RPT-I-008-005/a4-landscape/issued-quotation-pdf |
+| RPT-I-008-005/letter-portrait/issued-quotation-pdf | RPT-I-008-005 / STD-032 | Component of a larger eligible workflow | RPT-I-008-005/issued-quotation-result | RPT-I-008-005/letter-portrait/issued-quotation-pdf |
+| RPT-I-008-005/letter-landscape/issued-quotation-pdf | RPT-I-008-005 / STD-032 | Component of a larger eligible workflow | RPT-I-008-005/issued-quotation-result | RPT-I-008-005/letter-landscape/issued-quotation-pdf |
+| RPT-I-008-005/legal-portrait/issued-quotation-pdf | RPT-I-008-005 / STD-032 | Component of a larger eligible workflow | RPT-I-008-005/issued-quotation-result | RPT-I-008-005/legal-portrait/issued-quotation-pdf |
+| RPT-I-008-005/legal-landscape/issued-quotation-pdf | RPT-I-008-005 / STD-032 | Component of a larger eligible workflow | RPT-I-008-005/issued-quotation-result | RPT-I-008-005/legal-landscape/issued-quotation-pdf |
+| RPT-I-007-007/source-review-result | RPT-I-007-007 / STD-032 | Eligible repeatable testing | RPT-I-007-007/source-review-result | RPT-I-007-007/source-review-result |
+| RPT-I-007-007/a4-portrait/source-review-pdf | RPT-I-007-007 / STD-032 | Component of a larger eligible workflow | RPT-I-007-007/source-review-result | RPT-I-007-007/a4-portrait/source-review-pdf |
+| RPT-I-007-007/a4-landscape/source-review-pdf | RPT-I-007-007 / STD-032 | Component of a larger eligible workflow | RPT-I-007-007/source-review-result | RPT-I-007-007/a4-landscape/source-review-pdf |
+| RPT-I-007-007/letter-portrait/source-review-pdf | RPT-I-007-007 / STD-032 | Component of a larger eligible workflow | RPT-I-007-007/source-review-result | RPT-I-007-007/letter-portrait/source-review-pdf |
+| RPT-I-007-007/letter-landscape/source-review-pdf | RPT-I-007-007 / STD-032 | Component of a larger eligible workflow | RPT-I-007-007/source-review-result | RPT-I-007-007/letter-landscape/source-review-pdf |
+| RPT-I-007-007/legal-portrait/source-review-pdf | RPT-I-007-007 / STD-032 | Component of a larger eligible workflow | RPT-I-007-007/source-review-result | RPT-I-007-007/legal-portrait/source-review-pdf |
+| RPT-I-007-007/legal-landscape/source-review-pdf | RPT-I-007-007 / STD-032 | Component of a larger eligible workflow | RPT-I-007-007/source-review-result | RPT-I-007-007/legal-landscape/source-review-pdf |
+| RPT-I-007-014/source-review-result | RPT-I-007-014 / STD-032 | Eligible repeatable testing | RPT-I-007-014/source-review-result | RPT-I-007-014/source-review-result |
+| RPT-I-007-014/a4-portrait/source-review-pdf | RPT-I-007-014 / STD-032 | Component of a larger eligible workflow | RPT-I-007-014/source-review-result | RPT-I-007-014/a4-portrait/source-review-pdf |
+| RPT-I-007-014/a4-landscape/source-review-pdf | RPT-I-007-014 / STD-032 | Component of a larger eligible workflow | RPT-I-007-014/source-review-result | RPT-I-007-014/a4-landscape/source-review-pdf |
+| RPT-I-007-014/letter-portrait/source-review-pdf | RPT-I-007-014 / STD-032 | Component of a larger eligible workflow | RPT-I-007-014/source-review-result | RPT-I-007-014/letter-portrait/source-review-pdf |
+| RPT-I-007-014/letter-landscape/source-review-pdf | RPT-I-007-014 / STD-032 | Component of a larger eligible workflow | RPT-I-007-014/source-review-result | RPT-I-007-014/letter-landscape/source-review-pdf |
+| RPT-I-007-014/legal-portrait/source-review-pdf | RPT-I-007-014 / STD-032 | Component of a larger eligible workflow | RPT-I-007-014/source-review-result | RPT-I-007-014/legal-portrait/source-review-pdf |
+| RPT-I-007-014/legal-landscape/source-review-pdf | RPT-I-007-014 / STD-032 | Component of a larger eligible workflow | RPT-I-007-014/source-review-result | RPT-I-007-014/legal-landscape/source-review-pdf |
+| RPT-I-006-003/source-review-result | RPT-I-006-003 / STD-032 | Eligible repeatable testing | RPT-I-006-003/source-review-result | RPT-I-006-003/source-review-result |
+| RPT-I-006-003/a4-portrait/source-review-pdf | RPT-I-006-003 / STD-032 | Component of a larger eligible workflow | RPT-I-006-003/source-review-result | RPT-I-006-003/a4-portrait/source-review-pdf |
+| RPT-I-006-003/a4-landscape/source-review-pdf | RPT-I-006-003 / STD-032 | Component of a larger eligible workflow | RPT-I-006-003/source-review-result | RPT-I-006-003/a4-landscape/source-review-pdf |
+| RPT-I-006-003/letter-portrait/source-review-pdf | RPT-I-006-003 / STD-032 | Component of a larger eligible workflow | RPT-I-006-003/source-review-result | RPT-I-006-003/letter-portrait/source-review-pdf |
+| RPT-I-006-003/letter-landscape/source-review-pdf | RPT-I-006-003 / STD-032 | Component of a larger eligible workflow | RPT-I-006-003/source-review-result | RPT-I-006-003/letter-landscape/source-review-pdf |
+| RPT-I-006-003/legal-portrait/source-review-pdf | RPT-I-006-003 / STD-032 | Component of a larger eligible workflow | RPT-I-006-003/source-review-result | RPT-I-006-003/legal-portrait/source-review-pdf |
+| RPT-I-006-003/legal-landscape/source-review-pdf | RPT-I-006-003 / STD-032 | Component of a larger eligible workflow | RPT-I-006-003/source-review-result | RPT-I-006-003/legal-landscape/source-review-pdf |
+| RPT-I-017-005/source-review-result | RPT-I-017-005 / STD-032 | Eligible repeatable testing | RPT-I-017-005/source-review-result | RPT-I-017-005/source-review-result |
+| RPT-I-017-005/a4-portrait/source-review-pdf | RPT-I-017-005 / STD-032 | Component of a larger eligible workflow | RPT-I-017-005/source-review-result | RPT-I-017-005/a4-portrait/source-review-pdf |
+| RPT-I-017-005/a4-landscape/source-review-pdf | RPT-I-017-005 / STD-032 | Component of a larger eligible workflow | RPT-I-017-005/source-review-result | RPT-I-017-005/a4-landscape/source-review-pdf |
+| RPT-I-017-005/letter-portrait/source-review-pdf | RPT-I-017-005 / STD-032 | Component of a larger eligible workflow | RPT-I-017-005/source-review-result | RPT-I-017-005/letter-portrait/source-review-pdf |
+| RPT-I-017-005/letter-landscape/source-review-pdf | RPT-I-017-005 / STD-032 | Component of a larger eligible workflow | RPT-I-017-005/source-review-result | RPT-I-017-005/letter-landscape/source-review-pdf |
+| RPT-I-017-005/legal-portrait/source-review-pdf | RPT-I-017-005 / STD-032 | Component of a larger eligible workflow | RPT-I-017-005/source-review-result | RPT-I-017-005/legal-portrait/source-review-pdf |
+| RPT-I-017-005/legal-landscape/source-review-pdf | RPT-I-017-005 / STD-032 | Component of a larger eligible workflow | RPT-I-017-005/source-review-result | RPT-I-017-005/legal-landscape/source-review-pdf |
+| RPT-I-018-012/source-review-result | RPT-I-018-012 / STD-032 | Eligible repeatable testing | RPT-I-018-012/source-review-result | RPT-I-018-012/source-review-result |
+| RPT-I-018-012/a4-portrait/source-review-pdf | RPT-I-018-012 / STD-032 | Component of a larger eligible workflow | RPT-I-018-012/source-review-result | RPT-I-018-012/a4-portrait/source-review-pdf |
+| RPT-I-018-012/a4-landscape/source-review-pdf | RPT-I-018-012 / STD-032 | Component of a larger eligible workflow | RPT-I-018-012/source-review-result | RPT-I-018-012/a4-landscape/source-review-pdf |
+| RPT-I-018-012/letter-portrait/source-review-pdf | RPT-I-018-012 / STD-032 | Component of a larger eligible workflow | RPT-I-018-012/source-review-result | RPT-I-018-012/letter-portrait/source-review-pdf |
+| RPT-I-018-012/letter-landscape/source-review-pdf | RPT-I-018-012 / STD-032 | Component of a larger eligible workflow | RPT-I-018-012/source-review-result | RPT-I-018-012/letter-landscape/source-review-pdf |
+| RPT-I-018-012/legal-portrait/source-review-pdf | RPT-I-018-012 / STD-032 | Component of a larger eligible workflow | RPT-I-018-012/source-review-result | RPT-I-018-012/legal-portrait/source-review-pdf |
+| RPT-I-018-012/legal-landscape/source-review-pdf | RPT-I-018-012 / STD-032 | Component of a larger eligible workflow | RPT-I-018-012/source-review-result | RPT-I-018-012/legal-landscape/source-review-pdf |
+| RPT-I-019-014/source-review-result | RPT-I-019-014 / STD-032 | Eligible repeatable testing | RPT-I-019-014/source-review-result | RPT-I-019-014/source-review-result |
+| RPT-I-019-014/a4-portrait/source-review-pdf | RPT-I-019-014 / STD-032 | Component of a larger eligible workflow | RPT-I-019-014/source-review-result | RPT-I-019-014/a4-portrait/source-review-pdf |
+| RPT-I-019-014/a4-landscape/source-review-pdf | RPT-I-019-014 / STD-032 | Component of a larger eligible workflow | RPT-I-019-014/source-review-result | RPT-I-019-014/a4-landscape/source-review-pdf |
+| RPT-I-019-014/letter-portrait/source-review-pdf | RPT-I-019-014 / STD-032 | Component of a larger eligible workflow | RPT-I-019-014/source-review-result | RPT-I-019-014/letter-portrait/source-review-pdf |
+| RPT-I-019-014/letter-landscape/source-review-pdf | RPT-I-019-014 / STD-032 | Component of a larger eligible workflow | RPT-I-019-014/source-review-result | RPT-I-019-014/letter-landscape/source-review-pdf |
+| RPT-I-019-014/legal-portrait/source-review-pdf | RPT-I-019-014 / STD-032 | Component of a larger eligible workflow | RPT-I-019-014/source-review-result | RPT-I-019-014/legal-portrait/source-review-pdf |
+| RPT-I-019-014/legal-landscape/source-review-pdf | RPT-I-019-014 / STD-032 | Component of a larger eligible workflow | RPT-I-019-014/source-review-result | RPT-I-019-014/legal-landscape/source-review-pdf |
+| RPT-U-024/source-review-result | RPT-U-024 / STD-032 | Eligible repeatable testing | RPT-U-024/source-review-result | RPT-U-024/source-review-result |
+| RPT-U-024/a4-portrait/source-review-pdf | RPT-U-024 / STD-032 | Component of a larger eligible workflow | RPT-U-024/source-review-result | RPT-U-024/a4-portrait/source-review-pdf |
+| RPT-U-024/a4-landscape/source-review-pdf | RPT-U-024 / STD-032 | Component of a larger eligible workflow | RPT-U-024/source-review-result | RPT-U-024/a4-landscape/source-review-pdf |
+| RPT-U-024/letter-portrait/source-review-pdf | RPT-U-024 / STD-032 | Component of a larger eligible workflow | RPT-U-024/source-review-result | RPT-U-024/letter-portrait/source-review-pdf |
+| RPT-U-024/letter-landscape/source-review-pdf | RPT-U-024 / STD-032 | Component of a larger eligible workflow | RPT-U-024/source-review-result | RPT-U-024/letter-landscape/source-review-pdf |
+| RPT-U-024/legal-portrait/source-review-pdf | RPT-U-024 / STD-032 | Component of a larger eligible workflow | RPT-U-024/source-review-result | RPT-U-024/legal-portrait/source-review-pdf |
+| RPT-U-024/legal-landscape/source-review-pdf | RPT-U-024 / STD-032 | Component of a larger eligible workflow | RPT-U-024/source-review-result | RPT-U-024/legal-landscape/source-review-pdf |
 
 ## Procedure-ready grouped workflows
 
+- RPT-U-022/independent-financial-result includes 7 checkpoint(s).
+- RPT-I-018-001/independent-financial-result includes 7 checkpoint(s).
+- RPT-I-018-011/independent-financial-result includes 7 checkpoint(s).
 - RPT-U-001/independent-financial-result includes 7 checkpoint(s).
 - RPT-U-004/independent-financial-result includes 7 checkpoint(s).
 - RPT-U-008/independent-financial-result includes 7 checkpoint(s).
@@ -5793,3 +5894,14 @@ The workflow ID identifies one observation when its full component sequence is p
 - RPT-I-007-012/retail-supplier-result includes 7 checkpoint(s).
 - RPT-I-007-013/retail-supplier-result includes 7 checkpoint(s).
 - RPT-I-001-004/saved-formulation-result includes 7 checkpoint(s).
+- RPT-I-003-004/issued-quotation-result includes 7 checkpoint(s).
+- RPT-I-005-012/issued-quotation-result includes 7 checkpoint(s).
+- RPT-I-006-009/issued-quotation-result includes 7 checkpoint(s).
+- RPT-I-008-005/issued-quotation-result includes 7 checkpoint(s).
+- RPT-I-007-007/source-review-result includes 7 checkpoint(s).
+- RPT-I-007-014/source-review-result includes 7 checkpoint(s).
+- RPT-I-006-003/source-review-result includes 7 checkpoint(s).
+- RPT-I-017-005/source-review-result includes 7 checkpoint(s).
+- RPT-I-018-012/source-review-result includes 7 checkpoint(s).
+- RPT-I-019-014/source-review-result includes 7 checkpoint(s).
+- RPT-U-024/source-review-result includes 7 checkpoint(s).

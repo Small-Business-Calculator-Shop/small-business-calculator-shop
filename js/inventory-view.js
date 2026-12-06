@@ -156,6 +156,7 @@ window.ToolkitInventoryView = (() => {
       + field('sku', 'Stock item', select('sku', stock.items.map(i => [i.sku, i.name + ' (' + i.sku + ')'])))
       + field('name', 'Item name', input('name', 'maxlength="160"'))
       + field('kind', 'Item type', select('kind', ToolkitInventory.types.map(t => [t, t])))
+      + field('category', 'Merchandise category (optional)', input('category', 'maxlength="160"'))
       + field('unit', 'Stock unit', input('unit', 'maxlength="160"'))
       + field('currency', 'Currency code', '<input name="currency" pattern="[A-Z]{3}" maxlength="3" value="' + escape(state.profile.currency) + '">')
       + field('policy', 'Valuation policy', select('policy', policies))
@@ -221,7 +222,7 @@ window.ToolkitInventoryView = (() => {
     function fields() {
       form.querySelector('#inventory-action-help').textContent=help[type.value]||'';
       const current = type.value, names = new Set(['type','actorId','effectiveAt']);
-      if (current === 'item') ['newSku','name','kind','unit','currency','policy'].forEach(x => names.add(x));
+      if (current === 'item') ['newSku','name','kind','unit','currency','policy','category'].forEach(x => names.add(x));
       else if (current === 'order') ['sku','orderedQuantity'].forEach(x => names.add(x));
       else if (current === 'policy') ['sku','policy','reason'].forEach(x => names.add(x));
       else if (['completeCost','actualCost'].includes(current)) {

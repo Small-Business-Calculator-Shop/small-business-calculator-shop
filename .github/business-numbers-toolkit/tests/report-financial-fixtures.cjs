@@ -3,6 +3,9 @@
 // Inputs and expected results are independent business examples in ledger display order.
 // Currency display is asserted separately from exact calculation.
 module.exports={
+ 'RPT-U-022':[["10000", "4600", "3500", "8000", "4100", "3500"],["-1500"],"m"],
+ 'RPT-I-018-001':[["200", "8", "1400"],["200"],"m"],
+ 'RPT-I-018-011':[["6800", "2200", "2600"],["2000"],"m"],
  'RPT-U-001':[["400", "9", "2900"],["700"],"m"],
  'RPT-U-004':[["5200", "900", "1800", "2700"],["1600"],"m"],
  'RPT-U-008':[["12500", "5700", "4400"],["2400"],"m"],

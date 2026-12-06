@@ -420,3 +420,20 @@ test('supplier reports reconcile receipts, corrections, payments and currencies 
  ]);
  assert(supplierReport('supplier',[]).sections.some(section=>section.text?.startsWith('No supplier orders')));
 });
+
+test('classified quotation reports read issued snapshots and omit internal fields',()=>{
+ const {post,view}=setup();
+ const {quotationReports,quotationReport}=require('../../../js/inventory-commerce');
+ const poId=post('customerPO',{...details,party:'Customer',reference:'CLASS-QUOTE',notes:'PRIVATE NOTE'});
+ for(const [key,definition] of Object.entries(quotationReports)){
+  post('issueCustomerDocument',{poId,documentKind:'quotation',documentNumber:'QUOTE-'+key,businessName:'Business',quotationClass:key});
+  const snapshot=view().commercial[0].documents.at(-1);
+  const report=quotationReport(key,{...snapshot,notes:'PRIVATE NOTE',profitability:{private:'PRIVATE COST'}});
+  assert.equal(report.sections[0].text,definition.id);
+  assert(report.sections.some(section=>section.text==='Total USD 12.00'));
+  assert(!JSON.stringify(report).includes('PRIVATE'));
+  assert.throws(()=>quotationReport(key,{...snapshot,quotationClass:undefined}),/classification/);
+ }
+ assert.throws(()=>post('issueCustomerDocument',{poId,documentKind:'quotation',documentNumber:'BAD',businessName:'Business',
+  quotationClass:'unapproved'}),/classification/);
+});

@@ -71,4 +71,30 @@ test('materials requirements replay saved yields and aggregate open demand befor
  assert.deepEqual(sections.find(section=>section.headers?.includes('Formulation ID')).rows,[['Kit','material-4','6','0','2']]);
  assert.deepEqual(sections.find(section=>section.headers?.includes('Shortage')).rows,[['Mix','each','6','2','4'],['Box','each','8','0','8']]);
  assert(materialRequirements(journal,{recorded:'2026-01-02T00:00:04Z'}).sections.some(section=>section.text?.startsWith('No unreserved demand')));
+ const {mixedShopping,tradePurchasing}=require('../../../js/inventory-reports');
+ assert.deepEqual(mixedShopping(journal).sections.find(section=>section.headers?.includes('Shortage')).rows,
+  [['Mix','each','6','2','4'],['Box','each','8','0','8']]);
+ assert.deepEqual(tradePurchasing(journal,{orderRef:'A'}).sections.find(section=>section.headers?.includes('Shortage')).rows,
+  [['Mix','each','3','2','1'],['Box','each','4','0','4']]);
+ assert.throws(()=>tradePurchasing(journal),/order reference/);
+});
+
+test('category values preserve historical registration and keep uncategorized records visible',()=>{
+ const {merchandiseCatalog,merchandiseCategories}=require('../../../js/inventory-reports');
+ let journal,count=0;
+ const add=(type,fields)=>{
+  const stamp='2026-01-01T00:00:0'+(++count)+'Z';
+  journal=record(journal,{id:'category-'+count,type,confirmed:true,actorId:'fixture',...fields},stamp);
+ };
+ add('item',{sku:'P',name:'Parts',kind:'merchandise',category:'Hardware',unit:'each',currency:'USD',policy:'FIFO'});
+ add('item',{sku:'Q',name:'Legacy',kind:'merchandise',unit:'each',currency:'USD',policy:'FIFO'});
+ add('receive',{sku:'P',location:'Main',quantity:'3',unitCost:'2',status:'actual'});
+ const rows=report=>report.sections.find(section=>section.rows).rows;
+ assert.deepEqual(rows(merchandiseCatalog(journal)),[
+  ['P','Parts','each','USD','Hardware'],['Q','Legacy','each','USD','Uncategorized']
+ ]);
+ assert.deepEqual(rows(merchandiseCategories(journal)),[
+  ['Hardware','USD','1','USD 6.00','Actual'],['Uncategorized','USD','1','USD 0.00','Actual']
+ ]);
+ assert.equal(rows(merchandiseCategories(journal,{recorded:'2026-01-01T00:00:02Z'}))[0][3],'USD 0.00');
 });

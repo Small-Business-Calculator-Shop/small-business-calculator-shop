@@ -142,26 +142,34 @@
    'Undelivered line commitments exclude order-level freight and duties. Received cost and booked invoices are separate measures. Review payment settlement in the supplier commitments report.'});
   return {title,sections};
  }
- function materialRequirements(journal,{effective,recorded}={}){
-  const title='Manufacturing materials and packaging requirements';
-  const sections=[{text:'RPT-I-001-004'},{text:'Internal · open production demand and saved formulations'},
+ function materialRequirements(journal,{effective,recorded,orderRef}={},mixed=false,trade=false){
+  const title=trade?'Trade job purchasing requirements':mixed?'Mixed-business stock shopping requirements':'Manufacturing materials and packaging requirements';
+  const sections=[{text:trade?'RPT-I-006-003':mixed?'RPT-I-017-005':'RPT-I-001-004'},
+   ...(trade?[{text:'Job order reference '+orderRef}]:[]),
+   {text:mixed?'Internal · open stock orders and saved formulations':'Internal · open production demand and saved formulations'},
    {text:'Effective through '+(effective??'all dates')+' · Recorded through '+(recorded??'all dates')}];
+  if(trade&&!orderRef)throw Error('Enter the saved stock order reference for the trade job.');
   if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}]};
   const commerce=typeof module==='object'?require('./inventory-commerce'):root.ToolkitInventoryCommerce;
   const stock=inventory.snapshot(journal,effective,{recordedAsOf:recorded,compact:true});
   const items=new Map(stock.items.map(item=>[item.sku,item]));
   const formulas=new Map(stock.formulations.map(formula=>[formula.sku,formula]));
   const groups=new Map(),missing=[];
-  for(const order of stock.orders){
+  const scope=trade?stock.orders.filter(order=>order.reference===orderRef):stock.orders;
+  if(trade&&new Set(scope.map(order=>order.customer)).size>1)throw Error('This reference spans multiple customers. Use a unique job order reference.');
+  if(trade&&!scope.length)sections.push({text:'No stock order has this reference at the selected cutoff.'});
+  for(const order of scope){
    if(order.cancelled||order.requested.sub(order.fulfilled).sub(order.reserved).n<=0n)continue;
    const item=items.get(order.sku);
-   if(item.kind!=='finished good')continue;
-   if(!formulas.has(order.sku)){
+   if(!mixed&&item.kind!=='finished good')continue;
+   const useFormulation=formulas.has(order.sku);
+   if(!useFormulation&&item.kind==='finished good'){
     missing.push([order.sku,order.reference]);
     continue;
    }
    if(!groups.has(item.currency))groups.set(item.currency,[]);
-   groups.get(item.currency).push({customer:order.customer,order:order.reference,orderSku:order.sku,useFormulation:true});
+   groups.get(item.currency).push({customer:order.customer,order:order.reference,orderSku:order.sku,
+    ...(useFormulation?{useFormulation:true}:{sku:order.sku,perUnit:'1'})});
   }
   const quantity=value=>inventory.decimal(value);
   for(const [currency,requirements] of groups){
@@ -173,11 +181,49 @@
      rows:plan.lines.map(row=>[row.sku,items.get(row.sku).unit,quantity(row.gross),quantity(row.available),quantity(row.shortage)])});
   }
   if(missing.length)sections.push({text:'Finished orders missing a formulation',heading:true},{headers:['Finished SKU','Order'],rows:missing});
-  if(!groups.size)sections.push({text:'No unreserved demand with a saved formulation matches these cutoffs.'});
+  if(!groups.size)sections.push({text:mixed?'No actionable unreserved stock demand matches these cutoffs.':'No unreserved demand with a saved formulation matches these cutoffs.'});
   sections.push({text:'Plan for shortages before committing purchases. This view uses free stock across locations and makes no stock or purchasing changes.'});
   return {title,sections};
  }
- const api={investment,returns,materialRequirements,
+ function merchandiseCatalog(journal,{effective,recorded}={},categorized=false){
+  const title=categorized?'Merchandise category carrying value':'Merchandise stock catalog';
+  const sections=[{text:categorized?'RPT-I-007-014':'RPT-I-007-007'},
+   {text:'Internal · Effective through '+(effective??'all dates')+' · Recorded through '+(recorded??'all dates')}];
+  if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}]};
+  const stock=inventory.snapshot(journal,effective,{recordedAsOf:recorded,compact:true});
+  const items=new Map(stock.items.filter(item=>item.kind==='merchandise').map(item=>[item.sku,item]));
+  const rows=[],groups=new Map();
+  for(const item of items.values()){
+   if(!categorized)rows.push([item.sku,item.name,item.unit,item.currency,item.category||'Uncategorized']);
+   else{
+    const key=JSON.stringify([item.category??null,item.currency]);
+    if(!groups.has(key))groups.set(key,{category:item.category||'Uncategorized',currency:item.currency,skus:0,
+     value:new kernel.Q(0n),incomplete:false,estimated:false});
+    groups.get(key).skus++;
+   }
+  }
+  for(const balance of stock.balances){
+   const item=items.get(balance.sku);
+   if(!item||!categorized)continue;
+   const group=groups.get(JSON.stringify([item.category??null,item.currency]));
+   group.value=group.value.add(inventory.read(balance.knownValue));
+   group.incomplete||=balance.value===null;
+   group.estimated||=balance.estimated;
+  }
+  if(categorized)for(const group of groups.values()){
+   rows.push([group.category,group.currency,String(group.skus),kernel.money(group.value,group.currency),
+    group.incomplete?'Incomplete':group.estimated?'Estimated':'Actual']);
+  }
+  if(rows.length)sections.push({headers:categorized?['Category','Currency','Registered SKUs','Known carrying value','Cost evidence']:
+   ['SKU','Merchandise','Stock unit','Currency','Category'],rows});
+  else sections.push({text:'No merchandise is registered at these cutoffs.'});
+  if(categorized)sections.push({text:'Legacy merchandise without an assigned category is disclosed separately. Currency values are not combined.'});
+  return {title,sections};
+ }
+ const api={investment,returns,materialRequirements,merchandiseCatalog,
+  mixedShopping:(journal,scope)=>materialRequirements(journal,scope,true),
+  tradePurchasing:(journal,scope)=>materialRequirements(journal,scope,true,true),
+  merchandiseCategories:(journal,scope)=>merchandiseCatalog(journal,scope,true),
   supplierExposure:(journal,scope)=>supplierMerchandise('supplierExposure',journal,scope),
   recordedDuty:(journal,scope)=>supplierMerchandise('recordedDuty',journal,scope)};
  if(typeof module==='object')module.exports=api;

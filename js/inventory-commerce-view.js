@@ -186,6 +186,7 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('attachment','Original PDF or image (optional)','<input name="attachment" type="file" accept="application/pdf,image/png,image/jpeg,image/webp">')
       + field('includeTax','Include nonrecoverable tax in stock cost','<input name="includeTax" type="checkbox">')
       + field('documentKind','Document type',select('documentKind',ToolkitInventoryCommerce.customerKinds.map(x=>[x,x])))
+      + field('quotationClass','Quotation classification',select('quotationClass',[['','General quotation'],...Object.entries(ToolkitInventoryCommerce.quotationReports).map(([key,value])=>[key,value.title])]))
       + '</div><label><input name="confirmed" required type="checkbox"> Confirm this commercial transaction</label>'
       + '<button class="primary" type="submit">Save commercial transaction</button></form>'
       + '<p id="commercial-status" role="status" tabindex="-1"></p>'
@@ -252,6 +253,7 @@ window.ToolkitInventoryCommerceView = (() => {
         if(controls('terms').value==='Deposit and balance')['depositAmount','paymentStart'].forEach(key=>fields.add(key));
         if(controls('terms').value==='Installment payments')['installmentCount','paymentStart','paymentInterval'].forEach(key=>fields.add(key));
       }
+      if (type === 'issueCustomerDocument' && kind === 'quotation') fields.add('quotationClass');
       if (type === 'issueCustomerDocument' && kind === 'payment receipt') fields.add('paymentRef');
       if (type === 'issueCustomerDocument' && kind === 'credit note') ['invoice','amount','reason'].forEach(x => fields.add(x));
       const selected = orders.find(o => o.id === controls('poId').value);

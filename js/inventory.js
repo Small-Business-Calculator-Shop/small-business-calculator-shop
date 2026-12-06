@@ -136,7 +136,8 @@
       if (item || !types.includes(cmd.kind) || !/^[A-Z]{3}$/.test(cmd.currency)
           || !['FIFO', 'weightedAverage'].includes(cmd.policy)) throw Error('Invalid or duplicate stock item');
       work.items.push({sku, name: label(cmd.name, 'item name'), unit: label(cmd.unit, 'unit'),
-        currency: cmd.currency, kind: cmd.kind, policy: cmd.policy});
+        currency: cmd.currency, kind: cmd.kind, policy: cmd.policy,
+        ...(cmd.category?{category:label(cmd.category,'merchandise category')}:{})});
       return;
     }
     if (!item) throw Error('Stock item does not exist');
