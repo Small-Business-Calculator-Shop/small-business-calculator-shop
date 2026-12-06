@@ -12,3 +12,12 @@ Validate `sha256` against SHA-256 of UTF-8 `JSON.stringify(source)` with the exp
 | `fixtures/wrong-business.json` | The digest is valid. The second Business ID must be refused when the authorized migration targets the first business. |
 
 To regenerate the handoff fixtures, run `node .github/business-numbers-toolkit/migration/generate-fixtures.cjs` from the repository root. No production credentials or real business records are included.
+
+## Receiver candidate reconciliation
+
+Read-only intake was checked at [FyscalOS candidate revision 2b91d156](https://github.com/MyFyscalOS/myfyscalos/tree/2b91d156452ec1ba17264a5517ef8797f9913ac7). Reproduce the check with `node .github/business-numbers-toolkit/migration/check-receiver-candidate.cjs /path/to/pinned/receiver/checkout`.
+
+- The unmodified valid export passes digest and business checks, then fails the candidate's integer-only revision rule. Toolkit saves use opaque string revisions. Receiver intake needs to retain the original string revision and its digest. Substituting a number would change source identity.
+- Tampered input fails the digest check. A valid artifact for another business fails the business-scope check.
+- A separately derived, numeric-revision control reaches `review_required`. The candidate still blocks source-to-v3 mapping, missing entitlement proof, historical numeric precision and authoritative domain review.
+- Current Toolkit downloads use compact JSON, which lets the candidate extract the exact embedded bytes without reserialization. The harness also verifies older pretty-printed files with separately supplied source bytes. Transport, normalization, idempotency, authenticated staging and atomic commit or rollback remain open. No production interface or authorization is inferred.

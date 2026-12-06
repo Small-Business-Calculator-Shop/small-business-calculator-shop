@@ -321,6 +321,7 @@ async function verify(name, engine) {
       post('issueCustomerDocument',{poId:servicePO,documentKind:'invoice',documentNumber:'SERVICE-INV',businessName:'Fixture'});
       post('recordSalesOverhead',{currency:'USD',costPeriod:'2026-12',amount:'1',overheadSource:'UTIL-DEC',
         overheadEvidence:'December utilities',overheadDriver:'Unallocated period expense',totalDriver:'0',overheadOrders:[]});
+      post('commercialPayment',{poId,invoice:'REPORT-BILL',paymentRef:'REPORT-PAY',amount:'2'});
       const industryReports=[
         ['RPT-I-018-002',['500','2500','1500','3000','750']],
         ['RPT-I-018-004',['8000','6000']],
@@ -357,7 +358,7 @@ async function verify(name, engine) {
     await page.reload();
     await page.getByRole('button',{name:'Inventory',exact:true}).click();
     await overheadForm.locator('[name="type"]').selectOption('recordExpenseControl');
-    for(const [name,value] of Object.entries({currency:'USD',costPeriod:'2026-12',amount:'4',expenseSourceCount:'2',
+    for(const [name,value] of Object.entries({currency:'USD',costPeriod:'2026-12',amount:'4',expenseSourceCount:'2',expenseStatement:'UTIL-DEC, 1\nRENT-DEC, 3',
       overheadEvidence:'December reconciled expense statement',actorId:'Fixture'}))
       await overheadForm.locator('[name="'+name+'"]').fill(value);
     await overheadForm.locator('[name="confirmed"]').check();
@@ -369,7 +370,9 @@ async function verify(name, engine) {
     await page.locator('#migrationSourceExport').click();
     const sourceFile=await sourceDownload;
     assert.equal(sourceFile.suggestedFilename(),'business-numbers-toolkit-migration-source-v1.json');
-    const migration=JSON.parse(fs.readFileSync(await sourceFile.path(),'utf8'));
+    const migrationRaw=fs.readFileSync(await sourceFile.path(),'utf8');
+    const migration=JSON.parse(migrationRaw);
+    assert.equal(migrationRaw,JSON.stringify(migration));
     assert.equal(migration.format,'bnt-migration-source');
     assert(migration.source.workspace.inventory.transactions.some(entry=>entry.issuedSnapshot?.id==='RET-INV'));
     assert(migration.source.workspace.inventory.transactions.some(entry=>entry.overheadSource==='UTIL-DEC'));
@@ -595,6 +598,8 @@ async function verify(name, engine) {
       await page.locator('#runReport').click();
       const output=page.locator('#printReport');
       assert(await output.getByText(id,{exact:true}).isVisible());
+      if(selection==='retailSupplier')for(const text of ['Matched merchandise payments USD 2.00','Known merchandise outstanding USD 10.00'])
+        assert(await output.getByText(text,{exact:true}).isVisible(),text);
       assert(await output.getByText(result,{exact:true}).isVisible());
       checks.push(id+'/retail-supplier-result');
       for(const [size,points] of Object.entries(paperSizes)){
@@ -609,6 +614,8 @@ async function verify(name, engine) {
           assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'));
           const extracted=pdfLines(pdf).join('').replace(/\s/g,'');
           for(const value of [id,'REPORT-PO',amount])assert(extracted.includes(value.replace(/\s/g,'')),id+' '+format+' '+value);
+          if(selection==='retailSupplier')for(const value of ['Matched merchandise payments USD 2.00','Known merchandise outstanding USD 10.00'])
+            assert(extracted.includes(value.replace(/\s/g,'')),id+' '+format+' '+value);
           checks.push(id+'/'+format+'/retail-supplier-pdf');
         }
       }
@@ -699,7 +706,7 @@ async function verify(name, engine) {
         assert(await output.getByText(evidence,{exact:true}).first().isVisible());
         if(selection==='merchandise-sales-all'){
           for(const text of ['Net billed USD 12.00','Billed less cash USD 3.00','No issued invoice','Service ticket 44',
-            'Contribution after recorded overhead USD 6.00 · 2 of 3 orders','Operating result after all recorded overhead USD 5.00','Matched'])
+            'Contribution after recorded overhead USD 6.00 · 2 of 3 orders','Operating result after all recorded overhead USD 5.00','Sources matched'])
             assert(await output.getByText(text,{exact:true}).isVisible(),text);
           assert.equal(await output.getByText('Unclassified',{exact:true}).count(),2);
         }else if(selection.startsWith('merchandise-sales-')){
@@ -736,7 +743,7 @@ async function verify(name, engine) {
           if(selection.startsWith('merchandise-sales-')&&selection!=='merchandise-sales-all')assert(lines.includes('Snapshot contribution USD 0.00'),id+' '+format+' contribution');
           if(selection==='merchandise-sales-all')for(const value of ['DEP-SO','Unclassified','Net billed USD 12.00','Net cash USD 9.00','Billed less cash USD 3.00','Service ticket 44','USD 3.50'])
             assert(lines.includes(value),id+' '+format+' '+value);
-          if(selection==='merchandise-sales-all')assert(lines.join(' ').includes('UTIL-DEC')&&lines.includes('Matched'),id+' '+format+' expense coverage');
+          if(selection==='merchandise-sales-all')assert(lines.join('').replace(/\s/g,'').includes('UTIL-DEC')&&lines.join('').replace(/\s/g,'').includes('Sourcesmatched'),id+' '+format+' expense coverage');
           if(selection==='merchandise-sales-retail')for(const value of ['CONTRIB-RETURN','RET-INV','USD 4.00','USD 7.00','-USD 3.00','Reconciled','RENT-DEC','USD 1.50','USD 2.50'])
             assert(lines.includes(value),id+' '+format+' '+value);
           checks.push(id+'/'+format+'/source-review-pdf');

@@ -357,10 +357,27 @@
     const previous=work.expenseControls.find(row=>row.period===cmd.costPeriod&&row.currency===cmd.currency);
     if((previous?.id??'')!==(cmd.replaces||''))throw Error('Reference the active control transaction when correcting an expense period');
     const reason=previous?text(cmd.reason,'expense control correction reason'):undefined;
+    let statementLines;
+    if(cmd.expenseStatement!==undefined){
+      if(!Array.isArray(cmd.expenseStatement)||cmd.expenseStatement.length!==Number(cmd.expenseSourceCount)||
+         cmd.expenseStatement.length>5000)throw Error('Statement lines must match the stated source count');
+      const seen=new Set();
+      statementLines=cmd.expenseStatement.map(row=>{
+        const source=text(row.source,'statement line source');
+        const key=source.toUpperCase();
+        if(seen.has(key))throw Error('Statement source references must be distinct');
+        seen.add(key);
+        const value=number(row.amount,'statement line amount');
+        if(settle(value,digits).sub(value).n)throw Error('Enter statement lines in currency minor units');
+        return {source,amount:value.exact()};
+      });
+      if(statementLines.reduce((sum,row)=>sum.add(rational(row.amount)),zero).sub(amount).n)
+        throw Error('Statement lines do not sum to the control total');
+    }
     const sources=work.salesOverhead.filter(row=>row.period===cmd.costPeriod&&row.currency===cmd.currency).map(row=>row.id);
     work.expenseControls=work.expenseControls.filter(row=>row!==previous);
     work.expenseControls.push({id:cmd.id,period:cmd.costPeriod,currency:cmd.currency,amount:amount.exact(),
-      count:Number(cmd.expenseSourceCount),evidence,sources,...(previous?{replaces:previous.id,reason}:{})});
+      count:Number(cmd.expenseSourceCount),evidence,sources,...(statementLines?{statementLines}:{}),...(previous?{replaces:previous.id,reason}:{})});
   }
   function apply(work, cmd, post) {
     const {type, id, effectiveAt} = cmd;

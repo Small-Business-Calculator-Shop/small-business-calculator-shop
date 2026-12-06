@@ -130,9 +130,9 @@ function procedures(){
   ['RPT-I-007-012','Retail supplier exposure','USD 12.00 booked invoice'],
   ['RPT-I-007-013','Recorded merchandise purchase duty','USD 0.00 recorded duty']
  ]){
-  const fixture='REPORT-PO with one unit received, USD 12.00 invoice booked and no recorded duty.';
+  const fixture='REPORT-PO with one unit received, USD 12.00 invoice booked, a USD 2.00 matched payment and no recorded duty.';
   const setup='Use the disposable purchase journal offline and select '+title+' with both UTC cutoffs blank.';
-  const expected=id+', REPORT-PO and '+value+'.';
+  const expected=id+', REPORT-PO and '+value+'.'+(id==='RPT-I-007-012'?' USD 2.00 matched payment and USD 10.00 outstanding.':'');
   rows.push({id:id+'/retail-supplier-result',fixture,setup,action:'Generate and verify the sourced result.',expected,test:browserTest});
   for(const [format,[width,height]] of Object.entries(paperFormats)){
    rows.push({id:id+'/'+format+'/retail-supplier-pdf',fixture,setup,
@@ -180,7 +180,7 @@ function procedures(){
   const fixture='Disposable commercial and planning fixture in browser-acceptance.cjs. '+scenario+'.';
   const setup='Open Reports offline and select the '+id+' source report. Use MAT-1 for the trade job. For turnover use UTC cutoffs 2026-12-01 00:00:04 to 00:00:09.';
   const expected=id+' and '+evidence+'.'+(evidence.startsWith('CONTRIB-')?' Item revenue, stock cost and contribution are each USD 0.00 for the unfulfilled order.':'')+
-   (id==='RPT-I-007-002'?' RET-INV includes a return credit and a general line credit. Verify USD 4.00 net billed, USD 7.00 net cash, -USD 3.00 billed less cash and USD 4.00 invoiced contribution, and USD 2.50 after USD 1.50 allocated from the USD 3.00 rent pool.':id==='RPT-U-008'?' Net billed USD 12.00, billed less cash USD 3.00, service cost USD 3.00, contribution USD 6.00 after order overhead, operating result USD 5.00 after also deducting the USD 1.00 unallocated period expense, a matching USD 4.00 expense control, and DEP-SO shown without invoiced contribution.':'');
+   (id==='RPT-I-007-002'?' RET-INV includes a return credit and a general line credit. Verify USD 4.00 net billed, USD 7.00 net cash, -USD 3.00 billed less cash and USD 4.00 invoiced contribution, and USD 2.50 after USD 1.50 allocated from the USD 3.00 rent pool.':id==='RPT-U-008'?' Net billed USD 12.00, billed less cash USD 3.00, service cost USD 3.00, contribution USD 6.00 after order overhead, operating result USD 5.00 after also deducting the USD 1.00 unallocated period expense, a USD 4.00 expense control matched by source and amount, and DEP-SO shown without invoiced contribution.':'');
   rows.push({id:id+'/source-review-result',fixture,setup,action:'Generate the report and compare the snapshot evidence.',expected,test:browserTest});
   for(const [format,[width,height]] of Object.entries(paperFormats)){
    rows.push({id:id+'/'+format+'/source-review-pdf',fixture,setup,action:'Select '+format+', download and compare the report.',

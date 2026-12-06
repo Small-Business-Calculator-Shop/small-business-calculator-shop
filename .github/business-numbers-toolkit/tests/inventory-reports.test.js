@@ -31,7 +31,7 @@ test('merchandise supplier reports reconcile mixed-order duty and exclude draft 
  let journal,sequence=0;
  const post=(type,fields)=>{
   const id='supplier-'+(++sequence);
-  journal=record(journal,{id,type,actorId:'owner',confirmed:true,...fields},'2026-01-01T00:00:0'+sequence+'Z');
+  journal=record(journal,{id,type,actorId:'owner',confirmed:true,...fields},'2026-01-01T00:00:'+String(sequence).padStart(2,'0')+'Z');
   return id;
  };
  for(const [sku,kind] of [['stock','merchandise'],['raw','raw material']])
@@ -42,6 +42,13 @@ test('merchandise supplier reports reconcile mixed-order duty and exclude draft 
  post('issueSupplierPO',{poId,documentNumber:'PO-R1',businessName:'Fixture'});
  const receiptId=post('receiveSupplierPO',{poId,lineId:'1',delivery:'Receipt',location:'Main',quantity:'1'});
  post('supplierInvoice',{poId,receiptId,quantity:'1',invoice:'INV',amount:'35'});
+ post('commercialPayment',{poId,invoice:'INV',paymentRef:'PAY-GOODS',amount:'5'});
+ assert(textsAfterPayment().includes('Matched merchandise payments USD 5.00'));
+ function textsAfterPayment(){return supplierExposure(journal).sections.map(section=>section.text);}
+ const other=post('receiveSupplierPO',{poId,lineId:'2',delivery:'Raw receipt',location:'Main',quantity:'1'});
+ post('supplierInvoice',{poId,receiptId:other,quantity:'1',invoice:'INV',amount:'20'});
+ assert.deepEqual(supplierExposure(journal).sections.find(section=>section.headers?.includes('Matched paid')).rows,
+  [['R-1','INV','USD 35.00','Unallocated','Unavailable']]);
  post('supplierPO',{...order,reference:'R-2'});
  const texts=model=>model.sections.map(section=>section.text).filter(Boolean);
  assert(texts(supplierExposure(journal)).includes('Undelivered line commitment USD 30.00'));
@@ -111,7 +118,7 @@ test('inventory turnover uses effective fulfillment and return costs known at th
  const post=(type,fields)=>{
   const id='turnover-'+(++sequence);
   journal=record(journal,{id,type,confirmed:true,actorId:'fixture',...fields},
-   '2026-01-01T00:00:0'+sequence+'Z');
+   '2026-01-01T00:00:'+String(sequence).padStart(2,'0')+'Z');
   return id;
  };
  post('item',{sku:'a',name:'Parts',kind:'merchandise',currency:'USD',unit:'each',policy:'FIFO'});
@@ -325,19 +332,24 @@ test('mixed-order contribution requires documented service completion and preser
   .find(text=>text?.startsWith('Operating result after all recorded overhead'));
  assert.equal(operating(),'Operating result after all recorded overhead USD 7.00');
  const control=post('recordExpenseControl',{currency:'USD',costPeriod:'2026-01',amount:'2',expenseSourceCount:'1',
-  overheadEvidence:'January expense statement'});
+  overheadEvidence:'January expense statement',expenseStatement:[{source:'Period utilities',amount:'2'}]});
  const controlCutoff=stamp();
  const coverage=scope=>merchandiseSales('all',journal,scope).sections
   .find(section=>section.headers?.includes('Coverage')).rows[0];
- assert.deepEqual(coverage(),['2026-01','USD 2.00','USD 2.00','January expense statement','Matched']);
+ assert.deepEqual(coverage(),['2026-01','USD 2.00','USD 2.00','January expense statement','Sources matched']);
  assert.equal(operating({recorded:before}),'Operating result after all recorded overhead Unavailable');
  post('recordSalesOverhead',{currency:'USD',costPeriod:'2026-01',amount:'3',overheadSource:'Period utilities',
   overheadEvidence:'GL-25',overheadDriver:'Unallocated period expense',totalDriver:'0',overheadOrders:[],
   replaces:expense,reason:'Final utility invoice'});
  assert.equal(operating(),'Operating result after all recorded overhead USD 6.00');
  assert.equal(coverage()[4],'Sources changed');
- assert.equal(coverage({recorded:controlCutoff})[4],'Matched');
+ assert.equal(coverage({recorded:controlCutoff})[4],'Sources matched');
  post('recordExpenseControl',{currency:'USD',costPeriod:'2026-01',amount:'2',expenseSourceCount:'1',
   overheadEvidence:'Replacement statement',replaces:control,reason:'New cutoff'});
  assert.equal(coverage()[4],'Control differs');
+ const previous=journal.transactions.at(-1).id;
+ post('recordExpenseControl',{currency:'USD',costPeriod:'2026-01',amount:'3',expenseSourceCount:'1',
+  overheadEvidence:'Misidentified statement line',replaces:previous,reason:'Corrected statement total',
+  expenseStatement:[{source:'Unrelated utilities',amount:'3'}]});
+ assert.equal(coverage()[4],'Statement lines differ');
 });

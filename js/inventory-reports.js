@@ -123,7 +123,7 @@
    const lines=order.lines.filter(line=>merchandise.has(line.sku));
    if(!lines.length)continue;
    const open=['issued','partially received'].includes(order.state);
-   if(!groups.has(order.currency))groups.set(order.currency,{rows:[],first:zero,second:zero,third:zero});
+   if(!groups.has(order.currency))groups.set(order.currency,{rows:[],first:zero,second:zero,third:zero,settlements:[],paid:zero,outstanding:zero,mixed:0});
    const group=groups.get(order.currency);
    const keys=new Set(lines.map(line=>line.id));
    const receipts=order.receipts.filter(receipt=>keys.has(receipt.lineId)&&!receipt.reversedBy);
@@ -151,6 +151,25 @@
     group.first=group.first.add(unreceived);
     group.second=group.second.add(received);
     group.third=group.third.add(booked);
+    const merchandiseRefs=new Map(),mixedRefs=new Set();
+    for(const booking of bookings)
+     merchandiseRefs.set(booking.reference,(merchandiseRefs.get(booking.reference)??zero).add(inventory.read(booking.amount)));
+    for(const booking of order.invoices)
+     if(!booking.reversedBy&&!receiptIds.has(booking.receiptId))mixedRefs.add(booking.reference);
+    const payments=new Map();
+    for(const payment of order.payments)
+     if(!payment.reversedBy&&payment.invoice)
+      payments.set(payment.invoice,(payments.get(payment.invoice)??zero).add(inventory.read(payment.amount)));
+    for(const [reference,total] of merchandiseRefs){
+     const paid=payments.get(reference)??zero,ambiguous=mixedRefs.has(reference)&&paid.n!==0n;
+     const outstanding=total.sub(paid);
+     group.settlements.push([order.reference,reference,cash(total),ambiguous?'Unallocated':cash(paid),ambiguous?'Unavailable':cash(outstanding)]);
+     if(ambiguous)group.mixed++;
+     else{
+      group.paid=group.paid.add(paid);
+      group.outstanding=group.outstanding.add(outstanding);
+     }
+    }
    }
   }
   for(const [currency,group] of groups){
@@ -162,11 +181,17 @@
      {text:(group.incomplete?'Known duty allocated to receipts ':'Duty allocated to receipts ')+cash(group.second)});
     if(group.incomplete)sections.push({text:'Some duty could not be allocated because the order has multiple zero-value lines.'});
    }else sections.push({text:'Undelivered line commitment '+cash(group.first)},
-    {text:'Received cost '+cash(group.second)},{text:'Booked invoices '+cash(group.third)});
+    {text:'Received cost '+cash(group.second)},{text:'Booked invoices '+cash(group.third)},
+    ...(group.settlements.length?[
+     {headers:['Purchase order','Invoice','Merchandise booked','Matched paid','Known outstanding'],rows:group.settlements},
+     {text:'Matched merchandise payments '+cash(group.paid)},
+     {text:'Known merchandise outstanding '+cash(group.outstanding)}
+    ]:[]),
+    ...(group.mixed?[{text:group.mixed+' paid invoice(s) span merchandise and other items. Review the order-level settlement for unallocated payments.'}]:[]));
   }
   if(!groups.size)sections.push({text:'No merchandise supplier orders match these cutoffs.'});
   sections.push({text:duty?'Recorded duty comes from purchase orders. Draft and cancelled orders are shown separately by state. Statutory liability and customs payments require separate evidence.':
-   'Undelivered line commitments exclude order-level freight and duties. Received cost and booked invoices are separate measures. Review payment settlement in the supplier commitments report.'});
+   'Undelivered line commitments exclude order-level freight and duties. Received cost and booked invoices are separate measures. Matched payments exclude unapplied amounts and allocations that cannot be attributed to merchandise.'});
   return {title,sections};
  }
  function materialRequirements(journal,{effective,recorded,orderRef}={},mixed=false,trade=false){
@@ -527,8 +552,14 @@
     const pinned=new Set(control?.sources);
     const current=Boolean(control&&pinned.size===scope.pools.length&&scope.pools.every(pool=>pinned.has(pool.id)));
     const matched=Boolean(current&&scope.pools.length===control.count&&!recordedTotal.sub(expected).n);
+    const poolsBySource=new Map(scope.pools.map(pool=>[pool.source.toUpperCase(),pool]));
+    const details=control?.statementLines;
+    const linesMatch=details?.every(line=>{
+     const pool=poolsBySource.get(line.source.toUpperCase());
+     return pool&&!inventory.read(pool.total).sub(inventory.read(line.amount)).n;
+    });
     return [period,kernel.money(recordedTotal,currency),expected===null?'Unavailable':kernel.money(expected,currency),
-     control?.evidence??'No expense statement',matched?'Matched':!control?'Unverified':!current?'Sources changed':'Control differs'];
+     control?.evidence??'No expense statement',matched?(details?(linesMatch?'Sources matched':'Statement lines differ'):'Totals matched') :!control?'Unverified':!current?'Sources changed':'Control differs'];
    }):[];
    sections.push({text:currency,heading:true},
    {headers:all?['Sales order','Recorded sales channel']:['Sales order','Snapshot','Effective (UTC)'],rows:group.rows.map(row=>row.identity)},
@@ -562,7 +593,7 @@
   }
   if(!groups.size)sections.push({text:all?'No invoiced or paid customer orders match these cutoffs.':'No classified snapshots match these cutoffs. Issue an internal profitability report for a merchandise-only order.'});
   if(excluded)sections.push({text:'Some orders also have a newer unclassified snapshot. Review classification before relying on these results.'});
-  sections.push({text:(all?'Each invoiced or paid customer order is included once. Invoiced service lines require actual costs and completion evidence before contribution can be determined. ':'Only the latest matching snapshot per sales order is counted. The issued snapshot stays fixed. ')+'At the report cutoff, net billed subtracts issued credits from invoice totals rounded per document. Net cash subtracts cash refunds from recorded payments. Payments are order-level and do not allocate to individual invoices. Invoiced contribution uses net billed revenue less net tax, stock cost, documented service cost and delivery cost. Historical tax reconstructed from issued invoice lines is analysis only. The after-overhead result deducts the recorded cost allocations for each reconciled order. Full source pools are shown for reconciliation and may include orders in other channels or an unallocated balance. The all-orders result deducts each recorded pool once, including unallocated period expenses, and requires all issued orders to reconcile. Expense controls compare the statement total and source count with the recorded pools for each month and currency. A matching control covers only the stated period. Resolve the stated reconciliation issue before relying on an unavailable result. Currency totals remain separate.'});
+  sections.push({text:(all?'Each invoiced or paid customer order is included once. Invoiced service lines require actual costs and completion evidence before contribution can be determined. ':'Only the latest matching snapshot per sales order is counted. The issued snapshot stays fixed. ')+'At the report cutoff, net billed subtracts issued credits from invoice totals rounded per document. Net cash subtracts cash refunds from recorded payments. Payments are order-level and do not allocate to individual invoices. Invoiced contribution uses net billed revenue less net tax, stock cost, documented service cost and delivery cost. Historical tax reconstructed from issued invoice lines is analysis only. The after-overhead result deducts the recorded cost allocations for each reconciled order. Full source pools are shown for reconciliation and may include orders in other channels or an unallocated balance. The all-orders result deducts each recorded pool once, including unallocated period expenses, and requires all issued orders to reconcile. Expense controls compare the statement total, source count and any supplied statement lines with the recorded pools for each month and currency. A matching control covers only the stated period. Resolve the stated reconciliation issue before relying on an unavailable result. Currency totals remain separate.'});
   return {title,sections};
  }
  const api={investment,merchandiseSales,merchandiseTurnover,

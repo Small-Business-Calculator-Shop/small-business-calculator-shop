@@ -41,12 +41,12 @@ window.ToolkitInventoryCommerceView = (() => {
     customerRefund:['poId','creditId','paymentRef','amount','reason'],
     commercialPayment:['poId','paymentRef','amount','invoice','replaces'],
     recordServiceFulfillment:['poId','lineId','quantity','amount','serviceEvidence','replaces','reason'],
-    recordExpenseControl:['currency','costPeriod','amount','expenseSourceCount','overheadEvidence','replaces','reason'],
+    recordExpenseControl:['currency','costPeriod','amount','expenseSourceCount','expenseStatement','overheadEvidence','replaces','reason'],
     recordSalesOverhead:['currency','amount','costPeriod','overheadSource','overheadEvidence','overheadDriver','totalDriver','overheadOrders','replaces','reason'],
     issueCustomerDocument:['poId','documentNumber','numberPrefix','businessName','documentKind']
   };
   const optional = new Set(['partyName','receivedOn','requestedOn','billing','shippingAddress','terms','notes',
-    'shipping','duties','attachment','includeTax','replaces','documentNumber','salesRef','sameAddress','reserveAvailable','createContact','deliveryMethod','deliveryInstructions','numberPrefix','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost','returnId','creditLineId','overheadOrders']);
+    'shipping','duties','attachment','includeTax','replaces','documentNumber','salesRef','sameAddress','reserveAvailable','createContact','deliveryMethod','deliveryInstructions','numberPrefix','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost','returnId','creditLineId','overheadOrders','expenseStatement']);
 
   const lineKeys=['sku','description','quantity','price','discount','tax','pack','unit','required','packPrice','discountRate','taxRate','taxRates','taxBasis'];
   const lineLabels=['Stock item','Description','Quantity','Unit price','Discount amount','Tax amount','Units per pack',
@@ -169,6 +169,7 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('type','Action',select('type',Object.entries(operations)))
       + field('poId','Purchase order',select('poId',stock.commercial.map(o => [o.id,o.reference + ' · ' + o.party + ' · ' + o.state])))
       + field('serviceEvidence','Unique service completion and actual cost reference')
+      + field('expenseStatement','Statement source and amount per line (optional)', '<textarea name="expenseStatement" rows="4"></textarea>')
       + field('expenseSourceCount','Number of expense sources on the control statement')
       + field('costPeriod','Cost period (YYYY-MM)')
       + field('overheadSource','Unique source reference')
@@ -565,6 +566,15 @@ window.ToolkitInventoryCommerceView = (() => {
           if(command.documentKind==='packing slip')command.documentBasis='ready';
         }
         if(visible[command.type].includes('lines'))command.lines=lineValues();
+        if(command.type==='recordExpenseControl'){
+          const lines=command.expenseStatement;
+          delete command.expenseStatement;
+          if(lines||command.expenseSourceCount==='0')command.expenseStatement=lines.split(/\r?\n/).filter(line=>line.trim()).map(line=>{
+            const separator=line.lastIndexOf(',');
+            if(separator<1)throw Error('Enter each statement source and amount separated by a comma');
+            return {source:line.slice(0,separator).trim(),amount:line.slice(separator+1).trim()};
+          });
+        }
         if(command.type==='recordSalesOverhead'){
           command.overheadOrders=command.overheadOrders.split(/\r?\n/).filter(line=>line.trim()).map(line=>{
             const parts=line.split(',').map(value=>value.trim());
