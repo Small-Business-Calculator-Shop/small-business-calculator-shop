@@ -104,3 +104,7 @@ The repository references the RPT-001–024 range. The original title, definitio
 
 
 Record newly recovered sources verbatim, with origin, revision and digest. Update the affected IDs with exact source locations, documentary approval status, implementation test evidence and verification revision. Keep working interpretations and proposals separately identified. Only the appropriate authority can ratify a replacement when the original is unavailable.
+
+### Controlled amendment · December 6, 2026
+
+Founder approved [SF-01–03](BNT-SOLO-FOUNDER-ASSURANCE-DISPOSITION.md#operative-acceptance-amendment) for STD-029/030/031/032. Historical sources and original IDs remain intact.

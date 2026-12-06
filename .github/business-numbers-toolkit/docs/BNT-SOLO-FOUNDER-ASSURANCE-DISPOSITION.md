@@ -1,6 +1,15 @@
 # Solo-Founder assurance decision package
 
-**Status.** Proposed only. The Founder reports zero available independent human staff. This package changes no operative requirement or release gate. The approved December 5, 2026 source and Revision 02 registers govern until an amendment is approved and recorded. Preserve all 3,749 original STD-029 IDs, including open and separately verified cases.
+**Approval record.** Founder approved SF-01, SF-02 and SF-03 in the December 6, 2026 conversation. All 3,749 original STD-029 IDs and their traceability are preserved. Assurance must be equivalent or stronger. Automated evidence carries no independent human attestation. Essential human judgment and externally mandated verification remain required. Unmeasured manual effort remains explicitly unverified. SF-04 and SF-05 continue under existing authority.
+
+## Operative acceptance amendment
+
+- **SF-01 · STD-029 / STD-031.** Release evidence requires passing reproducible checks for every critical repeatable workflow, a recorded disposition for every eligible ID and a candidate-pinned scope and evidence record. Grouped workflows retain each component and its evidence. Missing criticality, missing coverage or unresolved disposition keeps the affected gate open. Manual observed effort remains a separate metric under the existing protocol. Neither machine duration nor workflow counts verify the 95% target.
+- **SF-02 · STD-032.** A versioned, separately derived expectation from authoritative examples or a distinct reference implementation can qualify as deterministic engineering evidence. Record source, methodology, applicability, fixture and exact-candidate comparison for each affected report. Unresolved financial interpretation, regulatory applicability and other judgment remain review requirements.
+- **SF-03 · STD-030 / STD-032.** Automated geometry, content, presentation, accessibility and format checks can satisfy reproducible criteria within their asserted scope. Retain per-report and per-format evidence and require qualified human evidence for essential usability, physical-device and assistive-technology checks and for obligations imposed externally. Founder product and release decisions remain separate.
+- The revised engineering evidence gate is implemented incrementally. The CI assessment records exact-head verified checkpoint coverage and unresolved evidence by class. Full critical scope reconciliation and all applicable release prerequisites remain open. No tool assessment authorizes acceptance, Founder testing, advancement, merge, deployment or release.
+
+The original decision analysis below is retained as the record supporting approval.
 
 ## Current human controls and proposed dispositions
 

@@ -63,8 +63,12 @@ jobs:
             "$bnt_browser_dir/evidence.json" "$BNT_EXPECTED_COMMIT" \
             "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" \
             /tmp/bnt-std029-checks.json
+          node .github/business-numbers-toolkit/tests/std029-assurance.cjs \
+            /tmp/bnt-std029-checks.json "$BNT_EXPECTED_COMMIT" > /tmp/bnt-std029-assurance.json
       - uses: actions/upload-artifact@v4
         with:
           name: bnt-std029-checks
-          path: /tmp/bnt-std029-checks.json
+          path: |
+            /tmp/bnt-std029-checks.json
+            /tmp/bnt-std029-assurance.json
           if-no-files-found: error

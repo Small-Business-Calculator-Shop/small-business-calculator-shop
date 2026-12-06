@@ -24,7 +24,7 @@ Apply this precedence within an approval's scope. Preserve explicit Founder rati
 | Reports and documents | Use one versioned definition and one saved calculation snapshot for onscreen and downloaded output. Apply audience restrictions before either renderer, preserve historical output and validate A4, Letter and Legal in portrait and landscape. Preserve original document identity and numbers. | [Report registry](BNT-REPORT-REGISTRY.md), [individual report dependencies, bindings and verification](BNT-REPORT-BINDINGS.md) |
 | Help and accessibility | Preserve Guide Me, Standard and Just the Numbers capability with appropriate contextual explanations, worked examples, validation and action guidance. Offer searchable offline help, accessible controls, keyboard use and responsive output. | Ratified [BNT-STD-028 and BNT-STD-030](BNT-DEVELOPMENT-STANDARDS-028-030.md), [commercial remediation directive](sources/FOUNDER-INVENTORY-AND-COMMERCIAL-REMEDIATION.txt) |
 | Data and recovery | Preserve verified migrations, backup/restore, historical recovery, storage integrity and offline operation. Validate schema and references before mutation. Keep customer/internal audiences separate and preserve confidential records. | [Financial model](BNT-FINANCIAL-DATA-MODEL.md), [traceability](BNT-TRACEABILITY.md) |
-| Test and release | Use isolated native and cross-browser verification for repeatable scenarios. The 95% effort-weighted target requires observed manual times. Track physical-device, human screen-reader and commercial review separately. No Founder retest, module advancement, merge or release until authorized. | Ratified [BNT-STD-029](BNT-DEVELOPMENT-STANDARDS-028-030.md), [timing protocol](BNT-MANUAL-EFFORT-BASELINE.md), [acceptance gates](ACCEPTANCE-CHECKLIST.md) |
+| Test and release | Use isolated native and cross-browser verification for repeatable scenarios. The ratified SF-01 critical-workflow gate applies to release readiness. The separate 95% effort metric remains unverified without observed manual times. Track physical-device, human screen-reader and commercial review separately. No Founder retest, module advancement, merge or release until authorized. | Ratified [BNT-STD-029](BNT-DEVELOPMENT-STANDARDS-028-030.md), [timing protocol](BNT-MANUAL-EFFORT-BASELINE.md), [acceptance gates](ACCEPTANCE-CHECKLIST.md) |
 
 ## Reconstruction and ratification scope
 
@@ -53,3 +53,7 @@ The [formal audit](BNT-PRE-RATIFICATION-AUDIT.md) separates normative source dis
 ## Controlled annexes
 
 The Word review volume incorporates the standards, clause evidence, source directives, report and industry registries, per-ID report and calculation acceptance requirements, data model, inventory and commercial workflows, regulatory and interoperability requirements, release controls and the authoritative open-items register. Historical annexes retain their source status. Apply current approvals and precedence from this chapter.
+
+## December 6, 2026 assurance amendments
+
+Founder ratified [SF-01 through SF-03](BNT-SOLO-FOUNDER-ASSURANCE-DISPOSITION.md#operative-acceptance-amendment) against Revision 02. They govern critical-workflow evidence, separately derived deterministic expectations and reproducible presentation criteria. Essential human and externally mandated evidence and all authorized HOLD gates remain operative.

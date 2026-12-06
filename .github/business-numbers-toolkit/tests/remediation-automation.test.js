@@ -118,3 +118,17 @@ test('operator packet preflight rejects stale or incomplete browser artifacts',(
  assert.throws(()=>prepare(commit,1,{commit:'b'.repeat(40)}),/commit mismatch/);
  assert.throws(()=>prepare(commit,1,{commit,checks:{chromium:[]}}),/missing or duplicate/);
 });
+
+test('automated assurance records catalog scope without granting human attestation or release',()=>{
+ const {assess}=require('./std029-assurance.cjs');
+ const {procedures}=require('./std029-procedures.cjs');
+ const commit='a'.repeat(40),checks=procedures().map(row=>row.id);
+ const proof={commit,runReference:'isolated-test',checks:{chromium:checks,firefox:checks,webkit:checks}};
+ const result=assess(commit,proof);
+ assert.equal(result.verifiedCatalogCheckpoints,checks.length);
+ assert.equal(result.candidateRows,checks.length+result.pendingEngineering.length+result.pendingSeparateEvidence.length);
+ assert.equal(result.releaseGate,'HOLD');
+ assert.equal(result.manualEffortStatus,'unverified');
+ assert.equal(result.independentHumanVerification,'not-attested');
+ assert.throws(()=>assess('b'.repeat(40),proof),/commit mismatch/);
+});

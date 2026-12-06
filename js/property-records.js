@@ -99,10 +99,12 @@
    if(!groups.has(row.currency))groups.set(row.currency,new Map());
    groups.get(row.currency).set(JSON.stringify([row.property.toLowerCase(),row.month]),row);
   }
+  const monthIndex=value=>Number(value.slice(0,4))*12+Number(value.slice(5));
+  const expectedPeriods=monthIndex(through)-monthIndex(month)+1;
   for(const [currency,byProperty] of groups){
    let totalIncome=zero,totalCash=zero,totalDebt=zero,missingDebt=false;
    const ratio=(income,debt)=>debt?.n>0n?kernel.decimal(kernel.settle(income.div(debt),4))+'×':'Unavailable';
-   const rows=[],sources=[],components=[];
+   const rows=[],sources=[],components=[],periodCounts=new Map();
    for(const record of byProperty.values()){
     const {earnedRevenue,operatingExpense,receipts,paidExpenses,debtPaid,capitalPaid}=Object.fromEntries(
      Object.keys(fields).map(key=>[key,Q.parse(record.amounts[key])]));
@@ -111,6 +113,8 @@
     totalCash=totalCash.add(cash);
     const propertyPeriod=through===month?record.property:record.property+' · '+record.month;
     if(coverage){
+     const propertyKey=record.property.toLowerCase();
+     periodCounts.set(propertyKey,(periodCounts.get(propertyKey)??0)+1);
      const supplied=record.amounts.debtScheduled!==undefined;
      const debt=supplied?Q.parse(record.amounts.debtScheduled):null;
      if(supplied)totalDebt=totalDebt.add(debt);
@@ -123,8 +127,10 @@
      if(!analysis||incomeFields.includes(key)===(incomeOnly||coverage))components.push([propertyPeriod,label,record.amounts[key]]);
     }
    }
+   const missingPeriods=coverage&&[...periodCounts.values()].some(count=>count<expectedPeriods);
    if(coverage)rows.push(['Currency subtotal',money(totalIncome,currency),
-    missingDebt?'Incomplete':money(totalDebt,currency),missingDebt?'Unavailable':ratio(totalIncome,totalDebt)]);
+    missingDebt||missingPeriods?'Incomplete':money(totalDebt,currency),
+    missingDebt||missingPeriods?'Unavailable':ratio(totalIncome,totalDebt)]);
    else rows.push(['Currency subtotal',...(!cashOnly?[money(totalIncome,currency)]:[]),...(!incomeOnly?[money(totalCash,currency)]:[])]);
    sections.push({text:currency,heading:true},{headers:coverage?['Property','Operating income','Scheduled debt service','Coverage']:['Property',...(!cashOnly?['Operating income']:[]),...(!incomeOnly?['Net cash flow']:[])],rows},
     {text:'Record lineage',heading:true},
@@ -137,8 +143,9 @@
      !incomeOnly&&!coverage?'Net cash deducts paid operating costs, debt and capital from receipts.':'',
      'Currency subtotals use exact source amounts before display rounding.'
     ].filter(Boolean).join(' ')});
+   if(missingPeriods)sections.push({text:'Some selected months have no records. Coverage for the full period is unavailable.'});
    if(coverage&&missingDebt)sections.push({text:'Add scheduled amounts from the loan statement before relying on portfolio coverage.'});
-   if(coverage&&!missingDebt&&totalDebt.n>0n&&totalIncome.sub(totalDebt).n<0n)sections.push({text:'Operating income is below scheduled debt service. Review funding and payment obligations.'});
+   if(coverage&&!missingDebt&&!missingPeriods&&totalDebt.n>0n&&totalIncome.sub(totalDebt).n<0n)sections.push({text:'Operating income is below scheduled debt service. Review funding and payment obligations.'});
    if(!coverage&&!incomeOnly&&totalCash.n<0n)sections.push({text:'Review periods of negative cash flow and investigate debt and capital payments before committing funds.'});
    if(!cashOnly&&totalIncome.n<0n)sections.push({text:'Review whether earned operating revenue covers accrued operating expenses before assessing financing.'});
   }

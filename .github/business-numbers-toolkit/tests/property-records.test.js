@@ -107,3 +107,12 @@ test('scheduled debt coverage excludes paid amounts and preserves missing, zero 
   assert.throws(()=>append([],{...draft,kind,amounts:{...amounts,debtScheduled:'-1'}}),/scheduled debt service/i);
  }
 });
+
+test('coverage for a range is unavailable when a selected month is absent',()=>{
+ const row=append([],{...draft,kind:'commercial',amounts:{...amounts,debtScheduled:'35'}});
+ const result=report('commercialCoverage',[row],{month:'2026-11',endMonth:'2026-12',basis:'actual'});
+ const rows=result.sections.find(section=>section.headers?.includes('Coverage')).rows;
+ assert.equal(rows[0].at(-1),'2×');
+ assert.deepEqual(rows.at(-1),['Currency subtotal','USD 70.00','Incomplete','Unavailable']);
+ assert(result.sections.some(section=>section.text?.includes('Some selected months')));
+});
