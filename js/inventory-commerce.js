@@ -474,8 +474,22 @@
         const credited = order.documents.filter(d => d.invoice === invoice.id)
           .reduce((sum, doc) => sum.add(asQ(doc.amount)), zero);
         if (amount.add(credited).sub(invoiced).n > 0n) throw Error('Credit exceeds invoice balance');
+        if(cmd.returnId){
+          const returned=order.returns.find(entry=>entry.id===cmd.returnId);
+          const line=returned&&invoice.lines.find(row=>row.lineId===returned.lineId);
+          if(!line)throw Error('Choose a documented return for a line on this invoice');
+          const linked=order.documents.filter(doc=>doc.returnId===returned.id);
+          if(linked.some(doc=>doc.invoice!==invoice.id))throw Error('A return already linked to one invoice cannot be credited on another');
+          const invoiceQuantity=asQ(line.quantity),returnedQuantity=asQ(returned.quantity);
+          const eligibleQuantity=returnedQuantity.sub(invoiceQuantity).n>0n?invoiceQuantity:returnedQuantity;
+          const digits=new Intl.NumberFormat('en',{style:'currency',currency:invoice.currency}).resolvedOptions().maximumFractionDigits;
+          const limit=settle(asQ(line.total).mul(eligibleQuantity.div(invoiceQuantity)),digits);
+          const prior=linked.reduce((sum,doc)=>sum.add(asQ(doc.amount)),zero);
+          if(amount.add(prior).sub(limit).n>0n)throw Error('Credit exceeds the invoiced amount for the returned quantity');
+        }
         const document = documentSnapshot(cmd, order, work, kind);
         order.documents.push({...document, lines: [], invoice: invoice.id, amount: amount.exact(),
+          ...(cmd.returnId?{returnId:cmd.returnId}:{}),
           reason: text(cmd.reason, 'credit reason')});
       } else order.documents.push(documentSnapshot(cmd, order, work, kind));
     } else throw Error('Unsupported commercial transaction');

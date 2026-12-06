@@ -39,7 +39,7 @@ window.ToolkitInventoryCommerceView = (() => {
     issueCustomerDocument:['poId','documentNumber','numberPrefix','businessName','documentKind']
   };
   const optional = new Set(['partyName','receivedOn','requestedOn','billing','shippingAddress','terms','notes',
-    'shipping','duties','attachment','includeTax','replaces','documentNumber','salesRef','sameAddress','reserveAvailable','createContact','deliveryMethod','deliveryInstructions','numberPrefix','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost']);
+    'shipping','duties','attachment','includeTax','replaces','documentNumber','salesRef','sameAddress','reserveAvailable','createContact','deliveryMethod','deliveryInstructions','numberPrefix','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost','returnId']);
 
   const lineKeys=['sku','description','quantity','price','discount','tax','pack','unit','required','packPrice','discountRate','taxRate','taxRates','taxBasis'];
   const lineLabels=['Stock item','Description','Quantity','Unit price','Discount amount','Tax amount','Units per pack',
@@ -186,6 +186,7 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('attachment','Original PDF or image (optional)','<input name="attachment" type="file" accept="application/pdf,image/png,image/jpeg,image/webp">')
       + field('includeTax','Include nonrecoverable tax in stock cost','<input name="includeTax" type="checkbox">')
       + field('documentKind','Document type',select('documentKind',ToolkitInventoryCommerce.customerKinds.map(x=>[x,x])))
+      + field('returnId','Documented stock return (optional)',select('returnId',[['','No linked stock return']]))
       + field('quotationClass','Quotation classification',select('quotationClass',[['','General quotation'],...Object.entries(ToolkitInventoryCommerce.quotationReports).map(([key,value])=>[key,value.title])]))
       + '</div><label><input name="confirmed" required type="checkbox"> Confirm this commercial transaction</label>'
       + '<button class="primary" type="submit">Save commercial transaction</button></form>'
@@ -255,8 +256,14 @@ window.ToolkitInventoryCommerceView = (() => {
       }
       if (type === 'issueCustomerDocument' && kind === 'quotation') fields.add('quotationClass');
       if (type === 'issueCustomerDocument' && kind === 'payment receipt') fields.add('paymentRef');
-      if (type === 'issueCustomerDocument' && kind === 'credit note') ['invoice','amount','reason'].forEach(x => fields.add(x));
+      if (type === 'issueCustomerDocument' && kind === 'credit note') ['invoice','amount','reason','returnId'].forEach(x => fields.add(x));
       const selected = orders.find(o => o.id === controls('poId').value);
+      if(fields.has('returnId')){
+        const control=controls('returnId'),previous=control.value;
+        const available=selected?.returns??[];
+        control.innerHTML=options([['','No linked stock return'],...available.map(entry=>[entry.id,entry.reference+' · line '+entry.lineId])]);
+        if(available.some(entry=>entry.id===previous))control.value=previous;
+      }
       if (fields.has('receiptId')) {
         const previous = controls('receiptId').value;
         controls('receiptId').innerHTML = options((selected?.receipts ?? []).filter(r => !r.reversedBy)

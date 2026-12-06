@@ -102,9 +102,17 @@ test('documented return restores original cost and preserves issued invoice and 
   assert.equal(after.orders[0].fulfilled.n,2n);
   assert.deepEqual(after.balances[0].value,{numerator:'7',denominator:'4'});
   const {returns}=require('../../../js/inventory-reports');
+  const returnId=after.commercial[0].returns[0].id;
+  const credit={poId,documentKind:'credit note',documentNumber:'RET-CREDIT',businessName:'Fixture',
+   invoice:'RET-INVOICE',amount:'1',reason:'Verified return',returnId};
+  assert.throws(()=>post('issueCustomerDocument',{...credit,returnId:'unknown'}),/documented return/);
+  post('issueCustomerDocument',credit);
+  assert.throws(()=>post('issueCustomerDocument',{...credit,documentNumber:'EXCESS',amount:'2'}),/returned quantity/);
   const report=returns(journal());
   assert.deepEqual(report.sections.find(section=>section.headers?.includes('Restored cost')).rows,
    [['a','return-1','1 each','USD 1.75','Actual']]);
+  assert.deepEqual(report.sections.find(section=>section.headers?.includes('Issued credit')).rows,
+   [['return-1','RET-CREDIT','RET-INVOICE','USD 1.00']]);
   const cutoff={recorded:'2026-01-01T00:00:07Z'};
   assert(returns(journal(),cutoff).sections.some(section=>section.text?.startsWith('No documented merchandise returns')));
 });

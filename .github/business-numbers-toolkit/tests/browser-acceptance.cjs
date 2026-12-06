@@ -282,7 +282,10 @@ async function verify(name, engine) {
       const shipment={sku:'p',location:'Main',customer:'Fixture customer',order:'RET-SO',quantity:'1'};
       post('reserve',shipment);
       const fulfillmentId=post('fulfill',shipment);
-      post('customerReturn',{poId:customerId,lineId:'1',fulfillmentId,delivery:'RET-1',quantity:'1',location:'Main',reason:'Fixture'});
+      const returnId=post('customerReturn',{poId:customerId,lineId:'1',fulfillmentId,delivery:'RET-1',quantity:'1',location:'Main',reason:'Fixture'});
+      post('issueCustomerDocument',{poId:customerId,documentKind:'invoice',documentNumber:'RET-INV',businessName:'Fixture'});
+      post('issueCustomerDocument',{poId:customerId,documentKind:'credit note',documentNumber:'RET-CN',businessName:'Fixture',
+        invoice:'RET-INV',amount:'5',reason:'Verified return',returnId});
       post('item',{sku:'Kit',name:'Kit',kind:'finished good',currency:'USD',unit:'each',policy:'FIFO'});
       post('item',{sku:'Box',name:'Box',kind:'packaging',currency:'USD',unit:'each',policy:'FIFO'});
       post('saveFormulation',{sku:'Kit',yieldQuantity:'4',materials:[{sku:'Box',quantity:'4'}]});
@@ -499,6 +502,8 @@ async function verify(name, engine) {
     assert(await returns.getByText('RPT-I-007-009',{exact:true}).isVisible());
     assert(await returns.getByText('RET-1',{exact:true}).isVisible());
     assert(await returns.getByText('USD 10.00',{exact:true}).isVisible());
+    assert(await returns.getByText('RET-CN',{exact:true}).isVisible());
+    assert(await returns.getByText('USD 5.00',{exact:true}).isVisible());
     checks.push('RPT-I-007-009/return-result');
     for(const [size,points] of Object.entries(paperSizes)){
       for(const direction of ['portrait','landscape']){
@@ -511,7 +516,7 @@ async function verify(name, engine) {
         const dimensions=direction==='landscape'?[...points].reverse():points;
         assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'));
         const lines=pdfLines(pdf);
-        for(const value of ['RPT-I-007-009','RET-1','USD 10.00'])assert(lines.includes(value));
+        for(const value of ['RPT-I-007-009','RET-1','USD 10.00','RET-CN','USD 5.00'])assert(lines.includes(value));
         checks.push('RPT-I-007-009/'+format+'/return-pdf');
       }
     }
