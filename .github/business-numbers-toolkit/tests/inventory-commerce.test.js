@@ -404,11 +404,17 @@ test('supplier reports reconcile receipts, corrections, payments and currencies 
  post('issueSupplierPO',{poId,documentNumber:'REPORT-ISSUED',businessName:'Fixture'});
  const receiptId=post('receiveSupplierPO',{poId,lineId:'1',delivery:'shipment',quantity:'2',location:'Main'});
  const original=post('supplierInvoice',{poId,receiptId,invoice:'REPORT-BILL',quantity:'2',amount:'8'});
- const {supplierReport}=require('../../../js/inventory-commerce');
+ const {supplierReport,unbilledSupplierReceipts}=require('../../../js/inventory-commerce');
+ const firstReceipt=unbilledSupplierReceipts(view('2026-01-01T00:00:04Z').commercial[0]);
+ assert.deepEqual(firstReceipt.map(row=>[row.quantity.exact(),row.value.exact()]),[
+  [{numerator:'2',denominator:'1'},{numerator:'5',denominator:'1'}]
+ ]);
  const content=type=>supplierReport(type,view().commercial).sections;
  assert(content('variance').some(section=>section.text==='Active booked variance USD 3.00'));
  post('reverseSupplierInvoice',{poId,reverses:original,reason:'Supplier correction'});
+ assert(content('supplier').some(section=>section.text==='Unbilled receipt cost USD 5.00'));
  post('supplierInvoice',{poId,receiptId,invoice:'REPORT-BILL',quantity:'2',amount:'6',replaces:original});
+ assert(!content('supplier').some(section=>section.text?.startsWith('Unbilled receipt cost')));
  post('commercialPayment',{poId,paymentRef:'report-payment',invoice:'REPORT-BILL',amount:'2'});
  post('commercialPayment',{poId,paymentRef:'report-deposit',amount:'1'});
  post('item',{sku:'eu',name:'EU goods',kind:'merchandise',currency:'EUR',unit:'each',policy:'FIFO'});
@@ -433,6 +439,9 @@ test('supplier reports reconcile receipts, corrections, payments and currencies 
  assert.deepEqual(variance.find(section=>section.rows).rows.map(row=>row.slice(2)),[
   ['Reversed','USD 5.00','USD 8.00','USD 3.00'],['Active','USD 5.00','USD 6.00','USD 1.00']
  ]);
+ const secondReceipt=post('receiveSupplierPO',{poId,lineId:'1',delivery:'second shipment',quantity:'2',location:'Main'});
+ post('supplierInvoice',{poId,receiptId:secondReceipt,invoice:'PARTIAL-BILL',quantity:'1',amount:'3'});
+ assert(content('supplier').some(section=>section.text==='Unbilled receipt cost USD 2.50'));
  assert(supplierReport('supplier',[]).sections.some(section=>section.text?.startsWith('No supplier orders')));
 });
 

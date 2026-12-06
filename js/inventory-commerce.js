@@ -813,6 +813,18 @@
     return best?.price??(contact?.priceSku===sku&&contact.priceCurrency===currency?contact.unitPrice:'')??'';
   }
 
+  function unbilledSupplierReceipts(order){
+    const matched=new Map();
+    for(const invoice of order.invoices){
+      if(!invoice.reversedBy)matched.set(invoice.receiptId,(matched.get(invoice.receiptId)??zero).add(rational(invoice.quantity)));
+    }
+    return order.receipts.filter(receipt=>!receipt.reversedBy).flatMap(receipt=>{
+      const received=rational(receipt.quantity);
+      const quantity=received.sub(matched.get(receipt.id)??zero);
+      return quantity.n>0n?[{receipt,quantity,value:rational(receipt.cost).mul(quantity.div(received))}]:[];
+    });
+  }
+
   function supplierPosition(order){
     const active=rows=>rows.filter(row=>!row.reversedBy);
     const sum=(rows,field)=>rows.reduce((total,row)=>total.add(rational(row[field])),zero);
@@ -848,6 +860,7 @@
       const orderLabel=order=>(order.partyName||order.party)+' · '+order.reference;
       const positions=list.map(order=>({order,position:supplierPosition(order)}));
       const total=field=>positions.reduce((sum,row)=>sum.add(row.position[field]),zero);
+      const outstanding=list.flatMap(order=>unbilledSupplierReceipts(order).map(record=>({order,...record})));
       sections.push({text:currency,heading:true});
       if(variance){
         const rows=list.flatMap(order=>order.invoices.map(invoice=>[orderLabel(order),invoice.reference+' · '+invoice.id,
@@ -871,6 +884,13 @@
         if(positions.some(({position})=>position.payable.n>0n))sections.push({text:'Review outstanding bookings and verify payment due dates.'});
         if(total('undelivered').n)sections.push({text:'Check expected delivery dates before committing additional funds.'});
       }
+      if(outstanding.length){
+        const value=outstanding.reduce((sum,row)=>sum.add(row.value),zero);
+        sections.push({headers:['Supplier and PO','Receipt','Unbilled quantity','Unbilled receipt cost'],
+          rows:outstanding.map(row=>[orderLabel(row.order),row.receipt.id,decimal(row.quantity),cash(row.value)])},
+          {text:'Unbilled receipt cost '+cash(value)},
+          {text:'Unbilled receipt cost is the unmatched portion of recorded receiving. Compare it with supplier statements before booking an invoice.'});
+      }
     }
     if(!groups.size)sections.push({text:'No supplier orders recorded for this selection and cutoff. Check the filters or capture a supplier purchase order.'});
     sections.push({text:variance
@@ -881,7 +901,7 @@
 
   const types = ['recordExpenseControl','recordSalesOverhead','saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
     'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','recordServiceFulfillment','customerRefund','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
-  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, quotationReports, quotationReport, merchandiseSalesReports, invoiceCreditAllocations};
+  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, unbilledSupplierReceipts, quotationReports, quotationReport, merchandiseSalesReports, invoiceCreditAllocations};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;
 })(globalThis);

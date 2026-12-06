@@ -42,7 +42,7 @@ const special={
  'RPT-I-017-005':'Open stock and formulation demand reconciled against shared free stock. Complete acceptance remains open.',
  'RPT-I-018-012':'Saved startup capital, funding and runway evidence with missing records disclosed. Complete acceptance remains open.',
  'RPT-I-019-014':'Expansion operating, capacity and funding evidence inventory. Complete acceptance remains open.',
- 'RPT-U-024':'Separate currency planning results and merchandise carrying value. Complete acceptance remains open.',
+ 'RPT-U-024':'Separate currency planning results, merchandise carrying value and recorded operating results linked to RPT-U-008. Complete acceptance remains open.',
 
  'RPT-I-003-004':'Classified issued quotation and customer-safe fields. Full engineering acceptance remains open.',
  'RPT-I-005-012':'Classified issued quotation and customer-safe fields. Full engineering acceptance remains open.',
@@ -58,7 +58,7 @@ const special={
  'RPT-I-007-004':'Authoritative merchandise journal replay. Separate currency and cost evidence with independent historical checkpoints. Independent presentation and engineering acceptance remain open.',
  'RPT-I-001-004':'Saved formulation and order replay. Stock, batch and shortage quantities reconcile with converted stock units and estimated conversion provenance. Review requirements remain open.',
  'RPT-I-001-006':'Inventory journal replay, SKU/date selection and valuation. Pending reconciliation of authorization, storage and historical conditions in scope.',
- 'RPT-U-016':'Supplier commitments from commercial journal. Historical cutoffs are implemented. Pending supplier-level reconciliation and complete exception and visual reviews.',
+ 'RPT-U-016':'Supplier commitments from commercial journal. Historical cutoffs and unmatched receipt cost are implemented. Pending supplier-level reconciliation and complete exception and visual reviews.',
  'RPT-U-017':'Supplier variance from matched receipts and invoice corrections. Historical cutoffs are implemented. Pending broader correction and cost-policy reconciliation.',
  'RPT-U-002':'Original-currency saved startup capital analysis. Pending independent full funding and accounting reconciliation.',
  'RPT-U-003':'Original-currency saved startup funding-gap analysis. Pending confirmation and reconciliation of eligible sources and disbursement timing.',

@@ -455,10 +455,12 @@ async function verify(name, engine) {
     await page.locator('#runReport').click();
     const historical=page.locator('#printReport');
     assert(await historical.getByText('Active booked variance USD 0.00',{exact:true}).isVisible());
+    assert(await historical.getByText('Unbilled receipt cost USD 10.00',{exact:true}).isVisible());
     assert(await historical.getByText('Recorded through 2026-12-01T00:00:04Z',{exact:true}).isVisible());
     await page.locator('#supplierRecorded').fill('2026-12-01T00:00:05');
     await page.locator('#runReport').click();
     assert(await historical.getByText('Active booked variance USD 2.00',{exact:true}).isVisible());
+    assert.equal(await historical.getByText('Unbilled receipt cost USD 10.00',{exact:true}).count(),0);
     checks.push('RPT-U-017/historical-cutoffs');
 
     await page.locator('#reportType').selectOption('price');
@@ -704,7 +706,11 @@ async function verify(name, engine) {
         assert.deepEqual(await row.locator('th,td').allTextContents(),['USD 10.00','USD 0.00','USD 5.00','USD 10.00','2','Recorded']);
       }else{
         assert(await output.getByText(evidence,{exact:true}).first().isVisible());
-        if(selection==='merchandise-sales-all'){
+        if(selection==='consolidatedRecords'){
+          const table=output.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Reconciled issued orders',exact:true})});
+          assert.deepEqual(await table.getByRole('row').last().locator('th,td').allTextContents(),
+            ['USD','USD 12.00','USD 9.00','USD 4.00','USD 5.00','2 of 2']);
+        }else if(selection==='merchandise-sales-all'){
           for(const text of ['Net billed USD 12.00','Billed less cash USD 3.00','No issued invoice','Service ticket 44',
             'Contribution after recorded overhead USD 6.00 · 2 of 3 orders','Operating result after all recorded overhead USD 5.00','Sources matched'])
             assert(await output.getByText(text,{exact:true}).isVisible(),text);
@@ -740,6 +746,8 @@ async function verify(name, engine) {
           const lines=pdfLines(pdf);
           assert(lines.includes(id)&&lines.join('').replace(/\s/g,'').includes(evidence.replace(/\s/g,'')),id+' '+format);
           if(selection==='liveTurnover')assert(lines.includes('2'),id+' '+format+' turns');
+          if(selection==='consolidatedRecords')for(const value of ['USD 12.00','USD 9.00','USD 4.00','USD 5.00','2 of 2'])
+            assert(lines.includes(value),id+' '+format+' '+value);
           if(selection.startsWith('merchandise-sales-')&&selection!=='merchandise-sales-all')assert(lines.includes('Snapshot contribution USD 0.00'),id+' '+format+' contribution');
           if(selection==='merchandise-sales-all')for(const value of ['DEP-SO','Unclassified','Net billed USD 12.00','Net cash USD 9.00','Billed less cash USD 3.00','Service ticket 44','USD 3.50'])
             assert(lines.includes(value),id+' '+format+' '+value);

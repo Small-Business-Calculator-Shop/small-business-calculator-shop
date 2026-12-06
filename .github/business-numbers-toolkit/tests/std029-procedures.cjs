@@ -175,12 +175,12 @@ function procedures(){
   ['RPT-I-017-005','Open stock and formulation demand reconciled against shared free stock','Box'],
   ['RPT-I-018-012','Saved startup capital, funding and runway evidence with missing records disclosed','Startup capital'],
   ['RPT-I-019-014','Expansion operating, capacity and funding evidence inventory','No saved analysis for RPT-I-019-001.'],
-  ['RPT-U-024','Separate currency planning results and merchandise carrying value','Planning evidence · USD'],
+  ['RPT-U-024','Separate currency planning results, merchandise carrying value and recorded operating results','Planning evidence · USD'],
  ]){
   const fixture='Disposable commercial and planning fixture in browser-acceptance.cjs. '+scenario+'.';
   const setup='Open Reports offline and select the '+id+' source report. Use MAT-1 for the trade job. For turnover use UTC cutoffs 2026-12-01 00:00:04 to 00:00:09.';
   const expected=id+' and '+evidence+'.'+(evidence.startsWith('CONTRIB-')?' Item revenue, stock cost and contribution are each USD 0.00 for the unfulfilled order.':'')+
-   (id==='RPT-I-007-002'?' RET-INV includes a return credit and a general line credit. Verify USD 4.00 net billed, USD 7.00 net cash, -USD 3.00 billed less cash and USD 4.00 invoiced contribution, and USD 2.50 after USD 1.50 allocated from the USD 3.00 rent pool.':id==='RPT-U-008'?' Net billed USD 12.00, billed less cash USD 3.00, service cost USD 3.00, contribution USD 6.00 after order overhead, operating result USD 5.00 after also deducting the USD 1.00 unallocated period expense, a USD 4.00 expense control matched by source and amount, and DEP-SO shown without invoiced contribution.':'');
+   (id==='RPT-I-007-002'?' RET-INV includes a return credit and a general line credit. Verify USD 4.00 net billed, USD 7.00 net cash, -USD 3.00 billed less cash and USD 4.00 invoiced contribution, and USD 2.50 after USD 1.50 allocated from the USD 3.00 rent pool.':id==='RPT-U-008'?' Net billed USD 12.00, billed less cash USD 3.00, service cost USD 3.00, contribution USD 6.00 after order overhead, operating result USD 5.00 after also deducting the USD 1.00 unallocated period expense, a USD 4.00 expense control matched by source and amount, and DEP-SO shown without invoiced contribution.':id==='RPT-U-024'?' Recorded USD 12.00 net billed, USD 9.00 customer cash, USD 4.00 expenses and USD 5.00 operating result.':'');
   rows.push({id:id+'/source-review-result',fixture,setup,action:'Generate the report and compare the snapshot evidence.',expected,test:browserTest});
   for(const [format,[width,height]] of Object.entries(paperFormats)){
    rows.push({id:id+'/'+format+'/source-review-pdf',fixture,setup,action:'Select '+format+', download and compare the report.',

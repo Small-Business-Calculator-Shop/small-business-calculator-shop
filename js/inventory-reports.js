@@ -112,6 +112,7 @@
  function supplierMerchandise(type,journal,{effective,recorded}={}){
   const [id,title]=retailSupplierDefinitions[type];
   const duty=type==='recordedDuty';
+  const commerce=typeof module==='object'?require('./inventory-commerce'):root.ToolkitInventoryCommerce;
   const sections=[{text:id},{text:'Internal · merchandise purchase orders'},
    {text:'Effective through '+(effective??'all dates')+' · Recorded through '+(recorded??'all dates')}];
   if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}]};
@@ -123,7 +124,7 @@
    const lines=order.lines.filter(line=>merchandise.has(line.sku));
    if(!lines.length)continue;
    const open=['issued','partially received'].includes(order.state);
-   if(!groups.has(order.currency))groups.set(order.currency,{rows:[],first:zero,second:zero,third:zero,settlements:[],paid:zero,outstanding:zero,mixed:0});
+   if(!groups.has(order.currency))groups.set(order.currency,{rows:[],first:zero,second:zero,third:zero,settlements:[],unbilled:zero,paid:zero,outstanding:zero,mixed:0});
    const group=groups.get(order.currency);
    const keys=new Set(lines.map(line=>line.id));
    const receipts=order.receipts.filter(receipt=>keys.has(receipt.lineId)&&!receipt.reversedBy);
@@ -151,6 +152,8 @@
     group.first=group.first.add(unreceived);
     group.second=group.second.add(received);
     group.third=group.third.add(booked);
+    for(const record of commerce.unbilledSupplierReceipts(order))
+     if(keys.has(record.receipt.lineId))group.unbilled=group.unbilled.add(record.value);
     const merchandiseRefs=new Map(),mixedRefs=new Set();
     for(const booking of bookings)
      merchandiseRefs.set(booking.reference,(merchandiseRefs.get(booking.reference)??zero).add(inventory.read(booking.amount)));
@@ -182,6 +185,7 @@
     if(group.incomplete)sections.push({text:'Some duty could not be allocated because the order has multiple zero-value lines.'});
    }else sections.push({text:'Undelivered line commitment '+cash(group.first)},
     {text:'Received cost '+cash(group.second)},{text:'Booked invoices '+cash(group.third)},
+    {text:'Unbilled merchandise receipt cost '+cash(group.unbilled)},
     ...(group.settlements.length?[
      {headers:['Purchase order','Invoice','Merchandise booked','Matched paid','Known outstanding'],rows:group.settlements},
      {text:'Matched merchandise payments '+cash(group.paid)},
@@ -533,11 +537,15 @@
    });
   }
   const keyLabel=all?'Sales order':'Snapshot';
+  const operatingSummary=[];
   for(const [currency,group] of groups){
    const pools=[...group.pools.values()];
    const totalOverhead=sumAmounts(pools,pool=>pool.total);
    const unallocated=sumAmounts(pools,pool=>pool.unallocated);
    const operating=group.issuedOrders===group.reconciled&&pools.length?group.invoiced.sub(totalOverhead):null;
+   if(all)operatingSummary.push({currency,netBilled:group.netBilled.exact(),netCash:group.netCash.exact(),
+    recordedExpenses:pools.length?totalOverhead.exact():null,result:operating?.exact()??null,
+    issuedOrders:group.issuedOrders,reconciledOrders:group.reconciled});
    const controls=all?replay.expenseControls.filter(control=>control.currency===currency):[];
    const periods=new Map(controls.map(control=>[control.period,{control,pools:[]}]));
    for(const period of group.invoiceMonths)if(!periods.has(period))periods.set(period,{pools:[]});
@@ -594,7 +602,7 @@
   if(!groups.size)sections.push({text:all?'No invoiced or paid customer orders match these cutoffs.':'No classified snapshots match these cutoffs. Issue an internal profitability report for a merchandise-only order.'});
   if(excluded)sections.push({text:'Some orders also have a newer unclassified snapshot. Review classification before relying on these results.'});
   sections.push({text:(all?'Each invoiced or paid customer order is included once. Invoiced service lines require actual costs and completion evidence before contribution can be determined. ':'Only the latest matching snapshot per sales order is counted. The issued snapshot stays fixed. ')+'At the report cutoff, net billed subtracts issued credits from invoice totals rounded per document. Net cash subtracts cash refunds from recorded payments. Payments are order-level and do not allocate to individual invoices. Invoiced contribution uses net billed revenue less net tax, stock cost, documented service cost and delivery cost. Historical tax reconstructed from issued invoice lines is analysis only. The after-overhead result deducts the recorded cost allocations for each reconciled order. Full source pools are shown for reconciliation and may include orders in other channels or an unallocated balance. The all-orders result deducts each recorded pool once, including unallocated period expenses, and requires all issued orders to reconcile. Expense controls compare the statement total, source count and any supplied statement lines with the recorded pools for each month and currency. A matching control covers only the stated period. Resolve the stated reconciliation issue before relying on an unavailable result. Currency totals remain separate.'});
-  return {title,sections};
+  return {title,sections,...(all?{operatingSummary}:{})};
  }
  const api={investment,merchandiseSales,merchandiseTurnover,
   merchandiseReplenishment:(journal,scope)=>merchandiseOperations('replenishment',journal,scope),

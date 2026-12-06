@@ -101,7 +101,7 @@ window.ToolkitIndustryReports = (() => {
   }
 
   function consolidatedReport(reports, inventory){
-    const sections=[{text:'RPT-U-024'},{text:'Internal · saved planning evidence and merchandise carrying value'},
+    const sections=[{text:'RPT-U-024'},{text:'Internal · saved planning, journal operating results and merchandise carrying value'},
       {text:'Planning snapshots are shown separately. No cross-currency total or business-wide profit is inferred.'}];
     const saved=reports.filter(report=>report.source?.audience==='internal'&&report.source?.reportId);
     const groups=new Map();
@@ -123,6 +123,19 @@ window.ToolkitIndustryReports = (() => {
     if(!saved.length)sections.push({text:'No internal planning snapshots are available.'});
     const stock=ToolkitInventoryReports.investment(inventory);
     sections.push({text:stock.title,heading:true},...stock.sections.slice(1));
+    if(inventory){
+      const {operatingSummary}=ToolkitInventoryReports.merchandiseSales('all',inventory);
+      if(operatingSummary?.length){
+        sections.push({text:'Recorded sales and expenses · Source RPT-U-008',heading:true},
+         {headers:['Currency','Net billed','Net customer cash','Recorded expenses','Operating result','Reconciled issued orders'],
+          rows:operatingSummary.map(row=>{
+           const cash=value=>value===null?'Unavailable':BNTFinancialKernel.money(value,row.currency);
+           return [row.currency,cash(row.netBilled),cash(row.netCash),cash(row.recordedExpenses),cash(row.result),
+            row.reconciledOrders+' of '+row.issuedOrders];
+          })},
+         {text:'Includes recorded sales and expense sources. Review period expense control coverage in the recorded sales operating report.'});
+      }
+    }
     return {title:'Consolidated planning and merchandise records',sections};
   }
   function download(report, paper) {
