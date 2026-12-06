@@ -601,6 +601,8 @@ async function verify(name, engine) {
       }
     }
     for(const [selection,id,evidence] of [
+      ['liveLandedCost','RPT-I-007-001','Recorded landed cost USD 10.00'],
+      ['liveReplenishment','RPT-I-007-006','Unreserved demand'],
       ['merchandiseCatalog','RPT-I-007-007','Hardware'],
       ['merchandiseCategories','RPT-I-007-014','Hardware'],
       ['tradePurchasing','RPT-I-006-003','Job order reference MAT-1'],

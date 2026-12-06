@@ -10,6 +10,7 @@ const criticalEvidence=new Map([
  ['RPT-I-007-009/return-result','STD-006/032 · isolate restored cost, linked issued credit, cash refund and cutoff'],
  ['RPT-I-003-004/issued-quotation-result','STD-027/030 · classified immutable customer quotation and export'],
  ['RPT-I-006-003/source-review-result','STD-006/032 · project purchase requirements scoped to the saved job order'],
+ ['RPT-I-007-001/source-review-result','STD-006/032 · landed cost from the posted receipt basis'],
  ['RPT-I-007-014/source-review-result','STD-006/032 · inventory category and currency evidence'],
  ['RPT-U-013/persisted-planning-source','STD-029/032 · use the recorded planning result and original currency after profile changes']
 ]);

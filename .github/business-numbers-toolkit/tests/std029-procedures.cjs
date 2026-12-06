@@ -162,6 +162,8 @@ function procedures(){
   }
  }
  for(const [id,scenario,evidence] of [
+  ['RPT-I-007-001','Active merchandise receipt at its recorded landed cost','Recorded landed cost USD 10.00'],
+  ['RPT-I-007-006','Open customer merchandise demand against free stock','Unreserved demand'],
   ['RPT-I-007-007','Registered merchandise identity, stock unit, currency and category','Hardware'],
   ['RPT-I-007-014','Category carrying value, separate currencies and incomplete cost status','Hardware'],
   ['RPT-I-006-003','Selected trade job stock order and projected material shortages','Job order reference MAT-1'],

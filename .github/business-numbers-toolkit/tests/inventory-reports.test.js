@@ -27,7 +27,7 @@ test('saved merchandise investment reconciles historic receipts in their origina
 });
 
 test('merchandise supplier reports reconcile mixed-order duty and exclude draft commitments',()=>{
- const {supplierExposure,recordedDuty}=require('../../../js/inventory-reports');
+ const {supplierExposure,recordedDuty,merchandiseLandedCost,merchandiseReplenishment}=require('../../../js/inventory-reports');
  let journal,sequence=0;
  const post=(type,fields)=>{
   const id='supplier-'+(++sequence);
@@ -52,6 +52,12 @@ test('merchandise supplier reports reconcile mixed-order duty and exclude draft 
  const prior={recorded:'2026-01-01T00:00:04Z'};
  assert(texts(recordedDuty(journal,prior)).includes('Duty allocated to receipts USD 0.00'));
  assert(texts(supplierExposure(journal,prior)).includes('Undelivered line commitment USD 60.00'));
+ assert(texts(merchandiseLandedCost(journal)).includes('Recorded landed cost USD 33.00'));
+ assert(texts(merchandiseLandedCost(journal,prior)).includes('No active merchandise supplier receipts at these cutoffs.'));
+ post('order',{sku:'stock',customer:'A',order:'A1',orderedQuantity:'2'});
+ post('order',{sku:'stock',customer:'B',order:'B1',orderedQuantity:'3'});
+ const demand=merchandiseReplenishment(journal).sections.find(section=>section.headers?.includes('Shortage'));
+ assert.deepEqual(demand.rows,[['stock','each','5','1','4']]);
 });
 
 test('materials requirements replay saved yields and aggregate open demand before rounding batches',()=>{

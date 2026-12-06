@@ -228,7 +228,57 @@
   if(categorized)sections.push({text:'Legacy merchandise without an assigned category is disclosed separately. Currency values are not combined.'});
   return {title,sections};
  }
- const api={investment,returns,materialRequirements,merchandiseCatalog,
+ function merchandiseOperations(type,journal,{effective,recorded}={}){
+  const replenishment=type==='replenishment';
+  const title=replenishment?'Recorded merchandise replenishment':'Received merchandise landed cost';
+  const sections=[{text:replenishment?'RPT-I-007-006':'RPT-I-007-001'},
+   {text:'Internal · Effective through '+(effective??'all dates')+' · Recorded through '+(recorded??'all dates')}];
+  if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}]};
+  const stock=inventory.snapshot(journal,effective,{recordedAsOf:recorded,compact:true});
+  const items=new Map(stock.items.filter(item=>item.kind==='merchandise').map(item=>[item.sku,item]));
+  const zero=new kernel.Q(0n),quantity=inventory.decimal;
+  if(replenishment){
+   const demand=new Map(),free=new Map();
+   for(const order of stock.orders){
+    if(order.cancelled||!items.has(order.sku))continue;
+    const outstanding=order.requested.sub(order.fulfilled).sub(order.reserved);
+    if(outstanding.n>0n)demand.set(order.sku,(demand.get(order.sku)??zero).add(outstanding));
+   }
+   for(const balance of stock.balances){
+    if(items.has(balance.sku))free.set(balance.sku,(free.get(balance.sku)??zero).add(inventory.read(balance.available)));
+   }
+   const rows=[...demand].map(([sku,required])=>{
+    const available=free.get(sku)??zero,short=required.sub(available);
+    return [sku,items.get(sku).unit,quantity(required),quantity(available),quantity(short.n>0n?short:zero)];
+   });
+   if(rows.length)sections.push({headers:['SKU','Unit','Unreserved demand','Free stock','Shortage'],rows});
+   else sections.push({text:'No recorded unreserved merchandise demand at these cutoffs.'});
+   sections.push({text:'Free stock is pooled across locations and deducted once per SKU. Confirm the required location and supplier availability before purchasing.'});
+  }else{
+   const groups=new Map();
+   for(const order of stock.commercial){
+    if(!order.supplier)continue;
+    const lines=new Map(order.lines.filter(line=>items.has(line.sku)).map(line=>[line.id,line]));
+    for(const receipt of order.receipts){
+     const line=lines.get(receipt.lineId);
+     if(!line||receipt.reversedBy)continue;
+     if(!groups.has(order.currency))groups.set(order.currency,{rows:[],total:zero});
+     const group=groups.get(order.currency),cost=inventory.read(receipt.cost);
+     group.total=group.total.add(cost);
+     group.rows.push([line.sku,order.reference,receipt.id,quantity(inventory.read(receipt.quantity)),kernel.money(cost,order.currency)]);
+    }
+   }
+   for(const [currency,group] of groups)sections.push({text:currency,heading:true},
+    {headers:['SKU','Supplier order','Receipt ID','Received quantity','Recorded landed cost'],rows:group.rows},
+    {text:'Recorded landed cost '+kernel.money(group.total,currency)});
+   if(!groups.size)sections.push({text:'No active merchandise supplier receipts at these cutoffs.'});
+   sections.push({text:'Costs follow recorded receipt allocations. Invoice differences, other acquisitions and statutory treatment require separate reconciliation.'});
+  }
+  return {title,sections};
+ }
+ const api={investment,
+  merchandiseReplenishment:(journal,scope)=>merchandiseOperations('replenishment',journal,scope),
+  merchandiseLandedCost:(journal,scope)=>merchandiseOperations('landedCost',journal,scope),returns,materialRequirements,merchandiseCatalog,
   mixedShopping:(journal,scope)=>materialRequirements(journal,scope,true),
   tradePurchasing:(journal,scope)=>materialRequirements(journal,scope,true,true),
   merchandiseCategories:(journal,scope)=>merchandiseCatalog(journal,scope,true),

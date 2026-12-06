@@ -5584,6 +5584,20 @@ Candidate checkpoints and unresolved dispositions. These rows are not an approve
 | RPT-I-008-005/letter-landscape/issued-quotation-pdf | RPT-I-008-005 / STD-032 | Select letter-landscape and compare the downloaded quote. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-008-005/legal-portrait/issued-quotation-pdf | RPT-I-008-005 / STD-032 | Select legal-portrait and compare the downloaded quote. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-008-005/legal-landscape/issued-quotation-pdf | RPT-I-008-005 / STD-032 | Select legal-landscape and compare the downloaded quote. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-001/source-review-result | RPT-I-007-001 / STD-032 | Generate the report and compare the snapshot evidence. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-001/a4-portrait/source-review-pdf | RPT-I-007-001 / STD-032 | Select a4-portrait, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-001/a4-landscape/source-review-pdf | RPT-I-007-001 / STD-032 | Select a4-landscape, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-001/letter-portrait/source-review-pdf | RPT-I-007-001 / STD-032 | Select letter-portrait, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-001/letter-landscape/source-review-pdf | RPT-I-007-001 / STD-032 | Select letter-landscape, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-001/legal-portrait/source-review-pdf | RPT-I-007-001 / STD-032 | Select legal-portrait, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-001/legal-landscape/source-review-pdf | RPT-I-007-001 / STD-032 | Select legal-landscape, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-006/source-review-result | RPT-I-007-006 / STD-032 | Generate the report and compare the snapshot evidence. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-006/a4-portrait/source-review-pdf | RPT-I-007-006 / STD-032 | Select a4-portrait, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-006/a4-landscape/source-review-pdf | RPT-I-007-006 / STD-032 | Select a4-landscape, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-006/letter-portrait/source-review-pdf | RPT-I-007-006 / STD-032 | Select letter-portrait, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-006/letter-landscape/source-review-pdf | RPT-I-007-006 / STD-032 | Select letter-landscape, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-006/legal-portrait/source-review-pdf | RPT-I-007-006 / STD-032 | Select legal-portrait, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
+| RPT-I-007-006/legal-landscape/source-review-pdf | RPT-I-007-006 / STD-032 | Select legal-landscape, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-007-007/source-review-result | RPT-I-007-007 / STD-032 | Generate the report and compare the snapshot evidence. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-007-007/a4-portrait/source-review-pdf | RPT-I-007-007 / STD-032 | Select a4-portrait, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
 | RPT-I-007-007/a4-landscape/source-review-pdf | RPT-I-007-007 / STD-032 | Select a4-landscape, download and compare the report. | BNT-STD-029-PROCEDURE-CATALOG.md | procedure-ready |
