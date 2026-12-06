@@ -500,7 +500,7 @@ async function verify(name, engine) {
     await page.locator('#supplierRecorded').fill('');
     await page.locator('#runReport').click();
     assert(await returns.getByText('RPT-I-007-009',{exact:true}).isVisible());
-    assert(await returns.getByText('RET-1',{exact:true}).isVisible());
+    assert(await returns.getByRole('cell',{name:'RET-1',exact:true}).isVisible());
     assert(await returns.getByText('USD 10.00',{exact:true}).isVisible());
     assert(await returns.getByText('RET-CN',{exact:true}).isVisible());
     assert(await returns.getByText('USD 5.00',{exact:true}).isVisible());
