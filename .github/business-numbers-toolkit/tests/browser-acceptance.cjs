@@ -92,7 +92,7 @@ async function verify(name, engine) {
     await page.evaluate(() => {
       const click=HTMLAnchorElement.prototype.click;
       HTMLAnchorElement.prototype.click=function(){
-        if(/^RPT-I-[0-9-]+\.pdf$/.test(this.download)&&this.href.startsWith('blob:')){
+        if(/^RPT-[IU]-[0-9-]+\.pdf$/.test(this.download)&&this.href.startsWith('blob:')){
           window.registeredPDF=fetch(this.href).then(response=>response.text());
         }else click.call(this);
       };
@@ -157,7 +157,7 @@ async function verify(name, engine) {
       }
     }
     const ledger=fs.readFileSync(require('node:path').join(__dirname,'../docs/BNT-REPORT-BINDINGS.md'),'utf8');
-    const expectedReportIds=[...ledger.matchAll(/^\| (RPT-I-[\d-]+) \| [^|]+ \| Bound \|/gm)].map(([,id])=>id);
+    const expectedReportIds=[...ledger.matchAll(/^\| (RPT-[IU]-[\d-]+) \| [^|]+ \| Bound \|/gm)].map(([,id])=>id);
     assert.deepEqual(testedReports.sort(),expectedReportIds.sort());
     checks.push('all bound industry reports reconcile onscreen and PDF results in all six formats',
       'all bound reports match independent financial fixtures onscreen and in offline PDFs');
