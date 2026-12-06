@@ -1,5 +1,6 @@
 // Isolated synthetic acceptance harness. Not loaded by the Toolkit application.
 import {verifyPackage,canonical} from "./portable-entitlement.mjs";
+import {workspaceAuthorization} from "./workspace-authorization.mjs";
 import {LocalLicense} from "./local-license.mjs";
 export async function run(f) {
   const crypto=globalThis.crypto;
@@ -23,5 +24,23 @@ export async function run(f) {
   await deny(()=>l.check(f.package,"inventory"),"retired");
   state=null;
   await deny(()=>l.check(f.package,"inventory"),"missing-state");
+  const wf=f.workspace_fixture;
+  const businessId="12345678-1234-4234-8234-123456789abc";
+  const workspaceOptions={...options,business_id:businessId};
+  let workspace={revision:1,data:{profile:{businessId},entitlements:["unlicensed"]}};
+  state={generation:0,digest:null,retired:false};
+  const adapter=workspaceAuthorization({readActive:async()=>structuredClone(workspace),licenseOptions:workspaceOptions,store,namespace:"workspace"});
+  const result=await adapter.authorize(wf.package,"inventory");
+  require(result.businessId===businessId&&result.revision===1&&result.capability==="inventory","workspace-binding");
+  await deny(()=>adapter.authorize(wf.package,"unlicensed"),"imported-entitlements-denied");
+  await deny(()=>adapter.authorize(f.package,"inventory"),"wrong-package-business");
+  workspace.data.profile.businessId="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  await deny(()=>adapter.authorize(wf.package,"inventory"),"wrong-workspace-business");
+  workspace.data.profile.businessId=businessId;
+  let reads=0;
+  const changed=workspaceAuthorization({readActive:async()=>({...structuredClone(workspace),revision:++reads}),licenseOptions:workspaceOptions,store,namespace:"workspace"});
+  let changedDenied=false;
+  try{await changed.authorize(wf.package,"inventory")}catch(e){changedDenied=e.message==="WORKSPACE_CHANGED"}
+  require(changedDenied,"workspace-revision-race");
   return checks;
 }
