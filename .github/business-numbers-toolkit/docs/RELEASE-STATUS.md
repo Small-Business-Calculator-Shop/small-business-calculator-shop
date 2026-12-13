@@ -1,31 +1,11 @@
-# Staging candidate — verification and limitations
+# Internal distribution and rollback
 
-Revision 02 was ratified effective December 2, 2026. See the [Founder ratification directive](sources/FOUNDER-BNT-MDS-001-REVISION-02-RATIFICATION.md) and the [current open-items register](BNT-OPEN-ITEMS-REGISTER.md).
+Commercial distribution remains HOLD under [Revision 02 and the current open-items register](BNT-OPEN-ITEMS-REGISTER.md). This procedure applies to isolated engineering candidates from draft PR #3.
 
-## Present in this build
-- Offline PWA shell with application assets, manifest, service worker, and 192/512 installation icons.
-- IndexedDB as primary storage, legacy localStorage migration, compatibility mirror, queued writes, complete JSON backup/restore, and up to 12 validated recovery snapshots.
-- Offline Contacts/mini-CRM with search, type/status filters, organization/person, offerings, contact details, notes, status and follow-up dates. Prior `followUp` and organization/name contact fields remain import-compatible.
-- CSV activity import with UTF-8/RFC-style parsing, column mapping, validation preview, default duplicate skipping, optional duplicate inclusion, and no replacement of existing records.
-- Versioned Toolkit transfer import/export with contacts and validation.
-- PDF generation embeds the licensed full DejaVu Sans font, maps supported BMP and non-BMP characters to compact CIDs, and preserves selectable/searchable PDF text. Unsupported glyphs fail explicitly.
+1. Record the exact commit and consolidated CI evidence. Run `bash .github/business-numbers-toolkit/tools/package-candidate.sh <commit> <new-filename.zip>`. Preserve the ZIP, checksum and commit together.
+2. Verify the archive with `sha256sum -c <new-filename.zip.sha256>` and `unzip -t <new-filename.zip>`. The checksum detects transfer errors. Production signing and customer distribution require separate authorization.
+3. Use a dedicated origin and a fresh browser profile for engineering installation. Open the candidate over HTTPS or loopback, allow the service worker to populate its cache, reload offline and verify the version. Use the platform's install affordance where supported. Physical-device installation is an acceptance prerequisite.
+4. Before an upgrade or restore exercise, export and validate a backup. Keep the previous verified ZIP and checksum. Test the rollback on an isolated origin and confirm that the previous version can read an appropriate backup. Preserve current records and document sequence history. Escalate incompatible data or uncertain sequence authority before changing issuance state.
+5. For support, record the candidate commit, platform, browser, workflow, observed behavior and reproduction steps. Remove customer records, credentials, license material and backup contents from support submissions. Use the offline Help controls for transaction and calculation guidance.
 
-## Automated verification
-- `node --test tests/*.test.js`: 7 files passed (engine, formulas, CSV, storage payload/migration/backup wiring, service-worker cache behavior, transfer and PDF).
-- `pdftotext` extracted accented Latin, Greek, Cyrillic, currency symbols, punctuation, and the tested non-BMP emoji from the generated multi-page PDF.
-- Service-worker test verified that all declared precache assets exist, old app caches are evicted, the CSV importer is cached, and a cached request is served while offline.
-- `node --check` passed for application scripts.
-
-## Not verified in this environment
-- Real-browser IndexedDB transactions, migration from actual existing browser state, quota/blocked/corruption recovery, browser installation, and offline reload. A browser runtime was unavailable to the local execution environment; the remote browser cannot reach its local test server.
-- iOS/iPadOS Safari, Android Chrome, desktop platform matrix, accessibility acceptance, payment lifecycle, and real-device PDF download/layout.
-- Cloudflare deployment and branch preview URL. No deployment URL has been confirmed.
-
-## Remaining external requirements
-1. **Payhip licensing:** requires merchant credentials/configuration, a trusted issuance/verification and refund revocation service, and an approved offline grace/activation policy. Client-only checks cannot securely enforce paid access.
-2. **FyscalOS receiving importer:** the separate app has no verified Toolkit import adapter. Toolkit exports preserve validated records and contacts but cannot complete end-to-end receipt without that adapter and schema integration.
-3. **PDF coverage:** DejaVu Sans broadens coverage substantially and supports mapped non-BMP characters, but does not provide every Unicode glyph or complex script shaping. CJK and full export layout acceptance remain open.
-4. **Commercial/platform acceptance:** end-to-end browser storage and cross-platform tests listed above remain open.
-
-## Deployment safety
-This build targets `toolkit-consolidated-staging` only. Do not modify `main` or `v1-development`, merge for production, or describe it as commercially accepted until the open requirements are resolved.
+Production activation, approved device replacement and issuance recovery depend on OPEN-X01. Business migration depends on the actual FyscalOS receiver under OPEN-X02. Follow both dependency entries and the applicable device acceptance procedures before publishing customer licensing, compatibility or recovery claims.

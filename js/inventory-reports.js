@@ -463,15 +463,6 @@
    if(!movements.has(row.orderId))movements.set(row.orderId,[]);
    movements.get(row.orderId).push(row);
   }
-  // The existing order field can also hold an estimate. Read the explicit actual-cost inputs.
-  const deliveryCosts=new Map();
-  for(const command of journal.transactions){
-   if((effective&&command.effectiveAt>effective)||(recorded&&command.recordedAt>recorded))continue;
-   const actual=command.actualDeliveryCost;
-   if(command.type==='customerPO'||command.type==='revisePO')
-    deliveryCosts.set(command.type==='customerPO'?command.id:command.poId,actual?kernel.Q.parse(actual):null);
-   else if(command.type==='recordDelivery'&&actual)deliveryCosts.set(command.poId,kernel.Q.parse(actual));
-  }
   const {commercial}=replay;
   const allocationByOrder=new Map();
   for(const pool of replay.salesOverhead)for(const allocation of pool.allocations){
@@ -504,7 +495,7 @@
    group.missing||=!known;
    group.estimated||=Boolean(source?.estimated);
    // These are later or separate financial records, never part of the immutable result.
-   const settlement=merchandiseSettlement(order,movements,deliveryCosts.get(order.id)??null);
+   const settlement=merchandiseSettlement(order,movements,order.actualDeliveryCost==null?null:inventory.read(order.actualDeliveryCost));
    if(settlement.invoiceIds.length)group.issuedOrders++;
    for(const month of settlement.invoiceMonths)group.invoiceMonths.add(month);
    group.netBilled=group.netBilled.add(settlement.netBilled);

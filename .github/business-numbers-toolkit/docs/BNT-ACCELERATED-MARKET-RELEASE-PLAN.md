@@ -2,7 +2,13 @@
 
 **Control date:** December 5, 2026, Jamaica. **Baseline:** BNT-MDS-001 Revision 02 and development commit `a750d88`. **Targets:** January 15, 2027 aggressive, January 31, 2027 contingency. **Authority:** Engineering acceptance, Founder product testing, stage advancement, merge, deployment and commercial release remain HOLD.
 
-## Evidence-based readiness scorecard
+## December 13 readiness checkpoint
+
+January 31, 2027 is the current commercial planning target. At the verified PR #3 baseline `3e82f039585c0397836d6644992b81dffa8787af`, [consolidated CI passed](https://github.com/Small-Business-Calculator-Shop/small-business-calculator-shop/actions/runs/47712682904). All 275 reports have initial bindings and zero have formal engineering acceptance. The 40 calculation contracts and 19 industry configurations have scoped evidence. Use the [open-items register](BNT-OPEN-ITEMS-REGISTER.md) for current scope and ownership.
+
+From December 14 through January 31 there are 49 calendar days. Clearing 275 report acceptances alone would average 5.61 per day, before allowing time for sequential release gates. Positive acceptance throughput, reviewer capacity and production provider delivery remain unverified. The planning date remains conditional. The earlier scorecard and throughput figures below are historical.
+
+## December 5 evidence-based readiness scorecard
 
 Each row is separately gated. Counts describe evidence at the baseline and the property-register increment. Aggregate release readiness is HOLD while any applicable mandatory gate is open.
 

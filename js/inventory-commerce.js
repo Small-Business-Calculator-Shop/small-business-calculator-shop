@@ -105,6 +105,8 @@
       ...(cmd.deliveryInstructions ? {deliveryInstructions:text(cmd.deliveryInstructions,'delivery instructions')} : {}),
       ...(cmd.deliveryProvider ? {deliveryProvider:text(cmd.deliveryProvider,'delivery provider')} : {}),
       ...(cmd.deliveryArrangement ? {deliveryArrangement:text(cmd.deliveryArrangement,'delivery arrangement')} : {}),
+      ...(cmd.actualDeliveryCost != null && cmd.actualDeliveryCost !== ''
+        ? {actualDeliveryCost:number(cmd.actualDeliveryCost,'actual delivery cost').exact()} : {}),
       ...(cmd.workflowVersion ? {internalDeliveryCost:cmd.actualDeliveryCost||cmd.estimatedDeliveryCost
         ?number(cmd.actualDeliveryCost||cmd.estimatedDeliveryCost,'internal delivery cost').exact():null} : {}), state: supplier ? 'draft' : 'captured', documents: [], receipts: [], returns: [], invoices: [], payments: [], revisions: []};
   }
@@ -498,7 +500,8 @@
       order.deliveryReference=text(cmd.delivery,'delivery reference');
       order.deliveryRecordedOn=effectiveAt.slice(0,10);
       if(cmd.actualDeliveryCost!==undefined&&cmd.actualDeliveryCost!==''){
-        order.internalDeliveryCost=number(cmd.actualDeliveryCost,'actual delivery cost').exact();
+        order.actualDeliveryCost=number(cmd.actualDeliveryCost,'actual delivery cost').exact();
+        order.internalDeliveryCost=order.actualDeliveryCost;
       }
     } else if (type === 'customerReturn') {
       if (order.supplier || order.state !== 'converted' || !line?.sku) throw Error('Select a stock line from a converted order');

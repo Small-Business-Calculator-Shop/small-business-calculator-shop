@@ -362,3 +362,40 @@ test('mixed-order contribution requires documented service completion and preser
  assert.equal(contribution()[4],'Invoiced and documented service quantities differ');
  assert.equal(contribution({recorded:before})[3],'USD 11.00');
 });
+
+test('service-only billing, delivery, advance cash and cost reconcile without stock in live reports',()=>{
+ const {merchandiseSales,workingCapital}=require('../../../js/inventory-reports');
+ let journal,sequence=0;
+ const timestamp=()=>new Date(Date.UTC(2026,0,5,0,0,sequence)).toISOString().replace('.000Z','Z');
+ const post=(type,fields)=>{
+  const id='service-'+(++sequence);
+  journal=record(journal,{type,id,actorId:'owner',confirmed:true,...fields},timestamp());
+  return id;
+ };
+ const poId=post('customerPO',{party:'Service buyer',reference:'SERVICE-PO',currency:'USD',
+  issuedOn:'2026-01-05',expectedTotal:'55',shipping:'5',workflowVersion:1,
+  deliveryMethod:'Courier',estimatedDeliveryCost:'2',
+  lines:[{description:'Equipment inspection',quantity:'2',unit:'inspection',price:'25'}]});
+ post('convertCustomerPO',{poId,salesRef:'SERVICE-SO'});
+ post('commercialPayment',{poId,paymentRef:'DEPOSIT',amount:'20'});
+ const depositCutoff=timestamp();
+ const balances=scope=>workingCapital(journal,scope).sections
+  .find(section=>section.headers?.includes('Pre-invoice advance'))?.rows;
+ assert.deepEqual(balances(),[['SERVICE-SO','USD 0.00','USD 20.00','USD 0.00']]);
+ post('issueCustomerDocument',{poId,documentKind:'invoice',documentNumber:'SERVICE-INV',businessName:'Fixture'});
+ post('recordServiceFulfillment',{poId,lineId:'1',quantity:'2',amount:'18',serviceEvidence:'Inspection work log'});
+ post('recordDelivery',{poId,delivery:'Courier dispatch',deliveryState:'dispatched'});
+ const dispatchCutoff=timestamp();
+ const report=scope=>merchandiseSales('all',journal,scope);
+ const row=(heading,scope)=>report(scope).sections.find(section=>section.headers?.includes(heading)).rows[0];
+ assert.equal(row('Invoiced contribution')[4],'Delivery completion unconfirmed');
+ post('recordDelivery',{poId,delivery:'Courier receipt',deliveryState:'delivered',actualDeliveryCost:'4'});
+ assert.deepEqual(row('Invoiced contribution'),['SERVICE-SO','USD 0.00','USD 0.00','USD 33.00','Reconciled']);
+ assert.deepEqual(row('Recorded service cost'),['SERVICE-SO','USD 18.00','Inspection work log']);
+ assert.deepEqual(balances(),[['SERVICE-SO','USD 35.00','USD 0.00','USD 0.00']]);
+ assert.equal(row('Invoiced contribution',{recorded:dispatchCutoff})[4],'Delivery completion unconfirmed');
+ assert.deepEqual(balances({effective:depositCutoff}),[['SERVICE-SO','USD 0.00','USD 20.00','USD 0.00']]);
+ post('commercialPayment',{poId,paymentRef:'BALANCE',amount:'35'});
+ assert.equal(balances(),undefined);
+ assert.deepEqual(row('Net cash'),['SERVICE-SO','USD 55.00','USD 55.00','USD 0.00']);
+});

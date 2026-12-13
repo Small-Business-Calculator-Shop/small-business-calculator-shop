@@ -25,6 +25,8 @@ December 5, 2026. Northstar Governance Framework advanced to `1ce65f3`. The chan
 
 Provider source recheck at the service and property reconciliation checkpoint. The accessible Northstar main head is `8260423`. The diff since `1ce65f3` supplies authority-integrity research and reference tests. The connected organization exposes Northstar Governance Framework and MyFyscalOS only. MyFyscalOS main remains `8cfad6d`. OPEN-X01 and OPEN-X02 require the production deliverables and independent evidence listed above.
 
+December 13, 2026. Northstar Core default head `3aa1277e9638d3f120015bcb888aab35da844596` incorporates [reference recovery PR #23](https://github.com/MyFyscalOS/Northstar-Core/pull/23), whose scope leaves canonical authority, production key provisioning, a durable anchor, product integration and independent review open. Local candidate `bec41bc828867e9cf52e32d0b16fcef5e46407aa` adds scoped historical successor recovery evidence under the same HOLD. MyFyscalOS default head remains `8cfad6d5172013023ce301a9f3a06ff228046e2a`. The accessible repository inventory supplied no actual authorized FyscalOS receiver or sandbox. OPEN-X01 and OPEN-X02 stay open.
+
 ## January provider handoff checkpoints
 
 The latest planned finish for integrated provider conformance is January 6 for the January 15 target and January 20 for the January 31 target. Those dates are the outer bounds on delivery. The production interfaces, fixtures and sandbox access must arrive earlier by the integration and rerun lead time confirmed by Toolkit engineering and each provider owner. No confirmed lead time or provider delivery commitment is available.
