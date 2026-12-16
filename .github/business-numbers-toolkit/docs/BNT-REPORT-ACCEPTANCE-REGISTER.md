@@ -312,3 +312,30 @@ The family fixture in `industry-rollout.test.js` supplies deterministic evidence
 For **032.12–032.14**, `browser-acceptance.cjs` checks offline onscreen and six-format PDF content, paper geometry and text margins for all five reports. For **032.15**, startup sources require an internal audience and reports identify original currency and source. Independent disclosure review remains open. For **032.16**, the source controls are labelled and visible output uses the shared accessible report model. Physical-device, assistive-technology and professional presentation assessment remain open.
 
 For **032.17**, the five report records link to their contracts, fixture and remaining evidence. **032.18** independent acceptance, **032.19** reconciled critical-workflow coverage and **032.20** release authority remain open. No report in this family advances to engineering evidence complete or awaiting independent acceptance on this evidence alone.
+
+### Source reconciliation evidence for RPT-U-002, RPT-U-003, RPT-U-005, RPT-U-009 and RPT-U-021
+
+The source register supplements the selected historical analysis. Each row carries a documented source-line identifier, workspace business scope, currency, date, classification and actual or estimated basis. Reconciliation snapshots preserve original decimals and source selection. The report identifies scope and differences. Saving creates a separate internal snapshot. Customer documents do not consume these records.
+
+| STD-032 clause | Deterministic evidence for this family | Open acceptance or engineering boundary |
+|---|---|---|
+| 01 Scope | Internal capital, funding, runway, break-even and health purposes remain distinct. | Validate production audience and workflow scope. |
+| 02 Source | Stable saved IDs retrieve original analyses. The recorded reconciliation identifies source lines and exact inputs. | Source register input depends on operator-provided evidence. Provider imports and primary-record verification are outside this fixture. |
+| 03 Financial result | Native known answers verify classified capital, funding dates and exclusions, monthly cash and activity-level feasibility. | Review real statement classification and unusual cases. |
+| 04 Reconciliation | Explicit source totals and differences reconcile to saved calculations. Normalized duplicate source-line IDs are rejected and currency and business must match. | Reconcile distinct source lines that represent the same underlying obligation when external source identity is unavailable. |
+| 05 Updates | Report selection or edited evidence invalidates displayed output. Regeneration uses the current selection and entries. | Automatic external-source updates require an authorized adapter. |
+| 06 History | Reconciliation saves separately with exact input rows and original snapshot ID. | Verify real-device restoration and historical source retrieval. |
+| 07 Input semantics | Actual and forecast cash are distinct and non-overlapping by cutoff. Missing months suppress projected balances. Zero amounts remain valid. | Review authenticity and completeness of actual and estimated inputs. |
+| 08 Financial policies | Exact rational arithmetic and original currency. Cross-currency aggregation is rejected. | Applicable regulatory and accounting classification requires review. |
+| 09 Industry function | Product, service and hybrid expense and volume fixtures test distinct classifications and common contracts. | Actual shared-resource constraints must be evidenced for each operation. |
+| 10 Guidance | Compare source differences, identify ineligible funds and reserve breaches, and show activity demand and capacity separately. | Independent financial comprehension and decision review. |
+| 11 Filters | Saved source and explicit business, date, currency and evidence cutoff. Runway requires matching whole months and sales reconciliation requires one whole month. | Additional scope needs evidence from operational use. |
+| 12 Parity | Shared report sections feed onscreen, HTML and PDF. | Independent visual and content review. |
+| 13 Paper | Existing family format suite plus source-variance checks in all six capital PDFs. | Source-register layouts for the remaining four reports need dedicated format evidence. |
+| 14 Offline | Cached reconciliation module and local inputs and snapshots. Browser capital regression covers offline generation and save. | Physical offline and restoration checks remain open. |
+| 15 Confidentiality | Workspace scope and currency checks. Historical snapshot marked internal and retained through the existing analysis store. | Independent review of access and disclosures. |
+| 16 Accessibility | Attached labels and instructions, native inputs, shared report markup and save status. | Assistive-technology and physical-device verification. |
+| 17 Individual evidence | This table and the five per-report records link the source rules and scenario checks. | Add future source-adapter and independent evidence to the existing records. |
+| 18 Acceptance | Deterministic scenario, regression and source controls verified within the stated scope. | Independent financial, integration, accessibility and professional presentation acceptance. |
+| 19 Automation | Native fixtures and offline browser capital exercise provide reproducible evidence. | Full critical-workflow reconciliation remains open under SF-01. Manual effort remains unmeasured. |
+| 20 Release | Existing HOLD gates apply. | Separate authorized release decision. |

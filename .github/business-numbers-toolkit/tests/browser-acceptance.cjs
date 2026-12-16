@@ -417,12 +417,31 @@ async function verify(name, engine) {
       const startupReport=kind.startsWith('startup');
       await page.locator('#reportRecord').selectOption(supplierReport?'report-journal-2':{index:1});
       if(kind==='startupFunding')await page.locator('#fundingCapital').selectOption('saved-RPT-I-018-002');
+      if(kind==='startupCapital'){
+        const saved=await page.evaluate(()=>ToolkitStorage.readActive());
+        const business=saved.data.profile.businessId||saved.data.profile.name;
+        await page.locator('#planningStart').fill('2026-12-01');
+        await page.locator('#planningEnd').fill('2026-12-31');
+        await page.locator('#planningCutoff').fill('2026-12-15');
+        await page.locator('#planningRows').fill('source,business,date,currency,component,basis,amount,quantity,activity\n'+
+          'Asset A,"'+business.replace(/"/g,'""')+'",2026-12-01,USD,capital-purchases,actual,8000,,');
+      }
+
       await page.locator('#runReport').click();
       const report=page.locator('#printReport');
       assert(await report.getByText(id,{exact:true}).isVisible(),id);
       assert(await report.getByText(value,{exact:true}).first().isVisible(),id);
       assert(!(await report.innerText()).includes('EUR'),id);
       if(kind==='startupFunding')assert(await report.getByText('USD 2,250.00',{exact:true}).isVisible());
+      if(kind==='startupCapital'){
+        assert(await report.getByText('-USD 250.00',{exact:true}).isVisible());
+        await page.getByRole('button',{name:'Save reconciliation snapshot'}).click();
+        await page.locator('#planningEvidenceStatus').getByText(/Reconciliation snapshot saved/).waitFor();
+        const stored=await page.evaluate(async()=> (await ToolkitStorage.readActive()).data.industryReports.at(-1));
+        assert.equal(stored.source.snapshotId,'saved-RPT-I-018-002');
+        assert.equal(stored.source.rows[0].amount,'8000');
+      }
+
       if(startupReport){
         assert(await report.getByText('Internal planning snapshot · Original currency USD',{exact:true}).isVisible());
         assert(await report.getByText(/Source RPT-I-018-/).isVisible());
@@ -447,6 +466,7 @@ async function verify(name, engine) {
           assert(lines.includes(id)&&lines.includes(value),id+' independent value in '+size+' '+direction);
           if(startupReport||forecastReport)assertReportGeometry(pdf,dimensions,id+' '+size+' '+direction);
           if(kind==='startupFunding')assert(lines.includes('USD 2,250.00'),id+' capital-linked funding gap');
+          if(kind==='startupCapital')assert(lines.includes('-USD 250.00'),id+' source variance');
           if(forecastReport)checks.push(id+'/'+size+'-'+direction+'/saved-forecast-pdf');
           if(startupReport)checks.push(id+'/'+size+'-'+direction+'/saved-startup-pdf');
         }
