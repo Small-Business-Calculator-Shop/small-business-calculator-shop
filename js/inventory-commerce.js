@@ -18,6 +18,27 @@
         new Date(value).toISOString().slice(0, 10) !== value) throw Error('Invalid commercial document date');
     return value;
   }
+  function pinPerformancePlans(command,prices){
+    if(!['customerPO','revisePO','supplierPO'].includes(command.type)||!Array.isArray(command.lines))return command;
+    return {...command,lines:command.lines.map(row=>{
+      const {performancePlan,...line}=row;
+      if(!row.pricingPlanId)return line;
+      if(command.type==='supplierPO')throw Error('Pricing plans apply to customer orders.');
+      const matches=prices.filter(item=>item.id===row.pricingPlanId);
+      const plan=matches[0],basis=plan?.costBasis;
+      if(matches.length!==1||basis?.version!==1||basis.activityId!==plan.recordId||
+         plan.currency!==command.currency||basis.currency!==command.currency||!basis.saleUnit)
+        throw Error('Choose one saved pricing decision with a costing basis and sale unit in this currency.');
+      const amount=value=>{
+        const numeric=Number(value);
+        if(!Number.isFinite(numeric)||numeric<0||value===null||value==='')throw Error('Saved price or cost is invalid.');
+        return number(typeof value==='string'?value:String(numeric),'saved pricing amount').exact();
+      };
+      return {...line,performancePlan:{pricingId:plan.id,activityId:basis.activityId,currency:plan.currency,
+        unit:basis.saleUnit,price:amount(plan.target),cost:amount(basis.unitCost)}};
+    })};
+  }
+
   function capture(cmd, work, quoteOnly=false) {
     const supplier = cmd.type === 'supplierPO', party = text(cmd.party, 'contact ID');
     const reference = supplier&&cmd.autoNumber&&!cmd.reference
@@ -75,8 +96,12 @@
         if(row.taxBasis)throw Error('Enter ordered tax rates for the selected price basis');
         tax=row.taxRate?taxOnBase(subtotal,[percent(row.taxRate,'tax rate')],{minorUnits:minor}).totalTax:number(row.tax||'0','tax');
       }
+      const plan=row.performancePlan;
+      if(plan&&(supplier||plan.currency!==cmd.currency||plan.unit!==unit||
+          rational(plan.price).n<0n||rational(plan.cost).n<0n))
+        throw Error('The saved pricing basis must match the customer line currency and sale unit.');
       return {id: String(index + 1), sku, description, unit, quantity, price, discount, tax, pack, required,
-        subtotal:net,received:zero,...(taxDetails?{taxDetails}:{})};
+        subtotal:net,received:zero,...(plan?{performancePlan:plan}:{}),...(taxDetails?{taxDetails}:{})};
     });
     const shipping = number(cmd.shipping || '0', 'shipping'), duties = number(cmd.duties || '0', 'duties');
     const total = lines.reduce((sum, line) => sum.add(line.subtotal).add(line.tax), shipping.add(duties));
@@ -552,6 +577,13 @@
       const evidence=text(cmd.serviceEvidence,'service completion and cost reference');
       const digits=new Intl.NumberFormat('en',{style:'currency',currency:order.currency}).resolvedOptions().maximumFractionDigits;
       if(settle(cost,digits).sub(cost).n)throw Error('Enter actual service cost in currency minor units');
+      const breakdown=cmd.serviceLabor||cmd.serviceMaterials?{
+        labor:number(cmd.serviceLabor||'0','actual service labor'),
+        materials:number(cmd.serviceMaterials||'0','actual service materials')
+      }:null;
+      if(breakdown&&(breakdown.labor.add(breakdown.materials).sub(cost).n>0n||
+         Object.values(breakdown).some(value=>settle(value,digits).sub(value).n)))
+        throw Error('Service labor and materials must use minor units and fit within the recorded actual cost.');
       const entries=order.serviceFulfillments??(order.serviceFulfillments=[]);
       const prior=cmd.replaces?entries.find(row=>row.id===cmd.replaces&&row.lineId===line.id&&!row.replacedBy):null;
       if(cmd.replaces&&!prior)throw Error('Choose an active service completion on this line to correct');
@@ -567,6 +599,7 @@
       const reason=prior?text(cmd.reason,'service completion correction reason'):undefined;
       if(prior)prior.replacedBy=id;
       entries.push({id,lineId:line.id,quantity:completed.exact(),cost:cost.exact(),evidence,effectiveAt,
+        ...(breakdown?{labor:breakdown.labor.exact(),materials:breakdown.materials.exact()}:{}),
         ...(prior?{replaces:prior.id,reason}:{})});
     } else if (type === 'customerRefund') {
       if(order.supplier||order.state!=='converted')throw Error('Choose a converted customer order');
@@ -921,7 +954,7 @@
 
   const types = ['recordExpenseControl','recordSalesOverhead','saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
     'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','recordServiceFulfillment','customerRefund','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
-  const api = {apply, refundableCustomerCredit, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, unbilledSupplierReceipts, quotationReports, quotationReport, merchandiseSalesReports, invoiceCreditAllocations};
+  const api = {apply, pinPerformancePlans, refundableCustomerCredit, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, unbilledSupplierReceipts, quotationReports, quotationReport, merchandiseSalesReports, invoiceCreditAllocations};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;
 })(globalThis);

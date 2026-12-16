@@ -40,25 +40,27 @@ window.ToolkitInventoryCommerceView = (() => {
     reverseSupplierInvoice:['poId','reverses','reason'], reverseSupplierPayment:['poId','reverses','reason'],
     customerRefund:['poId','creditId','paymentRef','amount','reason'],
     commercialPayment:['poId','paymentRef','amount','invoice','replaces'],
-    recordServiceFulfillment:['poId','lineId','quantity','amount','serviceEvidence','replaces','reason'],
+    recordServiceFulfillment:['poId','lineId','quantity','amount','serviceEvidence','serviceLabor','serviceMaterials','replaces','reason'],
     recordExpenseControl:['currency','costPeriod','amount','expenseSourceCount','expenseStatement','overheadEvidence','replaces','reason'],
     recordSalesOverhead:['currency','amount','costPeriod','overheadSource','overheadEvidence','overheadDriver','totalDriver','overheadOrders','replaces','reason'],
     issueCustomerDocument:['poId','documentNumber','numberPrefix','businessName','documentKind']
   };
   const optional = new Set(['partyName','receivedOn','requestedOn','billing','shippingAddress','terms','notes',
-    'shipping','duties','attachment','includeTax','replaces','documentNumber','salesRef','sameAddress','reserveAvailable','createContact','deliveryMethod','deliveryInstructions','numberPrefix','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost','returnId','creditLineId','overheadOrders','expenseStatement']);
+    'shipping','duties','attachment','includeTax','replaces','documentNumber','salesRef','sameAddress','reserveAvailable','createContact','deliveryMethod','deliveryInstructions','numberPrefix','deliveryProvider','deliveryArrangement','estimatedDeliveryCost','actualDeliveryCost','returnId','creditLineId','overheadOrders','expenseStatement','serviceLabor','serviceMaterials']);
 
-  const lineKeys=['sku','description','quantity','price','discount','tax','pack','unit','required','packPrice','discountRate','taxRate','taxRates','taxBasis'];
+  const lineKeys=['sku','description','quantity','price','discount','tax','pack','unit','required','packPrice','discountRate','taxRate','taxRates','taxBasis','pricingPlanId'];
   const lineLabels=['Stock item','Description','Quantity','Unit price','Discount amount','Tax amount','Units per pack',
-    'Service unit','Shopping requirement','Price per pack','Discount percentage','Tax percentage','Ordered tax percentages','Ordered tax price basis'];
+    'Service unit','Shopping requirement','Price per pack','Discount percentage','Tax percentage','Ordered tax percentages','Ordered tax price basis','Saved pricing and cost plan'];
   const paymentTerms=['Payment in advance','Payment on delivery','Payment on collection','Deposit and balance',
     'Net 7 days','Net 15 days','Net 30 days','Net 45 days','Net 60 days','Net 90 days','Installment payments','Consignment','Custom terms'];
   const methods=['Customer collection','Local delivery','Courier','Postal service','Freight shipping','Digital delivery','Other','Not applicable'];
-  function lineEditor(items,line={}) {
+  function lineEditor(items,line={},prices=[]) {
     return '<fieldset class="commerce-line"><legend>Order item</legend><div class="grid">'+lineKeys.map((key,index)=>{
       const value=line[key] ?? '';
       return '<label data-line-label="'+key+'">'+lineLabels[index]+(key==='sku'
         ? '<select data-line="sku">'+options([['','Service or non-stock line'],...items.map(i=>[i.sku,i.name+' · '+i.sku])])+ '</select>'
+        : key==='pricingPlanId' ? '<select data-line="pricingPlanId">'+options([['','No saved plan'],
+          ...prices.filter(plan=>plan.costBasis?.saleUnit).map(plan=>[plan.id,plan.productName+' · '+plan.currency+' · '+plan.date])])+ '</select>'
         : key==='taxBasis' ? '<select data-line="taxBasis">'+options([['','Select for ordered rates'],['exclusive','Prices exclude tax'],['inclusive','Prices include tax']])+'</select>'
         : '<input data-line="'+key+'" value="'+esc(value)+'" '+(['description','unit','taxRates'].includes(key)?'':'inputmode="decimal"')+'>'
           +(key==='taxRates'?'<small>Example: 10, 5+ applies 5% to the net amount plus the first tax. Enter rates you have verified for this transaction.</small>':''))+'</label>';
@@ -169,6 +171,8 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('type','Action',select('type',Object.entries(operations)))
       + field('poId','Purchase order',select('poId',stock.commercial.map(o => [o.id,o.reference + ' · ' + o.party + ' · ' + o.state])))
       + field('serviceEvidence','Unique service completion and actual cost reference')
+      + field('serviceLabor','Labor included in actual service cost')
+      + field('serviceMaterials','Materials included in actual service cost')
       + field('expenseStatement','Statement source and amount per line (optional)', '<textarea name="expenseStatement" rows="4"></textarea>')
       + field('expenseSourceCount','Number of expense sources on the control statement')
       + field('costPeriod','Cost period (YYYY-MM)')
@@ -201,7 +205,7 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('createContact','Save customer or supplier to Contacts if new','<input name="createContact" type="checkbox" checked>')
       + field('reserveAvailable','Reserve available stock on conversion','<input name="reserveAvailable" type="checkbox" checked>')
       + '<div class="order-lines" data-commercial="lines"><h3>Order items</h3><div id="order-line-rows">'
-      + lineEditor(stock.items)+'</div><button type="button" id="add-order-line" class="secondary">Add item</button>'
+      + lineEditor(stock.items,{},state.prices??[])+'</div><button type="button" id="add-order-line" class="secondary">Add item</button>'
       + '<p id="order-total-preview" role="status"></p></div>'
       + field('attachment','Original PDF or image (optional)','<input name="attachment" type="file" accept="application/pdf,image/png,image/jpeg,image/webp">')
       + field('includeTax','Include nonrecoverable tax in stock cost','<input name="includeTax" type="checkbox">')
@@ -219,7 +223,7 @@ window.ToolkitInventoryCommerceView = (() => {
       + '<label id="commercial-document-settings">Document paper format<select id="commercial-paper">'
       + options(paper) + '</select></label><div id="commercial-orders">' + orders + '</div><section id="commercial-preview" hidden></section></section>' + renderFormulations(stock) + renderPlan(state.profile.currency,stock,state.contacts??[]);
   }
-  function wire({ready, submit, projection, profile, contacts, inventory, downloadPDF}) {
+  function wire({ready, submit, projection, profile, contacts, inventory, downloadPDF, prices=[]}) {
     const form = document.querySelector('#inventory-commerce');
     if (!form) return;
     const stock = projection, orders = stock.commercial;
@@ -236,7 +240,7 @@ window.ToolkitInventoryCommerceView = (() => {
     });
     const lineContainer=form.querySelector('#order-line-rows');
     const addRow=(value={})=>{
-      lineContainer.insertAdjacentHTML('beforeend',lineEditor(stock.items,value));
+      lineContainer.insertAdjacentHTML('beforeend',lineEditor(stock.items,value,prices));
       lineContainer.lastElementChild.querySelector('[data-line="sku"]').value=value.sku??'';
       lineContainer.lastElementChild.querySelector('[data-line="taxBasis"]').value=value.taxBasis??'';
     };
@@ -322,7 +326,8 @@ window.ToolkitInventoryCommerceView = (() => {
       }
       const supplier=type==='supplierPO'||(type==='revisePO'&&selected?.supplier);
       for (const row of lineContainer.children) for (const label of row.querySelectorAll('[data-line-label]')) {
-        label.hidden=!supplier&&['pack','required','packPrice'].includes(label.dataset.lineLabel);
+        label.hidden=(!supplier&&['pack','required','packPrice'].includes(label.dataset.lineLabel))||
+          (supplier&&label.dataset.lineLabel==='pricingPlanId');
       }
       for (const wrapper of form.querySelectorAll('[data-commercial]')) {
         const name = wrapper.dataset.commercial;

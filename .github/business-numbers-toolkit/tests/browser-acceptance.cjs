@@ -327,8 +327,13 @@ async function verify(name, engine) {
         expectedTotal:'10',lines:[{sku:'p',quantity:'1',price:'10'}]});
       post('convertCustomerPO',{poId:depositPO,salesRef:'DEP-SO'});
       post('commercialPayment',{poId:depositPO,paymentRef:'DEP-CASH',amount:'2'});
-      const servicePO=post('customerPO',{party:'Fixture service customer',reference:'SERVICE-PO',currency:'USD',issuedOn:'2026-12-01',
-        expectedTotal:'8',deliveryMethod:'Not applicable',lines:[{description:'Consultation',unit:'hour',quantity:'1',price:'8'}]});
+      const pricingPlan={id:'source-pricing',recordId:record.id,currency:'USD',target:'12',
+        costBasis:{version:1,activityId:record.id,currency:'USD',saleUnit:'hour',unitCost:6}};
+      const servicePO=post('customerPO',ToolkitInventoryCommerce.pinPerformancePlans({
+        type:'customerPO',party:'Fixture service customer',reference:'SERVICE-PO',currency:'USD',issuedOn:'2026-12-01',
+        expectedTotal:'8',deliveryMethod:'Not applicable',lines:[
+          {description:'Consultation',unit:'hour',quantity:'1',price:'8',pricingPlanId:pricingPlan.id}
+        ]},[pricingPlan]));
       post('convertCustomerPO',{poId:servicePO,salesRef:'SERVICE-SO'});
       post('issueCustomerDocument',{poId:servicePO,documentKind:'invoice',documentNumber:'SERVICE-INV',businessName:'Fixture'});
       post('recordSalesOverhead',{currency:'USD',costPeriod:'2026-12',amount:'1',overheadSource:'UTIL-DEC',
@@ -485,10 +490,14 @@ async function verify(name, engine) {
         assert(await report.getByText('Source activity source-activity',{exact:true}).isVisible());
         checks.push(id+'/saved-forecast-result');
       }
+      if(['cost','price'].includes(kind)){
+        const scoped=report.getByRole('table').filter({has:report.getByRole('columnheader',{name:'Recorded direct cost',exact:true})});
+        assert(await scoped.getByText('USD 3.00',{exact:true}).isVisible());
+      }
       if(kind==='price'){
         assert(await report.getByText('The saved regular price falls below the target.',{exact:false}).isVisible());
         assert(await report.getByText('Cost basis at decision time',{exact:true}).isVisible());
-        assert(await report.getByText('USD 6.00',{exact:true}).isVisible());
+        assert(await report.getByText('USD 6.00',{exact:true}).first().isVisible());
       }
       for(const [size,points] of Object.entries(paperSizes)){
         for(const direction of ['portrait','landscape']){
@@ -502,6 +511,7 @@ async function verify(name, engine) {
           const lines=pdfLines(pdf);
           assert(lines.includes(id)&&lines.includes(value),id+' independent value in '+size+' '+direction);
           if(kind==='price')assert(lines.includes('USD 6.00'),id+' preserved costing basis');
+          if(['cost','price'].includes(kind))assert(lines.join('').replace(/\s+/g,'').includes('Recordeddirectcost')&&lines.includes('USD 3.00'),id+' journal cost evidence');
           if(startupReport||forecastReport)assertReportGeometry(pdf,dimensions,id+' '+size+' '+direction);
           if(kind==='startupFunding')assert(lines.includes('USD 2,250.00'),id+' capital-linked funding gap');
           if(planningValues[kind]){

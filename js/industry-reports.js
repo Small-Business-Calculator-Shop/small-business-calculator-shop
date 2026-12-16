@@ -195,7 +195,7 @@ window.ToolkitIndustryReports = (() => {
     const stock=ToolkitInventoryReports.investment(inventory,scope);
     sections.push({text:stock.title,heading:true},...stock.sections.slice(1));
     if(inventory){
-      const {operatingSummary}=ToolkitInventoryReports.merchandiseSales('all',inventory,scope);
+      const {operatingSummary,performance}=ToolkitInventoryReports.merchandiseSales('all',inventory,scope);
       if(operatingSummary?.length){
         sections.push({text:'Recorded sales and expenses · Source RPT-U-008',heading:true},
          {headers:['Currency','Net billed','Net customer cash','Recorded expenses','Operating result','Reconciled issued orders'],
@@ -212,10 +212,11 @@ window.ToolkitIndustryReports = (() => {
           row.activityMix.map(group=>[row.currency,group.kind,group.reconciled+' of '+group.issued,
            group.contribution===null?'Unavailable':BNTFinancialKernel.money(group.contribution,row.currency)]))},
          {text:'Order type reflects the entire order. Hybrid contribution is counted once. Review period expense control coverage in the recorded sales operating report.'});
+        sections.push(...ToolkitInventoryReports.performanceSections(performance??[]));
       }
     }
     if(inventory){
-      const {workingCapitalSummary}=ToolkitInventoryReports.workingCapital(inventory,scope);
+      const {workingCapitalSummary,cashBridge}=ToolkitInventoryReports.workingCapital(inventory,scope);
       for(const row of workingCapitalSummary){
         const cash=value=>BNTFinancialKernel.money(value,row.currency);
         sections.push({text:'Recorded working capital · Source RPT-U-004 · '+row.currency,heading:true},
@@ -227,6 +228,7 @@ window.ToolkitIndustryReports = (() => {
           [row.costIncomplete?'Known inventory value · incomplete':row.estimated?'Inventory carrying value · includes estimates':'Inventory carrying value',cash(row.inventoryValue)]
          ]});
       }
+      sections.push(...ToolkitInventoryReports.cashBridgeSections(cashBridge));
     }
     return {title:'Consolidated planning and merchandise records',sections};
   }

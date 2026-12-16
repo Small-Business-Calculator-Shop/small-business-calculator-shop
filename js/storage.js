@@ -243,7 +243,8 @@ window.ToolkitStorage=(()=>{
     }
    }
    const command=window.ToolkitInventoryCommerce
-    ?window.ToolkitInventoryCommerce.prepareNumber(candidate,numberingRegistry(data)):candidate;
+    ?window.ToolkitInventoryCommerce.prepareNumber(
+       window.ToolkitInventoryCommerce.pinPerformancePlans(candidate,data.prices??[]),numberingRegistry(data)):candidate;
    return {...data,contacts:linked,inventory:window.ToolkitInventory.record(data.inventory,command)};
   },expectedRevision);
  }

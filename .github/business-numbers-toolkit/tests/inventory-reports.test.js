@@ -403,6 +403,11 @@ test('service-only billing, delivery, advance cash and cost reconcile without st
 test('hybrid completed-quantity invoices reconcile service credits, cash and corrected cost',()=>{
  const {merchandiseSales,workingCapital}=require('../../../js/inventory-reports');
  const {snapshot}=require('../../../js/inventory');
+ const {pinPerformancePlans}=require('../../../js/inventory-commerce');
+ const price=(id,saleUnit,target,unitCost)=>({id,recordId:'activity-'+id,currency:'USD',target,
+  costBasis:{version:1,activityId:'activity-'+id,currency:'USD',saleUnit,unitCost}});
+ const prices=[price('kit-plan','each','12','3.50'),price('install-plan','hour','13','4')];
+ const pin=fields=>pinPerformancePlans({type:'customerPO',...fields},prices);
  let journal,sequence=0;
  const time=()=>new Date(Date.UTC(2026,0,7,0,0,sequence)).toISOString().replace('.000Z','Z');
  const post=(type,fields)=>{
@@ -412,13 +417,15 @@ test('hybrid completed-quantity invoices reconcile service credits, cash and cor
  };
  post('item',{sku:'KIT',name:'Kit',kind:'merchandise',currency:'USD',unit:'each',policy:'FIFO'});
  post('receive',{sku:'KIT',location:'Main',quantity:'2',unitCost:'4',status:'actual'});
- const poId=post('customerPO',{party:'Buyer',reference:'TR-PO',currency:'USD',issuedOn:'2026-01-07',
+ const poId=post('customerPO',pin({party:'Buyer',reference:'TR-PO',currency:'USD',issuedOn:'2026-01-07',
   expectedTotal:'42',deliveryMethod:'Not applicable',lines:[
-   {sku:'KIT',quantity:'2',price:'10'},{description:'Install',unit:'hour',quantity:'2',price:'10',taxRates:'10',taxBasis:'exclusive'}
-  ]});
+   {sku:'KIT',quantity:'2',price:'11',discount:'2',pricingPlanId:'kit-plan'},
+   {description:'Install',unit:'hour',quantity:'2',price:'10',taxRates:'10',taxBasis:'exclusive',pricingPlanId:'install-plan'}
+  ]}));
+ prices[0].target='100';
  post('convertCustomerPO',{poId,salesRef:'TR-SO',reserveAvailable:true});
  const shipment={sku:'KIT',location:'Main',customer:'Buyer',order:'TR-SO',quantity:'1'};
- const service={poId,lineId:'2',quantity:'1',amount:'3',serviceEvidence:'Work 1'};
+ const service={poId,lineId:'2',quantity:'1',amount:'3',serviceLabor:'2',serviceMaterials:'1',serviceEvidence:'Work 1'};
  const invoice=number=>post('issueCustomerDocument',{poId,documentKind:'invoice',
   documentBasis:'completed',documentNumber:number,businessName:'Fixture'});
  assert.throws(()=>invoice('EMPTY'),/No fulfilled lines/);
@@ -442,13 +449,25 @@ test('hybrid completed-quantity invoices reconcile service credits, cash and cor
  const cashBefore=time();
  post('customerRefund',{poId,creditId:'TR-CN',paymentRef:'TR-REF',amount:'4.40',reason:'Service adjustment'});
  assert.throws(()=>post('customerRefund',{poId,creditId:'TR-CN',paymentRef:'TR-REF-2',amount:'1',reason:'Duplicate refund'}),/issued credit balance/);
- post('recordServiceFulfillment',{...service,replaces:first,amount:'4',reason:'Updated labour record'});
+ post('recordServiceFulfillment',{...service,replaces:first,amount:'4',serviceLabor:'3',reason:'Updated labour record'});
  assert.deepEqual(row('Net cash'),['TR-SO','USD 42.00','USD 37.60','USD 0.00']);
  assert.equal(row('Net cash',{recorded:cashBefore})[2],'USD 42.00');
  assert.equal(row('Invoiced contribution')[1],'USD 1.60');
  assert.equal(row('Invoiced contribution')[3],'USD 19.00');
  assert.deepEqual(row('Direct cost per unit'),['TR-SO','Install','2 hour','USD 4.50','Work 2, Work 1']);
  assert.equal(row('Invoiced contribution',{recorded:cutoff})[3],'USD 13.00');
+ const performance=report().performance[0];
+ assert.equal(performance.plannedRevenue.numerator,'50');
+ assert.equal(performance.plannedCost.numerator,'15');
+ assert.equal(performance.actualRevenue.numerator,'36');
+ assert.equal(performance.actualCost.numerator,'17');
+ assert.equal(performance.variance.numerator,'-16');
+ assert.equal(performance.lines[0].price.numerator,'12');
+ assert.equal(performance.lines[0].discount.numerator,'2');
+ assert.equal(performance.serviceLabor.numerator,'5');
+ assert.equal(performance.serviceMaterials.numerator,'2');
+ assert.equal(report({recorded:cutoff}).performance[0].variance.numerator,'-9');
+ assert.equal(workingCapital(journal,{recorded:cutoff}).cashBridge[0].difference.numerator,'0');
  const liveMix=report().operatingSummary[0].activityMix;
  assert.deepEqual(liveMix,[{kind:'Hybrid',issued:1,reconciled:1,contribution:{numerator:'19',denominator:'1'}}]);
  assert.equal(report({recorded:cutoff}).operatingSummary[0].activityMix[0].contribution.numerator,'13');
@@ -463,6 +482,7 @@ test('hybrid completed-quantity invoices reconcile service credits, cash and cor
  assert(texts.includes('Recorded through '+cutoff));
  assert(texts.includes('["Net customer receivables","USD 9.00"]'));
  assert(texts.includes('["USD","Hybrid","1 of 1","USD 13.00"]'));
+ assert(texts.includes('["Direct contribution","USD 17.50","USD 13.00"]'));
 
  assert.equal(workingCapital(journal).sections.some(section=>section.headers?.includes('Net receivable')),false);
  const documents=snapshot(journal).commercial[0].documents.filter(doc=>doc.kind==='invoice');

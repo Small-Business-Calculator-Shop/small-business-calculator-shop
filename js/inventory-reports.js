@@ -450,8 +450,80 @@
   const contribution=reason?null:netBilled.sub(tax.sub(creditTax)).sub(netCost).sub(serviceCost).sub(deliveryCost??new kernel.Q(0n));
   return {gross,credited,paid,refunded,netBilled,netCash,unsettled:netBilled.sub(netCash),tax:creditTaxIncomplete?null:tax.sub(creditTax),netCost,serviceCost,service,serviceByLine,contribution,reason,
    reconstructed:credits.some(doc=>allocations.has(doc.id)&&!allocations.get(doc.id).issued),
-   invoiceIds:invoices.map(doc=>doc.id),invoiceMonths:invoices.map(doc=>doc.issuedAt.slice(0,7))};
+   active,taxFor,creditTax,creditAllocations:allocations,invoiceIds:invoices.map(doc=>doc.id),invoiceMonths:invoices.map(doc=>doc.issuedAt.slice(0,7))};
  }
+ function performanceComparison(order,settlement,deliveryCost,overhead){
+  const billed=settlement.active.filter(entry=>entry.invoiced.length);
+  const linked=billed.filter(entry=>entry.line.performancePlan);
+  if(!linked.length)return null;
+  const zero=new kernel.Q(0n);
+  const quantity=entry=>sumAmounts(entry.invoiced,row=>row.quantity);
+  const revenue=entry=>entry.invoiced.reduce((total,row)=>total.add(inventory.read(row.total))
+   .sub(settlement.taxFor(row,entry.line)),zero);
+  const planned=(entry,field)=>quantity(entry).mul(inventory.read(entry.line.performancePlan[field]));
+  const total=(entries,value)=>entries.reduce((sum,entry)=>sum.add(value(entry)),zero);
+  const full=linked.length===billed.length;
+  const known=full&&settlement.contribution!==null;
+  const lineCreditsKnown=order.documents.filter(doc=>doc.kind==='credit note').every(credit=>
+   settlement.creditAllocations.get(credit.id)?.lineId);
+  const plannedRevenue=total(linked,entry=>planned(entry,'price'));
+  const plannedCost=total(linked,entry=>planned(entry,'cost'));
+  const actualRevenue=known&&lineCreditsKnown?total(billed,revenue).sub(settlement.credited).add(settlement.creditTax):null;
+  const actualCost=known?settlement.netCost.add(settlement.serviceCost):null;
+  const actualContribution=actualRevenue===null||actualCost===null?null:actualRevenue.sub(actualCost);
+  const lines=linked.map(entry=>{
+   const plan=entry.line.performancePlan;
+   const discount=entry.line.discount.mul(quantity(entry).div(entry.line.quantity));
+   const actualLineCost=known?(entry.line.sku
+    ?sumAmounts(entry.fulfilled,row=>row.knownCost).sub(sumAmounts(order.returns.filter(row=>row.lineId===entry.line.id),row=>row.cost))
+    :sumAmounts(settlement.serviceByLine.get(entry.line.id)??[],row=>row.cost)):null;
+   return {order:order.salesRef,description:entry.line.description,pricingId:plan.pricingId,activityId:plan.activityId,
+    quantity:quantity(entry).exact(),price:plan.price,cost:plan.cost,bookedUnitPrice:revenue(entry).div(quantity(entry)).exact(),
+    discount:discount.exact(),actualCost:actualLineCost?.exact()??null};
+  });
+  const classified=settlement.service.filter(row=>row.labor&&row.materials);
+  return {order:order.salesRef,currency:order.currency,full,lines,
+   plannedRevenue:plannedRevenue.exact(),plannedCost:plannedCost.exact(),
+   plannedContribution:plannedRevenue.sub(plannedCost).exact(),actualRevenue:actualRevenue?.exact()??null,
+   actualCost:actualCost?.exact()??null,actualContribution:actualContribution?.exact()??null,
+   variance:actualContribution?.sub(plannedRevenue.sub(plannedCost)).exact()??null,
+   deliveryCost:deliveryCost?.exact()??null,overhead:overhead?.exact()??null,refunds:settlement.refunded.exact(),
+   serviceLabor:classified.length?sumAmounts(classified,row=>row.labor).exact():null,
+   serviceMaterials:classified.length?sumAmounts(classified,row=>row.materials).exact():null,
+   serviceClassified:classified.length,serviceRecorded:settlement.service.length};
+ }
+
+ function performanceSections(comparisons,{activityId,pricingId}={}){
+  const sections=[];
+  for(const comparison of comparisons){
+   const lines=comparison.lines.filter(line=>(!activityId||line.activityId===activityId)&&(!pricingId||line.pricingId===pricingId));
+   if(!lines.length)continue;
+   const cash=value=>value===null?'Unavailable':kernel.money(value,comparison.currency);
+   sections.push({text:'Planned and issued lines · '+comparison.order+' · '+comparison.currency,heading:true},
+    {headers:['Line and pricing source','Invoiced units','Target unit price','Issued net per unit','Planned unit cost','Prorated discount'],
+     rows:lines.map(line=>[line.description+' · '+line.pricingId,kernel.decimal(inventory.read(line.quantity)),cash(line.price),
+      cash(line.bookedUnitPrice),cash(line.cost),cash(line.discount)])},
+    {headers:['Line and pricing source','Planned cost at invoiced units','Recorded direct cost'],
+     rows:lines.map(line=>[line.description+' · '+line.pricingId,
+      cash(inventory.read(line.cost).mul(inventory.read(line.quantity))),cash(line.actualCost)])});
+   if(activityId||pricingId)continue;
+   sections.push({text:comparison.full?'Order basis · invoiced quantities':'Partial plan · only linked billed lines are included in planned amounts'},
+    {headers:['Measure','Planned','Recorded'],rows:[
+     ['Line revenue before delivery',cash(comparison.plannedRevenue),cash(comparison.actualRevenue)],
+     ['Direct cost',cash(comparison.plannedCost),cash(comparison.actualCost)],
+     ['Direct contribution',cash(comparison.plannedContribution),cash(comparison.actualContribution)]
+    ]},
+    {headers:['Contribution variance','Cash refunds','Actual delivery cost','Allocated overhead'],rows:[[
+     cash(comparison.variance),cash(comparison.refunds),cash(comparison.deliveryCost),cash(comparison.overhead)
+    ]]});
+   if(comparison.serviceRecorded)sections.push({headers:['Classified service completions','Known labor','Known materials'],rows:[[
+    comparison.serviceClassified+' of '+comparison.serviceRecorded,cash(comparison.serviceLabor),cash(comparison.serviceMaterials)
+   ]]});
+  }
+  if(sections.length)sections.push({text:'Issued unit prices are net of invoice discounts and tax before credits. Direct contribution excludes delivery and overhead. Cash refunds are shown separately from issued credits. Unallocated credits or incomplete costs can prevent comparison.'});
+  return sections;
+ }
+
  function merchandiseSales(type,journal,{effective,recorded}={}){
   const definitions=(typeof module==='object'?require('./inventory-commerce'):root.ToolkitInventoryCommerce).merchandiseSalesReports;
   const all=type==='all';
@@ -485,6 +557,7 @@
    for(const control of replay.expenseControls)groupFor(control.currency);
   }
   let excluded=0;
+  const performance=[];
   for(const order of commercial){
    if(order.supplier)continue;
    const sources=order.documents.filter(doc=>doc.kind==='internal profitability report');
@@ -523,6 +596,11 @@
    }
    const allocations=allocationByOrder.get(order.id)??[];
    const overhead=sumAmounts(allocations,row=>row.allocation.amount);
+   if(all){
+    const comparison=performanceComparison(order,settlement,
+     order.actualDeliveryCost==null?null:inventory.read(order.actualDeliveryCost),allocations.length?overhead:null);
+    if(comparison)performance.push(comparison);
+   }
    const afterOverhead=settlement.contribution!==null&&allocations.length?settlement.contribution.sub(overhead):null;
    if(afterOverhead!==null){
     group.afterOverhead=group.afterOverhead.add(afterOverhead);
@@ -629,16 +707,17 @@
   if(!groups.size)sections.push({text:all?'No invoiced or paid customer orders match these cutoffs.':'No classified snapshots match these cutoffs. Issue an internal profitability report for a merchandise-only order.'});
   if(excluded)sections.push({text:'Some orders also have a newer unclassified snapshot. Review classification before relying on these results.'});
   sections.push({text:(all?'Each invoiced or paid customer order is included once. Invoiced service lines require actual costs and completion evidence before contribution can be determined. ':'Only the latest matching snapshot per sales order is counted. The issued snapshot stays fixed. ')+'At the report cutoff, net billed subtracts issued credits from invoice totals rounded per document. Net cash subtracts cash refunds from recorded payments. Payments are order-level and do not allocate to individual invoices. Invoiced contribution uses net billed revenue less net tax, stock cost, documented service cost and delivery cost. Historical tax reconstructed from issued invoice lines is analysis only. The after-overhead result deducts the recorded cost allocations for each reconciled order. Full source pools are shown for reconciliation and may include orders in other channels or an unallocated balance. The all-orders result deducts each recorded pool once, including unallocated period expenses, and requires all issued orders to reconcile. Expense controls compare the statement total, source count and any supplied statement lines with the recorded pools for each month and currency. A matching control covers only the stated period. Resolve the stated reconciliation issue before relying on an unavailable result. Currency totals remain separate.'});
-  return {title,sections,...(all?{operatingSummary}:{})};
+  if(all)sections.push(...performanceSections(performance));
+  return {title,sections,...(all?{operatingSummary,performance}:{})};
  }
  function workingCapital(journal,{effective,recorded}={}){
   const title='Recorded working capital exposure';
   const sections=[{text:'RPT-U-004'},{text:'Internal · recorded balances by currency'},
    {text:'Effective through '+(effective??'all dates')+' · Recorded through '+(recorded??'all dates')}];
-  if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}],workingCapitalSummary:[]};
+  if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}],workingCapitalSummary:[],cashBridge:[]};
   const commerce=typeof module==='object'?require('./inventory-commerce'):root.ToolkitInventoryCommerce;
   const stock=inventory.snapshot(journal,effective,{recordedAsOf:recorded,compact:true});
-  const zero=new kernel.Q(0n),groups=new Map(),items=new Map(stock.items.map(item=>[item.sku,item]));
+  const zero=new kernel.Q(0n),groups=new Map(),settlements=new Map(),items=new Map(stock.items.map(item=>[item.sku,item]));
   const groupFor=currency=>{
    if(!groups.has(currency))groups.set(currency,{customers:[],suppliers:[],receivable:zero,advance:zero,excess:zero,
     payable:zero,unbilled:zero,commitments:zero,unapplied:zero,inventoryValue:zero,costIncomplete:false,estimated:false});
@@ -658,6 +737,12 @@
     group.suppliers.push([order.reference,cash(payable),cash(unbilled),cash(undelivered),cash(unapplied)]);
    }else{
     const {invoices,netBilled,netCash}=customerSettlement(order);
+    if(invoices.length||netCash.n){
+     if(!settlements.has(order.currency))settlements.set(order.currency,{billed:zero,cash:zero});
+     const totals=settlements.get(order.currency);
+     totals.billed=totals.billed.add(netBilled);
+     totals.cash=totals.cash.add(netCash);
+    }
     const balance=netBilled.sub(netCash);
     if(!balance.n)continue;
     const group=groupFor(order.currency);
@@ -697,9 +782,23 @@
    unapplied:group.unapplied.exact(),inventoryValue:group.inventoryValue.exact(),
    costIncomplete:group.costIncomplete,estimated:group.estimated
   }));
-  return {title,sections,workingCapitalSummary};
+  const cashBridge=[...settlements].map(([currency,totals])=>{
+   const exposure=groups.get(currency);
+   const classified=exposure?exposure.receivable.sub(exposure.advance).sub(exposure.excess):zero;
+   return {currency,billed:totals.billed.exact(),cash:totals.cash.exact(),classified:classified.exact(),
+    difference:totals.billed.sub(totals.cash).sub(classified).exact()};
+  });
+  sections.push(...cashBridgeSections(cashBridge));
+  return {title,sections,workingCapitalSummary,cashBridge};
  }
- const api={investment,workingCapital,merchandiseSales,merchandiseTurnover,
+ function cashBridgeSections(rows){
+  if(!rows.length)return [];
+  return [{text:'Internal customer settlement control',heading:true},
+   {headers:['Currency','Net billed','Net customer cash','Net classified balance','Journal difference'],rows:rows.map(row=>[
+    row.currency,...[row.billed,row.cash,row.classified,row.difference].map(value=>kernel.money(value,row.currency))
+   ])},{text:'The classified balance is receivables less advances and excess cash. Cash reflects Toolkit customer settlements and refunds. Bank and statement balances require separate evidence.'}];
+ }
+ const api={cashBridgeSections,investment,workingCapital,merchandiseSales,performanceSections,merchandiseTurnover,
   merchandiseReplenishment:(journal,scope)=>merchandiseOperations('replenishment',journal,scope),
   merchandiseLandedCost:(journal,scope)=>merchandiseOperations('landedCost',journal,scope),returns,materialRequirements,merchandiseCatalog,
   mixedShopping:(journal,scope)=>materialRequirements(journal,scope,true),
