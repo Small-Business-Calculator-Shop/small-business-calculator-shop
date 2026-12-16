@@ -373,6 +373,7 @@ async function verify(name, engine) {
     await overheadForm.locator('[name="confirmed"]').check();
     await overheadForm.getByRole('button',{name:'Save commercial transaction'}).click();
     await page.locator('#commercial-status').getByText('Transaction recorded.',{exact:true}).waitFor();
+    await page.waitForFunction(action=>document.querySelector('#inventory-commerce [name=type]').value!==action,'recordCreditAllocation');
 
     await overheadForm.locator('[name="type"]').selectOption('recordServiceFulfillment');
     await overheadForm.locator('[name="poId"]').selectOption({label:'SERVICE-PO · Fixture service customer · converted'});
@@ -381,6 +382,7 @@ async function verify(name, engine) {
     await overheadForm.locator('[name="confirmed"]').check();
     await overheadForm.getByRole('button',{name:'Save commercial transaction'}).click();
     await page.locator('#commercial-status').getByText('Transaction recorded.',{exact:true}).waitFor();
+    await page.waitForFunction(action=>document.querySelector('#inventory-commerce [name=type]').value!==action,'recordServiceFulfillment');
     await overheadForm.locator('[name="type"]').selectOption('recordSalesOverhead');
     for(const [name,value] of Object.entries({currency:'USD',costPeriod:'2026-12',amount:'3',overheadSource:'RENT-DEC',
       overheadEvidence:'December rent ledger',overheadDriver:'job hours',totalDriver:'2',overheadOrders:'RET-SO, 1\nSERVICE-SO, 1',actorId:'Fixture'}))
@@ -388,6 +390,7 @@ async function verify(name, engine) {
     await overheadForm.locator('[name="confirmed"]').check();
     await overheadForm.getByRole('button',{name:'Save commercial transaction'}).click();
     await page.locator('#commercial-status').getByText('Transaction recorded.',{exact:true}).waitFor();
+    await page.waitForFunction(action=>document.querySelector('#inventory-commerce [name=type]').value!==action,'recordSalesOverhead');
     await page.waitForFunction(async()=> (await ToolkitStorage.readActive()).data.inventory.transactions.some(row=>row.overheadSource==='RENT-DEC'));
     await page.reload();
     await page.getByRole('button',{name:'Inventory',exact:true}).click();
@@ -398,6 +401,7 @@ async function verify(name, engine) {
     await overheadForm.locator('[name="confirmed"]').check();
     await overheadForm.getByRole('button',{name:'Save commercial transaction'}).click();
     await page.locator('#commercial-status').getByText('Transaction recorded.',{exact:true}).waitFor();
+    await page.waitForFunction(action=>document.querySelector('#inventory-commerce [name=type]').value!==action,'recordExpenseControl');
     await page.waitForFunction(async()=> (await ToolkitStorage.readActive()).data.inventory.transactions.some(row=>row.type==='recordExpenseControl'));
     await page.getByRole('button',{name:'Settings',exact:true}).click();
     const sourceDownload=page.waitForEvent('download');
