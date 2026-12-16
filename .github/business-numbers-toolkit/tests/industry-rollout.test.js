@@ -344,3 +344,54 @@ test('shared report display preserves large integers, exact percentage scaling a
  assert.equal(result('-0.00005','q'),'-0.0001');
  assert.equal(result('9007199254740993.12','m'),'USD 9,007,199,254,740,993.12');
 });
+
+test('five saved planning reports reconcile product, service and hybrid scenarios without rewriting history',()=>{
+ const period={periodStart:'2026-01-01',periodEnd:'2026-03-31'};
+ const create=(reportId,inputs,id,currency='USD',dates=period)=>snapshotter.snapshot({
+  id,date:'2026-01-01T12:00:00Z',industry:'startup',mode:'registered',reportId,
+  currency,businessName:'Fixture',inputs,...dates
+ });
+ const cells=report=>Object.fromEntries(report.sections.flatMap(section=>section.rows??[]));
+ const scenarios=[
+  {id:'product',costs:['100','300','200','50','50'],capital:'USD 700.00',funding:'500',gap:'USD 200.00',
+   flow:'-100, -150, 20',low:'USD 50.00',close:'USD 70.00',breach:'2',price:'20',variableCost:'11',
+   capacity:'12',breakEven:'12',goalUnits:'16',surplus:'USD 8.00',shortfall:'USD 32.00'},
+  {id:'service',costs:['100','200','0','100','0'],capital:'USD 400.00',funding:'400',gap:'USD 0.00',
+   flow:'-200, 25, 50',low:'USD 100.00',close:'USD 175.00',breach:'No breach in forecast horizon',
+   price:'25',variableCost:'15',capacity:'14',breakEven:'10',goalUnits:'14',surplus:'USD 40.00',shortfall:'USD 0.00'},
+  {id:'hybrid',costs:['100','250','100','100','50'],capital:'USD 600.00',funding:'650',gap:'USD 0.00',
+   flow:'-50, -50, -175',low:'USD 25.00',close:'USD 25.00',breach:'3',price:'15',variableCost:'15',
+   capacity:'15',breakEven:'No finite break-even',goalUnits:'No finite sales target',surplus:'-USD 100.00',shortfall:'USD 140.00'}
+ ];
+ for(const scenario of scenarios){
+  const {id}=scenario;
+  const capital=create('RPT-I-018-002',scenario.costs,id+'-capital');
+  const funding=create('RPT-I-018-004',['800',scenario.funding],id+'-funding');
+  const runway=create('RPT-I-018-006',['300','100',scenario.flow],id+'-runway');
+  const original=JSON.stringify([capital,funding,runway]);
+  assert.equal(cells(snapshotter.planningReport('startupCapital',capital))['Startup capital required'],scenario.capital);
+  assert.equal(cells(snapshotter.planningReport('startupFunding',funding,{capital}))['Funding gap using selected capital'],scenario.gap);
+  const runwayCells=cells(snapshotter.planningReport('startupRunway',runway));
+  assert.equal(runwayCells['First month below minimum reserve'],scenario.breach);
+  assert.equal(runwayCells['Lowest month-end cash'],scenario.low);
+  assert.equal(runwayCells['Final month-end cash'],scenario.close);
+  const activity={id,date:'2026-01-01',recordId:id+'-activity',productName:id,currency:'USD',inputs:{
+   fixedCosts:'100',goal:'40',price:scenario.price,variableCost:scenario.variableCost,capacity:scenario.capacity
+  }};
+  const threshold=cells(snapshotter.forecastReport('breakEven',activity));
+  const health=cells(snapshotter.forecastReport('health',activity));
+  assert.equal(threshold['Sales to break even'],scenario.breakEven);
+  assert.equal(health['Sales to break even'],scenario.breakEven);
+  assert.equal(health['Sales to reach goal'],scenario.goalUnits);
+  assert.equal(health['Operating result at capacity'],scenario.surplus);
+  assert.equal(health['Shortfall to goal'],scenario.shortfall);
+  const revised=create('RPT-I-018-002',['1000','0','0','0','0'],id+'-new-capital');
+  const updated=cells(snapshotter.planningReport('startupFunding',funding,{capital:revised}));
+  assert.equal(updated['Saved capital requirement'],'USD 1,000.00');
+  assert.equal(updated['Unfunded cash requirement'],cells(snapshotter.planningReport('startupFunding',funding))['Unfunded cash requirement']);
+  assert.equal(JSON.stringify([capital,funding,runway]),original);
+  assert.throws(()=>snapshotter.planningReport('startupFunding',funding,{capital:{...capital,source:{...capital.source,currency:'EUR'}}}),/reporting dates and currency/);
+  assert.throws(()=>snapshotter.planningReport('startupFunding',funding,{capital:{...capital,source:{...capital.source,period:undefined}}}),/reporting dates and currency/);
+  assert.throws(()=>snapshotter.planningReport('startupFunding',funding,{capital:{...capital,source:{...capital.source,audience:'customer'}}}),/matching saved/);
+ }
+});

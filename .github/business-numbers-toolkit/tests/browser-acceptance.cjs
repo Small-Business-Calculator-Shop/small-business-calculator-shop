@@ -330,7 +330,7 @@ async function verify(name, engine) {
         ['RPT-U-013',['1350','900']]
       ].map(([reportId,inputs])=>ToolkitIndustryReports.snapshot({
         id:'saved-'+reportId,date:'2026-12-01T00:00:00Z',industry:ToolkitRegisteredIndustryReports.definition(reportId).industry,mode:'registered',
-        reportId,currency:'USD',businessName:'Fixture',inputs
+        reportId,currency:'USD',businessName:'Fixture',inputs,periodStart:'2026-12-01',periodEnd:'2026-12-31'
       }));
       await ToolkitStorage.save({...data,inventory,industryReports,profile:{...data.profile,currency:'EUR'},records:[record,{...record,id:'legacy-report',currency:undefined},{...record,id:'labor-only',yield:0,hours:'3',rate:'12.345'}],
         prices:[{id:'source-pricing',recordId:record.id,productName:record.name,currency:'USD',margin:50,target:'12',regularPrice:'9',date:'2026-12-01'},
@@ -414,13 +414,15 @@ async function verify(name, engine) {
     ]){
       await page.locator('#reportType').selectOption(kind);
       const supplierReport=['supplier','variance'].includes(kind),forecastReport=['breakEven','health'].includes(kind);
-      await page.locator('#reportRecord').selectOption(supplierReport?'report-journal-2':'0');
+      const startupReport=kind.startsWith('startup');
+      await page.locator('#reportRecord').selectOption(supplierReport?'report-journal-2':{index:1});
+      if(kind==='startupFunding')await page.locator('#fundingCapital').selectOption('saved-RPT-I-018-002');
       await page.locator('#runReport').click();
       const report=page.locator('#printReport');
       assert(await report.getByText(id,{exact:true}).isVisible(),id);
       assert(await report.getByText(value,{exact:true}).first().isVisible(),id);
       assert(!(await report.innerText()).includes('EUR'),id);
-      const startupReport=kind.startsWith('startup');
+      if(kind==='startupFunding')assert(await report.getByText('USD 2,250.00',{exact:true}).isVisible());
       if(startupReport){
         assert(await report.getByText('Internal planning snapshot · Original currency USD',{exact:true}).isVisible());
         assert(await report.getByText(/Source RPT-I-018-/).isVisible());
@@ -443,6 +445,8 @@ async function verify(name, engine) {
           assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'),id);
           const lines=pdfLines(pdf);
           assert(lines.includes(id)&&lines.includes(value),id+' independent value in '+size+' '+direction);
+          if(startupReport||forecastReport)assertReportGeometry(pdf,dimensions,id+' '+size+' '+direction);
+          if(kind==='startupFunding')assert(lines.includes('USD 2,250.00'),id+' capital-linked funding gap');
           if(forecastReport)checks.push(id+'/'+size+'-'+direction+'/saved-forecast-pdf');
           if(startupReport)checks.push(id+'/'+size+'-'+direction+'/saved-startup-pdf');
         }

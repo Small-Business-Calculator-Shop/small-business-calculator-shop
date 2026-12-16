@@ -62,16 +62,86 @@ window.ToolkitIndustryReports = (() => {
     savedPlanningDefinitions['savedUniversal'+id]={id:reportId,source:reportId,title:'Saved '+title};
   }
 
-  function planningReport(type,report){
+  function planningChoices(type,reports){
+    const source=savedPlanningDefinitions[type]?.source;
+    return source?reports.filter(report=>report.source?.reportId===source&&report.source.audience==='internal'):[];
+  }
+
+  function planningReport(type,report,{capital}={}){
     const definition=savedPlanningDefinitions[type];
-    if(!definition||report?.source?.reportId!==definition.source||report.source.audience!=='internal')
+    if(!definition||!planningChoices(type,[report].filter(Boolean)).length)
       throw Error('Choose a matching saved planning analysis.');
-    return {title:definition.title,sections:[
+    const source=report.source;
+    const sections=[
       {text:definition.id},
-      {text:'Internal planning snapshot · Original currency '+report.source.currency},
+      {text:'Internal planning snapshot · Original currency '+source.currency},
       {text:'Source '+definition.source+' · '+report.id+' · '+report.date},
       ...report.sections.filter(section=>section.text!==definition.source+' · Internal')
-    ]};
+    ];
+    const {Q,money}=window.BNTFinancialKernel;
+    const cash=value=>money(value,source.currency);
+    const exact=value=>new Q(BigInt(value.numerator),BigInt(value.denominator));
+    if(type==='startupFunding'&&capital){
+      if(!planningChoices('startupCapital',[capital]).length)throw Error('Choose a matching saved startup capital analysis.');
+      const period=source.period,capitalPeriod=capital.source.period;
+      if(source.currency!==capital.source.currency||!period||!capitalPeriod||
+       period.start!==capitalPeriod.start||period.end!==capitalPeriod.end)
+       throw Error('Compare only capital and funding snapshots with the same recorded reporting dates and currency.');
+      const needed=exact(capital.source.results[0].value);
+      const [recordedRequirement,eligibleFunding]=source.inputs.map(Q.parse);
+      const difference=needed.sub(recordedRequirement);
+      const alignedDifference=needed.sub(eligibleFunding);
+      sections.push({text:'Compare with saved startup capital',heading:true},
+       {text:'Capital snapshot '+capital.id+' · '+capital.date},
+       {headers:['Measure','Value'],rows:[
+        ['Saved capital requirement',cash(needed)],['Requirement used by funding snapshot',cash(recordedRequirement)],
+        ['Difference in requirements',cash(difference)],['Eligible funding in funding snapshot',cash(eligibleFunding)],
+        ['Funding gap using selected capital',cash(alignedDifference.n>0n?alignedDifference:Q.parse('0'))]
+       ]},
+       {text:difference.n?'Confirm the assumptions and funding availability before saving a revised funding analysis.'
+        :'The recorded requirements agree. Confirm that funding is available when launch costs fall due.'});
+    }
+    if(type==='startupRunway'&&source.forecast?.balances.length){
+      const balances=source.forecast.balances.map(exact);
+      const lowest=balances.reduce((left,right)=>left.sub(right).n<0n?left:right);
+      sections.push({text:'Forecast cash balances',heading:true},
+       {headers:['Measure','Value'],rows:[['Lowest month-end cash',cash(lowest)],['Final month-end cash',cash(balances.at(-1))]]},
+       {text:'Monthly closing balances are forecasts. Confirm receipt and payment dates separately before relying on the reserve.'});
+    }
+    return {title:definition.title,sections};
+  }
+
+  function forecastReport(type,item){
+    const health=type==='health';
+    if(!health&&type!=='breakEven')throw Error('Choose a saved planning forecast report.');
+    const {Q,money,salesPlan}=window.BNTFinancialKernel;
+    const forecast=salesPlan(item.inputs);
+    const cash=value=>money(typeof value==='string'?Q.parse(value):value,item.currency);
+    const required=health?forecast.targetUnits:forecast.breakEvenUnits;
+    const sections=[
+      {text:health?'RPT-U-021':'RPT-U-009'},
+      {text:'Internal planning snapshot · Original currency '+item.currency},
+      {text:item.productName,heading:true},
+      {text:'Source record '+item.id+' · '+item.date},
+      {text:'Source activity '+item.recordId},
+      {text:'Recorded monthly assumptions',heading:true},
+      {headers:['Measure','Value'],rows:[
+        ['Price per sale',cash(item.inputs.price)],['Included cost per sale',cash(item.inputs.variableCost)],
+        ['Monthly fixed expenses',cash(item.inputs.fixedCosts)],['Monthly sales capacity',item.inputs.capacity],
+        ...(health?[['Monthly earnings goal',cash(item.inputs.goal)]]:[])
+      ]},
+      {text:'Planning results',heading:true},
+      {headers:['Measure','Value'],rows:[
+        ['Contribution per sale',cash(forecast.contribution)],['Sales to break even',forecast.breakEvenUnits??'No finite break-even'],
+        ...(health?[['Sales to reach goal',forecast.targetUnits??'No finite sales target'],
+         ['Operating result at capacity',cash(forecast.operatingResult)],['Shortfall to goal',cash(forecast.goalGap.n>0n?forecast.goalGap:Q.parse('0'))]]:[])
+      ]},
+      {text:required===null?'Review selling price or included per-sale costs. Contribution must be positive.'
+       :BigInt(required)>BigInt(item.inputs.capacity)?'The required number of sales exceeds recorded capacity. Review pricing, costs or capacity before relying on this target.'
+       :'The required sales are within recorded capacity. Confirm demand and the fixed cost assumptions.'},
+      {text:'Monthly forecast from a saved activity and recorded assumptions. Included per-sale cost is an estimate. Fixed expenses exclude costs already included per sale.'}
+    ];
+    return {title:health?'Business Health Forecast':'Break-even Forecast',sections};
   }
 
   const readinessDefinitions={
@@ -143,5 +213,5 @@ window.ToolkitIndustryReports = (() => {
     return ToolkitPDF.download(report.title, [], filename, paper, {sections: report.sections});
   }
 
-  return {snapshot, download, savedPlanningDefinitions, planningReport, readinessDefinitions, readinessReport, consolidatedReport};
+  return {snapshot, download, savedPlanningDefinitions, planningChoices, planningReport, forecastReport, readinessDefinitions, readinessReport, consolidatedReport};
 })();
