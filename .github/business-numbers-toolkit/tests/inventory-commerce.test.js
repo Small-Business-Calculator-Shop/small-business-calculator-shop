@@ -465,17 +465,18 @@ test('classified quotation reports read issued snapshots and omit internal field
 
 test('unattributed historical credit does not block independently attributable line tax',()=>{
  const {invoiceCreditAllocations}=require('../../../js/inventory-commerce');
+ const exact=value=>require('../../../js/financial-kernel').Q.parse(value).exact();
  const order={lines:[
-  {id:'A',quantity:'1',tax:'10'},
-  {id:'B',quantity:'1',tax:'10'}
+  {id:'A',quantity:exact('1'),tax:exact('10')},
+  {id:'B',quantity:exact('1'),tax:exact('10')}
  ],returns:[],creditAllocationEvidence:[]};
- const invoice={currency:'USD',shipping:'0',duties:'0',lines:[
-  {lineId:'A',quantity:'1',total:'110',taxDetails:{tax:'10'}},
-  {lineId:'B',quantity:'1',total:'110',taxDetails:{tax:'10'}}
+ const invoice={currency:'USD',shipping:exact('0'),duties:exact('0'),lines:[
+  {lineId:'A',quantity:exact('1'),total:exact('110'),taxDetails:{tax:exact('10')}},
+  {lineId:'B',quantity:exact('1'),total:exact('110'),taxDetails:{tax:exact('10')}}
  ]};
  const credits=[
-  {id:'historical',amount:'5'},
-  {id:'documented',amount:'11',creditLineId:'B'}
+  {id:'historical',amount:exact('5')},
+  {id:'documented',amount:exact('11'),creditLineId:'B'}
  ];
  const allocations=invoiceCreditAllocations(order,invoice,credits);
  assert.equal(allocations[0],null);
