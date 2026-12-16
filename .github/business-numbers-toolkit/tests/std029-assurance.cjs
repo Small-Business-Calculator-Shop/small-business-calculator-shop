@@ -6,6 +6,11 @@ const {verifyArtifact}=require('./std029-procedures.cjs');
 
 // Reviewed repeatable scenarios within critical financial integrity controls.
 const criticalEvidence=new Map([
+ ['RPT-U-002/saved-startup-result','STD-032 · reconcile classified capital and archive the source register offline'],
+ ['RPT-U-003/saved-startup-result','STD-032 · reconcile the saved funding gap and eligible commitment balance by deadline'],
+ ['RPT-U-005/saved-startup-result','STD-032 · distinguish dated Toolkit cash settlements from operator forecasts'],
+ ['RPT-U-009/saved-forecast-result','STD-032 · compare saved break-even with period-aligned feasible activity results'],
+ ['RPT-U-021/saved-forecast-result','STD-032 · reconcile operating results against the recorded activity assumptions'],
  ['RPT-U-004/source-review-result','STD-032 · reconcile working-capital components without offsetting deposits and receivables'],
  ['RPT-U-008/source-review-result','STD-032 · reconcile stock and service orders, document actual costs and separate a pre-invoice deposit'],
  ['RPT-U-017/historical-cutoffs','STD-006/032 · distinguish receipt and invoice at historical cutoffs'],

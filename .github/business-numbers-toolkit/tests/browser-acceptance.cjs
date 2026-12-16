@@ -90,6 +90,18 @@ async function verify(name, engine) {
     await page.locator('#industry-saved').selectOption(saved);
     assert(await page.locator('#industry-report').getByText('Decision guidance',{exact:true}).isVisible());
     checks.push('industry workflow snapshot survives reload and keeps report sections');
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    for(let reload=0;reload<2;reload++){
+      await page.reload();
+      await page.getByRole('button',{name:'Industry',exact:true}).waitFor();
+      assert.equal(await page.evaluate(()=>navigator.onLine),false);
+      assert(await page.evaluate(()=>Boolean(navigator.serviceWorker.controller)));
+    }
+    await page.getByRole('button',{name:'Industry',exact:true}).click();
+    await page.locator('#industry-saved').selectOption(saved);
+    assert(await page.locator('#industry-report').getByText('Decision guidance',{exact:true}).isVisible());
+
     await page.evaluate(() => {
       const click=HTMLAnchorElement.prototype.click;
       HTMLAnchorElement.prototype.click=function(){
@@ -329,7 +341,7 @@ async function verify(name, engine) {
         ['RPT-U-013',['1350','900']]
       ].map(([reportId,inputs])=>ToolkitIndustryReports.snapshot({
         id:'saved-'+reportId,date:'2026-12-01T00:00:00Z',industry:ToolkitRegisteredIndustryReports.definition(reportId).industry,mode:'registered',
-        reportId,currency:'USD',businessName:'Fixture',inputs,periodStart:'2026-12-01',periodEnd:'2026-12-31'
+        reportId,currency:'USD',businessName:'Fixture',inputs,periodStart:'2026-12-01',periodEnd:reportId==='RPT-I-018-006'?'2027-02-28':'2026-12-31'
       }));
       await ToolkitStorage.save({...data,inventory,industryReports,profile:{...data.profile,currency:'EUR'},records:[record,{...record,id:'legacy-report',currency:undefined},{...record,id:'labor-only',yield:0,hours:'3',rate:'12.345'}],
         prices:[{id:'source-pricing',recordId:record.id,productName:record.name,currency:'USD',margin:50,target:'12',regularPrice:'9',date:'2026-12-01'},
@@ -416,14 +428,30 @@ async function verify(name, engine) {
       const startupReport=kind.startsWith('startup');
       await page.locator('#reportRecord').selectOption(supplierReport?'report-journal-2':{index:1});
       if(kind==='startupFunding')await page.locator('#fundingCapital').selectOption('saved-RPT-I-018-002');
-      if(kind==='startupCapital'){
+      const planningValues={
+        startupCapital:'-USD 250.00',startupFunding:'USD 2,350.00',startupRunway:'Toolkit journal',
+        breakEven:'USD 14.00',health:'USD 14.00'
+      };
+      if(planningValues[kind]){
         const saved=await page.evaluate(()=>ToolkitStorage.readActive());
         const business=saved.data.profile.businessId||saved.data.profile.name;
         await page.locator('#planningStart').fill('2026-12-01');
-        await page.locator('#planningEnd').fill('2026-12-31');
+        await page.locator('#planningEnd').fill(kind==='startupRunway'?'2027-02-28':'2026-12-31');
         await page.locator('#planningCutoff').fill('2026-12-15');
-        await page.locator('#planningRows').fill('source,business,date,currency,component,basis,amount,quantity,activity\n'+
-          'Asset A,"'+business.replace(/"/g,'""')+'",2026-12-01,USD,capital-purchases,actual,8000,,');
+        const rows={
+          startupCapital:[['Asset A','capital-purchases','8000','','','invoice-a','8000']],
+          startupFunding:[['Facility A','funding-confirmed','5900','','','facility-a','5900']],
+          startupRunway:[['Forecast Dec','cash-payment','1000','','','','','','2026-12-22','estimated'],
+            ['Forecast Jan','cash-payment','1500','','','','','','2027-01-15','estimated'],
+            ['Forecast Feb','cash-payment','300','','','','','','2027-02-15','estimated']],
+          breakEven:[['Rent','fixed-expense','10'],['Price','sale-price','20','','Jobs'],
+            ['Cost','variable-cost','8','','Jobs'],['Demand','demand','','2','Jobs'],['Capacity','capacity','','3','Jobs']]
+        };
+        const data=rows[kind]??rows.breakEven;
+        await page.locator('#planningRows').fill('source,business,date,currency,component,basis,amount,quantity,activity,identity,limit,resource\n'+
+          data.map(([source,component,amount,quantity='',activity='',identity='',limit='',resource='',date='2026-12-01',basis='actual'])=>
+            [source,'"'+business.replace(/"/g,'""')+'"',date,'USD',component,basis,amount,quantity,activity,identity,limit,resource].join(',')).join('\n'));
+        if(kind==='startupRunway')await page.locator('#planningJournal').check();
       }
 
       await page.locator('#runReport').click();
@@ -432,6 +460,11 @@ async function verify(name, engine) {
       assert(await report.getByText(value,{exact:true}).first().isVisible(),id);
       assert(!(await report.innerText()).includes('EUR'),id);
       if(kind==='startupFunding')assert(await report.getByText('USD 2,250.00',{exact:true}).isVisible());
+      if(planningValues[kind]){
+        assert(await report.getByText('Source reconciliation · Internal',{exact:true}).isVisible());
+        assert(await report.getByText(planningValues[kind],{exact:kind!=='startupRunway'}).first().isVisible());
+      }
+
       if(kind==='startupCapital'){
         assert(await report.getByText('-USD 250.00',{exact:true}).isVisible());
         await page.getByRole('button',{name:'Save reconciliation snapshot'}).click();
@@ -465,7 +498,12 @@ async function verify(name, engine) {
           assert(lines.includes(id)&&lines.includes(value),id+' independent value in '+size+' '+direction);
           if(startupReport||forecastReport)assertReportGeometry(pdf,dimensions,id+' '+size+' '+direction);
           if(kind==='startupFunding')assert(lines.includes('USD 2,250.00'),id+' capital-linked funding gap');
-          if(kind==='startupCapital')assert(lines.includes('-USD 250.00'),id+' source variance');
+          if(planningValues[kind]){
+            const normalize=value=>value.replace(/\s+/g,'');
+            const combined=normalize(lines.join(''));
+            assert(combined.includes(normalize('Source reconciliation · Internal')),id+' source evidence heading');
+            assert(combined.includes(normalize(planningValues[kind])),id+' source-register outcome');
+          }
           if(forecastReport)checks.push(id+'/'+size+'-'+direction+'/saved-forecast-pdf');
           if(startupReport)checks.push(id+'/'+size+'-'+direction+'/saved-startup-pdf');
         }

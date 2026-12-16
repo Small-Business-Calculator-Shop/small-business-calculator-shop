@@ -114,6 +114,7 @@ function reports(){return `<section class="card"><h2>Reports</h2><p>Choose a rep
  <label>Reporting start <input id="planningStart" type="date"></label>
  <label>Reporting end or funding deadline <input id="planningEnd" type="date"></label>
  <label>Evidence cutoff <input id="planningCutoff" type="date"></label>
+ <label id="planningJournalScope" hidden><input id="planningJournal" type="checkbox"> Include recorded customer and supplier cash</label>
  <label>Source register CSV <textarea id="planningRows" rows="5" aria-describedby="planningEvidenceInstructions"></textarea></label>
  </fieldset><button class="primary" id="runReport">Generate Selected Report</button>${propertyRegister()}<div id="output" aria-live="polite"></div></section>`}
 const reportKinds={cost:['Product Costing','records','RPT-U-006'],price:['Pricing Decision','prices','RPT-U-007'],labor:['Activity Labor Cost','records','RPT-U-011'],breakEven:['Break-even Forecast','healthPlans','RPT-U-009'],health:['Business Health Forecast','healthPlans','RPT-U-021'],sell:['Sales & Offers','offers'],plan:['Scenario Planning','scenarios','RPT-U-018']};
@@ -138,12 +139,13 @@ function reportChoices(){
  const label=$('#reportRecordLabel');
  const evidence=Object.hasOwn(ToolkitPlanningEvidence.components,type);
  $('#planningEvidence').hidden=!evidence;
+ $('#planningJournalScope').hidden=type!=='startupRunway';
  if(evidence){
   const business=state.profile.businessId||state.profile.name;
   $('#planningEvidenceInstructions').textContent='Use this header: '+ToolkitPlanningEvidence.columns.join(', ')+
    '. Business scope: '+(business||'Set a business name in My Business')+
    '. Supported components: '+ToolkitPlanningEvidence.components[type].join(', ')+
-   '. Basis: actual or estimated. Enter quantity for demand or capacity. Use a distinct documented source line in each row.';
+   '. Basis: actual or estimated. Capital and funding require identity and limit columns for the underlying obligation. For shared capacity use a resource column, an amount for available capacity and per-sale use, and quantity for allocated sales. Use a distinct source line in each row.';
  }
  const capital=$('#fundingCapital');
  $('#fundingCapitalScope').hidden=type!=='startupFunding';
@@ -174,10 +176,11 @@ function reportChoices(){
 }
 function planningEvidenceSections(type,item){
  const raw=$('#planningRows').value.trim();
- if(!raw)return null;
+ const includeJournal=type==='startupRunway'&&$('#planningJournal').checked;
+ if(!raw&&!includeJournal)return null;
  if(raw.length>200000)throw Error('The planning source register exceeds the local size limit.');
- const {headers,rows}=ToolkitCSV.parse(raw,250);
- if(headers.length!==ToolkitPlanningEvidence.columns.length||
+ const {headers,rows}=raw?ToolkitCSV.parse(raw,250):{headers:ToolkitPlanningEvidence.columns,rows:[]};
+ if(headers.some(column=>![...ToolkitPlanningEvidence.columns,...ToolkitPlanningEvidence.optionalColumns].includes(column))||
     ToolkitPlanningEvidence.columns.some(column=>!headers.includes(column)))throw Error('Use the documented source register column headings.');
  const source=item.source??item;
  const start=$('#planningStart').value,end=$('#planningEnd').value;
@@ -189,7 +192,11 @@ function planningEvidenceSections(type,item){
   business:state.profile.businessId||state.profile.name,currency:source.currency,start,end,
   asOf:$('#planningCutoff').value,inputs:source.inputs,capitalRequired:capital?.source.results[0].value
  };
- return {sections:ToolkitPlanningEvidence.reconcile(type,rows,scope),scope,rows,capitalId};
+ const journalRows=includeJournal&&state.inventory&&scope.asOf
+  ?ToolkitPlanningEvidence.recordedCash(ToolkitInventory.snapshot(state.inventory,undefined,{
+   recordedAsOf:scope.asOf+'T23:59:59Z',compact:true
+  }).commercial,scope):[];
+ return {sections:ToolkitPlanningEvidence.reconcile(type,rows,{...scope,journalRows}),scope,rows,journalRows,capitalId};
 }
 function reportDocument(type,item){
  if(isQuoteReport(type))return ToolkitInventoryCommerce.quotationReport(type.slice(6),item);
@@ -650,7 +657,7 @@ $('#decision')?.addEventListener('change',sellFields);if($('#sellFields'))sellFi
 $('#runSell')?.addEventListener('click',()=>{try{const r=requireProduct(),d=$('#decision').value,v=number($('#offer').value),qty=number($('#qty')?.value||1),c=calculate(r);if(!Number.isFinite(v)||v<0||!Number.isInteger(qty)||qty<1)throw Error('Enter a valid offer and order quantity.');if(['discount','fee'].includes(d)&&v>100)throw Error('Percentage cannot exceed 100%.');let p=n(r.price),fee=0;if(d==='discount')p*=1-v/100;if(['wholesale','budget','promotion'].includes(d))p=v;if(d==='shipping')fee=v/qty;if(d==='fee')fee=p*v/100;const remaining=p-c.unit-fee,margin=p>0?remaining/p*100:0;showResult(`<div class="grid">${metric('Customer pays/unit',fmt(p))}${metric('Recorded cost/unit',fmt(c.unit))}${metric('Additional offer cost/unit',fmt(fee))}${metric('Amount remaining/unit',fmt(remaining))}${metric('Margin after offer',margin.toFixed(1)+'%')}${metric('Order amount remaining',fmt(remaining*qty))}</div>${alert(remaining<0?'This offer does not cover entered costs.':'Check any costs not included in your product record.',remaining<0?'error':'warning')}<button class="primary" id="saveDecision">Save Selling Decision</button><div id="decisionStatus"></div>`);saveDecisionButton('offers',{recordId:r.id,currency:r.currency,productName:r.name,decision:d,offer:v,qty,customerPrice:p,remaining,margin})}catch(e){showResult(alert(e.message,'error'))}});
 $('#runPlan')?.addEventListener('click',()=>{try{const r=requireProduct(),cc=number($('#costChange').value),pc=number($('#priceChange').value),volume=number($('#volume').value),c=calculate(r);if(!Number.isFinite(cc)||cc< -100||!Number.isFinite(pc)||pc< -100||!Number.isInteger(volume)||volume<1)throw Error('Enter valid percentage changes and a whole-number quantity of at least 1.');const nextCost=c.unit*(1+cc/100),nextPrice=n(r.price)*(1+pc/100),current=(n(r.price)-c.unit)*volume,next=(nextPrice-nextCost)*volume,difference=next-current;showResult(`<div class="table-wrap"><table><tr><th></th><th>Current</th><th>Scenario</th><th>Difference</th></tr><tr><td>Unit cost</td><td>${fmt(c.unit)}</td><td>${fmt(nextCost)}</td><td>${fmt(nextCost-c.unit)}</td></tr><tr><td>Unit price</td><td>${fmt(r.price)}</td><td>${fmt(nextPrice)}</td><td>${fmt(nextPrice-n(r.price))}</td></tr><tr><td>Amount remaining × ${volume}</td><td>${fmt(current)}</td><td>${fmt(next)}</td><td>${fmt(difference)}</td></tr></table></div>${alert('Scenario only. Your original product is unchanged.')}<button class="primary" id="saveDecision">Save Scenario</button><div id="decisionStatus"></div>`);saveDecisionButton('scenarios',{recordId:r.id,currency:r.currency,productName:r.name,costChange:cc,priceChange:pc,volume,current,next,difference})}catch(e){showResult(alert(e.message,'error'))}});
 $('#reportType')?.addEventListener('change',()=>{if($('#planningRows'))$('#planningRows').value='';reportChoices();showResult('')});if($('#reportType'))reportChoices();
-for(const selector of ['#reportRecord','#fundingCapital','#planningStart','#planningEnd','#planningCutoff'])
+for(const selector of ['#reportRecord','#fundingCapital','#planningStart','#planningEnd','#planningCutoff','#planningJournal'])
  $(selector)?.addEventListener('change',()=>showResult(''));
 $('#planningRows')?.addEventListener('input',()=>showResult(''));
 for(const selector of ['#turnoverStart','#tradeJobReference','#supplierEffective','#supplierRecorded','#reportRecord','#propertyReportMonth','#propertyReportEnd','#propertyReportIdentifier','#propertyReportBasis','#propertyReportRecorded'])
@@ -684,7 +691,7 @@ ToolkitPDF.rememberPaper(paper,'bnt-report-paper');
   saveEvidence.disabled=true;
   const saved=await saveItem('industryReports',{id:uid(),date:new Date().toISOString(),title:'Reconciled '+title,sections,
    source:{version:1,audience:'internal',kind:'planning-reconciliation',snapshotId:item.id,reportType:type,
-    scope:evidence.scope,rows:evidence.rows,capitalId:evidence.capitalId}});
+    scope:evidence.scope,rows:evidence.rows,journalRows:evidence.journalRows,capitalId:evidence.capitalId}});
   message('#planningEvidenceStatus',saved?'Reconciliation snapshot saved. Open it in Saved industry analyses.':storageError,saved?'ok':'error');
   if(!saved)saveEvidence.disabled=false;
  };

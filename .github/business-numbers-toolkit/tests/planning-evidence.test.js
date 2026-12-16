@@ -1,9 +1,9 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {reconcile}=require('../../../js/planning-evidence');
+const {reconcile,recordedCash}=require('../../../js/planning-evidence');
 const scope={business:'B1',currency:'USD',start:'2026-01-01',end:'2026-01-31',asOf:'2026-01-15'};
 const row=(source,component,amount,extra={})=>({
- source,business:'B1',date:'2026-01-04',currency:'USD',component,basis:'actual',amount,quantity:'',activity:'',...extra
+ source,identity:source,limit:amount,business:'B1',date:'2026-01-04',currency:'USD',component,basis:'actual',amount,quantity:'',activity:'',...extra
 });
 const result=sections=>Object.fromEntries(sections.findLast(section=>section.headers?.[0]==='Measure').rows);
 test('capital and funding reconcile classified sources with overlap, eligibility and timing controls',()=>{
@@ -52,4 +52,44 @@ test('break-even and health reconcile product, service and hybrid feasible sales
   }
  }
  assert.throws(()=>reconcile('health',[row('utilities','fixed-expense','120'),...product],{...scope,end:'2026-02-28',inputs}),/one whole calendar month/);
+});
+
+test('different allocation IDs share an obligation ceiling and cannot change funding eligibility',()=>{
+ const input={...scope,inputs:['400','300']};
+ const obligation={identity:'Bank Loan',limit:'300'};
+ const first=row('book-a','funding-confirmed','200',obligation);
+ const second=row('book-b','funding-confirmed','100',{...obligation,identity:' bank loan '});
+ assert.equal(result(reconcile('startupFunding',[first,second],input))['Eligible funding by deadline'],'USD 300.00');
+ assert.throws(()=>reconcile('startupFunding',[first,{...second,amount:'200'}],input),/exceed/);
+ assert.throws(()=>reconcile('startupFunding',[first,{...second,component:'funding-conditional'}],input),/eligibility/);
+});
+test('hybrid sales consume one shared resource across product and service allocations',()=>{
+ const activity=(name,rate,allocation)=>[
+  row(name+'-price','sale-price','20',{activity:name}),row(name+'-cost','variable-cost','12',{activity:name}),
+  row(name+'-demand','demand','',{activity:name,quantity:'8'}),
+  row(name+'-capacity','capacity','',{activity:name,quantity:'8'}),
+  row(name+'-allocated','allocated-sales','',{activity:name,quantity:allocation}),
+  row(name+'-hours','resource-use',rate,{activity:name,resource:'Crew hours'})
+ ];
+ const options={...scope,inputs:{price:'20',variableCost:'12',fixedCosts:'40',goal:'20',capacity:'10'}};
+ for(const activityRows of [activity('Product','1','3'),activity('Service','2','3'),
+  [...activity('Product','1','3'),...activity('Service','2','3')]]){
+  const base=[row('fixed','fixed-expense','40'),row('crew','resource-limit','9',{resource:'Crew hours'}),...activityRows];
+  const report=reconcile('health',base,options);
+  const hybrid=activityRows.length===12;
+  assert.equal(result(report)['Operating result at feasible sales'],hybrid?'USD 8.00':'-USD 16.00');
+  if(hybrid)assert.throws(()=>reconcile('health',base.map(entry=>entry.source==='crew'?{...entry,amount:'8'}:entry),options),/shared capacity/);
+ }
+});
+test('journal cash uses recorded settlements and identifies its provenance independently of operator claims',()=>{
+ const payment=(id,numerator)=>({id,effectiveAt:'2026-01-04T00:00:00Z',amount:{numerator,denominator:'1'}});
+ const journalRows=recordedCash([
+  {currency:'USD',payments:[payment('receipt','40')],refunds:[payment('refund','15')]},
+  {currency:'USD',supplier:true,payments:[payment('paid','5'),{...payment('reversed','20'),reversedBy:'replacement'}]}
+ ],scope);
+ const report=reconcile('startupRunway',[],{...scope,inputs:['20','0','20'],journalRows});
+ assert.deepEqual(report.find(section=>section.headers?.[0]==='Month').rows[0],
+  ['2026-01','USD 20.00','Unrecorded','USD 20.00','USD 0.00','USD 40.00']);
+ assert.equal(report[2].rows[0][3],'actual · Toolkit journal');
+ assert.throws(()=>reconcile('startupRunway',[{...journalRows[0]}],{...scope,inputs:['20','0','20'],journalRows}),/each source line/);
 });
