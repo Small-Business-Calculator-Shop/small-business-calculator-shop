@@ -338,8 +338,8 @@
       if(row&&row.credited.sub(row.gross).n>0n)return null;
       const provenance=correction?{correctionId:correction.id,evidence:correction.evidence}:{};
 
-      if(!taxable)return {...provenance,lineId,method:'no issued invoice tax',tax:zero.exact(),net:amount.exact()};
       if(!row)return null;
+      if(!taxable)return {...provenance,lineId,method:'no issued invoice tax',tax:zero.exact(),net:amount.exact()};
       if(!row.tax.n)return {...provenance,lineId,method:'proportional issued line',tax:zero.exact(),net:amount.exact()};
       if(!row.gross.n||row.credited.sub(row.gross).n>0n)return null;
       const cumulative=settle(row.tax.mul(row.credited.div(row.gross)),digits);
