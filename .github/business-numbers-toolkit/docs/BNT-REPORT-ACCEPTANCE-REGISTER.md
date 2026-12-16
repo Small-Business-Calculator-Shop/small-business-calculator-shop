@@ -367,3 +367,8 @@ The linked hybrid fixture independently expects USD 50 planned line revenue, USD
 | 08–10, 16, 18–20 · remaining gates | Jurisdiction-specific credit treatment, source authenticity, human interpretation, device accessibility, complete timing scope and release remain separately gated. General historical invoice-level charges and credits without reliable line evidence remain unresolved. |
 
 The new workflow adds one STD-029 obligation distinct from the original inventory. The correction fixture does not establish source authenticity or independent acceptance.
+
+
+### Tax-free historical credit attribution — follow-up evidence
+
+The shared invoice-credit allocator now keeps an unattributed historical credit unresolved on a tax-free, multi-line issued invoice instead of returning a zero-tax/net amount with no line identity. A later credit with an explicit issued line continues to allocate independently. Native regression `tax-free multi-line historical credits retain unresolved line attribution` passed in GitHub Actions run 49839604077; browser/accessibility and overall consolidated CI were still running when this entry was recorded. This is scoped engineering evidence for STD-032 source attribution and historical integrity, not independent source authentication, complete criterion acceptance, or release authorization. Existing HOLD conditions remain unchanged.
