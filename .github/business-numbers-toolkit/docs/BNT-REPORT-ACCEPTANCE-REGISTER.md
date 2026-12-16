@@ -355,3 +355,15 @@ Progress describes scoped criterion evidence. No report in either family advance
 
 
 The linked hybrid fixture independently expects USD 50 planned line revenue, USD 15 planned direct cost, USD 36 recorded line revenue after credit, USD 17 recorded direct cost and USD 19 direct contribution, for a USD 16 unfavorable variance. Earlier recorded cutoffs preserve their own planned and actual amounts. Pricing edits after order capture cannot alter the pinned basis. The workflow does not assign older or unlinked orders to a plan by description.
+
+
+### Shared credit allocation and historical provenance
+
+| STD-032 scope | Verified engineering evidence |
+|---|---|
+| 02, 04 and 07 · source and allocations | New credits require an attributable issued line or a documented stock return. A sole issued line without separate charges can be inferred. Earlier unallocated credits block further line credits on the affected invoice until reconciled. Gross and cumulative tax allocations remain within the issued line balances. |
+| 03, 05, 06 and 11 · result, updates and history | A confirmed journal action records a historical credit ID, issued invoice line, evidence reference, reason and actor. At the later cutoff the hybrid fixture recovers USD 0.40 allocated tax and a USD 16 unfavorable contribution variance. The earlier cutoff retains the gap. Original issued credit and cash records are preserved. |
+| 12–15 and 17 · report evidence | The same allocation rules feed returns, sales-channel contribution, RPT-U-008 and RPT-U-024. The latter two disclose dated internal correction evidence and retain the common journal filters. Offline browser checks cover both report exports in all six formats. |
+| 08–10, 16, 18–20 · remaining gates | Jurisdiction-specific credit treatment, source authenticity, human interpretation, device accessibility, complete timing scope and release remain separately gated. General historical invoice-level charges and credits without reliable line evidence remain unresolved. |
+
+The new workflow adds one STD-029 obligation distinct from the original inventory. The correction fixture does not establish source authenticity or independent acceptance.

@@ -485,6 +485,33 @@ test('hybrid completed-quantity invoices reconcile service credits, cash and cor
  assert(texts.includes('["Direct contribution","USD 17.50","USD 13.00"]'));
 
  assert.equal(workingCapital(journal).sections.some(section=>section.headers?.includes('Net receivable')),false);
+ const legacy=structuredClone(journal);
+ const historical=legacy.transactions.find(command=>command.documentNumber==='TR-CN');
+ const originalCredit=historical.issuedSnapshot;
+ historical.creditTaxVersion=2;
+ delete historical.creditLineId;
+ delete originalCredit.creditTax;
+ delete originalCredit.creditLineId;
+ // A legacy credit with no line basis remains visible, while an unsupported refund is absent from this fixture.
+ legacy.transactions=legacy.transactions.filter(command=>command.type!=='customerRefund');
+ assert.equal(merchandiseSales('all',legacy).performance[0].variance,null);
+ const correction={type:'recordCreditAllocation',id:'historical-credit-evidence',actorId:'owner',confirmed:true,
+  poId,creditId:'TR-CN',creditLineId:'2',creditEvidence:'Credit worksheet CW-52',reason:'Verified issued service line'};
+ assert.throws(()=>record(legacy,{...correction,creditLineId:'3'},'2026-01-08T00:00:00Z'),/issued invoice/);
+ const corrected=record(legacy,correction,'2026-01-08T00:00:00Z');
+ const correctedReport=merchandiseSales('all',corrected);
+ assert.deepEqual(correctedReport.performance[0].variance,{numerator:'-16',denominator:'1'});
+ assert.deepEqual(correctedReport.creditEvidence[0].tax,{numerator:'2',denominator:'5'});
+ assert.equal(correctedReport.creditEvidence[0].evidence,'Credit worksheet CW-52');
+ assert.equal(merchandiseSales('all',corrected,{recorded:'2026-01-07T23:59:59Z'}).performance[0].variance,null);
+ assert.deepEqual(snapshot(corrected).commercial[0].documents.find(doc=>doc.id==='TR-CN'),originalCredit);
+ assert.throws(()=>record(corrected,{...correction,id:'duplicate-credit-evidence'},'2026-01-09T00:00:00Z'),/already has recorded/);
+ const withoutLine={type:'issueCustomerDocument',documentKind:'credit note',documentNumber:'TR-CN-NEW',
+  id:'ambiguous-new-credit',actorId:'owner',confirmed:true,poId,businessName:'Fixture',
+  invoice:'TR-02',amount:'1',reason:'Adjustment'};
+ assert.throws(()=>record(corrected,withoutLine,'2026-01-09T00:00:00Z'),/Choose an issued invoice line/);
+ const withLine=record(corrected,{...withoutLine,creditLineId:'2'},'2026-01-09T00:00:00Z');
+ assert.equal(withLine.transactions.at(-1).issuedSnapshot.creditTax.lineId,'2');
  const documents=snapshot(journal).commercial[0].documents.filter(doc=>doc.kind==='invoice');
  assert.deepEqual(documents.map(doc=>doc.lines.map(line=>line.quantity.numerator)),[['1','1'],['1','1']]);
 });

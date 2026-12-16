@@ -323,6 +323,12 @@ async function verify(name, engine) {
         businessName:'Fixture',profitabilityVersion:1,merchandiseSalesClass:'retail'});
       post('issueCustomerDocument',{poId:customerId,documentKind:'credit note',documentNumber:'RET-PRICE-CREDIT',
         businessName:'Fixture',invoice:'RET-INV',creditLineId:'1',amount:'1',reason:'Price adjustment'});
+      const legacyCredit=inventory.transactions.at(-1);
+      delete legacyCredit.creditTaxVersion;
+      delete legacyCredit.creditLineId;
+      delete legacyCredit.issuedSnapshot.creditLineId;
+      delete legacyCredit.issuedSnapshot.creditTax;
+
       const depositPO=post('customerPO',{party:'Fixture deposit customer',reference:'DEP-PO',currency:'USD',issuedOn:'2026-12-01',
         expectedTotal:'10',lines:[{sku:'p',quantity:'1',price:'10'}]});
       post('convertCustomerPO',{poId:depositPO,salesRef:'DEP-SO'});
@@ -358,6 +364,16 @@ async function verify(name, engine) {
     await page.reload();
     await page.getByRole('button',{name:'Inventory',exact:true}).click();
     const overheadForm=page.locator('#inventory-commerce');
+    await overheadForm.locator('[name="type"]').selectOption('recordCreditAllocation');
+    await overheadForm.locator('[name="poId"]').selectOption({label:'RET-PO · Fixture customer · converted'});
+    await overheadForm.locator('[name="creditId"]').selectOption('RET-PRICE-CREDIT');
+    await overheadForm.locator('[name="creditLineId"]').selectOption('1');
+    for(const [name,value] of Object.entries({creditEvidence:'Credit worksheet CW-52',reason:'Verified price adjustment',actorId:'Fixture'}))
+      await overheadForm.locator('[name="'+name+'"]').fill(value);
+    await overheadForm.locator('[name="confirmed"]').check();
+    await overheadForm.getByRole('button',{name:'Save commercial transaction'}).click();
+    await page.locator('#commercial-status').getByText('Transaction recorded.',{exact:true}).waitFor();
+
     await overheadForm.locator('[name="type"]').selectOption('recordServiceFulfillment');
     await overheadForm.locator('[name="poId"]').selectOption({label:'SERVICE-PO · Fixture service customer · converted'});
     for(const [name,value] of Object.entries({quantity:'1',amount:'3',serviceEvidence:'Service ticket 44',actorId:'Fixture'}))
@@ -817,7 +833,7 @@ async function verify(name, engine) {
               .locator('th,td').allTextContents();
             assert.deepEqual(await cells('Net billed'),['CONTRIB-RETURN','USD 10.00','USD 4.00','RET-INV']);
             assert.deepEqual(await cells('Net cash'),['CONTRIB-RETURN','USD 10.00','USD 7.00','-USD 3.00']);
-            assert.deepEqual(await cells('Invoiced contribution'),['CONTRIB-RETURN','USD 0.00','USD 0.00','USD 4.00','Reconciled']);
+            assert.deepEqual(await cells('Invoiced contribution'),['CONTRIB-RETURN','USD 0.00','USD 0.00','USD 4.00','Reconciled · historical credit tax reconstructed']);
             assert(await output.getByText('Reconciled invoiced contribution USD 4.00 · 1 of 2 orders',{exact:true}).isVisible());
             assert.deepEqual(await cells('After recorded overhead'),['CONTRIB-RETURN','USD 1.50','USD 2.50','RENT-DEC']);
             assert(await output.getByText('Contribution after recorded overhead USD 2.50 · 1 of 2 orders',{exact:true}).isVisible());
@@ -845,9 +861,11 @@ async function verify(name, engine) {
           if(selection.startsWith('merchandise-sales-')&&selection!=='merchandise-sales-all')assert(lines.includes('Snapshot contribution USD 0.00'),id+' '+format+' contribution');
           if(selection==='merchandise-sales-all')for(const value of ['DEP-SO','Unclassified','Net billed USD 12.00','Net cash USD 9.00','Billed less cash USD 3.00','Service ticket 44','USD 3.50'])
             assert(lines.includes(value),id+' '+format+' '+value);
+          if(['merchandise-sales-all','consolidatedRecords'].includes(selection))
+            assert(lines.join('').replace(/\s/g,'').includes('CreditworksheetCW-52'),id+' '+format+' historical allocation evidence');
           if(selection==='merchandise-sales-all')assert(lines.join('').replace(/\s/g,'').includes('Directcostperunit'),id+' '+format+' service costing');
           if(selection==='merchandise-sales-all')assert(lines.join('').replace(/\s/g,'').includes('UTIL-DEC')&&lines.join('').replace(/\s/g,'').includes('Sourcesmatched'),id+' '+format+' expense coverage');
-          if(selection==='merchandise-sales-retail')for(const value of ['CONTRIB-RETURN','RET-INV','USD 4.00','USD 7.00','-USD 3.00','Reconciled','RENT-DEC','USD 1.50','USD 2.50'])
+          if(selection==='merchandise-sales-retail')for(const value of ['CONTRIB-RETURN','RET-INV','USD 4.00','USD 7.00','-USD 3.00','RENT-DEC','USD 1.50','USD 2.50'])
             assert(lines.includes(value),id+' '+format+' '+value);
           checks.push(id+'/'+format+'/source-review-pdf');
         }

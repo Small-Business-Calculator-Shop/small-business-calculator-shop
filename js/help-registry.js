@@ -87,6 +87,7 @@ const transactions={
     cancelCustomerSO:'Cancel an unfulfilled, unbilled sale to release reservations. Resolve existing shipments, invoices or payments first.',
     customerReturn:'Use a documented return against the original fulfillment. The system restores returned units and preserves their historical cost lineage.',
     supplierInvoice:'Match a supplier invoice to a recorded delivery. An invoice match does not add stock or automatically record a payment.',
+    recordCreditAllocation:'Choose an unallocated historical credit and an issued invoice line. Supply source evidence and a reason. This separate journal entry supplies reporting lineage while preserving the issued credit and cash history.',
     customerRefund:'Record cash already returned to the customer against an issued stock-return credit or an issued credit allocated to a service line. Enter the actual payment reference and amount.',
     recordServiceFulfillment:'Choose the service line and enter the completed quantity, actual direct cost and source reference. Enter a recorded zero cost only when the direct cost was zero. To void a completion, correct it to zero quantity and zero cost and provide a reason. Exclude costs already included in stock, delivery or overhead.',
     recordExpenseControl:'Use the period statement total and source count. For source-level assurance, list each statement reference and amount. Equal totals can conceal mismatched sources. Correct a saved control when the underlying records change.',

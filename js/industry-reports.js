@@ -195,7 +195,7 @@ window.ToolkitIndustryReports = (() => {
     const stock=ToolkitInventoryReports.investment(inventory,scope);
     sections.push({text:stock.title,heading:true},...stock.sections.slice(1));
     if(inventory){
-      const {operatingSummary,performance}=ToolkitInventoryReports.merchandiseSales('all',inventory,scope);
+      const {operatingSummary,performance,creditEvidence}=ToolkitInventoryReports.merchandiseSales('all',inventory,scope);
       if(operatingSummary?.length){
         sections.push({text:'Recorded sales and expenses · Source RPT-U-008',heading:true},
          {headers:['Currency','Net billed','Net customer cash','Recorded expenses','Operating result','Reconciled issued orders'],
@@ -212,7 +212,8 @@ window.ToolkitIndustryReports = (() => {
           row.activityMix.map(group=>[row.currency,group.kind,group.reconciled+' of '+group.issued,
            group.contribution===null?'Unavailable':BNTFinancialKernel.money(group.contribution,row.currency)]))},
          {text:'Order type reflects the entire order. Hybrid contribution is counted once. Review period expense control coverage in the recorded sales operating report.'});
-        sections.push(...ToolkitInventoryReports.performanceSections(performance??[]));
+        sections.push(...ToolkitInventoryReports.performanceSections(performance??[]),
+         ...ToolkitInventoryReports.creditEvidenceSections(creditEvidence??[]));
       }
     }
     if(inventory){

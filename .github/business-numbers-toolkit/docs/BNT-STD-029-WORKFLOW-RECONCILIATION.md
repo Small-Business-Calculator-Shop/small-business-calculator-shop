@@ -3579,6 +3579,7 @@ The workflow ID identifies one observation when its full component sequence is p
 | COMMERCIAL/recordDelivery | FD-03/06/14 | Incomplete engineering requirement |  |  |
 | COMMERCIAL/customerReturn | FD-03/06/14 | Incomplete engineering requirement |  |  |
 | COMMERCIAL/recordServiceFulfillment | FD-03/06/14 | Incomplete engineering requirement |  |  |
+| COMMERCIAL/recordCreditAllocation | FD-03/06/14 | Incomplete engineering requirement |  |  |
 | COMMERCIAL/customerRefund | FD-03/06/14 | Incomplete engineering requirement |  |  |
 | COMMERCIAL/supplierInvoice | FD-03/06/14 | Incomplete engineering requirement |  |  |
 | COMMERCIAL/commercialPayment | FD-03/06/14 | Incomplete engineering requirement |  |  |

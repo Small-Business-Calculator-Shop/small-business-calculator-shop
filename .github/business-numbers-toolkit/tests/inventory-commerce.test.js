@@ -57,7 +57,7 @@ test('customer PO converts once and captures customer-safe immutable document in
   post('commercialPayment',{poId,paymentRef:'payment-1',amount:'3'});
   issue('payment receipt','RC1',{paymentRef:'payment-1'});
   issue('internal profitability report','PROFIT');
-  issue('credit note','CR1',{invoice:'I1',amount:'2',reason:'Goodwill'});
+  issue('credit note','CR1',{invoice:'I1',creditLineId:'1',amount:'2',reason:'Goodwill'});
   assert.throws(()=>issue('credit note','CR2',{invoice:'I1',amount:'20',reason:'Adjustment'}),/exceeds/);
   const docs = view().commercial[0].documents;
   assert.deepEqual(docs[1],original);

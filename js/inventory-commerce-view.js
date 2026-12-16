@@ -7,7 +7,7 @@ window.ToolkitInventoryCommerceView = (() => {
     customerPO: 'Capture customer purchase order', supplierPO: 'Create supplier purchase order',
     revisePO: 'Revise a draft purchase order', issueSupplierPO: 'Issue supplier purchase order',
     receiveSupplierPO: 'Receive supplier delivery', cancelSupplierPO: 'Cancel supplier purchase order',
-    convertCustomerPO: 'Convert customer PO to sales order', cancelCustomerSO:'Cancel sales order', recordDelivery:'Record delivery status', customerReturn: 'Record a customer return', supplierInvoice: 'Match supplier invoice to a receipt', commercialPayment: 'Record payment', customerRefund:'Record customer cash refund', reverseSupplierInvoice: 'Reverse supplier invoice booking', reverseSupplierPayment: 'Reverse supplier payment',
+    convertCustomerPO: 'Convert customer PO to sales order', cancelCustomerSO:'Cancel sales order', recordDelivery:'Record delivery status', customerReturn: 'Record a customer return', supplierInvoice: 'Match supplier invoice to a receipt', commercialPayment: 'Record payment', customerRefund:'Record customer cash refund', recordCreditAllocation:'Reconcile a historical credit line', reverseSupplierInvoice: 'Reverse supplier invoice booking', reverseSupplierPayment: 'Reverse supplier payment',
     recordExpenseControl:'Record period expense control',
     recordSalesOverhead:'Record actual sales overhead',
     recordServiceFulfillment:'Record completed service and actual cost',
@@ -39,6 +39,7 @@ window.ToolkitInventoryCommerceView = (() => {
     supplierInvoice:['poId','receiptId','invoice','quantity','amount','replaces'],
     reverseSupplierInvoice:['poId','reverses','reason'], reverseSupplierPayment:['poId','reverses','reason'],
     customerRefund:['poId','creditId','paymentRef','amount','reason'],
+    recordCreditAllocation:['poId','creditId','creditEvidence','reason'],
     commercialPayment:['poId','paymentRef','amount','invoice','replaces'],
     recordServiceFulfillment:['poId','lineId','quantity','amount','serviceEvidence','serviceLabor','serviceMaterials','replaces','reason'],
     recordExpenseControl:['currency','costPeriod','amount','expenseSourceCount','expenseStatement','overheadEvidence','replaces','reason'],
@@ -182,7 +183,8 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('totalDriver','Total driver across all costs in the source')
       + field('overheadOrders','Sales order and driver quantity per line (optional)', '<textarea name="overheadOrders" rows="4" placeholder="SO-00001, 2"></textarea>')
       + field('lineId','Order line',select('lineId',[]))
-      + field('creditLineId','Issued invoice line for general credit',select('creditLineId',[]))
+      + field('creditEvidence','Historical credit allocation evidence reference')
+      + field('creditLineId','Issued invoice line for credit allocation',select('creditLineId',[]))
       + Object.entries(labels).map(([name,label]) => {
         if(name==='terms')return field(name,label,select(name,[['','Select payment terms'],...paymentTerms.map(t=>[t,t])]));
         if (name === 'receiptId') return field(name,label,select(name,[]));
@@ -293,7 +295,10 @@ window.ToolkitInventoryCommerceView = (() => {
       const selected = orders.find(o => o.id === controls('poId').value);
       if(fields.has('creditId')){
         const control=controls('creditId'),previous=control.value;
-        const credits=selected?.documents.filter(doc=>ToolkitInventoryCommerce.refundableCustomerCredit(selected,doc))??[];
+        const credits=selected?.documents.filter(doc=>type==='recordCreditAllocation'
+          ?doc.kind==='credit note'&&!doc.creditLineId&&!doc.creditTax?.lineId&&!doc.returnId&&
+           !selected.creditAllocationEvidence?.some(row=>row.creditId===doc.id)
+          :ToolkitInventoryCommerce.refundableCustomerCredit(selected,doc))??[];
         control.innerHTML=options([['','Select a credit note'],...credits.map(doc=>[doc.id,doc.id+' · '+money(doc.amount,doc.currency)])]);
         if(credits.some(doc=>doc.id===previous))control.value=previous;
       }
@@ -303,13 +308,15 @@ window.ToolkitInventoryCommerceView = (() => {
         control.innerHTML=options([['','No linked stock return'],...available.map(entry=>[entry.id,entry.reference+' · line '+entry.lineId])]);
         if(available.some(entry=>entry.id===previous))control.value=previous;
       }
-      if(fields.has('returnId')&&!controls('returnId').value){
-        const invoice=selected?.documents.find(doc=>doc.kind==='invoice'&&doc.id===controls('invoice').value.trim());
+      if(type==='recordCreditAllocation'||fields.has('returnId')&&!controls('returnId').value){
+        const credit=type==='recordCreditAllocation'?selected?.documents.find(doc=>doc.id===controls('creditId').value):null;
+        const invoice=selected?.documents.find(doc=>doc.kind==='invoice'&&
+          doc.id===(type==='recordCreditAllocation'?credit?.invoice:controls('invoice').value.trim()));
         if(invoice){
           fields.add('creditLineId');
           const picker=controls('creditLineId'),previous=picker.dataset.invoice===invoice.id?picker.value:'';
           picker.dataset.invoice=invoice.id;
-          picker.innerHTML=options([['','No line specified'],...invoice.lines.map(line=>[line.lineId,line.description])]);
+          picker.innerHTML=options([['','Select issued line'],...invoice.lines.map(line=>[line.lineId,line.description])]);
           if(invoice.lines.some(line=>line.lineId===previous))picker.value=previous;
         }
       }

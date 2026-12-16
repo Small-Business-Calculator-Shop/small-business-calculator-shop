@@ -3579,6 +3579,7 @@ Candidate checkpoints and unresolved dispositions. These rows are not an approve
 | COMMERCIAL/recordDelivery | FD-03/06/14 | Post, deny invalid input, reconcile dependent effects and preserve audit for recordDelivery | js/inventory-commerce.js | procedure-gap |
 | COMMERCIAL/customerReturn | FD-03/06/14 | Post, deny invalid input, reconcile dependent effects and preserve audit for customerReturn | js/inventory-commerce.js | procedure-gap |
 | COMMERCIAL/recordServiceFulfillment | FD-03/06/14 | Post, deny invalid input, reconcile dependent effects and preserve audit for recordServiceFulfillment | js/inventory-commerce.js | procedure-gap |
+| COMMERCIAL/recordCreditAllocation | FD-03/06/14 | Post, deny invalid input, reconcile dependent effects and preserve audit for recordCreditAllocation | js/inventory-commerce.js | procedure-gap |
 | COMMERCIAL/customerRefund | FD-03/06/14 | Post, deny invalid input, reconcile dependent effects and preserve audit for customerRefund | js/inventory-commerce.js | procedure-gap |
 | COMMERCIAL/supplierInvoice | FD-03/06/14 | Post, deny invalid input, reconcile dependent effects and preserve audit for supplierInvoice | js/inventory-commerce.js | procedure-gap |
 | COMMERCIAL/commercialPayment | FD-03/06/14 | Post, deny invalid input, reconcile dependent effects and preserve audit for commercialPayment | js/inventory-commerce.js | procedure-gap |

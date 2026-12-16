@@ -309,7 +309,7 @@
       ...(money ? {shipping: (contributionModel?deliveryRevenue:fulfills&&prior.length?zero:order.shipping).exact(),
         duties: (contributionModel||fulfills&&prior.length?zero:order.duties).exact()} : {})};
   }
-  function invoiceCreditAllocations(order,invoice,credits){
+  function invoiceCreditAllocations(order,invoice,credits,{useCorrections=false}={}){
     const digits=new Intl.NumberFormat('en',{style:'currency',currency:invoice.currency}).resolvedOptions().maximumFractionDigits;
     const rows=new Map(invoice.lines.map(line=>{
       const original=order.lines.find(entry=>entry.id===line.lineId);
@@ -318,29 +318,73 @@
       return [line.lineId,{tax,gross:settle(rational(line.total),digits),credited:zero,allocated:zero}];
     }));
     const noCharges=!rational(invoice.shipping).n&&!rational(invoice.duties).n;
+    const corrections=useCorrections?new Map((order.creditAllocationEvidence??[]).map(row=>[row.creditId,row])):new Map();
     const taxable=[...rows.values()].some(row=>row.tax.n);
     let ambiguous=false;
     return credits.map(credit=>{
       const returned=order.returns.find(entry=>entry.id===credit.returnId);
-      const lineId=credit.creditTax?.lineId||credit.creditLineId||returned?.lineId||
+      const correction=corrections.get(credit.id);
+      const lineId=credit.creditTax?.lineId||credit.creditLineId||returned?.lineId||correction?.lineId||
         (noCharges&&invoice.lines.length===1?invoice.lines[0].lineId:undefined);
       const row=rows.get(lineId),amount=rational(credit.amount);
       if(row)row.credited=row.credited.add(amount);
       if(credit.creditTax){
+        if(correction&&!credit.creditTax.lineId&&row){
+          row.allocated=row.allocated.add(rational(credit.creditTax.tax));
+          return {...credit.creditTax,lineId,correctionId:correction.id,evidence:correction.evidence};
+        }
         if(row)row.allocated=row.allocated.add(rational(credit.creditTax.tax));
         return credit.creditTax;
       }
       if(row&&row.credited.sub(row.gross).n>0n)return null;
-      if(!taxable)return {lineId,method:'no issued invoice tax',tax:zero.exact(),net:amount.exact()};
+      const provenance=correction?{correctionId:correction.id,evidence:correction.evidence}:{};
+
+      if(!taxable)return {...provenance,lineId,method:'no issued invoice tax',tax:zero.exact(),net:amount.exact()};
       if(!row){ambiguous=true;return null;}
-      if(!row.tax.n)return {lineId,method:'proportional issued line',tax:zero.exact(),net:amount.exact()};
+      if(!row.tax.n)return {...provenance,lineId,method:'proportional issued line',tax:zero.exact(),net:amount.exact()};
       if(ambiguous||!row.gross.n||row.credited.sub(row.gross).n>0n)return null;
       const cumulative=settle(row.tax.mul(row.credited.div(row.gross)),digits);
       const tax=cumulative.sub(row.allocated);
       if(tax.n<0n||tax.sub(amount).n>0n)return null;
       row.allocated=cumulative;
-      return {lineId,method:'proportional issued line',tax:tax.exact(),net:amount.sub(tax).exact()};
+      return {...provenance,lineId,method:'proportional issued line',tax:tax.exact(),net:amount.sub(tax).exact()};
     });
+  }
+
+  function recordCreditAllocation(order,cmd){
+    const credit=order.documents.find(doc=>doc.kind==='credit note'&&doc.id===cmd.creditId);
+    const invoice=credit&&order.documents.find(doc=>doc.kind==='invoice'&&doc.id===credit.invoice);
+    if(order.supplier||!invoice||credit.returnId||credit.creditLineId||credit.creditTax?.lineId||
+      !invoice.lines.some(line=>line.lineId===cmd.creditLineId))
+      throw Error('Choose an unallocated historical credit and a line on its issued invoice.');
+    const entries=order.creditAllocationEvidence??[];
+    if(entries.some(row=>row.creditId===credit.id))throw Error('This credit already has recorded allocation evidence.');
+    const evidence=text(cmd.creditEvidence,'credit allocation source reference');
+    if(entries.some(row=>row.evidence.normalize('NFKC').toUpperCase()===evidence.normalize('NFKC').toUpperCase()))
+      throw Error('This credit allocation source is already recorded.');
+    const correction={id:cmd.id,creditId:credit.id,lineId:cmd.creditLineId,evidence,
+      actorId:cmd.actorId,effectiveAt:cmd.effectiveAt,reason:text(cmd.reason,'allocation reason')};
+    const credits=order.documents.filter(doc=>doc.kind==='credit note'&&doc.invoice===invoice.id);
+    const revised={...order,creditAllocationEvidence:[...entries,correction]};
+    const allocations=invoiceCreditAllocations(revised,invoice,credits,{useCorrections:true});
+    const resolved=allocations[credits.indexOf(credit)];
+    const line=invoice.lines.find(row=>row.lineId===correction.lineId);
+    const digits=new Intl.NumberFormat('en',{style:'currency',currency:invoice.currency}).resolvedOptions().maximumFractionDigits;
+    const allocatedGross=credits.reduce((total,doc,index)=>allocations[index]?.lineId===line.lineId
+      ?total.add(rational(doc.amount)):total,zero);
+    const original=order.lines.find(row=>row.id===line.lineId);
+    const issuedTax=line.taxDetails?rational(line.taxDetails.tax):original.tax.mul(rational(line.quantity).div(original.quantity));
+    const allocatedTax=allocations.reduce((total,row)=>row?.lineId===line.lineId?total.add(rational(row.tax)):total,zero);
+    const incomplete=credits.some((doc,index)=>{
+      if(allocations[index])return false;
+      const returned=order.returns.find(row=>row.id===doc.returnId);
+      const assigned=doc.creditLineId||returned?.lineId||revised.creditAllocationEvidence.find(row=>row.creditId===doc.id)?.lineId;
+      return assigned===line.lineId;
+    });
+    if(!resolved?.lineId||incomplete||allocatedGross.sub(settle(rational(line.total),digits)).n>0n||
+       allocatedTax.sub(settle(issuedTax,digits)).n>0n)
+      throw Error('The evidence cannot be allocated within the issued line and tax balances.');
+    order.creditAllocationEvidence=revised.creditAllocationEvidence;
   }
 
   function recordSalesOverhead(work,cmd){
@@ -601,6 +645,8 @@
       entries.push({id,lineId:line.id,quantity:completed.exact(),cost:cost.exact(),evidence,effectiveAt,
         ...(breakdown?{labor:breakdown.labor.exact(),materials:breakdown.materials.exact()}:{}),
         ...(prior?{replaces:prior.id,reason}:{})});
+    } else if(type==='recordCreditAllocation'){
+      recordCreditAllocation(order,cmd);
     } else if (type === 'customerRefund') {
       if(order.supplier||order.state!=='converted')throw Error('Choose a converted customer order');
       const credit=order.documents.find(doc=>doc.id===cmd.creditId&&refundableCustomerCredit(order,doc));
@@ -713,20 +759,25 @@
             }
           }
         }
-        if(cmd.creditTaxVersion===2){
+        if([2,3].includes(cmd.creditTaxVersion)){
           const digits=new Intl.NumberFormat('en',{style:'currency',currency:invoice.currency}).resolvedOptions().maximumFractionDigits;
           if(settle(amount,digits).sub(amount).n)throw Error('Enter a credit in currency minor units');
           if(cmd.creditLineId&&(cmd.returnId||!invoice.lines.some(line=>line.lineId===cmd.creditLineId)))
             throw Error('Choose a line from the issued invoice for a general credit');
           const prior=order.documents.filter(doc=>doc.kind==='credit note'&&doc.invoice===invoice.id);
           const proposed={amount:amount.exact(),returnId:cmd.returnId,creditLineId:cmd.creditLineId};
-          const allocation=invoiceCreditAllocations(order,invoice,[...prior,proposed]).at(-1);
+          const allocated=invoiceCreditAllocations(order,invoice,[...prior,proposed],{useCorrections:cmd.creditTaxVersion===3});
+          const allocation=allocated.at(-1);
+          if(cmd.creditTaxVersion===3&&allocated.slice(0,-1).some(row=>!row?.lineId))
+            throw Error('Reconcile earlier unallocated credits before issuing another line credit.');
           if(cmd.creditLineId&&!allocation)throw Error('Credit exceeds the available line allocation or prior credits are unallocated');
+          if(cmd.creditTaxVersion===3&&!allocation?.lineId)
+            throw Error('Choose an issued invoice line or documented return with an available allocation.');
           creditTax=allocation;
         }
         const document = documentSnapshot(cmd, order, work, kind);
         order.documents.push({...document, lines: [], invoice: invoice.id, amount: amount.exact(),
-          ...(cmd.creditTaxVersion===2&&cmd.creditLineId?{creditLineId:cmd.creditLineId}:{}),
+          ...([2,3].includes(cmd.creditTaxVersion)&&cmd.creditLineId?{creditLineId:cmd.creditLineId}:{}),
           ...(cmd.returnId?{returnId:cmd.returnId}:{}),...(creditTax?{creditTax}:{}),
           reason: text(cmd.reason, 'credit reason')});
       } else order.documents.push(documentSnapshot(cmd, order, work, kind));
@@ -953,7 +1004,7 @@
   }
 
   const types = ['recordExpenseControl','recordSalesOverhead','saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
-    'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','recordServiceFulfillment','customerRefund','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
+    'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','recordServiceFulfillment','recordCreditAllocation','customerRefund','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
   const api = {apply, pinPerformancePlans, refundableCustomerCredit, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, unbilledSupplierReceipts, quotationReports, quotationReport, merchandiseSalesReports, invoiceCreditAllocations};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;
