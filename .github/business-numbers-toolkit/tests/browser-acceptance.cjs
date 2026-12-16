@@ -491,7 +491,7 @@ async function verify(name, engine) {
         checks.push(id+'/saved-forecast-result');
       }
       if(['cost','price'].includes(kind)){
-        const scoped=report.getByRole('table').filter({has:report.getByRole('columnheader',{name:'Recorded direct cost',exact:true})});
+        const scoped=report.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Recorded direct cost',exact:true})});
         assert(await scoped.getByText('USD 3.00',{exact:true}).isVisible());
       }
       if(kind==='price'){
