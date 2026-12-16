@@ -154,7 +154,7 @@ function reportChoices(){
    '<option value="'+esc(report.id)+'">'+esc(report.title+' · '+report.source.currency+' · '+report.date)+'</option>').join('');
  $('#turnoverScope').hidden=type!=='liveTurnover';
  $('#tradeJobScope').hidden=type!=='tradePurchasing';
- $('#supplierReportCutoffs').hidden=!supplierReportTypes.has(type)&&!Object.hasOwn(inventoryReportTypes,type)&&!merchandiseSalesType(type);
+ $('#supplierReportCutoffs').hidden=type!=='consolidatedRecords'&&!supplierReportTypes.has(type)&&!Object.hasOwn(inventoryReportTypes,type)&&!merchandiseSalesType(type);
  $('#propertyReportScope').hidden=!isPropertyReport(type);
  label.style.display=type==='summary'||type==='dataQuality'||readinessReportType(type)||Object.hasOwn(inventoryReportTypes,type)||merchandiseSalesType(type)||isPropertyReport(type)?'none':'block';
  label.firstChild.textContent=supplierReportTypes.has(type)?'Supplier order':'Saved product or decision';
@@ -198,9 +198,16 @@ function planningEvidenceSections(type,item){
   }).commercial,scope):[];
  return {sections:ToolkitPlanningEvidence.reconcile(type,rows,{...scope,journalRows}),scope,rows,journalRows,capitalId};
 }
+function journalReportScope(){
+ const utc=selector=>{
+  const value=$(selector).value;
+  return value?(value.length===16?value+':00':value)+'Z':undefined;
+ };
+ return {effective:utc('#supplierEffective'),recorded:utc('#supplierRecorded'),start:utc('#turnoverStart')};
+}
 function reportDocument(type,item){
  if(isQuoteReport(type))return ToolkitInventoryCommerce.quotationReport(type.slice(6),item);
- if(type==='consolidatedRecords')return ToolkitIndustryReports.consolidatedReport(state.industryReports??[],state.inventory);
+ if(type==='consolidatedRecords')return ToolkitIndustryReports.consolidatedReport(state.industryReports??[],state.inventory,journalReportScope());
  if(readinessReportType(type))return ToolkitIndustryReports.readinessReport(type,state.industryReports??[]);
  if(type==='dataQuality')return ToolkitDataQualityReport.report(state);
  if(isPropertyReport(type))return ToolkitPropertyRecords.report(type.slice(9),state.propertyPeriods??[],{
@@ -214,18 +221,16 @@ function reportDocument(type,item){
   return ToolkitIndustryReports.planningReport(type,item,{capital});
  }
  if(supplierReportTypes.has(type)||Object.hasOwn(inventoryReportTypes,type)||merchandiseSalesType(type)){
-  const utc=selector=>{
-   const value=$(selector).value;
-   return value?(value.length===16?value+':00':value)+'Z':undefined;
-  };
-  const asOf=utc('#supplierEffective'),recordedAsOf=utc('#supplierRecorded');
-  if(merchandiseSalesType(type))return ToolkitInventoryReports.merchandiseSales(type.slice('merchandise-sales-'.length),state.inventory,{effective:asOf,recorded:recordedAsOf});
-  if(Object.hasOwn(inventoryReportTypes,type))return ToolkitInventoryReports[inventoryReportTypes[type]](state.inventory,{effective:asOf,recorded:recordedAsOf,start:utc('#turnoverStart'),orderRef:$('#tradeJobReference').value.trim()});
+  const scopeOptions=journalReportScope(),{effective:asOf,recorded:recordedAsOf}=scopeOptions;
+  if(merchandiseSalesType(type))return ToolkitInventoryReports.merchandiseSales(type.slice('merchandise-sales-'.length),state.inventory,scopeOptions);
+  if(Object.hasOwn(inventoryReportTypes,type))return ToolkitInventoryReports[inventoryReportTypes[type]](state.inventory,{
+   ...scopeOptions,orderRef:$('#tradeJobReference').value.trim()
+  });
   const scope=supplierOrders(asOf,recordedAsOf);
   const model=ToolkitInventoryCommerce.supplierReport(type,item?scope.filter(order=>order.id===item):scope,{asOf,recordedAsOf});
   return {...model,title:(state.profile.name||'Business')+' - '+model.title};
  }
- const kind=reportKinds[type], title=kind?.[0]||'Business Summary';
+ const kind=reportKinds[type], title=type==='cost'?'Activity Costing':kind?.[0]||'Business Summary';
  const currency=item?.currency;
  const {Q,money,decimal}=BNTFinancialKernel;
  const storedDecimal=value=>{
@@ -255,6 +260,8 @@ function reportDocument(type,item){
  }
  if(type==='cost'){
   const c=calculate(item);
+  sections.push({text:'Activity type '+(item.activityType||'unrecorded')+' · Sale unit '+(item.saleUnit||'unrecorded')},
+   {text:'Uses saved activity cost inputs. Compare recorded stock and service fulfillment costs in the Recorded sales operating result.'});
   for(const [label,rows] of [['Materials / Ingredients',item.materials],['Packaging / Supplies',item.packaging]]){
    sections.push(heading(label),rows?.length?section(['Item','Purchased','Paid','Used','Batch cost'],
     rows.map(x=>[x.name||'Unnamed',x.buyQty+' '+x.buyUnit,cash(x.paid),x.used+' '+x.useUnit+(usesDropConversion(x)?' ('+dropDisclosure(x)+')':''),cash(costLine(x))])):{text:'None recorded.'});
@@ -273,6 +280,13 @@ function reportDocument(type,item){
  }
  if(type==='price'){
   sections.push(measures([['Target gross margin',percent(item.margin)],['Target selling price',cash(item.target)],['Regular selling price',cash(item.regularPrice)]]));
+  if(item.costBasis?.version===1&&item.costBasis.activityId===item.recordId&&item.costBasis.currency===currency){
+   sections.push(heading('Cost basis at decision time'),measures([
+    ['Saved activity',item.costBasis.activityId],['Activity type',item.costBasis.activityType],
+    ['Recorded unit cost',cash(item.costBasis.unitCost)],['Batch yield',item.costBasis.yield],
+    ...Object.entries(item.costBasis.components??{}).map(([component,value])=>['Batch '+component,cash(value)])
+   ]),{text:'The decision preserves its original costing inputs. Later activity changes require a new pricing decision.'});
+  }else sections.push({text:'The pricing decision has no preserved unit-cost snapshot.'});
   const target=storedDecimal(item.target),regular=storedDecimal(item.regularPrice);
   const guidance=!target||!regular?'Record both prices before comparing the regular price with the target.'
    :target.sub(regular).n>0n?'The saved regular price falls below the target. Review price or included cost before using it.'
@@ -652,7 +666,10 @@ $('#calculate')?.addEventListener('click',async()=>{try{const r={id:editingId||u
 $$('.editRecord').forEach(b=>b.onclick=()=>{editingId=b.dataset.id;render();window.scrollTo(0,0)});
 $$('.deleteRecord').forEach(b=>b.onclick=async()=>{const r=state.records.find(x=>x.id===b.dataset.id);if(!r||!confirm(`Delete ${r.name}? This does not delete previously saved decisions.`))return;const old=state.records.slice();state.records=state.records.filter(x=>x.id!==r.id);if(!await save()){state.records=old;alert(storageError)}render()});
 $('#cancelEdit')?.addEventListener('click',()=>{editingId=null;render()});
-$('#runPrice')?.addEventListener('click',()=>{try{const r=requireProduct(),m=number($('#margin').value);if(!Number.isFinite(m)||m<0||m>=100)throw Error('Enter a target margin from 0 to less than 100%.');const c=calculate(r),target=c.unit/(1-m/100);showResult(`<div class="grid">${metric('Recorded unit cost',fmt(c.unit))}${metric('Target selling price',fmt(target))}${metric('Current selling price',fmt(r.price))}${metric('Current gross margin',c.margin.toFixed(1)+'%')}</div><p class="muted">Based on entered costs, not guaranteed take-home income.</p><button class="primary" id="saveDecision">Save Pricing Decision</button><div id="decisionStatus"></div>`);saveDecisionButton('prices',{recordId:r.id,currency:r.currency,productName:r.name,margin:m,target,regularPrice:r.price})}catch(e){showResult(alert(e.message,'error'))}});
+$('#runPrice')?.addEventListener('click',()=>{try{const r=requireProduct(),m=number($('#margin').value);if(!Number.isFinite(m)||m<0||m>=100)throw Error('Enter a target margin from 0 to less than 100%.');const c=calculate(r),target=c.unit/(1-m/100);showResult(`<div class="grid">${metric('Recorded unit cost',fmt(c.unit))}${metric('Target selling price',fmt(target))}${metric('Current selling price',fmt(r.price))}${metric('Current gross margin',c.margin.toFixed(1)+'%')}</div><p class="muted">Based on entered costs, not guaranteed take-home income.</p><button class="primary" id="saveDecision">Save Pricing Decision</button><div id="decisionStatus"></div>`);saveDecisionButton('prices',{recordId:r.id,currency:r.currency,productName:r.name,margin:m,target,regularPrice:r.price,
+ costBasis:{version:1,activityId:r.id,currency:r.currency,activityType:r.activityType||'Unrecorded',yield:r.yield,
+  unitCost:c.unit,components:{materials:c.materials,packaging:c.packaging,labor:c.labor,other:c.other,
+   custom:c.custom,waste:c.wasteAllowance,overhead:c.overhead}}})}catch(e){showResult(alert(e.message,'error'))}});
 $('#decision')?.addEventListener('change',sellFields);if($('#sellFields'))sellFields();
 $('#runSell')?.addEventListener('click',()=>{try{const r=requireProduct(),d=$('#decision').value,v=number($('#offer').value),qty=number($('#qty')?.value||1),c=calculate(r);if(!Number.isFinite(v)||v<0||!Number.isInteger(qty)||qty<1)throw Error('Enter a valid offer and order quantity.');if(['discount','fee'].includes(d)&&v>100)throw Error('Percentage cannot exceed 100%.');let p=n(r.price),fee=0;if(d==='discount')p*=1-v/100;if(['wholesale','budget','promotion'].includes(d))p=v;if(d==='shipping')fee=v/qty;if(d==='fee')fee=p*v/100;const remaining=p-c.unit-fee,margin=p>0?remaining/p*100:0;showResult(`<div class="grid">${metric('Customer pays/unit',fmt(p))}${metric('Recorded cost/unit',fmt(c.unit))}${metric('Additional offer cost/unit',fmt(fee))}${metric('Amount remaining/unit',fmt(remaining))}${metric('Margin after offer',margin.toFixed(1)+'%')}${metric('Order amount remaining',fmt(remaining*qty))}</div>${alert(remaining<0?'This offer does not cover entered costs.':'Check any costs not included in your product record.',remaining<0?'error':'warning')}<button class="primary" id="saveDecision">Save Selling Decision</button><div id="decisionStatus"></div>`);saveDecisionButton('offers',{recordId:r.id,currency:r.currency,productName:r.name,decision:d,offer:v,qty,customerPrice:p,remaining,margin})}catch(e){showResult(alert(e.message,'error'))}});
 $('#runPlan')?.addEventListener('click',()=>{try{const r=requireProduct(),cc=number($('#costChange').value),pc=number($('#priceChange').value),volume=number($('#volume').value),c=calculate(r);if(!Number.isFinite(cc)||cc< -100||!Number.isFinite(pc)||pc< -100||!Number.isInteger(volume)||volume<1)throw Error('Enter valid percentage changes and a whole-number quantity of at least 1.');const nextCost=c.unit*(1+cc/100),nextPrice=n(r.price)*(1+pc/100),current=(n(r.price)-c.unit)*volume,next=(nextPrice-nextCost)*volume,difference=next-current;showResult(`<div class="table-wrap"><table><tr><th></th><th>Current</th><th>Scenario</th><th>Difference</th></tr><tr><td>Unit cost</td><td>${fmt(c.unit)}</td><td>${fmt(nextCost)}</td><td>${fmt(nextCost-c.unit)}</td></tr><tr><td>Unit price</td><td>${fmt(r.price)}</td><td>${fmt(nextPrice)}</td><td>${fmt(nextPrice-n(r.price))}</td></tr><tr><td>Amount remaining × ${volume}</td><td>${fmt(current)}</td><td>${fmt(next)}</td><td>${fmt(difference)}</td></tr></table></div>${alert('Scenario only. Your original product is unchanged.')}<button class="primary" id="saveDecision">Save Scenario</button><div id="decisionStatus"></div>`);saveDecisionButton('scenarios',{recordId:r.id,currency:r.currency,productName:r.name,costChange:cc,priceChange:pc,volume,current,next,difference})}catch(e){showResult(alert(e.message,'error'))}});

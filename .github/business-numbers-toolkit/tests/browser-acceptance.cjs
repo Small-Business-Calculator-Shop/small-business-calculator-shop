@@ -344,7 +344,8 @@ async function verify(name, engine) {
         reportId,currency:'USD',businessName:'Fixture',inputs,periodStart:'2026-12-01',periodEnd:reportId==='RPT-I-018-006'?'2027-02-28':'2026-12-31'
       }));
       await ToolkitStorage.save({...data,inventory,industryReports,profile:{...data.profile,currency:'EUR'},records:[record,{...record,id:'legacy-report',currency:undefined},{...record,id:'labor-only',yield:0,hours:'3',rate:'12.345'}],
-        prices:[{id:'source-pricing',recordId:record.id,productName:record.name,currency:'USD',margin:50,target:'12',regularPrice:'9',date:'2026-12-01'},
+        prices:[{id:'source-pricing',recordId:record.id,productName:record.name,currency:'USD',margin:50,target:'12',regularPrice:'9',date:'2026-12-01',costBasis:{version:1,activityId:record.id,
+           currency:'USD',activityType:'Service',yield:2,unitCost:6,components:{labor:12}}},
           {id:'source-pricing-missing',recordId:record.id,currency:'USD',target:'12'}],
         scenarios:[{id:'source-scenario',recordId:record.id,productName:record.name,currency:'USD',costChange:0,priceChange:-20,volume:2,
           current:8,next:4,difference:-4,date:'2026-12-01'}]},revision);
@@ -484,7 +485,11 @@ async function verify(name, engine) {
         assert(await report.getByText('Source activity source-activity',{exact:true}).isVisible());
         checks.push(id+'/saved-forecast-result');
       }
-      if(kind==='price') assert(await report.getByText('The saved regular price falls below the target.',{exact:false}).isVisible());
+      if(kind==='price'){
+        assert(await report.getByText('The saved regular price falls below the target.',{exact:false}).isVisible());
+        assert(await report.getByText('Cost basis at decision time',{exact:true}).isVisible());
+        assert(await report.getByText('USD 6.00',{exact:true}).isVisible());
+      }
       for(const [size,points] of Object.entries(paperSizes)){
         for(const direction of ['portrait','landscape']){
           await page.locator('#report-paper').selectOption(size+'-'+direction);
@@ -496,6 +501,7 @@ async function verify(name, engine) {
           assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'),id);
           const lines=pdfLines(pdf);
           assert(lines.includes(id)&&lines.includes(value),id+' independent value in '+size+' '+direction);
+          if(kind==='price')assert(lines.includes('USD 6.00'),id+' preserved costing basis');
           if(startupReport||forecastReport)assertReportGeometry(pdf,dimensions,id+' '+size+' '+direction);
           if(kind==='startupFunding')assert(lines.includes('USD 2,250.00'),id+' capital-linked funding gap');
           if(planningValues[kind]){
@@ -779,6 +785,10 @@ async function verify(name, engine) {
           const table=output.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Reconciled issued orders',exact:true})});
           assert.deepEqual(await table.getByRole('row').last().locator('th,td').allTextContents(),
             ['USD','USD 12.00','USD 9.00','USD 4.00','USD 5.00','2 of 2']);
+          const exposures=output.getByRole('row').filter({has:page.getByRole('rowheader',{name:'Net customer receivables',exact:true})});
+          assert.deepEqual(await exposures.locator('th,td').allTextContents(),['Net customer receivables','USD 8.00']);
+          assert(await output.getByText('Recorded statement lines matched',{exact:true}).isVisible());
+
         }else if(selection==='merchandise-sales-all'){
           for(const text of ['Net billed USD 12.00','Billed less cash USD 3.00','No issued invoice','Direct cost per unit',
             'Contribution after recorded overhead USD 6.00 · 2 of 3 orders','Operating result after all recorded overhead USD 5.00','Sources matched'])
@@ -820,7 +830,7 @@ async function verify(name, engine) {
           if(selection==='liveTurnover')assert(lines.includes('2'),id+' '+format+' turns');
           if(selection==='liveWorkingCapital')for(const value of ['USD 8.00','USD 2.00','USD 3.00','USD 10.00'])
             assert(lines.includes(value),id+' '+format+' '+value);
-          if(selection==='consolidatedRecords')for(const value of ['USD 12.00','USD 9.00','USD 4.00','USD 5.00','2 of 2'])
+          if(selection==='consolidatedRecords')for(const value of ['USD 12.00','USD 9.00','USD 4.00','USD 5.00','2 of 2','USD 8.00','Product','Service'])
             assert(lines.includes(value),id+' '+format+' '+value);
           if(selection.startsWith('merchandise-sales-')&&selection!=='merchandise-sales-all')assert(lines.includes('Snapshot contribution USD 0.00'),id+' '+format+' contribution');
           if(selection==='merchandise-sales-all')for(const value of ['DEP-SO','Unclassified','Net billed USD 12.00','Net cash USD 9.00','Billed less cash USD 3.00','Service ticket 44','USD 3.50'])

@@ -170,8 +170,9 @@ window.ToolkitIndustryReports = (() => {
     return {title:definition.title,sections};
   }
 
-  function consolidatedReport(reports, inventory){
+  function consolidatedReport(reports, inventory, scope={}){
     const sections=[{text:'RPT-U-024'},{text:'Internal · saved planning, journal operating results and merchandise carrying value'},
+      {text:'Effective through '+(scope.effective??'all dates')+' · Recorded through '+(scope.recorded??'all dates')},
       {text:'Planning snapshots are shown separately. No cross-currency total or business-wide profit is inferred.'}];
     const saved=reports.filter(report=>report.source?.audience==='internal'&&report.source?.reportId);
     const groups=new Map();
@@ -191,10 +192,10 @@ window.ToolkitIndustryReports = (() => {
        })});
     }
     if(!saved.length)sections.push({text:'No internal planning snapshots are available.'});
-    const stock=ToolkitInventoryReports.investment(inventory);
+    const stock=ToolkitInventoryReports.investment(inventory,scope);
     sections.push({text:stock.title,heading:true},...stock.sections.slice(1));
     if(inventory){
-      const {operatingSummary}=ToolkitInventoryReports.merchandiseSales('all',inventory);
+      const {operatingSummary}=ToolkitInventoryReports.merchandiseSales('all',inventory,scope);
       if(operatingSummary?.length){
         sections.push({text:'Recorded sales and expenses · Source RPT-U-008',heading:true},
          {headers:['Currency','Net billed','Net customer cash','Recorded expenses','Operating result','Reconciled issued orders'],
@@ -203,7 +204,28 @@ window.ToolkitIndustryReports = (() => {
            return [row.currency,cash(row.netBilled),cash(row.netCash),cash(row.recordedExpenses),cash(row.result),
             row.reconciledOrders+' of '+row.issuedOrders];
           })},
-         {text:'Includes recorded sales and expense sources. Review period expense control coverage in the recorded sales operating report.'});
+         {headers:['Currency','Reconciled invoiced contribution','Expense coverage'],rows:operatingSummary.map(row=>[
+          row.currency,row.invoicedContribution===null?'Unavailable':BNTFinancialKernel.money(row.invoicedContribution,row.currency),
+          row.expenseCoverage
+         ])},
+         {headers:['Currency','Order type','Reconciled orders','Known contribution'],rows:operatingSummary.flatMap(row=>
+          row.activityMix.map(group=>[row.currency,group.kind,group.reconciled+' of '+group.issued,
+           group.contribution===null?'Unavailable':BNTFinancialKernel.money(group.contribution,row.currency)]))},
+         {text:'Order type reflects the entire order. Hybrid contribution is counted once. Review period expense control coverage in the recorded sales operating report.'});
+      }
+    }
+    if(inventory){
+      const {workingCapitalSummary}=ToolkitInventoryReports.workingCapital(inventory,scope);
+      for(const row of workingCapitalSummary){
+        const cash=value=>BNTFinancialKernel.money(value,row.currency);
+        sections.push({text:'Recorded working capital · Source RPT-U-004 · '+row.currency,heading:true},
+         {headers:['Component','Amount'],rows:[
+          ['Net customer receivables',cash(row.receivable)],['Pre-invoice customer advances',cash(row.advance)],
+          ['Invoiced order excess cash',cash(row.excess)],['Booked supplier payables',cash(row.payable)],
+          ['Unbilled receipt cost',cash(row.unbilled)],['Undelivered supplier lines',cash(row.commitments)],
+          ['Unapplied supplier payments',cash(row.unapplied)],
+          [row.costIncomplete?'Known inventory value · incomplete':row.estimated?'Inventory carrying value · includes estimates':'Inventory carrying value',cash(row.inventoryValue)]
+         ]});
       }
     }
     return {title:'Consolidated planning and merchandise records',sections};

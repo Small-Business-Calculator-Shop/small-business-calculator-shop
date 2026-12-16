@@ -449,6 +449,21 @@ test('hybrid completed-quantity invoices reconcile service credits, cash and cor
  assert.equal(row('Invoiced contribution')[3],'USD 19.00');
  assert.deepEqual(row('Direct cost per unit'),['TR-SO','Install','2 hour','USD 4.50','Work 2, Work 1']);
  assert.equal(row('Invoiced contribution',{recorded:cutoff})[3],'USD 13.00');
+ const liveMix=report().operatingSummary[0].activityMix;
+ assert.deepEqual(liveMix,[{kind:'Hybrid',issued:1,reconciled:1,contribution:{numerator:'19',denominator:'1'}}]);
+ assert.equal(report({recorded:cutoff}).operatingSummary[0].activityMix[0].contribution.numerator,'13');
+ const oldExposure=workingCapital(journal,{recorded:cutoff}).workingCapitalSummary[0];
+ assert.deepEqual(oldExposure.receivable,{numerator:'9',denominator:'1'});
+ const vm=require('node:vm'),fs=require('node:fs');
+ const context={window:{},ToolkitInventoryReports:require('../../../js/inventory-reports'),
+  BNTFinancialKernel:require('../../../js/financial-kernel')};
+ vm.runInNewContext(fs.readFileSync('js/industry-reports.js','utf8'),context);
+ const consolidated=context.window.ToolkitIndustryReports.consolidatedReport([],journal,{recorded:cutoff});
+ const texts=JSON.stringify(consolidated.sections);
+ assert(texts.includes('Recorded through '+cutoff));
+ assert(texts.includes('["Net customer receivables","USD 9.00"]'));
+ assert(texts.includes('["USD","Hybrid","1 of 1","USD 13.00"]'));
+
  assert.equal(workingCapital(journal).sections.some(section=>section.headers?.includes('Net receivable')),false);
  const documents=snapshot(journal).commercial[0].documents.filter(doc=>doc.kind==='invoice');
  assert.deepEqual(documents.map(doc=>doc.lines.map(line=>line.quantity.numerator)),[['1','1'],['1','1']]);

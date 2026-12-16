@@ -477,7 +477,7 @@
   const zero=new kernel.Q(0n),groups=new Map();
   const groupFor=currency=>{
    if(!groups.has(currency))groups.set(currency,{rows:[],known:zero,missing:false,estimated:false,invoiced:zero,reconciled:0,
-    issuedOrders:0,invoiceMonths:new Set(),afterOverhead:zero,overheadReconciled:0,pools:new Map(),netBilled:zero,netCash:zero});
+    issuedOrders:0,activityMix:new Map(),invoiceMonths:new Set(),afterOverhead:zero,overheadReconciled:0,pools:new Map(),netBilled:zero,netCash:zero});
    return groups.get(currency);
   };
   if(all){
@@ -502,6 +502,18 @@
    // These are later or separate financial records, never part of the immutable result.
    const settlement=merchandiseSettlement(order,movements,order.actualDeliveryCost==null?null:inventory.read(order.actualDeliveryCost));
    if(settlement.invoiceIds.length)group.issuedOrders++;
+   if(all&&settlement.invoiceIds.length){
+    const stock=order.lines.some(line=>line.sku),service=order.lines.some(line=>!line.sku);
+    const kind=stock&&service?'Hybrid':stock?'Product':'Service';
+    if(!group.activityMix.has(kind))group.activityMix.set(kind,{issued:0,reconciled:0,known:zero});
+    const mix=group.activityMix.get(kind);
+    mix.issued++;
+    if(settlement.contribution!==null){
+     mix.reconciled++;
+     mix.known=mix.known.add(settlement.contribution);
+    }
+   }
+
    for(const month of settlement.invoiceMonths)group.invoiceMonths.add(month);
    group.netBilled=group.netBilled.add(settlement.netBilled);
    group.netCash=group.netCash.add(settlement.netCash);
@@ -551,7 +563,10 @@
    const operating=group.issuedOrders===group.reconciled&&pools.length?group.invoiced.sub(totalOverhead):null;
    if(all)operatingSummary.push({currency,netBilled:group.netBilled.exact(),netCash:group.netCash.exact(),
     recordedExpenses:pools.length?totalOverhead.exact():null,result:operating?.exact()??null,
-    issuedOrders:group.issuedOrders,reconciledOrders:group.reconciled});
+    issuedOrders:group.issuedOrders,reconciledOrders:group.reconciled,
+    invoicedContribution:group.reconciled?group.invoiced.exact():null,
+    activityMix:[...group.activityMix].map(([kind,row])=>({kind,issued:row.issued,reconciled:row.reconciled,
+     contribution:row.reconciled?row.known.exact():null}))});
    const controls=all?replay.expenseControls.filter(control=>control.currency===currency):[];
    const periods=new Map(controls.map(control=>[control.period,{control,pools:[]}]));
    for(const period of group.invoiceMonths)if(!periods.has(period))periods.set(period,{pools:[]});
@@ -575,6 +590,11 @@
     return [period,kernel.money(recordedTotal,currency),expected===null?'Unavailable':kernel.money(expected,currency),
      control?.evidence??'No expense statement',matched?(details?(linesMatch?'Sources matched':'Statement lines differ'):'Totals matched') :!control?'Unverified':!current?'Sources changed':'Control differs'];
    }):[];
+   if(all){
+    const summary=operatingSummary.at(-1);
+    summary.expenseCoverage=coverage.length>0&&coverage.every(row=>row[4]==='Sources matched')
+     ?'Recorded statement lines matched':'Expense coverage unverified';
+   }
    sections.push({text:currency,heading:true},
    {headers:all?['Sales order','Recorded sales channel']:['Sales order','Snapshot','Effective (UTC)'],rows:group.rows.map(row=>row.identity)},
    ...(all?[]:[
@@ -615,7 +635,7 @@
   const title='Recorded working capital exposure';
   const sections=[{text:'RPT-U-004'},{text:'Internal · recorded balances by currency'},
    {text:'Effective through '+(effective??'all dates')+' · Recorded through '+(recorded??'all dates')}];
-  if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}]};
+  if(!journal)return {title,sections:[...sections,{text:'No inventory journal is available.'}],workingCapitalSummary:[]};
   const commerce=typeof module==='object'?require('./inventory-commerce'):root.ToolkitInventoryCommerce;
   const stock=inventory.snapshot(journal,effective,{recordedAsOf:recorded,compact:true});
   const zero=new kernel.Q(0n),groups=new Map(),items=new Map(stock.items.map(item=>[item.sku,item]));
@@ -671,7 +691,13 @@
   }
   if(!groups.size)sections.push({text:'No open recorded exposures or on-hand inventory at these cutoffs.'});
   sections.push({text:'Balances are shown separately. Supplier commitments exclude order-level freight and duties. Unbilled receipt cost estimates cost exposure, not an issued bill. Customer advances and excess cash are separate from receivables. To determine a funding gap, reconcile available cash, confirmed funding, timing and other obligations using the working-capital planning model.'});
-  return {title,sections};
+  const workingCapitalSummary=[...groups].map(([currency,group])=>({
+   currency,receivable:group.receivable.exact(),advance:group.advance.exact(),excess:group.excess.exact(),
+   payable:group.payable.exact(),unbilled:group.unbilled.exact(),commitments:group.commitments.exact(),
+   unapplied:group.unapplied.exact(),inventoryValue:group.inventoryValue.exact(),
+   costIncomplete:group.costIncomplete,estimated:group.estimated
+  }));
+  return {title,sections,workingCapitalSummary};
  }
  const api={investment,workingCapital,merchandiseSales,merchandiseTurnover,
   merchandiseReplenishment:(journal,scope)=>merchandiseOperations('replenishment',journal,scope),
