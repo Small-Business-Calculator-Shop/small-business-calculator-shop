@@ -194,8 +194,7 @@ async function verify(name, engine) {
 
 
     checks.push('all 19 industry measures render through the app','keyboard and axe checks at two viewport widths');
-    await context.setOffline(true);
-    await page.reload();
+    assert.equal(await page.evaluate(()=>navigator.onLine),false);
     await page.getByRole('button',{name:'Help',exact:true}).click();
     await page.locator('#supportSearch').fill('postharvest losses');
     await page.locator('#support-industry-agriculture').waitFor();
