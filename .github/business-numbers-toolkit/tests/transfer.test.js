@@ -75,3 +75,25 @@ require('node:test')('compact migration export embeds the exact hashed source by
  input.data.records[0].invalid=Infinity;
  await assert.rejects(t.migrationSourceFile(input),/non-finite/);
 });
+
+
+require('node:test')('migration cannot erase issuance recovery HOLD or silently export unsafe integers',async()=>{
+ const base={revision:'held-revision',savedAt:'2026-12-06T10:00:00Z',data:{
+  profile:{businessId:businessA,name:'Synthetic held source'},numberingRegistry:{documents:['RETIRED-9']},records:[{id:'exact',quantity:'9007199254740993'}]
+ }};
+ const held={...base,data:{...base.data,issuanceRecoveryHold:true}};
+ const before=JSON.stringify(held);
+ for(const exporter of [t.migrationSourceFile,t.migrationSource])
+  await assert.rejects(exporter(held),/historical issuing sequence is verified/);
+ assert.equal(JSON.stringify(held),before);
+ await assert.rejects(t.migrationSourceFile({...base,data:{...base.data,issuanceRecoveryHold:'false'}}),/historical issuing sequence/);
+ const released={...base,data:{...base.data,issuanceRecoveryHold:false}};
+ const artifact=await t.migrationSource(released);
+ assert.equal(artifact.source.workspace.records[0].quantity,'9007199254740993');
+ assert.deepEqual(JSON.parse(JSON.stringify(artifact.source.workspace.numberingRegistry.documents)),['RETIRED-9']);
+ assert.equal(Object.hasOwn(artifact.source.workspace,'issuanceRecoveryHold'),false);
+ const ambiguous={...base,data:{...base.data,records:[{id:'ambiguous',quantity:Number.MAX_SAFE_INTEGER+1}]}};
+ await assert.rejects(t.migrationSourceFile(ambiguous),/unsafe integer/);
+ // Legacy transfer parsing is not a migration export and remains available.
+ assert.equal(t.parse(payload).records.length,1);
+});

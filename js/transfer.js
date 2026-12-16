@@ -51,6 +51,10 @@ window.ToolkitTransfer=(()=>{
  async function encodeMigrationSource(active){
   if(!active?.data||active.revision==null)throw Error('Save the active workspace before exporting a migration source.');
   const state=active.data,id=businessId(state.profile);
+  // Source v1 has no field for the local issuance-recovery HOLD. A migration
+  // must not silently discard it. Keep ordinary offline backups/work intact.
+  if(Object.hasOwn(state,'issuanceRecoveryHold')&&state.issuanceRecoveryHold!==false)
+   throw Error('Migration export is paused until the historical issuing sequence is verified. Local Toolkit records and backups remain available.');
   if(!id)throw Error('The active workspace needs a Business ID.');
   const pick=(source,keys)=>Object.fromEntries(keys.filter(key=>Object.hasOwn(source,key)).map(key=>[key,source[key]]));
   const profile=pick(state.profile,['businessId','name','stage','currency','brand','templates']);
@@ -59,6 +63,8 @@ window.ToolkitTransfer=(()=>{
   const source=JSON.stringify({businessId:id,revision:active.revision,savedAt:active.savedAt,
    workspace:{profile,...selected}},(_key,value)=>{
     if(typeof value==='number'&&!Number.isFinite(value))throw Error('Migration source contains a non-finite number.');
+    if(typeof value==='number'&&Number.isInteger(value)&&!Number.isSafeInteger(value))
+      throw Error('Migration source contains an unsafe integer; exact historical evidence is required.');
     return value;
    });
   const bytes=new TextEncoder().encode(source);

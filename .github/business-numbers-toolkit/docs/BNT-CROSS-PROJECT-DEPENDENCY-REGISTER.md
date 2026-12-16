@@ -37,3 +37,6 @@ The latest planned finish for integrated provider conformance is January 6 for t
 | FyscalOS migration receiver owner | Actual receiver schema and approved sandbox, tenant and entitlement mapping, error/idempotency and reconciliation/rollback fixtures | Independent end-to-end reconciliation against the actual receiver, including conflict, corruption and atomic failure paths. |
 
 Engineering can prepare fixtures and validate unaffected offline workflows while intake is outstanding. An incomplete delivery or missed integrated-conformance cutoff keeps the corresponding January target unsupported.
+
+
+**OPEN-X02 sender export safety evidence (development; HOLD retained).** The sender now refuses a v1 migration export while local issuance recovery is held or invalid, rather than omitting an unresolved high-water gap. It also rejects unsafe numeric integer values rather than transmitting apparent precision. No source schema change or new issuing authority is introduced. Existing artifacts exported before this guard are not proof of absent recovery gaps. The actual authorized receiving environment, approved target accounting/entitlement mappings and independent acceptance remain required.
