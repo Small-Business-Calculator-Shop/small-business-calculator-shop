@@ -87,14 +87,14 @@ const transactions={
     cancelCustomerSO:'Cancel an unfulfilled, unbilled sale to release reservations. Resolve existing shipments, invoices or payments first.',
     customerReturn:'Use a documented return against the original fulfillment. The system restores returned units and preserves their historical cost lineage.',
     supplierInvoice:'Match a supplier invoice to a recorded delivery. An invoice match does not add stock or automatically record a payment.',
-    customerRefund:'Record cash already returned to the customer against an issued return credit. Enter the actual payment reference and amount.',
+    customerRefund:'Record cash already returned to the customer against an issued stock-return credit or an issued credit allocated to a service line. Enter the actual payment reference and amount.',
     recordServiceFulfillment:'Choose the service line and enter the completed quantity, actual direct cost and source reference. Enter a recorded zero cost only when the direct cost was zero. To void a completion, correct it to zero quantity and zero cost and provide a reason. Exclude costs already included in stock, delivery or overhead.',
     recordExpenseControl:'Use the period statement total and source count. For source-level assurance, list each statement reference and amount. Equal totals can conceal mismatched sources. Correct a saved control when the underlying records change.',
     recordSalesOverhead:'Enter the actual cost, month, currency and unique ledger source. Exclude costs already in stock or delivery. Enter each invoiced sales order and its measured driver quantity. Leave the order list empty for a period expense with no order allocations. The remaining portion stays unallocated. To correct a source, enter its active transaction ID and the reason.',
     commercialPayment:'Enter the payment reference and amount against the order. A receipt can be issued from the recorded payment.',
     reverseSupplierInvoice:'Select the original booking and give a reason. Reverse linked payments first so the audit remains balanced.',
     reverseSupplierPayment:'Select a payment booking and give a reason. The original entry remains visible.',
-    issueCustomerDocument:'Choose an eligible order and document. Preview or download the issued snapshot. Packing slips omit prices.',
+    issueCustomerDocument:'Choose an eligible order and document. For invoices, choose remaining ordered quantities or bill only fulfilled stock and recorded service completions. Previously invoiced quantities are excluded. Preview or download the issued snapshot. Packing slips omit prices.',
     saveFormulation:'Enter sellable yield and each material quantity per batch. For drops, enter drops per millilitre and an optional rate or calibration reference. The converted volume stays estimated. Saved revisions drive purchasing and scaled production. Measure actual usage when planned conversion is unsuitable.'
   };
  const additionalFields={

@@ -399,3 +399,55 @@ test('service-only billing, delivery, advance cash and cost reconcile without st
  assert.equal(balances(),undefined);
  assert.deepEqual(row('Net cash'),['SERVICE-SO','USD 55.00','USD 55.00','USD 0.00']);
 });
+
+test('hybrid completed-quantity invoices reconcile service credits, cash and corrected cost',()=>{
+ const {merchandiseSales,workingCapital}=require('../../../js/inventory-reports');
+ const {snapshot}=require('../../../js/inventory');
+ let journal,sequence=0;
+ const time=()=>new Date(Date.UTC(2026,0,7,0,0,sequence)).toISOString().replace('.000Z','Z');
+ const post=(type,fields)=>{
+  const id='tranche-'+(++sequence);
+  journal=record(journal,{type,id,actorId:'owner',confirmed:true,...fields},time());
+  return id;
+ };
+ post('item',{sku:'KIT',name:'Kit',kind:'merchandise',currency:'USD',unit:'each',policy:'FIFO'});
+ post('receive',{sku:'KIT',location:'Main',quantity:'2',unitCost:'4',status:'actual'});
+ const poId=post('customerPO',{party:'Buyer',reference:'TR-PO',currency:'USD',issuedOn:'2026-01-07',
+  expectedTotal:'40',deliveryMethod:'Not applicable',lines:[
+   {sku:'KIT',quantity:'2',price:'10'},{description:'Install',unit:'hour',quantity:'2',price:'10'}
+  ]});
+ post('convertCustomerPO',{poId,salesRef:'TR-SO',reserveAvailable:true});
+ const shipment={sku:'KIT',location:'Main',customer:'Buyer',order:'TR-SO',quantity:'1'};
+ const service={poId,lineId:'2',quantity:'1',amount:'3',serviceEvidence:'Work 1'};
+ const invoice=number=>post('issueCustomerDocument',{poId,documentKind:'invoice',
+  documentBasis:'completed',documentNumber:number,businessName:'Fixture'});
+ assert.throws(()=>invoice('EMPTY'),/No fulfilled lines/);
+ post('fulfill',shipment);
+ const first=post('recordServiceFulfillment',service);
+ invoice('TR-01');
+ post('commercialPayment',{poId,paymentRef:'PART',amount:'12'});
+ const cutoff=time();
+ const report=scope=>merchandiseSales('all',journal,scope);
+ const row=(heading,scope)=>report(scope).sections.find(section=>section.headers?.includes(heading)).rows[0];
+ assert.equal(row('Invoiced contribution')[3],'USD 13.00');
+ assert.deepEqual(row('Net cash'),['TR-SO','USD 12.00','USD 12.00','USD 8.00']);
+ post('fulfill',shipment);
+ post('recordServiceFulfillment',{...service,amount:'5',serviceEvidence:'Work 2'});
+ invoice('TR-02');
+ assert.throws(()=>invoice('EXTRA'),/No fulfilled lines/);
+ post('commercialPayment',{poId,paymentRef:'BAL',amount:'28'});
+ post('issueCustomerDocument',{poId,documentKind:'credit note',documentNumber:'TR-CN',
+  invoice:'TR-02',creditLineId:'2',amount:'4',reason:'Service adjustment',businessName:'Fixture'});
+ const cashBefore=time();
+ post('customerRefund',{poId,creditId:'TR-CN',paymentRef:'TR-REF',amount:'4',reason:'Service adjustment'});
+ assert.throws(()=>post('customerRefund',{poId,creditId:'TR-CN',paymentRef:'TR-REF-2',amount:'1',reason:'Duplicate refund'}),/issued credit balance/);
+ post('recordServiceFulfillment',{...service,replaces:first,amount:'4',reason:'Updated labour record'});
+ assert.deepEqual(row('Net cash'),['TR-SO','USD 40.00','USD 36.00','USD 0.00']);
+ assert.equal(row('Net cash',{recorded:cashBefore})[2],'USD 40.00');
+ assert.equal(row('Invoiced contribution')[3],'USD 19.00');
+ assert.deepEqual(row('Direct cost per unit'),['TR-SO','Install','2 hour','USD 4.50','Work 2, Work 1']);
+ assert.equal(row('Invoiced contribution',{recorded:cutoff})[3],'USD 13.00');
+ assert.equal(workingCapital(journal).sections.some(section=>section.headers?.includes('Net receivable')),false);
+ const documents=snapshot(journal).commercial[0].documents.filter(doc=>doc.kind==='invoice');
+ assert.deepEqual(documents.map(doc=>doc.lines.map(line=>line.quantity.numerator)),[['1','1'],['1','1']]);
+});

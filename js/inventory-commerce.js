@@ -214,6 +214,7 @@
     const stockOnly = ['packing slip','delivery note','internal picking list'].includes(kind);
     const fulfills = ['packing slip','delivery note','invoice'].includes(kind);
     const orderBasis = cmd.documentBasis === 'order' && kind === 'invoice';
+    const completionBasis = cmd.documentBasis === 'completed' && kind === 'invoice';
     const packingBasis = cmd.documentBasis === 'ready' && kind === 'packing slip';
     const prior = order.documents.filter(doc => doc.kind === kind);
     const contributionModel=kind==='internal profitability report'&&cmd.profitabilityVersion===1;
@@ -224,6 +225,9 @@
         .reduce((sum, row) => sum.add(new Q(BigInt(row.quantity.numerator), BigInt(row.quantity.denominator))), zero);
       const available = kind === 'internal picking list' ? linked?.reserved ?? zero
         : orderBasis ? line.quantity
+        : completionBasis && !line.sku
+          ? (order.serviceFulfillments??[]).filter(row=>row.lineId===line.id&&!row.replacedBy)
+            .reduce((total,row)=>total.add(rational(row.quantity)),zero)
         : packingBasis ? (linked?.fulfilled ?? zero).add(linked?.reserved ?? zero)
         : (fulfills || kind === 'internal profitability report') && line.sku ? linked?.fulfilled ?? zero : line.quantity;
       const returned = kind === 'internal profitability report' ? order.returns.filter(r => r.lineId === line.id)
@@ -266,7 +270,7 @@
         deliveryIncomplete:Boolean(deliveryMissing),creditNotesExcluded:true,...(deliveryCost?{deliveryContribution:deliveryRevenue.sub(deliveryCost).exact()}:{})}
         :order.internalDeliveryCost?{deliveryContribution:order.shipping.sub(rational(order.internalDeliveryCost)).exact()}:{})
     } : undefined;
-    return {id, kind, ...(orderBasis ? {basis:'order'} : packingBasis ? {basis:'ready'} : {}), issuedAt: cmd.effectiveAt, businessName: text(cmd.businessName, 'issuing business name'),
+    return {id, kind, ...(orderBasis ? {basis:'order'} : completionBasis ? {basis:'completed'} : packingBasis ? {basis:'ready'} : {}), issuedAt: cmd.effectiveAt, businessName: text(cmd.businessName, 'issuing business name'),
       reference: order.salesRef ?? order.reference, ...(cmd.merchandiseSalesClass?{merchandiseSalesClass:cmd.merchandiseSalesClass}:{}), ...(cmd.quotationClass?{quotationClass:cmd.quotationClass}:{}), ...(internal ? {internal:true} : {}), ...(profitability ? {profitability} : {}), party: order.partyName || order.party,
       billing: order.billing, shippingAddress: order.shippingAddress, terms: order.customTerms||order.terms,
       ...(!stockOnly&&order.depositAmount ? {depositAmount:order.depositAmount} : {}),
@@ -566,8 +570,8 @@
         ...(prior?{replaces:prior.id,reason}:{})});
     } else if (type === 'customerRefund') {
       if(order.supplier||order.state!=='converted')throw Error('Choose a converted customer order');
-      const credit=order.documents.find(doc=>doc.kind==='credit note'&&doc.id===cmd.creditId&&doc.returnId);
-      if(!credit)throw Error('Choose an issued credit note linked to a documented return');
+      const credit=order.documents.find(doc=>doc.id===cmd.creditId&&refundableCustomerCredit(order,doc));
+      if(!credit)throw Error('Choose an issued credit linked to a stock return or allocated service line');
       const reference=text(cmd.paymentRef,'cash refund reference');
       if(work.commercial.some(other=>!other.supplier&&other.party===order.party&&
           other.refunds?.some(row=>row.reference.toUpperCase()===reference.toUpperCase())))
@@ -903,9 +907,17 @@
     return {title:supplierReportTitles[type],sections};
   }
 
+  function refundableCustomerCredit(order,credit){
+    if(order.supplier||credit.kind!=='credit note')return false;
+    if(credit.returnId)return true;
+    // An explicitly allocated service credit can settle in cash without a stock return.
+    return Boolean(credit.creditLineId&&credit.creditTax&&
+      order.lines.some(line=>line.id===credit.creditLineId&&!line.sku));
+  }
+
   const types = ['recordExpenseControl','recordSalesOverhead','saveFormulation','supplierPO','customerPO','revisePO','issueSupplierPO','receiveSupplierPO','cancelSupplierPO',
     'convertCustomerPO','cancelCustomerSO','recordDelivery','customerReturn','recordServiceFulfillment','customerRefund','supplierInvoice','commercialPayment','reverseSupplierInvoice','reverseSupplierPayment','issueCustomerDocument'];
-  const api = {apply, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, unbilledSupplierReceipts, quotationReports, quotationReport, merchandiseSalesReports, invoiceCreditAllocations};
+  const api = {apply, refundableCustomerCredit, types, customerKinds, reverseReceipt, purchasePlan, orderTotals, dueDate, prepareNumber, paymentSchedule, customerPrice, supplierPosition, supplierReport, unbilledSupplierReceipts, quotationReports, quotationReport, merchandiseSalesReports, invoiceCreditAllocations};
   if (node) module.exports = api;
   else root.ToolkitInventoryCommerce = api;
 })(globalThis);

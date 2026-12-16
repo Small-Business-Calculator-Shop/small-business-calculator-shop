@@ -718,9 +718,12 @@ async function verify(name, engine) {
           assert.deepEqual(await table.getByRole('row').last().locator('th,td').allTextContents(),
             ['USD','USD 12.00','USD 9.00','USD 4.00','USD 5.00','2 of 2']);
         }else if(selection==='merchandise-sales-all'){
-          for(const text of ['Net billed USD 12.00','Billed less cash USD 3.00','No issued invoice','Service ticket 44',
+          for(const text of ['Net billed USD 12.00','Billed less cash USD 3.00','No issued invoice','Direct cost per unit',
             'Contribution after recorded overhead USD 6.00 · 2 of 3 orders','Operating result after all recorded overhead USD 5.00','Sources matched'])
             assert(await output.getByText(text,{exact:true}).isVisible(),text);
+          const serviceUnits=output.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Direct cost per unit',exact:true})});
+          assert(await serviceUnits.getByText('Service ticket 44',{exact:true}).isVisible());
+          assert(await serviceUnits.getByText('USD 3.00',{exact:true}).isVisible());
           assert.equal(await output.getByText('Unclassified',{exact:true}).count(),2);
         }else if(selection.startsWith('merchandise-sales-')){
           const trading=output.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Contribution',exact:true})});
@@ -760,6 +763,7 @@ async function verify(name, engine) {
           if(selection.startsWith('merchandise-sales-')&&selection!=='merchandise-sales-all')assert(lines.includes('Snapshot contribution USD 0.00'),id+' '+format+' contribution');
           if(selection==='merchandise-sales-all')for(const value of ['DEP-SO','Unclassified','Net billed USD 12.00','Net cash USD 9.00','Billed less cash USD 3.00','Service ticket 44','USD 3.50'])
             assert(lines.includes(value),id+' '+format+' '+value);
+          if(selection==='merchandise-sales-all')assert(lines.join('').replace(/\s/g,'').includes('Directcostperunit'),id+' '+format+' service costing');
           if(selection==='merchandise-sales-all')assert(lines.join('').replace(/\s/g,'').includes('UTIL-DEC')&&lines.join('').replace(/\s/g,'').includes('Sourcesmatched'),id+' '+format+' expense coverage');
           if(selection==='merchandise-sales-retail')for(const value of ['CONTRIB-RETURN','RET-INV','USD 4.00','USD 7.00','-USD 3.00','Reconciled','RENT-DEC','USD 1.50','USD 2.50'])
             assert(lines.includes(value),id+' '+format+' '+value);

@@ -206,7 +206,8 @@ window.ToolkitInventoryCommerceView = (() => {
       + field('attachment','Original PDF or image (optional)','<input name="attachment" type="file" accept="application/pdf,image/png,image/jpeg,image/webp">')
       + field('includeTax','Include nonrecoverable tax in stock cost','<input name="includeTax" type="checkbox">')
       + field('documentKind','Document type',select('documentKind',ToolkitInventoryCommerce.customerKinds.map(x=>[x,x])))
-      + field('creditId','Issued return credit note',select('creditId',[['','Select a credit note']]))
+      + field('documentBasis','Invoice quantities',select('documentBasis',[['order','Remaining ordered quantities'],['completed','Remaining fulfilled stock and completed services']]))
+      + field('creditId','Issued refundable credit note',select('creditId',[['','Select a credit note']]))
       + field('returnId','Documented stock return (optional)',select('returnId',[['','No linked stock return']]))
       + field('merchandiseSalesClass','Internal merchandise sales classification',select('merchandiseSalesClass',[['','Unclassified'],...Object.entries(ToolkitInventoryCommerce.merchandiseSalesReports).map(([key,value])=>[key,value.title])]))
       + field('quotationClass','Quotation classification',select('quotationClass',[['','General quotation'],...Object.entries(ToolkitInventoryCommerce.quotationReports).map(([key,value])=>[key,value.title])]))
@@ -281,13 +282,14 @@ window.ToolkitInventoryCommerceView = (() => {
         if(controls('terms').value==='Installment payments')['installmentCount','paymentStart','paymentInterval'].forEach(key=>fields.add(key));
       }
       if (type === 'issueCustomerDocument' && kind === 'internal profitability report') fields.add('merchandiseSalesClass');
+      if (type === 'issueCustomerDocument' && kind === 'invoice') fields.add('documentBasis');
       if (type === 'issueCustomerDocument' && kind === 'quotation') fields.add('quotationClass');
       if (type === 'issueCustomerDocument' && kind === 'payment receipt') fields.add('paymentRef');
       if (type === 'issueCustomerDocument' && kind === 'credit note') ['invoice','amount','reason','returnId'].forEach(x => fields.add(x));
       const selected = orders.find(o => o.id === controls('poId').value);
       if(fields.has('creditId')){
         const control=controls('creditId'),previous=control.value;
-        const credits=selected?.documents.filter(doc=>doc.kind==='credit note'&&doc.returnId)??[];
+        const credits=selected?.documents.filter(doc=>ToolkitInventoryCommerce.refundableCustomerCredit(selected,doc))??[];
         control.innerHTML=options([['','Select a credit note'],...credits.map(doc=>[doc.id,doc.id+' · '+money(doc.amount,doc.currency)])]);
         if(credits.some(doc=>doc.id===previous))control.value=previous;
       }
@@ -562,7 +564,7 @@ window.ToolkitInventoryCommerceView = (() => {
         command.reserveAvailable=data.has('reserveAvailable');
         command.createContact=data.has('createContact');
         if(command.type==='issueCustomerDocument') {
-          if(command.documentKind==='invoice')command.documentBasis='order';
+          if(command.documentKind==='invoice')command.documentBasis=controls('documentBasis').value;
           if(command.documentKind==='packing slip')command.documentBasis='ready';
         }
         if(visible[command.type].includes('lines'))command.lines=lineValues();

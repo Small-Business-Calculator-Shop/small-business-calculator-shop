@@ -416,6 +416,11 @@
   }));
   const stockCosts=active.flatMap(entry=>entry.fulfilled);
   const service=(order.serviceFulfillments??[]).filter(entry=>!entry.replacedBy);
+  const serviceByLine=new Map();
+  for(const entry of service){
+   if(!serviceByLine.has(entry.lineId))serviceByLine.set(entry.lineId,[]);
+   serviceByLine.get(entry.lineId).push(entry);
+  }
   const serviceCost=sumAmounts(service,entry=>entry.cost);
   const netCost=sumAmounts(stockCosts,row=>row.knownCost)
    .sub(sumAmounts(order.returns.filter(row=>row.cost!==null),row=>row.cost));
@@ -430,7 +435,7 @@
   let reason='';
   if(!invoices.length)reason='No issued invoice';
   else if(active.some(({line,invoiced})=>!line.sku&&sumAmounts(invoiced,row=>row.quantity)
-   .sub(sumAmounts(service.filter(row=>row.lineId===line.id),row=>row.quantity)).n))
+   .sub(sumAmounts(serviceByLine.get(line.id)??[],row=>row.quantity)).n))
    reason='Invoiced and documented service quantities differ';
   else if(active.some(({line,invoiced,fulfilled})=>line.sku&&sumAmounts(invoiced,row=>row.quantity)
    .sub(sumAmounts(fulfilled,row=>row.quantity)).n))reason='Invoiced and fulfilled quantities differ';
@@ -443,7 +448,7 @@
   else if((freight.n||(order.deliveryMethod&&!knownNoDelivery))&&deliveryCost===null)reason='Actual delivery cost unavailable';
   else if(!order.deliveryMethod&&deliveryCost===null)reason='Delivery basis unavailable';
   const contribution=reason?null:netBilled.sub(tax.sub(creditTax)).sub(netCost).sub(serviceCost).sub(deliveryCost??new kernel.Q(0n));
-  return {gross,credited,paid,refunded,netBilled,netCash,unsettled:netBilled.sub(netCash),tax:creditTaxIncomplete?null:tax.sub(creditTax),netCost,serviceCost,service,contribution,reason,
+  return {gross,credited,paid,refunded,netBilled,netCash,unsettled:netBilled.sub(netCash),tax:creditTaxIncomplete?null:tax.sub(creditTax),netCost,serviceCost,service,serviceByLine,contribution,reason,
    reconstructed:credits.some(doc=>allocations.has(doc.id)&&!allocations.get(doc.id).issued),
    invoiceIds:invoices.map(doc=>doc.id),invoiceMonths:invoices.map(doc=>doc.issuedAt.slice(0,7))};
  }
@@ -521,6 +526,12 @@
      delivery:[key,cash(source.deliveryRevenue),source.deliveryCost===null?'Unavailable':cash(source.deliveryCost)]
     }),
     services:all&&settlement.service.length?[[key,cash(settlement.serviceCost),settlement.service.map(row=>row.evidence).join(', ')]]:[],
+    serviceUnits:all?order.lines.filter(line=>!line.sku&&settlement.serviceByLine.has(line.id)).flatMap(line=>{
+     const entries=settlement.serviceByLine.get(line.id).filter(entry=>inventory.read(entry.quantity).n!==0n);
+     const quantity=sumAmounts(entries,entry=>entry.quantity);
+     return quantity.n?[[key,line.description,kernel.decimal(quantity)+' '+line.unit,
+      cash(sumAmounts(entries,entry=>entry.cost).div(quantity)),entries.map(entry=>entry.evidence).join(', ')]]:[];
+    }):[],
     adjustments:[key,cash(settlement.credited),cash(settlement.refunded)],
     overhead:[key,allocations.length?cash(overhead):'Unavailable',
      afterOverhead===null?'Unavailable':cash(afterOverhead),
@@ -575,6 +586,7 @@
    {headers:[keyLabel,'Payments','Net cash','Billed less cash'],rows:group.rows.map(row=>row.cash)},
    {headers:[keyLabel,'Tax net of credits','Known net stock cost','Invoiced contribution','Reconciliation'],rows:group.rows.map(row=>row.realized)},
    ...(group.rows.some(row=>row.services.length)?[{headers:[keyLabel,'Recorded service cost','Completion and cost sources'],rows:group.rows.flatMap(row=>row.services)}]:[]),
+   ...(group.rows.some(row=>row.serviceUnits.length)?[{headers:[keyLabel,'Service','Completed quantity','Direct cost per unit','Sources'],rows:group.rows.flatMap(row=>row.serviceUnits)}]:[]),
    {headers:[keyLabel,'Recorded overhead','After recorded overhead','Cost sources'],rows:group.rows.map(row=>row.overhead)},
    ...(group.pools.size?[{headers:['Cost source','Period and driver','Full pool','Unallocated balance'],rows:[...group.pools.values()].map(pool=>[
     pool.source+' · '+pool.evidence,pool.period+' · '+pool.driver,kernel.money(pool.total,currency),kernel.money(pool.unallocated,currency)
