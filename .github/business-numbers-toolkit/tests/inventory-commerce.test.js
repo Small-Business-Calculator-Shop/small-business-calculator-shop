@@ -485,3 +485,25 @@ test('unattributed historical credit does not block independently attributable l
  assert.deepEqual(allocations[1].net,{numerator:'10',denominator:'1'});
  assert.equal(invoiceCreditAllocations(order,invoice,credits)[0],null);
 });
+
+test('tax-free multi-line historical credits retain unresolved line attribution',()=>{
+ const {invoiceCreditAllocations}=require('../../../js/inventory-commerce');
+ const exact=value=>require('../../../js/financial-kernel').Q.parse(value).exact();
+ const order={lines:[
+  {id:'A',quantity:exact('1'),tax:exact('0')},
+  {id:'B',quantity:exact('1'),tax:exact('0')}
+ ],returns:[],creditAllocationEvidence:[]};
+ const invoice={currency:'USD',shipping:exact('0'),duties:exact('0'),lines:[
+  {lineId:'A',quantity:exact('1'),total:exact('100'),taxDetails:{tax:exact('0')}},
+  {lineId:'B',quantity:exact('1'),total:exact('100'),taxDetails:{tax:exact('0')}}
+ ]};
+ const credits=[
+  {id:'unattributed',amount:exact('5')},
+  {id:'documented',amount:exact('11'),creditLineId:'B'}
+ ];
+ const allocations=invoiceCreditAllocations(order,invoice,credits);
+ assert.equal(allocations[0],null);
+ assert.equal(allocations[1].lineId,'B');
+ assert.deepEqual(allocations[1].tax,exact('0'));
+ assert.deepEqual(allocations[1].net,exact('11'));
+});
