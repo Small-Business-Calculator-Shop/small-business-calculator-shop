@@ -320,7 +320,6 @@
     const noCharges=!rational(invoice.shipping).n&&!rational(invoice.duties).n;
     const corrections=useCorrections?new Map((order.creditAllocationEvidence??[]).map(row=>[row.creditId,row])):new Map();
     const taxable=[...rows.values()].some(row=>row.tax.n);
-    let ambiguous=false;
     return credits.map(credit=>{
       const returned=order.returns.find(entry=>entry.id===credit.returnId);
       const correction=corrections.get(credit.id);
@@ -340,9 +339,9 @@
       const provenance=correction?{correctionId:correction.id,evidence:correction.evidence}:{};
 
       if(!taxable)return {...provenance,lineId,method:'no issued invoice tax',tax:zero.exact(),net:amount.exact()};
-      if(!row){ambiguous=true;return null;}
+      if(!row)return null;
       if(!row.tax.n)return {...provenance,lineId,method:'proportional issued line',tax:zero.exact(),net:amount.exact()};
-      if(ambiguous||!row.gross.n||row.credited.sub(row.gross).n>0n)return null;
+      if(!row.gross.n||row.credited.sub(row.gross).n>0n)return null;
       const cumulative=settle(row.tax.mul(row.credited.div(row.gross)),digits);
       const tax=cumulative.sub(row.allocated);
       if(tax.n<0n||tax.sub(amount).n>0n)return null;
