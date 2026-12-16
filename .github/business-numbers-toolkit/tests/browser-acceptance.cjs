@@ -777,7 +777,7 @@ async function verify(name, engine) {
       }
     }
     await page.locator('#reportType').selectOption('savedUniversal013');
-    await page.locator('#reportRecord').selectOption('0');
+    await page.locator('#reportRecord').selectOption('saved-RPT-U-013');
     await page.locator('#runReport').click();
     const savedMarketing=page.locator('#printReport');
     assert(await savedMarketing.getByText('RPT-U-013',{exact:true}).isVisible());
