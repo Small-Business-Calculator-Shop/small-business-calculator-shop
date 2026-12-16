@@ -330,3 +330,12 @@ test('property transaction planning models reject excess funding, fees and refun
  const loss=registered.calculate('RPT-I-010-006',['0','20','5']).results[0];
  assert.deepEqual(loss.value,Q.parse('-25').exact());
 });
+
+test('shared report display preserves large integers, exact percentage scaling and tie rounding',()=>{
+ const display=window.ToolkitIndustryResultText;
+ const result=(value,format)=>display({value:Q.parse(value).exact(),format},'USD');
+ assert.equal(result('9007199254740993.12505','q'),'9,007,199,254,740,993.1251');
+ assert.equal(result('0.0000012345','p'),'0.0001%');
+ assert.equal(result('-0.00005','q'),'-0.0001');
+ assert.equal(result('9007199254740993.12','m'),'USD 9,007,199,254,740,993.12');
+});

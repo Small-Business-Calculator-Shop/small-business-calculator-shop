@@ -104,7 +104,7 @@ window.ToolkitStorage=(()=>{
  function numberingRegistry(data){
   const families={documents:new Set(),sales:new Set(),supplier:new Set()};
   for(const [key,values] of Object.entries(data?.numberingRegistry??{})){
-   if(!families[key]||!Array.isArray(values))continue;
+   if(!Object.hasOwn(families,key)||!Array.isArray(values))continue;
    for(const value of values)if(typeof value==='string')families[key].add(value);
   }
   for(const command of data?.inventory?.transactions??[]){
@@ -116,7 +116,15 @@ window.ToolkitStorage=(()=>{
  }
  function carryNumbers(data,entry){
   let prior;
-  try{prior=entry?JSON.parse(entry.payload):null}catch{}
+  if(entry){
+   try{
+    prior=JSON.parse(entry.payload);
+    if(!prior||typeof prior!=='object'||Array.isArray(prior))throw Error('Invalid prior workspace');
+   }catch{
+    // An unreadable active workspace cannot establish its last issued number.
+    data={...data,issuanceRecoveryHold:true};
+   }
+  }
   const own=numberingRegistry(data),previous=numberingRegistry(prior);
   for(const key of Object.keys(own))own[key]=[...new Set([...previous[key],...own[key]])];
   if(prior?.issuanceRecoveryHold)data={...data,issuanceRecoveryHold:true};

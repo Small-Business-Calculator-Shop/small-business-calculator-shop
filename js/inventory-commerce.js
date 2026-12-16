@@ -589,9 +589,9 @@
     } else if (type === 'commercialPayment') {
       if (!['converted','issued','partially received','received'].includes(order.state)) throw Error('Order must be issued before recording payment');
       const reference = text(cmd.paymentRef, 'payment reference');
-      const sameReference = value => cmd.paymentVersion === 1
+      const sameReference = value => [1,2].includes(cmd.paymentVersion)
         ? value.toUpperCase() === reference.toUpperCase() : value === reference;
-      if (cmd.paymentVersion === 1 && order.supplier && work.commercial.some(other =>
+      if ([1,2].includes(cmd.paymentVersion) && order.supplier && work.commercial.some(other =>
           other !== order && other.supplier && other.party === order.party &&
           other.payments.some(payment => sameReference(payment.reference))))
         throw Error('Payment reference is already booked on another order for this supplier');
@@ -601,6 +601,10 @@
           !previous.some(replacement => replacement.replaces === p.id))))
         throw Error('Replacement payment must reference an unreplaced reversed supplier payment');
       const amount = number(cmd.amount, 'payment amount', true);
+      if(cmd.paymentVersion===2){
+        const digits=new Intl.NumberFormat('en',{style:'currency',currency:order.currency}).resolvedOptions().maximumFractionDigits;
+        if(settle(amount,digits).sub(amount).n)throw Error('Enter a payment in currency minor units');
+      }
       const invoice = cmd.invoice ? text(cmd.invoice, 'invoice reference') : null;
       if (invoice) {
         if (!order.supplier) throw Error('Supplier invoice matching requires a supplier order');

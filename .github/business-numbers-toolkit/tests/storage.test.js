@@ -34,3 +34,26 @@ test('a delayed success after a blocked upgrade releases the unused connection',
   request.onsuccess();
   assert.equal(closed, 1);
 });
+
+test('restoring over unreadable active data preserves the issuance hold',async()=>{
+ const stored=[];
+ const read={};
+ const active={get:()=>read,put:value=>stored.push(value)};
+ const history={put(){},index:()=>({openKeyCursor:()=>({})})};
+ const tx={objectStore:name=>name==='active'?active:history};
+ const db={transaction:()=>tx,close(){}};
+ const indexedDB={open(){
+  const request={result:db};
+  queueMicrotask(()=>request.onsuccess());
+  return request;
+ }};
+ const isolated={window:{indexedDB,ToolkitInventory:inventory},indexedDB};
+ vm.runInNewContext(fs.readFileSync('js/storage.js','utf8'),isolated);
+ const saved=isolated.window.ToolkitStorage.save({profile:{name:'Recovered'}});
+ await new Promise(resolve=>setImmediate(resolve));
+ read.result={payload:'{ damaged'};
+ read.onsuccess();
+ tx.oncomplete();
+ assert.equal((await saved).data.issuanceRecoveryHold,true);
+ assert.equal(JSON.parse(stored[0].payload).issuanceRecoveryHold,true);
+});

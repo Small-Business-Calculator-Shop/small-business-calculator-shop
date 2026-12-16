@@ -1471,6 +1471,11 @@ window.ToolkitIndustryResultText = (row,currency) => {
  const kernel=window.BNTFinancialKernel;
  if(row.value===null)return 'No breach in forecast horizon';
  if(['money','m'].includes(row.format))return kernel.money(row.value,currency);
- const value=Number(row.value.numerator)/Number(row.value.denominator);
- return new Intl.NumberFormat('en',{style:['percent','p'].includes(row.format)?'percent':'decimal',maximumFractionDigits:4}).format(value);
+ const percent=['percent','p'].includes(row.format);
+ const exact=new kernel.Q(BigInt(row.value.numerator),BigInt(row.value.denominator));
+ const display=kernel.settle(percent?exact.mul(new kernel.Q(100n)):exact,4,'halfAway');
+ const [whole,fraction]=kernel.decimal(display).split('.');
+ const integer=BigInt(whole);
+ const grouped=new Intl.NumberFormat('en').format(integer===0n&&display.n<0n?-0:integer);
+ return grouped+(fraction?'.'+fraction:'')+(percent?'%':'');
 };
