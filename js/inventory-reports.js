@@ -586,7 +586,6 @@
    {headers:[keyLabel,'Payments','Net cash','Billed less cash'],rows:group.rows.map(row=>row.cash)},
    {headers:[keyLabel,'Tax net of credits','Known net stock cost','Invoiced contribution','Reconciliation'],rows:group.rows.map(row=>row.realized)},
    ...(group.rows.some(row=>row.services.length)?[{headers:[keyLabel,'Recorded service cost','Completion and cost sources'],rows:group.rows.flatMap(row=>row.services)}]:[]),
-   ...(group.rows.some(row=>row.serviceUnits.length)?[{headers:[keyLabel,'Service','Completed quantity','Direct cost per unit','Sources'],rows:group.rows.flatMap(row=>row.serviceUnits)}]:[]),
    {headers:[keyLabel,'Recorded overhead','After recorded overhead','Cost sources'],rows:group.rows.map(row=>row.overhead)},
    ...(group.pools.size?[{headers:['Cost source','Period and driver','Full pool','Unallocated balance'],rows:[...group.pools.values()].map(pool=>[
     pool.source+' · '+pool.evidence,pool.period+' · '+pool.driver,kernel.money(pool.total,currency),kernel.money(pool.unallocated,currency)
@@ -604,7 +603,8 @@
    {text:'Reconciled invoiced contribution '+(group.reconciled?kernel.money(group.invoiced,currency):'Unavailable')+
     ' · '+group.reconciled+' of '+group.rows.length+' orders'},
    {text:'Contribution after recorded overhead '+(group.overheadReconciled?kernel.money(group.afterOverhead,currency):'Unavailable')+
-    ' · '+group.overheadReconciled+' of '+group.rows.length+' orders'});
+    ' · '+group.overheadReconciled+' of '+group.rows.length+' orders'},
+   ...(group.rows.some(row=>row.serviceUnits.length)?[{headers:[keyLabel,'Service','Completed quantity','Direct cost per unit','Sources'],rows:group.rows.flatMap(row=>row.serviceUnits)}]:[]));
   }
   if(!groups.size)sections.push({text:all?'No invoiced or paid customer orders match these cutoffs.':'No classified snapshots match these cutoffs. Issue an internal profitability report for a merchandise-only order.'});
   if(excluded)sections.push({text:'Some orders also have a newer unclassified snapshot. Review classification before relying on these results.'});
