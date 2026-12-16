@@ -1,4 +1,5 @@
 'use strict';
+const {assertReportGeometry}=require('./report-pdf-evidence.cjs');
 const assert = require('node:assert/strict');
 const fs=require('node:fs');
 const {chromium, firefox, webkit} = require('playwright');
@@ -142,7 +143,7 @@ async function verify(name, engine) {
             await page.waitForFunction(()=>window.registeredPDF!==null);
             const pdf=await page.evaluate(()=>window.registeredPDF);
             const dimensions=direction==='landscape'?[...points].reverse():points;
-            assert(pdf.includes('/MediaBox [0 0 '+dimensions.join(' ')+']'),reportId);
+            assertReportGeometry(pdf,dimensions,reportId+' '+size+' '+direction);
             const mapping=new Map([...pdf.matchAll(/^<([0-9A-F]{4})> <([0-9A-F]+)>$/gm)].map(([,cid,value])=>[
               cid,String.fromCharCode(...value.match(/.{4}/g).map(code=>parseInt(code,16)))
             ]));

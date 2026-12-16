@@ -113,6 +113,10 @@ window.ToolkitPDF = {
     else row(headers,true,0,headerHeight);
     for (const values of grid.rows) {
       const cells = wrapped(values), count = Math.max(...cells.map(cell=>cell.length));
+      const availableLines = Math.floor((y-BOTTOM)/lineHeight)-1;
+      const freshPageLines = Math.floor((PAGE_H-66-headerHeight-BOTTOM)/lineHeight)-1;
+      // Ordinary rows stay together. Only rows too tall for a fresh page may split.
+      if(count>availableLines&&count<=freshPageLines)startTablePage();
       for (let start=0;start<count;) {
         if (y - 2*lineHeight < BOTTOM) startTablePage();
         const take = Math.min(count-start, Math.floor((y-BOTTOM)/lineHeight)-1);

@@ -209,6 +209,10 @@ for(const [id,[inputs,expected,formats]] of Object.entries(financialFixtures)){
   assert.deepEqual(Array.from(actual,row=>row.value),expected.map(value=>Q.parse(value).exact()));
   assert.equal(Array.from(actual,row=>row.format).join(''),formats);
   for(const index of inputs.keys())assert.throws(()=>registered.calculate(id,inputs.map((value,i)=>i===index?'':value)),/every input/);
+  for(const index of inputs.keys()){
+   const invalid=inputs.map((value,i)=>i===index?'invalid input':value);
+   assert.throws(()=>registered.calculate(id,invalid),id+' invalid input '+index);
+  }
  });
 }
 
@@ -217,6 +221,7 @@ test('individual acceptance records cover the entire registry and distinguish op
  const rows=[...acceptance.matchAll(/^\| (RPT-[UI]-[\d-]+) \| .+$/gm)];
  assert.deepEqual(rows.map(([,id])=>id),reportRows.map(([,id])=>id));
  for(const [record,id] of rows){
+  assert.match(record,/\| (Implementation incomplete|Engineering evidence complete|Awaiting independent acceptance) \|$/);
   const fixture=financialFixtures[id];
   if(fixture){
    assert(record.includes('Partial / implemented subset'),id);
