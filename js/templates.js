@@ -25,6 +25,14 @@ Object.assign(window.ToolkitTemplates,{
  growth:{name:'MSME Growth & Expansion',unit:'sale',prompt:'What expansion are you planning?',categories:['Additional labor','Equipment','Working capital','Expansion overhead']}
 });
 
+// All industry entry routes require a dense list of explicit input strings; zero is valid.
+function requireIndustryInputs(inputs,count,message){
+ if(!Array.isArray(inputs)||inputs.length!==count||
+    Array.from({length:count},(_,index)=>index).some(index=>
+     !Object.hasOwn(inputs,index)||typeof inputs[index]!=='string'||!inputs[index].trim()))
+  throw Error(message);
+}
+
 window.ToolkitIndustryMeasures = (() => {
  const q=value=>window.BNTFinancialKernel.Q.parse(value);
  const ratio=([a,b])=>a.div(b), sum=values=>values.reduce((a,b)=>a.add(b),q('0'));
@@ -53,8 +61,8 @@ window.ToolkitIndustryMeasures = (() => {
  };
  function calculate(id,values){
   const def=definitions[id];
-  if(!def||values.length!==def[2].length||values.some(v=>typeof v!=='string'||!v.trim()))
-   throw Error('Enter every input for this industry calculation.');
+  if(!def)throw Error('Enter every input for this industry calculation.');
+  requireIndustryInputs(values,def[2].length,'Enter every input for this industry calculation.');
   const inputs=values.map(q);
   if(inputs.some(v=>v.n<0n))throw Error('Inputs must be non-negative.');
   for(const index of [def[5]].flat().filter(Number.isInteger))
@@ -114,8 +122,8 @@ window.ToolkitIndustryWorkflows = (() => {
  };
  function calculate(id,inputs){
   const definition=spec[id];
-  if(!definition||inputs.length!==definition[1].length||inputs.some(value=>typeof value!=='string'||!value.trim()))
-   throw Error('Enter every input for this workflow.');
+  if(!definition)throw Error('Enter every input for this workflow.');
+  requireIndustryInputs(inputs,definition[1].length,'Enter every input for this workflow.');
   const values=inputs.map(q);
   if(values.some(value=>value.n<0n))throw Error('Inputs must not be negative.');
   if((definition[6]||[]).some(index=>values[index].sub(q('100')).n>0n))throw Error('Percentages cannot exceed 100.');
@@ -183,16 +191,16 @@ window.ToolkitRegisteredIndustryReports = (() => {
    result:"Operating downside sensitivity",format:'m',nonnegative:[0, 1, 2, 3, 4, 5],action:"Negative shows deterioration in the stated downside scenario. Review cash timing and nonfinancial risks separately.",
    calculate:([baseSales,baseVariable,baseFixed,lowSales,lowVariable,lowFixed])=>{return lowSales.sub(lowVariable).sub(lowFixed).sub(baseSales.sub(baseVariable).sub(baseFixed));}},
   'CAL-016-018-001':{title:"Startup concept operating case",fields:["Expected saleable volume", "Contribution per sale", "Fixed operating costs"],
-   help:["Use expected saleable volume for the same scope and measurement basis.", "Use contribution per sale for the same scope and measurement basis.", "Use fixed operating costs for the same scope and measurement basis."],
-   result:"Startup concept operating case",format:'m',nonnegative:[0, 1, 2],action:"Assess the concept's demand assumptions and confirm runway and preopening funding separately.",
+   help:["Use expected saleable volume for the same scope and measurement basis.","Use contribution per sale for the same scope and measurement basis. A loss may be entered as a negative amount.","Use fixed operating costs for the same scope and measurement basis."],
+   result:"Startup concept operating case",format:'m',nonnegative:[0, 2],action:"Assess the concept's demand assumptions and confirm runway and preopening funding separately.",
    calculate:([volume,contribution,fixed])=>{return volume.mul(contribution).sub(fixed);}},
   'CAL-021-018-011':{title:"Startup downside funding shortfall",fields:["Cash required in downside scenario", "Usable opening cash", "Confirmed funding within the horizon"],
    help:["Use cash required in downside scenario for the same scope and measurement basis.", "Use usable opening cash for the same scope and measurement basis.", "Use confirmed funding within the horizon for the same scope and measurement basis."],
    result:"Startup downside funding shortfall",format:'m',nonnegative:[0, 1, 2],action:"Use a defined downside cash horizon and exclude financing that may be unavailable in that scenario.",
    calculate:([need,funds,outside])=>{const gap=need.sub(funds.add(outside));return gap.n<0n?new window.BNTFinancialKernel.Q(0n):gap;}},
   'CAL-016-U-001':{title:"Business feasibility at projected volume",fields:["Expected unit volume", "Unit contribution", "Fixed operating costs"],
-   help:["Use expected unit volume for the same scope and measurement basis.", "Use unit contribution for the same scope and measurement basis.", "Use fixed operating costs for the same scope and measurement basis."],
-   result:"Business feasibility at projected volume",format:'m',nonnegative:[0, 1, 2],action:"Compare the operating surplus with startup funding and cash runway separately.",
+   help:["Use expected unit volume for the same scope and measurement basis.","Use unit contribution for the same scope and measurement basis. A loss may be entered as a negative amount.","Use fixed operating costs for the same scope and measurement basis."],
+   result:"Business feasibility at projected volume",format:'m',nonnegative:[0, 2],action:"Compare the operating surplus with startup funding and cash runway separately.",
    calculate:([volume,contribution,fixed])=>{return volume.mul(contribution).sub(fixed);}},
   'CAL-021-U-004':{title:"Operating working-cash funding gap",fields:["Operating cash payments before expected collections", "Minimum operating reserve", "Usable opening cash", "Confirmed collectible cash before costs are due"],
    help:["Use operating cash payments before expected collections for the same scope and measurement basis.", "Use minimum operating reserve for the same scope and measurement basis.", "Use usable opening cash for the same scope and measurement basis.", "Use confirmed collectible cash before costs are due for the same scope and measurement basis."],
@@ -211,16 +219,16 @@ window.ToolkitRegisteredIndustryReports = (() => {
    result:"Hiring incremental operating result",format:'m',nonnegative:[0, 1, 2],action:"Compare hiring and no-hire scenarios on the same horizon and preserve payroll assumptions.",
    calculate:([sales,staff,other])=>{return sales.sub(staff).sub(other);}},
   'CAL-040-U-013':{title:"Marketing return on campaign cost",fields:["Attributable incremental contribution before campaign cost", "Campaign cost"],
-   help:["Use attributable incremental contribution before campaign cost for the same scope and measurement basis.", "Use campaign cost for the same scope and measurement basis."],
-   result:"Marketing return on campaign cost",format:'p',nonnegative:[0, 1],action:"Confirm the attribution method and exclude returns and costs already deducted.",
+   help:["Use attributable incremental contribution before campaign cost for the same scope and measurement basis. A loss may be entered as a negative amount.","Use campaign cost for the same scope and measurement basis."],
+   result:"Marketing return on campaign cost",format:'p',nonnegative:[1],action:"Confirm the attribution method and exclude returns and costs already deducted.",
    calculate:([contribution,cost])=>{if(cost.n<=0n)throw Error('Campaign cost must be positive.');return contribution.sub(cost).div(cost);}},
   'CAL-035-U-014':{title:"Weighted two-product contribution",fields:["First product unit contribution", "First product share percent", "Second product unit contribution"],
-   help:["Use first product unit contribution for the same scope and measurement basis.", "Use first product share percent for the same scope and measurement basis.", "Use second product unit contribution for the same scope and measurement basis."],
-   result:"Weighted two-product contribution",format:'m',nonnegative:[0, 1, 2],action:"The second share is the remainder. Use compatible sales units.",
+   help:["Use first product unit contribution for the same scope and measurement basis. A loss may be entered as a negative amount.","Use first product share percent for the same scope and measurement basis.","Use second product unit contribution for the same scope and measurement basis. A loss may be entered as a negative amount."],
+   result:"Weighted two-product contribution",format:'m',nonnegative:[1],action:"The second share is the remainder. Use compatible sales units.",
    calculate:([first,share,second])=>{const hundred=new window.BNTFinancialKernel.Q(100n);if(share.sub(hundred).n>0n)throw Error('Sales share cannot exceed 100 percent.');return first.mul(share.div(hundred)).add(second.mul(hundred.sub(share).div(hundred)));}},
   'CAL-016-U-015':{title:"Capacity constrained operating surplus",fields:["Maximum feasible saleable units", "Unit contribution", "Fixed costs for capacity horizon"],
-   help:["Use maximum feasible saleable units for the same scope and measurement basis.", "Use unit contribution for the same scope and measurement basis.", "Use fixed costs for capacity horizon for the same scope and measurement basis."],
-   result:"Capacity constrained operating surplus",format:'m',nonnegative:[0, 1, 2],action:"Use throughput of the bottleneck and compare achievable demand before committing resources.",
+   help:["Use maximum feasible saleable units for the same scope and measurement basis.","Use unit contribution for the same scope and measurement basis. A loss may be entered as a negative amount.","Use fixed costs for capacity horizon for the same scope and measurement basis."],
+   result:"Capacity constrained operating surplus",format:'m',nonnegative:[0, 2],action:"Use throughput of the bottleneck and compare achievable demand before committing resources.",
    calculate:([capacity,unit,fixed])=>{return capacity.mul(unit).sub(fixed);}},
   'CAL-024-U-019':{title:"Unrecovered initial investment",fields:["Initial capital outflow", "Cumulative incremental net cash inflows actually applied"],
    help:["Use initial capital outflow for the same scope and measurement basis.", "Use cumulative incremental net cash inflows actually applied for the same scope and measurement basis."],
@@ -235,8 +243,8 @@ window.ToolkitRegisteredIndustryReports = (() => {
    result:"Two-product manufacturing contribution",format:'m',nonnegative:[0, 1, 2, 3],action:"Reconcile distinct products and exclude internal transfers.",
    calculate:([one,oneCost,two,twoCost])=>{return one.sub(oneCost).add(two.sub(twoCost));}},
   'CAL-016-002-014':{title:"Seating contribution capacity",fields:["Available sellable seats across service windows", "Expected contribution per seated guest", "Fixed costs for those windows"],
-   help:["Use available sellable seats across service windows for the same scope and measurement basis.", "Use expected contribution per seated guest for the same scope and measurement basis.", "Use fixed costs for those windows for the same scope and measurement basis."],
-   result:"Seating contribution capacity",format:'m',nonnegative:[0, 1, 2],action:"This is capacity-based. Use a realistic occupancy scenario for expected results.",
+   help:["Use available sellable seats across service windows for the same scope and measurement basis.","Use expected contribution per seated guest for the same scope and measurement basis. A loss may be entered as a negative amount.","Use fixed costs for those windows for the same scope and measurement basis."],
+   result:"Seating contribution capacity",format:'m',nonnegative:[0, 2],action:"This is capacity-based. Use a realistic occupancy scenario for expected results.",
    calculate:([count,contribution,fixed])=>{return count.mul(contribution).sub(fixed);}},
   'CAL-026-003-008':{title:"Staff gratuity allocation",fields:["Eligible distributable gratuity pool", "Selected worker allocation weight", "Total eligible weight"],
    help:["Use eligible distributable gratuity pool for the same scope and measurement basis.", "Use selected worker allocation weight for the same scope and measurement basis.", "Use total eligible weight for the same scope and measurement basis."],
@@ -319,8 +327,8 @@ window.ToolkitRegisteredIndustryReports = (() => {
    result:"Expansion equipment funding shortfall",format:'m',nonnegative:[0, 1, 2],action:"Separate acquisition cash, recurring expenses and timing of committed funds.",
    calculate:([need,launch,funds])=>{const gap=need.add(launch).sub(funds);return gap.n<0n?new window.BNTFinancialKernel.Q(0n):gap;}},
   'CAL-017-019-013':{title:"Expansion scenario operating impact",fields:["Baseline operating surplus", "Proposed operating surplus"],
-   help:["Use baseline operating surplus for the same scope and measurement basis.", "Use proposed operating surplus for the same scope and measurement basis."],
-   result:"Expansion scenario operating impact",format:'m',nonnegative:[0, 1],action:"Compare equivalent periods and reconcile differences to underlying volume and cost assumptions.",
+   help:["Use baseline operating surplus for the same scope and measurement basis. A loss may be entered as a negative amount.","Use proposed operating surplus for the same scope and measurement basis. A loss may be entered as a negative amount."],
+   result:"Expansion scenario operating impact",format:'m',nonnegative:[],action:"Compare equivalent periods and reconcile differences to underlying volume and cost assumptions.",
    calculate:([base,scenario])=>{return scenario.sub(base);}},
   'CAL-012-003-010':{title:"Service-charge-inclusive event price",fields:["Base net event fee", "Disclosed service charge percent"],
    help:["Use base net event fee for the same scope and measurement basis.", "Use disclosed service charge percent for the same scope and measurement basis."],
@@ -423,8 +431,8 @@ window.ToolkitRegisteredIndustryReports = (() => {
    result:"Earned service charge contribution",format:'m',nonnegative:[0, 1],action:"Keep staff tips and taxes separate and verify eligibility under applicable policy.",
    calculate:([charge,cost])=>{return charge.sub(cost);}},
   'CAL-017-003-012':{title:"Guest count contribution sensitivity",fields:["Base guests", "Scenario guests", "Net contribution per guest"],
-   help:["Use base guests for the same scope and measurement basis.", "Use scenario guests for the same scope and measurement basis.", "Use net contribution per guest for the same scope and measurement basis."],
-   result:"Guest count contribution sensitivity",format:'m',nonnegative:[0, 1, 2],action:"Fixed costs and per-guest contribution are held constant in this comparison.",
+   help:["Use base guests for the same scope and measurement basis.","Use scenario guests for the same scope and measurement basis.","Use net contribution per guest for the same scope and measurement basis. A loss may be entered as a negative amount."],
+   result:"Guest count contribution sensitivity",format:'m',nonnegative:[0, 1],action:"Fixed costs and per-guest contribution are held constant in this comparison.",
    calculate:([base,scenario,unit])=>{if(base.d!==1n||scenario.d!==1n)throw Error('Use whole guest counts.');return scenario.sub(base).mul(unit);}},
   'CAL-008-003-016':{title:"Event cancellation contribution",fields:["Earned cancellation charge", "Nonrecoverable variable costs incurred"],
    help:["Use earned cancellation charge for the same scope and measurement basis.", "Use nonrecoverable variable costs incurred for the same scope and measurement basis."],
@@ -535,8 +543,8 @@ window.ToolkitRegisteredIndustryReports = (() => {
    result:"Service commission expense",format:'m',nonnegative:[0, 1],action:"Reconcile the commission base with the signed agreement and exclude ineligible taxes or tips.",
    calculate:([base,rate])=>{const hundred=new window.BNTFinancialKernel.Q(100n);if(rate.sub(hundred).n>0n)throw Error('The percentage cannot exceed 100.');return base.mul(rate.div(hundred));}},
   'CAL-016-005-003':{title:"Professional capacity surplus",fields:["Billable hours achievable", "Contribution per billable hour", "Period fixed costs"],
-   help:["Use billable hours achievable for the same scope and measurement basis.", "Use contribution per billable hour for the same scope and measurement basis.", "Use period fixed costs for the same scope and measurement basis."],
-   result:"Professional capacity surplus",format:'m',nonnegative:[0, 1, 2],action:"Confirm achievable hours after administration and leave.",
+   help:["Use billable hours achievable for the same scope and measurement basis.","Use contribution per billable hour for the same scope and measurement basis. A loss may be entered as a negative amount.","Use period fixed costs for the same scope and measurement basis."],
+   result:"Professional capacity surplus",format:'m',nonnegative:[0, 2],action:"Confirm achievable hours after administration and leave.",
    calculate:([hours,contribution,fixed])=>{return hours.mul(contribution).sub(fixed);}},
   'CAL-008-005-007':{title:"Fixed-price engagement contribution",fields:["Net earned fixed fees", "Incremental delivery labor", "Other variable engagement expenses"],
    help:["Use net earned fixed fees for the same scope and measurement basis.", "Use incremental delivery labor for the same scope and measurement basis.", "Use other variable engagement expenses for the same scope and measurement basis."],
@@ -691,8 +699,8 @@ window.ToolkitRegisteredIndustryReports = (() => {
    result:"Equipment cost allocated to batch",format:'m',nonnegative:[0, 1, 2],action:"Reconcile to the same dated equipment cost pool.",
    calculate:([pool,job,total])=>{if(total.n<=0n||job.sub(total).n>0n)throw Error('Enter valid job and shared driver quantities.');return pool.mul(job).div(total);}},
   'CAL-016-001-013':{title:"Production capacity operating surplus",fields:["Sellable units at capacity", "Contribution per unit", "Period fixed costs"],
-   help:["Enter sellable units at capacity for the same period and currency.", "Enter contribution per unit for the same period and currency.", "Enter period fixed costs for the same period and currency."],
-   result:"Operating surplus at capacity",format:'m',nonnegative:[0, 1, 2],action:"Review actual demand and constraints before scaling.",
+   help:["Enter sellable units at capacity for the same period and currency.","Enter contribution per unit for the same period and currency. A loss may be entered as a negative amount.","Enter period fixed costs for the same period and currency."],
+   result:"Operating surplus at capacity",format:'m',nonnegative:[0, 2],action:"Review actual demand and constraints before scaling.",
    calculate:([count,contribution,fixed])=>{return count.mul(contribution).sub(fixed);}},
   'CAL-005-001-014':{title:"Shared production overhead allocation",fields:["Production overhead pool", "Product driver units", "Total pool driver units"],
    help:["Enter production overhead pool for the same period and currency.", "Enter product driver units for the same period and currency.", "Enter total pool driver units for the same period and currency."],
@@ -1331,9 +1339,8 @@ window.ToolkitRegisteredIndustryReports = (() => {
  }
  function calculate(id,inputs){
   const report=definition(id);
-  if(inputs.length!==report.fields.length)throw Error('Enter every input for this report.');
+  requireIndustryInputs(inputs,report.fields.length,'Enter every input for this report.');
   if(report.contract){
-   if(inputs.some(value=>typeof value!=='string'||!value.trim()))throw Error('Enter every input for this report.');
    if(report.run)return {...report,...report.run(inputs)};
    const values=inputs.map(value=>window.BNTFinancialKernel.Q.parse(value));
    const denominatorIndex=report.calculate?report.denominator:1;
