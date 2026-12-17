@@ -620,12 +620,20 @@
       const evidence=text(cmd.serviceEvidence,'service completion and cost reference');
       const digits=new Intl.NumberFormat('en',{style:'currency',currency:order.currency}).resolvedOptions().maximumFractionDigits;
       if(settle(cost,digits).sub(cost).n)throw Error('Enter actual service cost in currency minor units');
-      const breakdown=cmd.serviceLabor||cmd.serviceMaterials?{
+      const hasLabor=cmd.serviceLabor!==undefined&&cmd.serviceLabor!==null&&cmd.serviceLabor!=='';
+      const hasMaterials=cmd.serviceMaterials!==undefined&&cmd.serviceMaterials!==null&&cmd.serviceMaterials!=='';
+      if(cmd.serviceCostVersion!==undefined&&cmd.serviceCostVersion!==2)throw Error('Unsupported service cost classification version');
+      // Unversioned journal entries retain their recorded arithmetic, including the legacy implied zero.
+      // New entries preserve supplied categories independently; absent fields are not zero.
+      const breakdown=cmd.serviceCostVersion===2?{
+        ...(hasLabor?{labor:number(cmd.serviceLabor,'actual service labor')} : {}),
+        ...(hasMaterials?{materials:number(cmd.serviceMaterials,'actual service materials')} : {})
+      }:cmd.serviceLabor||cmd.serviceMaterials?{
         labor:number(cmd.serviceLabor||'0','actual service labor'),
         materials:number(cmd.serviceMaterials||'0','actual service materials')
-      }:null;
-      if(breakdown&&(breakdown.labor.add(breakdown.materials).sub(cost).n>0n||
-         Object.values(breakdown).some(value=>settle(value,digits).sub(value).n)))
+      }:{};
+      if(Object.values(breakdown).reduce((total,value)=>total.add(value),zero).sub(cost).n>0n||
+         Object.values(breakdown).some(value=>settle(value,digits).sub(value).n))
         throw Error('Service labor and materials must use minor units and fit within the recorded actual cost.');
       const entries=order.serviceFulfillments??(order.serviceFulfillments=[]);
       const prior=cmd.replaces?entries.find(row=>row.id===cmd.replaces&&row.lineId===line.id&&!row.replacedBy):null;
@@ -642,7 +650,9 @@
       const reason=prior?text(cmd.reason,'service completion correction reason'):undefined;
       if(prior)prior.replacedBy=id;
       entries.push({id,lineId:line.id,quantity:completed.exact(),cost:cost.exact(),evidence,effectiveAt,
-        ...(breakdown?{labor:breakdown.labor.exact(),materials:breakdown.materials.exact()}:{}),
+        ...Object.fromEntries(Object.entries(breakdown).map(([category,value])=>[category,value.exact()])),
+        ...(cmd.serviceCostVersion===2?{classificationVersion:2}:Object.keys(breakdown).length&&(!hasLabor||!hasMaterials)
+          ?{legacyImpliedZero:!hasLabor?'labor':'materials'}:{}),
         ...(prior?{replaces:prior.id,reason}:{})});
     } else if(type==='recordCreditAllocation'){
       recordCreditAllocation(order,cmd);

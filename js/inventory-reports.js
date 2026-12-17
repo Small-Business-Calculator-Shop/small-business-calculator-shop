@@ -452,6 +452,29 @@
    reconstructed:credits.some(doc=>allocations.has(doc.id)&&!allocations.get(doc.id).issued),
    active,taxFor,creditTax,creditAllocations:allocations,invoiceIds:invoices.map(doc=>doc.id),invoiceMonths:invoices.map(doc=>doc.issuedAt.slice(0,7))};
  }
+ function serviceClassification(settlement){
+  const knownLabor=settlement.service.filter(row=>row.labor&&row.legacyImpliedZero!=='labor');
+  const knownMaterials=settlement.service.filter(row=>row.materials&&row.legacyImpliedZero!=='materials');
+  const classified=settlement.service.filter(row=>row.labor&&row.materials&&!row.legacyImpliedZero);
+  const labor=sumAmounts(knownLabor,row=>row.labor),materials=sumAmounts(knownMaterials,row=>row.materials);
+  return {serviceLabor:knownLabor.length?labor.exact():null,
+   serviceMaterials:knownMaterials.length?materials.exact():null,
+   serviceLaborCount:knownLabor.length,serviceMaterialsCount:knownMaterials.length,
+   serviceUnclassified: settlement.service.length?settlement.serviceCost.sub(labor).sub(materials).exact():null,
+   serviceClassified:classified.length,serviceRecorded:settlement.service.length};
+ }
+ function serviceClassificationSections(records){
+  if(!records.length)return [];
+  const cash=(value,currency)=>value===null?'Unavailable':kernel.money(value,currency);
+  return [{text:'Recorded service cost classification · Internal',heading:true},
+   {headers:['Sales order','Known labor','Known materials','Direct cost not classified as labor or materials'],rows:records.map(row=>[
+    row.order,cash(row.serviceLabor,row.currency),cash(row.serviceMaterials,row.currency),cash(row.serviceUnclassified,row.currency)
+   ])},
+   {headers:['Sales order','Labor records','Materials records','Both categories recorded'],rows:records.map(row=>[
+    row.order,row.serviceLaborCount+' of '+row.serviceRecorded,row.serviceMaterialsCount+' of '+row.serviceRecorded,row.serviceClassified+' of '+row.serviceRecorded
+   ])},
+   {text:'Known category amounts are subtotals only. Missing or legacy implied-zero categories are not confirmed zero; the remaining direct cost is not automatically overhead.'}];
+ }
  function performanceComparison(order,settlement,deliveryCost,overhead){
   const billed=settlement.active.filter(entry=>entry.invoiced.length);
   const linked=billed.filter(entry=>entry.line.performancePlan);
@@ -481,16 +504,14 @@
     quantity:quantity(entry).exact(),price:plan.price,cost:plan.cost,bookedUnitPrice:revenue(entry).div(quantity(entry)).exact(),
     discount:discount.exact(),actualCost:actualLineCost?.exact()??null};
   });
-  const classified=settlement.service.filter(row=>row.labor&&row.materials);
+  
   return {order:order.salesRef,currency:order.currency,full,lines,
    plannedRevenue:plannedRevenue.exact(),plannedCost:plannedCost.exact(),
    plannedContribution:plannedRevenue.sub(plannedCost).exact(),actualRevenue:actualRevenue?.exact()??null,
    actualCost:actualCost?.exact()??null,actualContribution:actualContribution?.exact()??null,
    variance:actualContribution?.sub(plannedRevenue.sub(plannedCost)).exact()??null,
    deliveryCost:deliveryCost?.exact()??null,overhead:overhead?.exact()??null,refunds:settlement.refunded.exact(),
-   serviceLabor:classified.length?sumAmounts(classified,row=>row.labor).exact():null,
-   serviceMaterials:classified.length?sumAmounts(classified,row=>row.materials).exact():null,
-   serviceClassified:classified.length,serviceRecorded:settlement.service.length};
+   ...serviceClassification(settlement)};
  }
 
  function performanceSections(comparisons,{activityId,pricingId}={}){
@@ -557,7 +578,7 @@
    for(const control of replay.expenseControls)groupFor(control.currency);
   }
   let excluded=0;
-  const performance=[],creditEvidence=[];
+  const performance=[],creditEvidence=[],serviceClassifications=[];
   for(const order of commercial){
    if(order.supplier)continue;
    const sources=order.documents.filter(doc=>doc.kind==='internal profitability report');
@@ -597,6 +618,7 @@
    const allocations=allocationByOrder.get(order.id)??[];
    const overhead=sumAmounts(allocations,row=>row.allocation.amount);
    if(all){
+    if(settlement.service.length)serviceClassifications.push({order:order.salesRef,currency,...serviceClassification(settlement)});
     for(const record of order.creditAllocationEvidence??[]){
      const credit=order.documents.find(document=>document.id===record.creditId);
      const allocation=settlement.creditAllocations.get(record.creditId);
@@ -713,8 +735,8 @@
   if(!groups.size)sections.push({text:all?'No invoiced or paid customer orders match these cutoffs.':'No classified snapshots match these cutoffs. Issue an internal profitability report for a merchandise-only order.'});
   if(excluded)sections.push({text:'Some orders also have a newer unclassified snapshot. Review classification before relying on these results.'});
   sections.push({text:(all?'Each invoiced or paid customer order is included once. Invoiced service lines require actual costs and completion evidence before contribution can be determined. ':'Only the latest matching snapshot per sales order is counted. The issued snapshot stays fixed. ')+'At the report cutoff, net billed subtracts issued credits from invoice totals rounded per document. Net cash subtracts cash refunds from recorded payments. Payments are order-level and do not allocate to individual invoices. Invoiced contribution uses net billed revenue less net tax, stock cost, documented service cost and delivery cost. Historical tax reconstructed from issued invoice lines is analysis only. The after-overhead result deducts the recorded cost allocations for each reconciled order. Full source pools are shown for reconciliation and may include orders in other channels or an unallocated balance. The all-orders result deducts each recorded pool once, including unallocated period expenses, and requires all issued orders to reconcile. Expense controls compare the statement total, source count and any supplied statement lines with the recorded pools for each month and currency. A matching control covers only the stated period. Resolve the stated reconciliation issue before relying on an unavailable result. Currency totals remain separate.'});
-  if(all)sections.push(...performanceSections(performance),...creditEvidenceSections(creditEvidence));
-  return {title,sections,...(all?{operatingSummary,performance,creditEvidence}:{})};
+  if(all)sections.push(...serviceClassificationSections(serviceClassifications),...performanceSections(performance),...creditEvidenceSections(creditEvidence));
+  return {title,sections,...(all?{operatingSummary,performance,creditEvidence,serviceClassifications}:{})};
  }
  function creditEvidenceSections(records){
   if(!records.length)return [];
@@ -812,7 +834,7 @@
     row.currency,...[row.billed,row.cash,row.classified,row.difference].map(value=>kernel.money(value,row.currency))
    ])},{text:'The classified balance is receivables less advances and excess cash. Cash reflects Toolkit customer settlements and refunds. Bank and statement balances require separate evidence.'}];
  }
- const api={cashBridgeSections,creditEvidenceSections,investment,workingCapital,merchandiseSales,performanceSections,merchandiseTurnover,
+ const api={cashBridgeSections,creditEvidenceSections,serviceClassificationSections,investment,workingCapital,merchandiseSales,performanceSections,merchandiseTurnover,
   merchandiseReplenishment:(journal,scope)=>merchandiseOperations('replenishment',journal,scope),
   merchandiseLandedCost:(journal,scope)=>merchandiseOperations('landedCost',journal,scope),returns,materialRequirements,merchandiseCatalog,
   mixedShopping:(journal,scope)=>materialRequirements(journal,scope,true),

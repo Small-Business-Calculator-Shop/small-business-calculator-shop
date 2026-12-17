@@ -325,6 +325,7 @@ test('mixed-order contribution requires documented service completion and preser
  const source={poId,lineId:'2',quantity:'1',amount:'3',serviceEvidence:'Service ticket 44'};
  const id=post('recordServiceFulfillment',source),before=stamp();
  assert.deepEqual(contribution(),['MIXED-SO','USD 0.00','USD 4.00','USD 11.00','Reconciled']);
+ assert.deepEqual(merchandiseSales('all',journal).sections.find(section=>section.headers?.includes('Direct cost not classified as labor or materials')).rows,[['MIXED-SO','Unavailable','Unavailable','USD 3.00']]);
  assert.throws(()=>post('recordServiceFulfillment',source),/already recorded/);
  assert.throws(()=>post('recordServiceFulfillment',{...source,replaces:id,quantity:'2',reason:'Correction'}),/exceeds/);
  post('recordServiceFulfillment',{...source,replaces:id,amount:'5',reason:'Payroll correction'});
@@ -514,4 +515,57 @@ test('hybrid completed-quantity invoices reconcile service credits, cash and cor
  assert.equal(withLine.transactions.at(-1).issuedSnapshot.creditTax.lineId,'2');
  const documents=snapshot(journal).commercial[0].documents.filter(doc=>doc.kind==='invoice');
  assert.deepEqual(documents.map(doc=>doc.lines.map(line=>line.quantity.numerator)),[['1','1'],['1','1']]);
+});
+
+test('service classifications retain missing amounts, explicit zero and corrected source cutoffs',()=>{
+ const {snapshot}=require('../../../js/inventory');
+ const {merchandiseSales}=require('../../../js/inventory-reports');
+ const {pinPerformancePlans}=require('../../../js/inventory-commerce');
+ const price={id:'service-plan',recordId:'activity-service',currency:'USD',target:'20',
+  costBasis:{version:1,activityId:'activity-service',currency:'USD',saleUnit:'hour',unitCost:'6'}};
+ let journal,sequence=0;
+ const stamp=()=>new Date(Date.UTC(2026,0,8,0,0,sequence)).toISOString().replace('.000Z','Z');
+ const post=(type,fields)=>{
+  const id='service-class-'+(++sequence);
+  journal=record(journal,{type,id,actorId:'owner',confirmed:true,...fields},stamp());return id;
+ };
+ const poId=post('customerPO',pinPerformancePlans({type:'customerPO',party:'Buyer',reference:'CLASS-PO',currency:'USD',
+  issuedOn:'2026-01-08',expectedTotal:'60',deliveryMethod:'Not applicable',
+  lines:[{description:'Work',unit:'hour',quantity:'3',price:'20',pricingPlanId:'service-plan'}]},[price]));
+ post('convertCustomerPO',{poId,salesRef:'CLASS-SO'});
+ const entry={poId,lineId:'1',quantity:'1',amount:'7',serviceEvidence:'Labor record'};
+ const first=post('recordServiceFulfillment',{...entry,serviceLabor:'5'});
+ assert.equal(journal.transactions.at(-1).serviceCostVersion,2);
+ let firstRow=snapshot(journal).commercial[0].serviceFulfillments[0];
+ assert.equal(firstRow.labor.numerator,'5');assert.equal(firstRow.materials,undefined);
+ const old=structuredClone(journal);delete old.transactions.at(-1).serviceCostVersion;
+ const legacy=snapshot(old).commercial[0].serviceFulfillments[0];
+ assert.equal(legacy.materials.numerator,'0');assert.equal(legacy.legacyImpliedZero,'materials');
+ assert.deepEqual(legacy.cost,firstRow.cost);
+ post('recordServiceFulfillment',{...entry,serviceEvidence:'Materials record',serviceMaterials:'0'});
+ post('recordServiceFulfillment',{...entry,serviceEvidence:'No breakdown'});
+ assert.throws(()=>post('recordServiceFulfillment',{...entry,serviceEvidence:'Unbalanced',serviceLabor:'8'}),/fit within/);
+ assert.throws(()=>post('recordServiceFulfillment',{...entry,serviceEvidence:'Invalid cents',serviceMaterials:'0.001'}),/minor units/);
+ post('issueCustomerDocument',{poId,documentKind:'invoice',documentBasis:'completed',documentNumber:'CLASS-INV',businessName:'Fixture'});
+ const cutoff=stamp();
+ const report=scope=>merchandiseSales('all',journal,scope);
+ const earlier=report().performance[0];
+ assert.equal(earlier.actualCost.numerator,'21');
+ assert.equal(earlier.actualContribution.numerator,'39');
+ assert.equal(earlier.serviceLabor.numerator,'5');
+ assert.equal(earlier.serviceMaterials.numerator,'0');
+ assert.equal(earlier.serviceUnclassified.numerator,'16');
+ assert.equal(earlier.serviceLaborCount,1);assert.equal(earlier.serviceMaterialsCount,1);
+ assert.equal(earlier.serviceClassified,0);
+ post('recordServiceFulfillment',{...entry,replaces:first,serviceLabor:'5',serviceMaterials:'2',reason:'Confirmed materials receipt'});
+ const revised=report().performance[0];
+ assert.equal(revised.actualCost.numerator,'21');
+ assert.equal(revised.actualContribution.numerator,'39');
+ assert.equal(revised.serviceMaterials.numerator,'2');
+ assert.equal(revised.serviceUnclassified.numerator,'14');
+ assert.equal(revised.serviceClassified,1);
+ assert.deepEqual(report({recorded:cutoff}).performance[0],earlier);
+ assert.deepEqual(report().sections.find(section=>section.headers?.includes('Direct cost not classified as labor or materials')).rows,
+  [['CLASS-SO','USD 5.00','USD 2.00','USD 14.00']]);
+ assert.deepEqual(report().sections.find(section=>section.headers?.includes('Both categories recorded')).rows,[['CLASS-SO','1 of 3','2 of 3','1 of 3']]);
 });

@@ -406,7 +406,7 @@ async function verify(name, engine) {
 
     await overheadForm.locator('[name="type"]').selectOption('recordServiceFulfillment');
     await overheadForm.locator('[name="poId"]').selectOption({label:'SERVICE-PO · Fixture service customer · converted'});
-    for(const [name,value] of Object.entries({quantity:'1',amount:'3',serviceEvidence:'Service ticket 44',actorId:'Fixture'}))
+    for(const [name,value] of Object.entries({quantity:'1',amount:'3',serviceLabor:'2',serviceEvidence:'Service ticket 44',actorId:'Fixture'}))
       await overheadForm.locator('[name="'+name+'"]').fill(value);
     await overheadForm.locator('[name="confirmed"]').check();
     await overheadForm.getByRole('button',{name:'Save commercial transaction'}).click();
@@ -874,6 +874,11 @@ async function verify(name, engine) {
           }
         }
       }
+      if(['merchandise-sales-all','consolidatedRecords'].includes(selection)){
+        const classifications=output.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Direct cost not classified as labor or materials',exact:true})});
+        assert.deepEqual(await classifications.getByRole('row').filter({has:page.getByRole('rowheader',{name:'SERVICE-SO',exact:true})}).locator('th,td').allTextContents(),
+          ['SERVICE-SO','USD 2.00','Unavailable','USD 1.00']);
+      }
       checks.push(id+'/source-review-result');
       for(const [size,points] of Object.entries(paperSizes)){
         for(const direction of ['portrait','landscape']){
@@ -897,6 +902,8 @@ async function verify(name, engine) {
             assert(lines.includes(value),id+' '+format+' '+value);
           if(['merchandise-sales-all','consolidatedRecords'].includes(selection))
             assert(lines.join('').replace(/\s/g,'').includes('CreditworksheetCW-52'),id+' '+format+' historical allocation evidence');
+          if(['merchandise-sales-all','consolidatedRecords'].includes(selection))
+            assert(lines.join('').replace(/\s/g,'').includes('Directcostnotclassifiedaslaborormaterials')&&lines.includes('USD 1.00'),id+' '+format+' service classification');
           if(selection==='merchandise-sales-all')assert(lines.join('').replace(/\s/g,'').includes('Directcostperunit'),id+' '+format+' service costing');
           if(selection==='merchandise-sales-all')assert(lines.join('').replace(/\s/g,'').includes('UTIL-DEC')&&lines.join('').replace(/\s/g,'').includes('Sourcesmatched'),id+' '+format+' expense coverage');
           if(selection==='merchandise-sales-retail')for(const value of ['CONTRIB-RETURN','RET-INV','USD 4.00','USD 7.00','-USD 3.00','RENT-DEC','USD 1.50','USD 2.50'])
