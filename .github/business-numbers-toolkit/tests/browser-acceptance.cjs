@@ -10,15 +10,44 @@ const engines = {chromium, firefox, webkit};
 async function verify(name, engine) {
   const browser = await engine.launch();
   try {
-    const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
-    const page = await context.newPage();
+    let context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+    let page = await context.newPage();
     await page.goto(base + '/.github/business-numbers-toolkit/tests/browser-smoke.html?disposable' + (name === 'firefox' ? '&legacy=2' : ''));
     const result = page.locator('#result');
     await page.waitForFunction(() => /^(PASS|FAIL)/.test(document.querySelector('#result').textContent));
     const outcome = await result.textContent();
     assert.match(outcome, /^PASS /);
-    const checks=await page.evaluate(()=>window.inventoryBrowserChecks);
+    const {checks,cleanFixture}=await page.evaluate(()=>({checks:window.inventoryBrowserChecks,cleanFixture:window.preIssuanceHoldFixture}));
+    assert(cleanFixture&&!cleanFixture.issuanceRecoveryHold);
+    // First prove the negative browser path in the original held context.
     await page.goto(base + '/index.html');
+    await page.getByRole('button',{name:'Settings',exact:true}).click();
+    await page.evaluate(()=>storageStartup);
+    const held=await page.evaluate(()=>ToolkitStorage.readActive());
+    assert.equal(held.data.issuanceRecoveryHold,true);
+    let unexpectedDownload=false;
+    page.on('download',()=>{unexpectedDownload=true;});
+    await page.locator('#migrationSourceExport').click();
+    await page.locator('#exportStatus').getByText(/Migration export is paused until the historical issuing sequence is verified/).waitFor();
+    assert.equal(unexpectedDownload,false);
+    assert.deepEqual(await page.evaluate(()=>ToolkitStorage.readActive()),held);
+    checks.push('migration source download fails closed without changing the held workspace');
+
+    // Continue the positive engineering scenario in a fresh disposable context
+    // seeded with the exact pre-HOLD synthetic fixture, never a repaired or
+    // modified copy of a held workspace. No production restore is asserted.
+    await context.close();
+    context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+    page=await context.newPage();
+    await page.goto(base + '/index.html');
+    await page.evaluate(async fixture=>{
+      await storageStartup;
+      const active=await ToolkitStorage.readActive();
+      if(!active||active.data.issuanceRecoveryHold||fixture.issuanceRecoveryHold)throw Error('Clean test fixture required');
+      const saved=await ToolkitStorage.save(fixture,active.revision);
+      if(saved.data.issuanceRecoveryHold)throw Error('Fixture unexpectedly held');
+    },cleanFixture);
+    await page.reload();
     const tab = page.getByRole('button', {name:'Inventory',exact:true});
     await tab.focus();
     await page.keyboard.press('Enter');
@@ -404,6 +433,7 @@ async function verify(name, engine) {
     await page.waitForFunction(action=>document.querySelector('#inventory-commerce [name=type]').value!==action,'recordExpenseControl');
     await page.waitForFunction(async()=> (await ToolkitStorage.readActive()).data.inventory.transactions.some(row=>row.type==='recordExpenseControl'));
     await page.getByRole('button',{name:'Settings',exact:true}).click();
+    assert.notEqual(await page.evaluate(async()=> (await ToolkitStorage.readActive()).data.issuanceRecoveryHold),true);
     const sourceDownload=page.waitForEvent('download');
     await page.locator('#migrationSourceExport').click();
     const sourceFile=await sourceDownload;

@@ -492,6 +492,10 @@
       newQuote.data.inventory.transactions.at(-1).issuedSnapshot.id!==number&&
       newQuote.data.numberingRegistry.documents.includes(number));
 
+    // Preserve a clean synthetic checkpoint before deliberately entering the
+    // unverified-restore HOLD. The held workspace itself must never be cleared.
+    check('clean disposable migration fixture precedes recovery HOLD',!newQuote.data.issuanceRecoveryHold);
+    window.preIssuanceHoldFixture=structuredClone(newQuote.data);
     const preReplacementDoc=frame.contentDocument;
     frame.contentWindow.location.reload();
     const replacementDoc=await waitFor(()=> {
