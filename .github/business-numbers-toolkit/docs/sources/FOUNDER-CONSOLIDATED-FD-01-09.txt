@@ -1,0 +1,748 @@
+THE BUSINESS NUMBERS TOOLKIT
+
+Consolidated Founder Implementation Directive — FD-01 through FD-09
+
+Approval date: December 1, 2026
+Authority: Founder
+Disposition approval: 9 of 9 approved
+Commercial release status: HOLD
+Execution priority: Comprehensive remediation and integrated development
+
+1. Execution Instructions
+
+Resume development from the latest preserved implementation commit on the existing authorized development branch.
+
+Before proceeding:
+
+* Verify the latest commit, working tree, draft PR and CI status.
+* Preserve all completed implementation work.
+* Reconcile outstanding requirements against actual implementation and test evidence.
+* Remediate ALL outstanding limitations before advancing to the next development stage.
+* Do not modify main or v1-development.
+* Do not merge or release to production.
+* Consolidate implementation and testing to conserve Codex usage and GitHub Actions minutes.
+* Proceed autonomously with authorized routine engineering.
+* Report only substantive milestones, verified results, genuine blockers and decisions requiring Founder authorization.
+
+Do not interpret Founder disposition approval as master specification ratification, engineering acceptance or commercial release authorization.
+
+2. FD-01 — Master Specification Integrity
+
+Correct and consolidate BNT-MDS-001 Revision 02.
+
+Restore the original standard identifiers and subject mappings:
+
+* BNT-STD-001 — Universal Industry Adaptability
+* BNT-STD-002 — Comprehensive Cost Integrity
+* BNT-STD-003 — Financial Calculation Accuracy
+* BNT-STD-004 — Financial Comprehension
+* BNT-STD-005 — Monetary Impact and Interactive Sliders
+* BNT-STD-006 — Inventory and Shared Resource Integrity
+* BNT-STD-007 — Historical Financial Integrity
+* BNT-STD-008 — Actionable Decision Support
+* BNT-STD-009 — Professional Reporting
+* BNT-STD-010 — Data Ownership and Portability
+* BNT-STD-011 — Modular Commercial Products
+* BNT-STD-012 — Licensing and Product Entitlements
+* BNT-STD-013 — FyscalOS Product Boundary
+* BNT-STD-014 — Commercial Acceptance and Release
+* BNT-STD-015 — Currency and International Adaptability
+* BNT-STD-016 — Accessibility and Cross-Platform Compatibility
+* BNT-STD-017 — Security, Privacy and Data Recovery
+* BNT-STD-018 — Self-Service Learning and Support
+* BNT-STD-019 — Financial Assumptions and Data Provenance
+* BNT-STD-020 — Industry-Specific Regulatory Adaptability
+
+Preserve Standards 021–027 and previously ratified Standards 028–030.
+
+Incorporate reconstructed clauses under their appropriate original subject mappings without weakening requirements.
+
+Explicitly distinguish recovered original material from reconstructed wording. Do not represent reconstructed text as verbatim original documentation.
+
+Establish a formal crosswalk covering original standards, reconstructed requirements, approved amendments, Founder dispositions, calculation contracts, industry configurations, report requirements, implementation locations and acceptance evidence.
+
+Return the corrected Revision 02 for formal Founder ratification.
+
+3. FD-02 — International Applicability
+
+Implement internationally adaptable core business functionality.
+
+Support phased jurisdiction-specific regulatory validation for:
+
+* United States
+* Jamaica
+* United Kingdom
+* European Union, with country-specific requirements
+
+Core costing, pricing, profitability, planning, inventory and commercial management must remain internationally usable.
+
+Implement configurable currencies, units, dates, financial years, number conventions, tax registration and jurisdictional settings.
+
+Separate universal business calculations from jurisdiction-specific regulatory requirements.
+
+Use dated authoritative sources for regulatory rules.
+
+Do not hard-code exchange rates or universal tax assumptions.
+
+Do not represent unsupported jurisdictions or transactions as legally compliant.
+
+Permit lawful nonstatutory calculations and document preparation where formal regulatory validation remains incomplete.
+
+4. FD-03 — Commercial Document Completeness
+
+Implement the following commercial document types:
+
+1. Quotation
+2. Pro forma invoice
+3. Customer purchase order
+4. Supplier purchase order
+5. Sales order
+6. Order confirmation
+7. Commercial invoice
+8. Tax invoice
+9. Packing slip
+10. Delivery note
+11. Payment receipt
+12. Credit note
+13. Debit note
+14. Correction document
+15. Customer statement
+
+Support jurisdiction-specific document fields, numbering, retention, disclosure and submission requirements where applicable.
+
+Implement automatic population from existing business, customer, supplier, inventory and transaction records.
+
+Preserve immutable issued-document snapshots and link subsequent corrections to their originals.
+
+Prevent duplicate recognition of inventory, revenue, expenses, commitments, receivables and payments.
+
+Customer-facing documents must not expose confidential internal costs, margins or supplier pricing.
+
+Packing slips and delivery notes must be price-free by default.
+
+Apply professional reporting and onscreen/downloaded parity standards.
+
+Preserve the approved boundary between basic Toolkit commercial functionality and advanced FyscalOS functionality.
+
+5. FD-04 — Universal Document Numbering
+
+Implement standardized, recognizable document numbering conventions with independent sequences for each business.
+
+Examples:
+
+* INV-000001
+* SO-000001
+* PO-000001
+* QUO-000001
+
+Different businesses may independently use identical public document numbers.
+
+Establish permanent, globally unique internal Business IDs and Document IDs.
+
+Support multiple businesses belonging to one owner without combining their records, entitlements or numbering sequences.
+
+Allow configurable prefixes and starting numbers to accommodate established businesses and jurisdictional requirements.
+
+Do not expose device identifiers in public document numbers by default.
+
+Preserve document identity and numbering during backup, restoration, migration and FyscalOS interoperability.
+
+Prevent duplicate issuance within the applicable business and legal numbering namespace.
+
+Permit independent offline issuance only when valid issuing authority or lawful exclusive allocations have been established.
+
+Otherwise permit draft preparation without unauthorized formal issuance.
+
+6. FD-05 — Issuance Authority and Recovery
+
+Implement automated, secure commercial document issuance authority.
+
+Number allocation and immutable document issuance must constitute one atomic transaction.
+
+Implement idempotency, crash recovery, duplicate prevention and preservation of historical issuance records.
+
+Prevent copied installations or restored backups from silently acquiring duplicate issuing authority.
+
+Restore issuing authority only when trusted evidence establishes the highest previously issued number or a lawful audited recovery procedure establishes the correct continuation.
+
+Never reuse previously issued document numbers.
+
+Where issuance history cannot be reliably established:
+
+* Preserve existing documents.
+* Quarantine conflicts.
+* Suspend only the affected issuance authority.
+* Permit lawful draft preparation.
+* Provide clear recovery instructions.
+
+Do not unnecessarily suspend unrelated Toolkit functionality.
+
+7. FD-06 — Industry, Calculation and Reporting Completeness
+
+Treat the existing 19 industry configurations, 40 calculation contracts and 275 report records as minimum requirements, not development ceilings.
+
+Complete all industry-specific submodels, dependencies, inputs, calculations, validation, outputs, recommendations, help and tests.
+
+Support manufacturing, makers, food businesses, restaurants, catering, personal services, professional services, construction, retail, wholesale, education, rentals, property, transportation, agriculture, digital businesses, custom businesses, mixed business models, startups and growing MSMEs.
+
+Reconcile every report individually.
+
+Restore legacy report identities where reliable evidence exists. Document and obtain approval for new mappings where original identities cannot be recovered.
+
+Implement comprehensive industry-specific costing, pricing, profitability, planning, inventory, commercial workflows and decision support.
+
+Use shared calculation contracts rather than duplicated financial logic.
+
+Support incomplete inputs with transparent provisional results and appropriate limitations.
+
+Implement actionable recommendations and context-specific offline help.
+
+Preserve all previously approved features, including:
+
+* Contacts and mini-CRM
+* CSV import and validation
+* Comprehensive expense classifications
+* Marketing costs
+* Bidirectional monetary and percentage inputs
+* Interactive profitability sliders
+* Startup feasibility and capital requirements
+* Owner compensation analysis
+* Shared resource and inventory requirements
+* Multi-order shopping lists
+* Customer and supplier purchase orders
+* Wholesale pricing
+* Order profitability
+* Catering service charges and gratuities
+* Rental and property analysis
+* Consolidated business reporting
+
+All required reports must support:
+
+* Letter portrait
+* Letter landscape
+* Legal portrait
+* Legal landscape
+* A4 portrait
+* A4 landscape
+
+Use shared report definitions and calculation sources for onscreen presentation and downloadable reports.
+
+Implement professional Unicode PDFs, adaptive layouts, repeated headers, appropriate shading, financial alignment, page numbering and actionable bulleted summaries.
+
+Do not classify placeholder reports or generic industry templates as complete industry functionality.
+
+8. FD-07 — Tax, Currency and Regulatory Standards
+
+Implement configurable, jurisdiction-aware treatment of:
+
+* Tax registration
+* Sales tax
+* GCT
+* VAT
+* GST
+* Inclusive and exclusive taxes
+* Exempt transactions
+* Zero-rated transactions
+* Recoverable and nonrecoverable taxes
+* Multiple applicable taxes
+* Settlement rounding
+* Cash rounding where applicable
+
+Maintain full internal calculation precision and apply appropriate rounding at settlement boundaries.
+
+Implement dynamic, date-aware currency exchange with source provenance.
+
+Preserve actual financial institution exchange rates for completed transactions when available.
+
+Distinguish verified, estimated, provisional and user-entered values.
+
+Preserve historical rates, tax rules and financial records.
+
+Support authorized, audited overrides without silently replacing historical verified information.
+
+Clearly identify stale offline exchange rates and regulatory information.
+
+Use versioned, dated authoritative regulatory rules.
+
+Do not claim unsupported legal compliance.
+
+Preserve the boundary between Toolkit business calculations and advanced FyscalOS accounting, payroll, tax administration and statutory filing.
+
+9. FD-08 — Commercial Licensing, Security and Standalone Architecture
+
+9.1 Standalone product architecture
+
+The Business Numbers Toolkit is a standalone, offline-first application.
+
+It is not a cloud-dependent application with a temporary offline mode.
+
+Following initial activation, authorized customers must retain indefinite access to purchased functionality without mandatory internet connectivity.
+
+Prohibit:
+
+* Mandatory periodic online license verification
+* Offline license expiration
+* Mandatory subscriptions
+* Mandatory cloud storage
+* Mandatory online authentication for routine use
+* External service dependencies for core calculations, reports, help or business operations
+
+Evaluate independently installable distribution where browser storage and PWA durability cannot satisfy permanent standalone requirements.
+
+Do not represent browser caching alone as proof of indefinite offline availability.
+
+9.2 Commercial product architecture
+
+Support independently purchasable calculators, industry packages, the complete Toolkit and upgrade pathways.
+
+Use shared application architecture, data models and calculation contracts.
+
+Preserve customer data and purchased entitlements during upgrades.
+
+Guide Me, Standard and Just the Numbers are guidance preferences, not paid feature tiers.
+
+Payhip is the initial storefront, not the permanent licensing authority.
+
+Northstar must provide reusable, storefront-independent entitlement architecture.
+
+9.3 License activation
+
+Implement:
+
+* One-time purchase
+* Perpetual entitlement to purchased functionality
+* Verified, single-use activation credentials
+* Business-bound licensing
+* Permanent internal Business IDs
+* Cryptographically signed entitlements
+* Cryptographic installation identity
+* Local entitlement verification
+* Secure installation authorization and replacement
+
+Do not use IP addresses, MAC addresses, hardware serial numbers or invasive device fingerprinting as primary licensing identifiers.
+
+Provide business information review and correction before activation.
+
+Activation must be atomic, idempotent and recoverable.
+
+A failed activation must not consume a valid purchase without establishing the corresponding entitlement.
+
+Support recovery of successfully committed activations when confirmation is interrupted.
+
+Permit appropriate self-service business information corrections.
+
+Require controlled verification for sensitive ownership, identity or registration changes.
+
+Do not penalize legitimate customers for routine activation errors.
+
+9.4 Continuous authorized access
+
+Provide redundant, independent authentication and recovery pathways.
+
+Routine access must remain available when:
+
+* Internet connectivity is unavailable.
+* Payhip is unavailable.
+* Northstar servers are unavailable.
+* Authentication providers are unavailable.
+* Bluetooth is disabled.
+* A mobile phone is lost.
+* Email or SMS services are unavailable.
+* Software updates cannot be downloaded.
+
+No single authentication method may become the sole point of failure.
+
+Do not introduce arbitrary lockouts or withhold authenticated access to customer-owned financial records because of licensing disputes.
+
+9.5 Authentication
+
+Implement secure local username/password authentication and registered passkey authentication.
+
+Provide a consistent login experience online and offline.
+
+Separate:
+
+* User authentication
+* Commercial entitlement verification
+* Installation authorization
+* Data encryption and access
+* Commercial document issuing authority
+
+Successful authentication must not implicitly authorize unrelated privileges.
+
+9.6 QR-passkey authentication
+
+QR authentication must be inseparably linked to a registered passkey.
+
+The customer-facing sequence is:
+
+1. Scan QR code.
+2. Authorize the registered device passkey using the operating system’s supported verification method.
+3. Login automatically.
+
+Support online and genuinely offline QR authentication using secure Bluetooth communication.
+
+Implement temporary, single-use, cryptographically session-bound challenges.
+
+Verify registered passkeys before granting access.
+
+Bluetooth connectivity alone must never establish identity.
+
+Prevent replay, interception, phishing, impersonation and relay attacks.
+
+Never transmit private passkey keys, biometric information or device passcodes.
+
+Do not require an additional Toolkit password following successful routine QR-passkey authentication.
+
+Provide independent offline authentication alternatives.
+
+Resolve cross-platform limitations, particularly Safari, iPhone and iPad. Evaluate native components where necessary.
+
+Do not classify standard internet-dependent cross-device passkey authentication as proof of offline Bluetooth functionality.
+
+9.7 Password standard
+
+Apply the approved Northstar password requirements:
+
+* User-created password: minimum 16 characters.
+* Automatically generated password: exactly 16 random characters.
+* Maximum supported length: at least 128 characters.
+* One-click cryptographically secure generation.
+* Generation available online and offline.
+* Regenerate option.
+* Show/hide password.
+* Copy, paste and autofill support.
+* No unnecessary composition restrictions for user-created passwords.
+* No mandatory periodic password changes unless compromise warrants action.
+* Common and compromised password screening where available.
+* Secure credential hashing and appropriate encryption-key derivation.
+* No plaintext password storage.
+
+Do not implement password-length sliders, character selection controls or a separate passphrase generator.
+
+9.8 Native password manager integration
+
+Support browser and operating system password-saving prompts and autofill.
+
+Include compatibility with Chrome, Safari, Edge, Firefox and supported operating system or third-party password managers.
+
+Do not implement a separate Toolkit Remember Password checkbox or proprietary recoverable password storage.
+
+Display the approved advisory:
+
+“Only save your password on a private, trusted device. Never save your password on a public or shared device.”
+
+Support offline autofill where saved credentials are locally available.
+
+Password-saving prompts remain controlled by the browser or operating system.
+
+9.9 Password changes and account recovery
+
+Support secure password changes online and offline for local credentials.
+
+Require appropriate identity verification before sensitive credential changes.
+
+At initial setup, establish independent authentication alternatives and protected recovery mechanisms.
+
+Implement email-based recovery, SMS-based verification and remote account recovery for both online and offline Toolkit installations.
+
+For offline Toolkit installations, permit recovery through a secondary connected device without requiring the Toolkit itself to connect to the internet.
+
+Implement secure, temporary, single-use, business-specific and installation-specific recovery authorizations.
+
+Where all communications services are unavailable, preserve independent local recovery pathways.
+
+Do not allow recovery authorization to bypass encrypted-data protection.
+
+9.10 Forgotten-password notifications
+
+Notify the registered user of a forgotten-password request before issuing reset authorization.
+
+Support email notification and SMS notification where a verified telephone number is enrolled.
+
+Provide options to:
+
+* Ignore or cancel an unauthorized request.
+* Verify identity and continue a legitimate request.
+
+An ignored request must expire without unnecessarily locking the existing user out.
+
+Advise the user to change their password through the legitimate application if an unauthorized request raises security concerns.
+
+Provide an unauthenticated recovery entry point accessible from the login screen.
+
+Require independent identity verification before issuing password reset authorization.
+
+Use temporary, single-use recovery credentials.
+
+Notify the user following successful password changes and sensitive security events.
+
+Implement rate limiting, anti-enumeration protection and safeguards against malicious recovery requests.
+
+Do not permit unverified changes to recovery contact information.
+
+9.11 Security and backdoor prohibition
+
+Implement reusable Northstar security controls covering:
+
+* Zero-trust architecture
+* Least privilege
+* Business data isolation
+* Encrypted local records
+* Encrypted backups
+* Secure encryption-key management
+* Independent recovery credentials
+* Secure session management
+* Inactivity locking
+* Security audit records
+* Signed software updates
+* Build provenance
+* Software supply-chain integrity
+* Protected development and release processes
+* Adversarial security testing
+
+Strictly prohibit:
+
+* Master passwords
+* Universal decryption keys
+* Hidden administrator accounts
+* Developer authentication bypasses
+* Undocumented privileged access
+* Debug-mode security bypasses
+* Unverified recovery overrides
+* Licensing backdoors
+* Unauthorized remote access
+* Undisclosed data transmission
+
+These prohibitions apply equally to Founders, administrators, developers, support personnel and external service providers.
+
+9.12 Data ownership and disaster recovery
+
+Customers retain control of their business records.
+
+Implement reliable local storage, encrypted backup, restoration, portability and disaster recovery.
+
+Complete IndexedDB migration, transaction integrity, write queueing, backup and recovery validation.
+
+Prevent silent data loss and surface recovery failures clearly.
+
+Preserve business identity, historical financial records and entitlements during legitimate restoration.
+
+Do not promise recovery when all credentials, recovery keys and data copies have been irretrievably lost.
+
+9.13 Northstar standards consolidation
+
+Audit the existing Northstar standards registry before assigning permanent identifiers.
+
+Consolidate the approved security requirements into traceable requirement families covering:
+
+* Identity and authentication
+* Credential management and recovery
+* QR, passkey and Bluetooth authentication
+* Continuous authorized access
+* Encryption and key management
+* Business identity and isolation
+* Licensing and entitlements
+* Installation authorization
+* Security notifications and audit
+* Zero trust and backdoor prohibition
+* Supply-chain integrity
+* Backup and disaster recovery
+* Standalone deployment independence
+* Adversarial testing
+* External service and storefront independence
+
+Reconcile LIC-01 through LIC-80 and subsequent approved amendments.
+
+Preserve requirement intent and explicitly identify superseded provisions.
+
+Do not overwrite previously ratified Northstar standards.
+
+Where Northstar repository access or cross-repository authorization is unavailable, prepare the controlled integration package and report the blocker.
+
+9.14 FyscalOS interoperability
+
+Preserve the established architecture:
+
+* Northstar: reusable architecture, governance, intellectual property and licensing capabilities.
+* Digital C-Suite: functional modules.
+* The Business Numbers Toolkit: standalone commercial product.
+* FyscalOS: separate commercial product.
+* MyFyscalOS: separate commercial product.
+
+Implement versioned, validated interoperability against actual receiver contracts.
+
+Preserve business identity, financial provenance, record integrity and idempotency.
+
+A Toolkit export without a validated receiver import is not completed interoperability.
+
+Do not introduce artificial restrictions to force customers to upgrade.
+
+9.15 Deferred commercial decisions
+
+Do not independently finalize:
+
+* Product and package pricing
+* Number of authorized installations
+* Refund and fraudulent purchase policy
+* Future major-version upgrade pricing
+
+Implement configurable architecture where possible.
+
+Do not introduce unapproved commercial limits.
+
+Continue unrelated engineering remediation.
+
+9.16 Explicit technical limitations
+
+Address and disclose:
+
+* Offline Bluetooth and browser compatibility limitations.
+* Browser storage eviction and standalone installation durability.
+* Delayed revocation of disconnected installations.
+* Limits of absolute piracy prevention.
+* Communications requirements for email, SMS and remote recovery.
+* Encryption recovery limitations when all credentials and backups are lost.
+
+Do not misrepresent these limitations as resolved.
+
+10. FD-09 — Engineering Completion, Acceptance and Release Governance
+
+Implement the approved engineering completion and controlled release standard.
+
+Verify the permanent identifier before assigning proposed BNT-STD-031.
+
+No development stage may advance while applicable outstanding limitations remain unresolved.
+
+10.1 Automated validation
+
+Preserve BNT-STD-029 requiring at least 95% of repeatable testing effort to be automated.
+
+Substantiate the target using effort-weighted evidence, not test counts or task counts alone.
+
+Execute comprehensive financial, functional, integration, regression, storage, reporting, licensing, authentication, security, accessibility, regulatory and interoperability tests.
+
+Consolidate testing to minimize GitHub Actions consumption.
+
+10.2 Physical-device acceptance
+
+Validate supported environments including:
+
+* iPadOS Safari and installed application
+* iOS Safari and installed application
+* Android Chrome and installed application
+* Windows Chrome, Edge and Firefox
+* macOS Safari, Chrome and Firefox
+* ChromeOS
+* Supported Linux browsers
+
+Validate real-device offline operation, installation, recovery, Bluetooth-passkey authentication, accessibility, touch interaction, keyboard navigation, orientations and report downloads.
+
+Do not substitute browser simulation for physical-device evidence.
+
+10.3 Standalone resilience
+
+Test prolonged offline operation, unavailable external services, forgotten credentials, lost devices, backup restoration, corrupted data, interrupted transactions, interrupted updates, malicious recovery, copied entitlements and clock changes.
+
+Verify that purchased functionality does not expire arbitrarily.
+
+Verify that local operation does not depend on remote fonts, scripts, libraries, analytics, calculation services or help content.
+
+10.4 Founder acceptance
+
+Do not request Founder testing of incomplete builds.
+
+Complete engineering remediation and automated validation first.
+
+Reserve Founder acceptance for usability, beginner comprehension, professional presentation, commercial suitability and other matters requiring human judgment.
+
+10.5 Release authorization
+
+Require a consolidated release evidence package containing:
+
+* Ratified master specification
+* Approved Founder dispositions
+* Requirements traceability matrix
+* Closed remediation register
+* Automated test evidence
+* Security assessment
+* Physical-device acceptance results
+* Commercial licensing verification
+* FyscalOS interoperability evidence
+* Deployment and rollback procedures
+* Commercial readiness assessment
+* Explicit disclosure of outstanding dependencies or decisions
+
+Commercial release requires separate, explicit Founder authorization.
+
+Release remains HOLD.
+
+11. Previously Ratified Standards
+
+Preserve and enforce:
+
+BNT-STD-028 — Dependent Automation
+
+Authorized user actions must automatically initiate applicable dependent calculations, retrieval, validation, updates and recommendations without redundant manual processing.
+
+Automation must not silently authorize posting, issuance or other consequential actions.
+
+BNT-STD-029 — Automated Testing
+
+Automate at least 95% of repeatable testing effort, supported by independently substantiated effort-weighted evidence.
+
+BNT-STD-030 — Report Presentation Parity
+
+Onscreen and downloadable reports must share professional presentation, financial information, calculation sources, required sections and actionable recommendations.
+
+12. Immediate Remediation Priorities
+
+Verify current implementation status rather than assuming earlier completion claims remain valid.
+
+Reconcile and remediate:
+
+* Original master specification integrity.
+* All outstanding report bindings and industry submodels.
+* Comprehensive application-wide contextual help.
+* Remaining inventory and commercial workflow gaps.
+* Contacts and CSV import.
+* IndexedDB reliability and recovery.
+* Unicode PDF coverage and layout.
+* Consolidated reporting.
+* Offline operation and service worker cache management.
+* Standalone application durability.
+* Cloudflare staging deployment and working preview URL.
+* Commercial licensing and activation.
+* Approved Northstar security requirements.
+* FyscalOS receiver interoperability.
+* Full-scope automation coverage.
+* Accessibility and cross-platform validation.
+* All previously identified remediation and QA findings.
+
+Use shared architecture and reusable components rather than fragmented patches.
+
+Do not remove functioning features to resolve defects.
+
+13. Required Next Milestone
+
+Produce one consolidated milestone package containing:
+
+1. Verified latest commit and CI status.
+2. Corrected BNT-MDS-001 Revision 02.
+3. Consolidated FD-01 through FD-09 disposition register.
+4. Updated Northstar security requirements and integration crosswalk.
+5. Updated comprehensive requirements traceability matrix.
+6. Updated remediation register with evidence-based statuses.
+7. Verified implementation and regression results.
+8. Remaining external dependencies and Founder decisions.
+9. Corrected master specification submitted for formal ratification.
+
+Continue all authorized, technically resolvable remediation without unnecessary interruption.
+
+Do not request routine Founder decisions.
+
+Do not claim completion based on documentation, placeholders, proposed designs or unverified implementation.
+
+Do not advance to the next development stage while outstanding limitations remain.
+
+END OF CONSOLIDATED FOUNDER DIRECTIVE

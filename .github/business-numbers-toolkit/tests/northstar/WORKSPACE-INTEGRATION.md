@@ -1,0 +1,3 @@
+# Workspace-bound entitlement adapter — development only
+
+Base Toolkit commit 72ef1335e596354e6e9f605ed202be85023018cb; provider a5a93572db2032a2c2a0dd7e7b3fc8aab7370d28. Adapter uses actual ToolkitStorage.readActive shape and UUID Business ID, independently provisioned license scope and LocalLicense verification; does not trust imported state.entitlements. Rechecks workspace revision after verification. Evidence only, not an atomic application mutation guard. No approved module capability mapping, production storage or identity provider available. Do not wire into existing views or gate historical data before acceptance. Existing app and active branch remain unchanged. OPEN-X01 HOLD. No production deployment.

@@ -1,5 +1,5 @@
 # Industry calculation and report mapping — draft
-References: BNT-INDUSTRY-REGISTRY, BNT-CALCULATION-CONTRACTS, BNT-MDS-001-AMENDMENTS. IDs CAL-001–040 refer to existing shared contracts. New formulas below are proposed extensions, not implemented. Each report inherits completeness, precision, provenance, currency, historical snapshot and privacy rules.
+References: BNT-INDUSTRY-REGISTRY, BNT-CALCULATION-CONTRACTS, BNT-MDS-001-AMENDMENTS. IDs CAL-001–040 refer to existing shared contracts. The formulas below describe draft extensions. The executable subset and individual report mappings appear in the [specification reconciliation](BNT-SPECIFICATION-RECONCILIATION.md). Each report inherits completeness, precision, provenance, currency, historical snapshot and privacy rules.
 
 | Specification | Shared contracts (additional applicable contracts inherited) | Specialized calculation extension | Report sections and fixture |
 |---|---|---|---|
@@ -30,4 +30,4 @@ Registry entry: stable report ID, title, applicable industry/submodel/lifecycle,
 Every specialized fixture above requires executable tests, independent expected values, missing/zero/estimated/invalid cases, exact input round-trip, report parity and cross-industry isolation. Test multi-page tables, six paper configurations, Unicode, privacy, saved history, offline operation and accessibility. Report inventory in industry registry remains minimum; every named report still needs a stable ID and complete section mapping. No release based on this mapping alone.
 
 ## Outstanding
-Detailed submodel research, complete calculator/report registry, jurisdictional validation, implementation, executable tests, gap reconciliation and Northstar/FyscalOS review. This is a design increment only.
+Detailed submodel research, complete calculator/report registry, jurisdictional validation, implementation, executable tests, gap reconciliation and Northstar/FyscalOS review. See the [remediation register](BNT-REMEDIATION-REGISTER.md) for implementation evidence and remaining gates.

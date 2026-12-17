@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Business Numbers Toolkit migration source, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "schemaVersion", "source", "sha256"],
+  "properties": {
+    "format": {"const": "bnt-migration-source"},
+    "schemaVersion": {"const": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["businessId", "revision", "workspace"],
+      "properties": {
+        "businessId": {"$ref": "#/$defs/businessId"},
+        "revision": {"type": ["string", "integer"]},
+        "savedAt": {"type": "string", "format": "date-time"},
+        "workspace": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["profile"],
+          "properties": {
+            "profile": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["businessId"],
+              "properties": {
+                "businessId": {"$ref": "#/$defs/businessId"},
+                "name": {"type": "string"},
+                "stage": {"type": "string"},
+                "currency": {"type": "string"},
+                "brand": {"type": "string"},
+                "templates": {"type": "array", "items": {"type": "string"}}
+              }
+            },
+            "records": {"$ref": "#/$defs/records"},
+            "prices": {"$ref": "#/$defs/records"},
+            "offers": {"$ref": "#/$defs/records"},
+            "scenarios": {"$ref": "#/$defs/records"},
+            "healthPlans": {"$ref": "#/$defs/records"},
+            "industryReports": {"$ref": "#/$defs/records"},
+            "contacts": {"$ref": "#/$defs/records"},
+            "customCategories": {"type": "array"},
+            "monthlyFixedCosts": {"type": ["number", "string"]},
+            "monthlyGoal": {"type": ["number", "string"]},
+            "propertyPeriods": {"$ref": "#/$defs/records"},
+            "inventory": {
+              "type": "object",
+              "required": ["version", "transactions"],
+              "properties": {"version": {"const": 1}, "transactions": {"$ref": "#/$defs/records"}}
+            },
+            "numberingRegistry": {
+              "type": "object",
+              "propertyNames": {"enum": ["documents", "sales", "supplier"]},
+              "additionalProperties": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "businessId": {"type": "string", "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"},
+    "records": {"type": "array", "items": {"type": "object"}}
+  }
+}

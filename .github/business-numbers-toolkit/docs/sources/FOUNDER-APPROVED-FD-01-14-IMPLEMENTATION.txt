@@ -1,0 +1,372 @@
+FOUNDER-AUTHORIZED IMPLEMENTATION DIRECTIVE
+
+Project: The Business Numbers Toolkit
+Effective date: December 2, 2026
+Master specification: BNT-MDS-001 Revision 02
+Classification: Mandatory implementation and remediation
+Authority: Founder-approved FD-01 through FD-14
+
+1. Development continuity
+
+Continue development on the existing authorized development branch and draft PR #3.
+
+Begin by verifying the latest commit, working tree, CI results, existing implementation and outstanding remediation register.
+
+All 14 Founder dispositions are approved, including all approved FD-08 amendments.
+
+Preserve all previously approved functionality, standards, architectural requirements and commercial product boundaries.
+
+Do not modify main or v1-development. Do not merge or release to production.
+
+2. FD-10 — Report Functional Integrity and Acceptance
+
+Register BNT-STD-032 — Report Functional Integrity and Acceptance.
+
+The previously established report integrity directive is now formally Founder-approved for registration.
+
+Implement all of the following requirements:
+
+* 032.01 — Defined business purpose and intended audience.
+* 032.02 — Automatic retrieval from authoritative business records.
+* 032.03 — Validated calculations and independently verified expected results.
+* 032.04 — Financial reconciliation across applicable reports without discrepancies or double counting.
+* 032.05 — Automatic dependent updates following authorized changes.
+* 032.06 — Historical financial integrity and issued document immutability.
+* 032.07 — Explicit distinction between missing, estimated, actual, zero and inapplicable information.
+* 032.08 — Applicable currency, measurement, taxation and jurisdictional support.
+* 032.09 — Industry-specific functional completeness.
+* 032.10 — Understandable financial interpretations and actionable recommendations.
+* 032.11 — Applicable date, transaction, product, customer, supplier and activity filters.
+* 032.12 — Onscreen and downloadable report parity.
+* 032.13 — Letter, Legal and A4 in portrait and landscape orientations.
+* 032.14 — Offline report generation, calculations, recommendations and help.
+* 032.15 — Audience-specific confidentiality protection.
+* 032.16 — Accessibility, readability and cross-platform compatibility.
+* 032.17 — Individual report specifications and acceptance records.
+* 032.18 — Financial, functional, integration, presentation and regression validation.
+* 032.19 — Contribution to STD-029 testing automation requirements.
+* 032.20 — Prohibition against carrying unresolved applicable report deficiencies into commercial release.
+
+Preserve Standards 009, 027, 028, 029, 030 and 031.
+
+Apply STD-032 retrospectively to every existing report and prospectively to every additional report.
+
+Maintain individual acceptance evidence through the following stages:
+
+1. Specified.
+2. Implemented.
+3. Calculation validated.
+4. Functionally validated.
+5. Presentation validated.
+6. Integration validated.
+7. Engineering accepted.
+8. Founder accepted where applicable.
+
+Do not classify report generation, basic execution or baseline calculation fixtures as full engineering acceptance.
+
+3. FD-11 — Reconstructed Standards 001–020
+
+The Founder approves the reconstructed standards prospectively under Revision 02, subject to mandatory preservation and change-control conditions.
+
+Preserve the original identifiers and governing subjects:
+
+* STD-001 — Universal Industry Adaptability.
+* STD-002 — Comprehensive Cost Integrity.
+* STD-003 — Financial Calculation Accuracy.
+* STD-004 — Financial Comprehension.
+* STD-005 — Monetary Impact and Interactive Sliders.
+* STD-006 — Inventory and Shared Resource Integrity.
+* STD-007 — Historical Financial Integrity.
+* STD-008 — Actionable Decision Support.
+* STD-009 — Professional Reporting.
+* STD-010 — Data Ownership and Portability.
+* STD-011 — Modular Commercial Products.
+* STD-012 — Licensing and Product Entitlements.
+* STD-013 — FyscalOS Product Boundary.
+* STD-014 — Commercial Acceptance and Release.
+* STD-015 — Currency and International Adaptability.
+* STD-016 — Accessibility and Cross-Platform Compatibility.
+* STD-017 — Security, Privacy and Data Recovery.
+* STD-018 — Self-Service Learning and Support.
+* STD-019 — Financial Assumptions and Data Provenance.
+* STD-020 — Industry-Specific Regulatory Adaptability.
+
+Preserve Standards 021–032 and all subsequent approved amendments.
+
+Do not represent reconstructed wording as an exact reproduction of Revision 01.
+
+Document reconstruction provenance, applicable evidence and historical limitations.
+
+Missing historical wording does not authorize removal of functionality or weakening of requirements.
+
+Reconcile subsequently recovered original requirements through formal change control.
+
+4. FD-12 — Legacy Report Identification and Reconciliation
+
+The Founder authorizes controlled prospective reconciliation of all 24 legacy report identifiers.
+
+Implement the following:
+
+* FD-12.01 — Preserve all legacy identifiers as historical references.
+* FD-12.02 — Recover original definitions wherever supporting evidence exists.
+* FD-12.03 — Establish prospective mappings based on functional equivalence.
+* FD-12.04 — Preserve previously approved functionality, calculations, sections and recommendations.
+* FD-12.05 — Prevent unnecessary duplication.
+* FD-12.06 — Retain separate reports where business purpose, audience or methodology differs materially.
+* FD-12.07 — Treat 275 reports as minimum scope.
+* FD-12.08 — Add reports wherever legitimate requirements remain uncovered.
+* FD-12.09 — Maintain permanent identifiers and version-controlled definitions.
+* FD-12.10 — Apply STD-032 to every report.
+* FD-12.11 — Preserve historical saved reports and associated calculation versions.
+* FD-12.12 — Escalate only mappings that materially change previously approved functionality or cannot be safely reconciled.
+
+Maintain a controlled report registry containing:
+
+* Permanent report identifier.
+* Report name and business purpose.
+* Applicable industries and submodels.
+* Intended audience.
+* Authoritative source records.
+* Calculation dependencies.
+* Required sections and metrics.
+* Legacy identifier mappings and supporting evidence.
+* Version history.
+* Acceptance criteria.
+* Verification evidence.
+* Implementation and acceptance status.
+
+Distinguish recovered historical mappings from newly established prospective mappings.
+
+Do not fabricate historical evidence.
+
+5. FD-13 — Industry, Calculation and Report Functional Completeness
+
+The approved minimum scope remains:
+
+* 19 industry configurations.
+* 40 calculation contracts.
+* 275 reports.
+
+These quantities are minimum requirements, not development ceilings.
+
+Implement the following:
+
+* FD-13.01 — Research actual industry and submodel requirements.
+* FD-13.02 — Support applicable revenue models, cost structures and expense classifications.
+* FD-13.03 — Establish complete inputs, formulas, outputs and validation rules.
+* FD-13.04 — Reuse validated calculation contracts where appropriate.
+* FD-13.05 — Introduce additional calculation contracts where necessary.
+* FD-13.06 — Support mixed business activities without duplicating shared resources, costs or revenue.
+* FD-13.07 — Distinguish estimated, actual, projected and historical information.
+* FD-13.08 — Implement dependent automation under STD-028.
+* FD-13.09 — Provide industry-specific reports, interpretations and actionable recommendations.
+* FD-13.10 — Apply STD-032.
+* FD-13.11 — Provide contextual industry-specific help.
+* FD-13.12 — Support applicable currencies, units and validated regulatory requirements.
+* FD-13.13 — Independently validate formulas and expected results.
+* FD-13.14 — Test complete workflows, exceptions and incomplete information.
+* FD-13.15 — Preserve standalone offline functionality.
+* FD-13.16 — Preserve the FyscalOS product boundary.
+* FD-13.17 — Maintain individual traceability and acceptance evidence.
+* FD-13.18 — Prohibit engineering acceptance while applicable deficiencies remain unresolved.
+
+Complete all industry submodel specifications, calculation contracts, exception handling, authoritative source bindings and report membership mappings.
+
+Industry templates must represent actual industry workflows rather than renamed generic calculators.
+
+Use authoritative research and independently established expected results.
+
+Routine industry research, specification, implementation and validation are delegated to engineering.
+
+Escalate only material product-scope, commercial-policy or governing-standard decisions.
+
+6. FD-14 — Jurisdiction-Specific Regulatory Implementation
+
+Implement internationally adaptable core functionality and independently validated jurisdiction-specific regulatory modules.
+
+Initial regulatory implementation priorities:
+
+* United States, including applicable federal, state and local requirements.
+* Jamaica.
+* United Kingdom.
+* European Union, including applicable individual Member State requirements.
+
+Other jurisdictions must retain access to universal financial functionality and configurable settings.
+
+Implement the following:
+
+* FD-14.01 — Separate universal financial calculations from regulatory rules.
+* FD-14.02 — Establish applicable jurisdiction and tax registration status.
+* FD-14.03 — Support applicable national, regional, state and local requirements.
+* FD-14.04 — Use authoritative regulatory sources.
+* FD-14.05 — Maintain effective dates, source references and version histories.
+* FD-14.06 — Prohibit permanently hard-coded tax rates.
+* FD-14.07 — Support inclusive, exclusive, exempt, zero-rated, recoverable and nonrecoverable tax treatments.
+* FD-14.08 — Support multiple applicable taxes and jurisdiction-specific rounding.
+* FD-14.09 — Validate mandatory commercial document fields, numbering and issuance requirements.
+* FD-14.10 — Preserve historical regulatory rules.
+* FD-14.11 — Permit authorized, auditable user-entered rates with explicit verification status.
+* FD-14.12 — Maintain offline access to validated regulatory information.
+* FD-14.13 — Identify outdated, expired or unverified information.
+* FD-14.14 — Restrict only affected regulated functionality when compliance cannot be established.
+* FD-14.15 — Preserve unaffected financial and operational functionality.
+* FD-14.16 — Independently validate regulatory calculations and commercial documents.
+* FD-14.17 — Maintain jurisdiction-specific acceptance records.
+* FD-14.18 — Preserve the FyscalOS product boundary.
+* FD-14.19 — Automate applicable regulatory calculations, validations and dependent updates.
+* FD-14.20 — Prohibit unsupported statutory or regulatory compliance claims.
+
+Maintain secure, versioned regulatory updates without requiring continuous connectivity or mandatory subscriptions.
+
+Regulatory updates must not alter historical transactions, silently replace authorized transaction-specific rates, invalidate perpetual licenses or prevent unaffected application functionality.
+
+Identify the specific jurisdictions, business activities, tax treatments and document classes that have actually been validated.
+
+Do not claim blanket jurisdictional compliance.
+
+7. Preserve all FD-01 through FD-09 requirements
+
+Reconcile the newly approved dispositions with all earlier approvals.
+
+Specifically preserve:
+
+* Standalone, local-first operation.
+* One business, one user, one license and one authorized Toolkit device at a time.
+* Free legitimate device replacement with controlled recovery.
+* Perpetual offline access following initial activation.
+* No mandatory periodic online license verification.
+* Independent authentication, licensing, encryption and document issuance authority.
+* Registered passkeys and approved QR/passkey/Bluetooth authentication requirements.
+* Independent recovery mechanisms and verified recovery channels.
+* Minimum 16-character user-created passwords and exactly 16-character randomly generated password option.
+* Native password-manager compatibility.
+* No administrative, developer, support or Founder backdoors.
+* Permanent Business IDs and independent business document sequences.
+* Historical financial integrity and immutable issued documents.
+* Atomic, idempotent financial and inventory transactions.
+* Comprehensive data ownership, backup, recovery and portability.
+* Guide Me, Standard and Just the Numbers guidance modes.
+* Northstar architectural and governance requirements.
+* Actual FyscalOS receiver interoperability.
+* FyscalOS multi-license, multi-device and online synchronization boundary.
+
+Do not reintroduce superseded requirements or resolve defects by removing approved functionality.
+
+8. Mandatory remediation before advancement
+
+Audit and remediate every outstanding limitation from the previous build before commencing a subsequent build or development stage.
+
+This includes, without limitation:
+
+* All incomplete report specifications and implementations.
+* All unbound report definitions and calculation dependencies.
+* Authoritative record retrieval and dependent updates.
+* Cross-report reconciliation and historical financial integrity.
+* Calculation contract exceptions and incomplete-data behavior.
+* Industry submodel specifications and functional completeness.
+* Commercial document issuance and regulatory validation.
+* IndexedDB storage, migration, backup and recovery.
+* Offline operation and service worker cache integrity.
+* Licensing, authentication, device replacement and security.
+* Physical-device and cross-platform compatibility.
+* Professional Unicode PDF generation and presentation.
+* Accessibility and self-service learning.
+* Northstar production contract verification.
+* Actual FyscalOS receiver integration.
+* Commercial acceptance requirements.
+* All previously identified remediation-register findings.
+
+Reopen previously closed items if regression evidence establishes that they are no longer satisfied.
+
+Do not advance while applicable limitations remain unresolved.
+
+9. STD-029 automation verification
+
+Demonstrate the approved 95% repeatable testing-effort automation requirement using an independently measured, effort-weighted methodology.
+
+Do not substitute test counts, pass percentages, estimated manual timings or automation execution times.
+
+Use representative manual task observations, consistent fixtures, documented environments and independently verified outcomes.
+
+Maintain the complete task inventory, raw observations, calculation methodology and evidence tied to the exact tested commit.
+
+Distinguish repeatable testing from physical-device verification and human judgment.
+
+Do not claim compliance until the measurement is supported by evidence.
+
+10. Master specification and governance reconciliation
+
+Update BNT-MDS-001 Revision 02 and all affected controlled records.
+
+Include:
+
+* All 14 approved Founder dispositions.
+* All approved FD-08 amendments.
+* Standards 001–032.
+* Correct standard counts and cross-references.
+* Industry and submodel registries.
+* Calculation contract registry.
+* Report registry and legacy crosswalk.
+* Regulatory rule registry.
+* Requirements traceability matrix.
+* Northstar architecture crosswalk.
+* Licensing and product-boundary requirements.
+* Remediation register.
+* Engineering acceptance register.
+* Commercial release requirements.
+* Specification revision history.
+
+Produce a consolidated Revision 02 for final Founder ratification.
+
+Founder disposition approval does not constitute ratification of unseen implementation details or engineering acceptance.
+
+11. Development and testing discipline
+
+Proceed autonomously with routine technical work.
+
+Consolidate related implementation and testing to conserve GitHub Actions minutes.
+
+Run comprehensive local regression tests before consolidated CI execution.
+
+Verify applicable browser engines and physical platforms.
+
+Use independent financial expected results, adversarial scenarios, failure recovery, integration tests and complete business workflows.
+
+Report exact commits, test results and verified evidence.
+
+Do not report planned work as completed work.
+
+12. Reporting and escalation
+
+Report only:
+
+* Substantive verified milestones.
+* Material regression findings.
+* Genuine external blockers.
+* Decisions requiring Founder authorization.
+* Completed remediation supported by evidence.
+* Pull requests and consolidated acceptance results.
+
+For each genuine blocker, identify the affected requirement, attempted resolution, remaining dependency and exact action required.
+
+Do not request Founder product testing to compensate for incomplete engineering validation.
+
+Final product pricing, refund and fraud policy, and future major-version upgrade pricing remain deferred commercial decisions. Do not invent Founder approval.
+
+13. Release restrictions
+
+All 14 Founder dispositions are approved.
+
+However:
+
+* Final consolidated Revision 02 ratification remains pending.
+* Engineering acceptance remains subject to verified completion.
+* Founder product testing remains on HOLD.
+* Advancement to the next development stage remains on HOLD until applicable outstanding limitations are remediated.
+* Commercial release remains on HOLD.
+
+No production deployment, protected-branch modification or merge is authorized.
+
+Proceed with remediation and implementation immediately within the authorized development environment.
+
+END OF FOUNDER-AUTHORIZED DIRECTIVE

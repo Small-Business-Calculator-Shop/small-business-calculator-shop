@@ -1,0 +1,806 @@
+CODEX IMPLEMENTATION DIRECTIVE
+
+The Business Numbers Toolkit — Consolidated Inventory and Commercial Workflow Remediation
+
+Classification: Mandatory remediation
+Priority: Release-blocking
+Branch: bnt-inventory-integration
+Pull request: Existing draft PR #3
+Release status: HOLD
+Founder acceptance testing: December 1, 2026
+
+1. Objective
+
+Remediate ALL outstanding limitations identified during development, repository audits and physical iPad Founder acceptance testing.
+
+Complete the remediation as one consolidated implementation package. Do not address individual deficiencies through fragmented builds or advance to another development module while outstanding inventory and associated commercial workflow deficiencies remain unresolved.
+
+Preserve all previously approved functionality, architecture, calculation contracts, governance requirements and historical financial integrity.
+
+2. Founder Acceptance Testing Results
+
+Physical iPad testing completed 10 of 11 planned functional checkpoints successfully.
+
+Verified functionality includes:
+
+* Stock registration.
+* Stock receipts.
+* Inventory valuation calculations.
+* Estimated-to-actual cost corrections.
+* Preservation of inventory value during valuation policy transition.
+* Stock order recording.
+* Stock reservation.
+* Order fulfillment.
+* Customer purchase order capture.
+* Purchase order conversion into sales order.
+* Automatic creation of inventory order requirements.
+* Offline application reload and record retrieval.
+* Backup creation.
+* IndexedDB storage health verification.
+* Historical recovery snapshot restoration.
+* Recovery of the latest business state from downloaded backup.
+
+Blocked: Invoice and packing slip generation were not accessible through the deployed iPad interface.
+
+The 90.9% functional checkpoint pass rate does not constitute commercial acceptance or overall market readiness.
+
+3. Ratified Development Standards
+
+Formalize, register and implement the following Founder-approved requirements. Reconcile identifiers against the existing standards registry without overwriting existing standards.
+
+BNT-STD-028 — User-Triggered Workflow Automation
+
+Every user action must automatically initiate all applicable dependent calculations, data retrieval, validations, record updates and recommendations.
+
+Eliminate unnecessary duplicate data entry and manual intermediate processing.
+
+BNT-STD-029 — Automated Testing and Commercial Acceptance
+
+Automate all reasonably automatable functional, integration, calculation, regression and workflow tests.
+
+Target at least 95% automation of repeatable testing effort, subject to measurement and technical feasibility.
+
+Reserve Founder testing primarily for usability, commercial presentation, physical-device behavior and matters requiring human judgment.
+
+BNT-STD-030 — Report Presentation and Output Parity
+
+Onscreen reports must provide the same professional presentation, financial information, calculations, sections and actionable recommendations as downloaded reports.
+
+Use a single shared report definition and calculation source.
+
+Apply all three standards throughout the application and across all applicable industry configurations.
+
+4. Comprehensive Deficiency Reconciliation
+
+Before implementation:
+
+* Review the existing remediation register.
+* Reconcile all previously identified deficiencies.
+* Incorporate every requirement in this directive.
+* Preserve existing unresolved requirements.
+* Identify additional related deficiencies through repository and interface inspection.
+* Assign traceable requirement identifiers.
+* Establish automated acceptance criteria for each requirement.
+
+Do not treat this directive as replacing or narrowing earlier approved requirements.
+
+5. Application-Wide Financial Formatting
+
+Correct all exposure of internal fractional arithmetic and technical numeric representations.
+
+Observed examples:
+
+* USD 27/2 must display as USD 13.50.
+* USD 9/2 must display as USD 4.50.
+* USD 18 must display as USD 18.00.
+* USD 0 must display as USD 0.00.
+
+Requirements:
+
+* Preserve exact internal financial arithmetic.
+* Apply currency-specific display precision.
+* Support international currency formatting.
+* Apply appropriate settlement rounding without prematurely rounding intermediate calculations.
+* Distinguish currency values from quantities, percentages and unit measurements.
+* Apply formatting consistently to every screen, report, transaction history, PDF and commercial document.
+* Preserve exact machine-readable values where required for backup and interoperability.
+
+6. Inventory Reporting Completeness
+
+Inventory reports must explicitly display:
+
+* Product name.
+* SKU.
+* Stock classification.
+* Stock location.
+* Unit of measurement.
+* Quantity on hand.
+* Reserved quantity.
+* Available quantity.
+* Average carrying cost.
+* Total inventory carrying value.
+* Current valuation policy.
+* Actual, estimated or incomplete cost status.
+* Outstanding order quantities.
+* Fulfilled quantities.
+* Unreserved order quantities.
+* Actual stock shortages.
+* Purchasing and replenishment requirements.
+
+Do not combine multiple quantities into unexplained slash-separated values.
+
+Include appropriate inventory totals and actionable recommendations.
+
+Valuation policy reporting
+
+Display:
+
+* Previous valuation policy.
+* New valuation policy.
+* Effective date.
+* Reason for change.
+* Quantity before and after.
+* Carrying value before and after.
+* Average carrying cost before and after.
+
+Preserve historical valuation integrity.
+
+Receipt cost corrections
+
+Display:
+
+* Original receipt reference.
+* Receipt date.
+* Original quantity.
+* Original estimated unit cost.
+* Confirmed actual unit cost.
+* Original receipt value.
+* Revised receipt value.
+* Financial adjustment.
+* Remaining inventory impact.
+* Historical cost impact where applicable.
+* Correction reason.
+* Effective and recorded dates.
+
+Explicitly identify confirmed actual costs rather than merely removing the estimated-cost designation.
+
+7. Professional Onscreen and Downloaded Reports
+
+Implement BNT-STD-030 across all report types.
+
+Onscreen reports must visually resemble their professional downloaded counterparts.
+
+Required presentation:
+
+* Business identity and branding.
+* Professional report title.
+* Report date and reporting period.
+* Currency identification.
+* Clearly numbered or titled sections.
+* Shaded table headers.
+* Structured tables.
+* Consistent numeric alignment.
+* Currency-formatted financial values.
+* Highlighted subtotals and totals.
+* Appropriate charts and indicators.
+* Explanatory notes.
+* Data completeness and estimation disclosures.
+* Bulleted findings and recommended actions.
+
+Provide:
+
+* Complete onscreen report preview.
+* Direct PDF download.
+* Print controls.
+* A4 portrait and landscape.
+* US Letter portrait and landscape.
+* US Legal portrait and landscape.
+* Remembered paper preferences.
+* Adaptive pagination.
+* Repeated table headings.
+* Appropriate page numbering.
+* No clipping, overlapping or truncated information.
+
+Use shared report definitions, field bindings, calculation snapshots and audience-specific disclosure rules.
+
+Responsive presentation may adapt to screen width, but must not omit substantive report information.
+
+Automatically test parity between onscreen content and downloaded PDF content.
+
+Machine-readable exports must also contain all applicable underlying report data, subject to privacy and audience restrictions.
+
+8. Inventory Transaction Interface
+
+Replace technical, ambiguous and unnecessarily repetitive transaction forms with contextual workflows.
+
+Automatically retrieve existing information when a user selects a stock item, customer, order, receipt or transaction.
+
+Display relevant current balances before transaction confirmation.
+
+Requirements:
+
+* Automatically populate stock location when unambiguous.
+* Display quantity on hand.
+* Display available quantity.
+* Display currently reserved quantity.
+* Retrieve existing ordered quantities.
+* Calculate outstanding quantities.
+* Suggest appropriate transaction quantities.
+* Allow valid user overrides.
+* Prevent invalid or excessive reservations and fulfillment.
+* Hide fields irrelevant to the selected transaction.
+* Clearly distinguish required and optional inputs.
+* Provide contextual help beside unfamiliar fields.
+
+For existing orders, do not request Ordered quantity (new order).
+
+Replace generic Quantity labels with transaction-specific labels, such as Quantity to reserve or Quantity to fulfill.
+
+Replace raw receipt UUID selectors with human-readable receipt descriptions containing dates, references, quantities, costs and cost status.
+
+Replace technical terminology such as Weighted receipt to revalue with clear instructions such as Select receipt to correct.
+
+Display the current valuation policy separately from the proposed new policy.
+
+Historical correction options must be contextual and clearly explained.
+
+9. Automated Order and Inventory Workflows
+
+When an authorized user captures, approves or converts an order, automatically perform all applicable dependent processing.
+
+Required workflow:
+
+1. Retrieve or create the appropriate customer record with confirmation.
+2. Validate the order.
+3. Calculate order totals.
+4. Retrieve inventory availability.
+5. Calculate outstanding requirements.
+6. Apply the configured reservation policy.
+7. Reserve available stock when authorized.
+8. Identify genuine stock shortages.
+9. Calculate production or purchasing requirements.
+10. Update order status.
+11. Update relevant reports.
+12. Present actionable recommendations.
+
+Do not describe an order as Awaiting stock when sufficient unreserved stock exists.
+
+Distinguish:
+
+* Awaiting reservation.
+* Partially reserved.
+* Ready to fulfill.
+* Partially fulfilled.
+* Awaiting stock.
+* Fulfilled.
+* Cancelled.
+
+Support configurable reservation behavior and prevent over-reservation.
+
+Do not automatically deduct physical inventory merely because an order was entered.
+
+Physical stock reduction must occur through the appropriate authorized fulfillment or consumption event.
+
+All dependent updates must be atomic, consistent and protected against duplicate processing.
+
+10. Customer and Supplier Integration
+
+Integrate Contacts with inventory, purchasing, sales and commercial documents.
+
+Requirements:
+
+* Select existing customers and suppliers from searchable records.
+* Automatically retrieve saved contact information.
+* Offer to create a linked contact when an unknown customer or supplier is entered.
+* Prevent duplicate records and conflicting identifiers.
+* Support customer-specific pricing.
+* Support reusable payment and delivery preferences.
+* Support multiple billing and delivery addresses.
+* Preserve historical commercial document information when contact records change.
+* Provide linked transaction and document history.
+
+Correct the observed deficiency where a customer purchase order was successfully captured but the Contacts database remained empty.
+
+11. Purchasing and Sales Navigation
+
+Provide clearly identifiable navigation for:
+
+* Inventory.
+* Purchasing.
+* Sales orders.
+* Customers.
+* Suppliers.
+* Commercial documents.
+
+Do not bury essential commercial functionality beneath unrelated sections.
+
+Use responsive navigation appropriate for phones, tablets, desktops and split-screen operation.
+
+12. Structured Purchase Order and Sales Order Entry
+
+Remove pipe-separated text entry from normal commercial workflows.
+
+Replace it with structured, editable order-line tables or responsive item cards.
+
+Each order line must support applicable fields:
+
+* Product or service selection.
+* SKU.
+* Description.
+* Quantity.
+* Unit of measurement.
+* Unit price.
+* Discount.
+* Tax.
+* Line total.
+
+Automatically populate saved product information and prices.
+
+Support:
+
+* Add item.
+* Remove item.
+* Edit item.
+* Multiple order lines.
+* Automatic subtotals.
+* Automatic discounts and tax calculations.
+* Delivery charges.
+* Duties where applicable.
+* Final order total.
+* Declared purchase order total reconciliation.
+* Original purchase order PDF or image attachment.
+* Duplicate purchase order detection.
+* Explicit review before conversion.
+* Partial fulfillment and backorders.
+
+Only display supplier pack quantities, procurement fields and shopping requirements when relevant.
+
+Provide expandable purchase order and sales order summaries with direct actions.
+
+13. Billing and Delivery Addresses
+
+Provide a checkbox immediately below Billing address:
+
+Delivery address is the same as billing address.
+
+When selected:
+
+* Automatically populate the delivery address.
+* Keep the delivery address synchronized with the billing address while editing.
+
+When deselected:
+
+* Allow an independent delivery address.
+* Preserve or retrieve previously entered alternative addresses where appropriate.
+
+Apply this functionality throughout applicable commercial workflows.
+
+14. Payment Terms
+
+Replace the combined Payment and delivery terms field with a dedicated Payment terms dropdown.
+
+Include:
+
+* Payment in advance.
+* Payment on delivery.
+* Payment on collection.
+* Deposit and balance.
+* Net 7 days.
+* Net 15 days.
+* Net 30 days.
+* Net 45 days.
+* Net 60 days.
+* Net 90 days.
+* Installment payments.
+* Consignment.
+* Custom terms.
+
+Provide contextual additional fields where required.
+
+Automatically calculate applicable due dates, deposits and outstanding balances.
+
+Support reusable customer-specific terms.
+
+Carry approved terms into relevant commercial documents and preserve historical terms.
+
+15. Dedicated Delivery Section
+
+Delivery must be a separate structured section.
+
+Support:
+
+* Customer collection.
+* Local delivery.
+* Courier.
+* Postal service.
+* Freight shipping.
+* Digital delivery.
+* Other.
+* Not applicable.
+
+Provide applicable fields for:
+
+* Requested delivery or collection date.
+* Delivery address.
+* Delivery provider.
+* Delivery instructions.
+* Delivery charge arrangement.
+* Delivery charge.
+* Estimated delivery cost.
+* Actual delivery cost.
+* Delivery status and reference.
+
+Support delivery included in selling price, separately charged delivery, free delivery and delivery paid directly by the customer.
+
+Distinguish customer delivery revenue from internal delivery expense.
+
+Automatically calculate the delivery contribution to order profitability without double-counting revenue or expenses.
+
+Support international delivery terms where applicable.
+
+Carry relevant delivery information into invoices, packing slips and delivery notes without exposing internal costs.
+
+16. Multi-Order Purchasing and Shopping Requirements
+
+Replace pipe-separated requirements and supplier offer fields with structured interfaces.
+
+Automatically retrieve:
+
+* Open customer orders.
+* Outstanding order quantities.
+* Product formulations or material requirements.
+* Production yields.
+* Existing finished goods.
+* Raw material inventory.
+* Packaging inventory.
+* Existing reservations.
+* Saved supplier offers.
+* Supplier pack sizes.
+* Supplier prices.
+* Freight and duties.
+* Purchasing budgets.
+* Available funds.
+
+Automatically calculate:
+
+* Combined material requirements.
+* Net purchasing requirements.
+* Supplier pack rounding.
+* Landed purchasing cost.
+* Expected remaining stock.
+* Purchasing affordability.
+* Funding shortfalls.
+* Supplier comparison.
+* Order profitability implications.
+
+Support multi-order consolidation without double-counting shared inventory.
+
+Planning must not create physical stock movements or financial commitments without the appropriate authorization.
+
+17. Supplier Purchase Orders
+
+Complete and validate the existing supplier purchasing requirements.
+
+Support:
+
+* Supplier purchase order capture.
+* Purchase order generation from approved shopping requirements.
+* Supplier selection.
+* Structured order lines.
+* Expected delivery dates.
+* Partial receipts.
+* Outstanding quantities.
+* Supplier invoice references.
+* Supplier payment recording.
+* Cancellation and revision history.
+* Duplicate receipt prevention.
+
+Distinguish purchase commitments, physical inventory receipts, actual costs and cash payments.
+
+Issuing a purchase order must not automatically increase inventory or record a payment.
+
+18. Commercial Document Generation
+
+Resolve the release-blocking absence of accessible invoice and packing slip actions.
+
+Provide direct actions against eligible sales orders to:
+
+* Generate quotation.
+* Generate order confirmation.
+* Generate pro forma invoice.
+* Issue invoice.
+* Generate packing slip.
+* Generate delivery note.
+* Record payment.
+* Generate payment receipt.
+* Generate credit note.
+* View issued documents.
+* Preview documents.
+* Download PDF.
+* Print documents.
+
+Use the existing approved order information without requiring duplicate entry.
+
+Support all six approved paper configurations.
+
+Customer-facing documents must never expose:
+
+* Internal product costs.
+* Supplier prices.
+* Internal margins.
+* Internal profitability calculations.
+* Confidential purchasing information.
+
+Packing slips must be price-free by default.
+
+Preserve immutable issued document snapshots and controlled correction procedures.
+
+19. Automatic Document Numbering
+
+Implement configurable, unique numbering sequences for applicable commercial documents.
+
+Support:
+
+* Purchase orders generated by the business.
+* Sales orders.
+* Quotations.
+* Invoices.
+* Packing slips.
+* Delivery notes.
+* Payment receipts.
+* Credit notes.
+
+Preserve original external customer and supplier references.
+
+Prevent duplicate numbering, including during offline use, backup restoration and recovery.
+
+Do not silently renumber previously issued documents.
+
+20. Transaction History and Audit Presentation
+
+Replace internal technical identifiers and action codes with readable transaction descriptions.
+
+Examples:
+
+* convertCustomerPO → Convert customer purchase order.
+* customerPO → Capture customer purchase order.
+
+Provide:
+
+* Search.
+* Date filters.
+* Transaction-type filters.
+* Product filters.
+* Customer and supplier filters.
+* Order reference filters.
+* Expandable transaction details.
+* Human-readable transaction references.
+* Local date and time presentation.
+* Preserved UTC audit timestamps.
+* Financial values with appropriate currency formatting.
+* Clear before-and-after transaction information.
+
+Retain internal identifiers for integrity and audit purposes without making them the primary user-facing reference.
+
+21. Contextual Help and Learning Center
+
+Implement a comprehensive Inventory Help section.
+
+Include explanations and worked examples for every actual inventory transaction type supported by the application.
+
+Cover:
+
+* Stock registration.
+* Receipts.
+* Estimated and actual costs.
+* Cost corrections.
+* Weighted-average valuation.
+* FIFO valuation.
+* Valuation policy changes.
+* Reservations.
+* Fulfillment.
+* Adjustments.
+* Transfers.
+* Returns and reversals.
+* Historical corrections.
+* Stock shortages.
+* Purchasing requirements.
+* Inventory reports.
+* Effective dates.
+* Recorded dates.
+* Recovery and backup.
+
+Reconcile this list against the actual transaction registry and include all additional supported transaction types.
+
+Provide contextual question-mark help controls beside unfamiliar fields.
+
+Explain what each transaction does, when it should be used, what information is required and how it affects inventory and financial results.
+
+Preserve Guided, Standard and Advanced experience requirements.
+
+Provide searchable offline help and appropriate instructional links.
+
+22. Backup, Recovery and Data Management
+
+Preserve the successfully demonstrated IndexedDB and recovery functionality.
+
+Improve user-facing terminology:
+
+* Back Up My Business Data.
+* Restore My Business Data.
+* Check Data Storage Health.
+* View Recovery Points.
+* Delete All Business Data.
+
+Provide:
+
+* Last successful backup date.
+* Configurable backup reminders.
+* Backup validation.
+* Backup contents preview.
+* Schema compatibility verification.
+* Clear recovery instructions.
+* Prominent destructive-action warnings.
+* Automatic recovery point creation before replacement where feasible.
+* Recovery point descriptions identifying triggering transactions.
+* Record counts.
+* Recovery point status.
+* Restoration preview.
+* Explicit confirmation before replacement.
+* Successful restoration verification.
+
+Do not claim that an internal recovery snapshot protects against browser storage deletion.
+
+Preserve user ownership, local-first storage and portable backups.
+
+Validate migration, recovery, interrupted writes, corrupted backups, failed restoration and rollback.
+
+23. Responsive Interface and Accessibility
+
+Correct all observed layout deficiencies, including:
+
+* Clipped navigation.
+* Overlapping form fields.
+* Date fields extending outside containers.
+* Truncated dropdown labels.
+* Instructional labels wrapping around input boxes.
+* Nearly invisible text-entry areas.
+* Inadequate field spacing.
+* Unlabeled controls.
+* Generic transaction confirmation messages.
+
+Use responsive layouts that work in iPad split-screen mode and on smaller devices.
+
+Provide clear transaction-specific success messages identifying the affected item, customer, order or document.
+
+Validate keyboard navigation, screen-reader labels, focus behavior, accessible tables, error announcements, contrast and touch-target sizing.
+
+24. Automated Regression and Acceptance Testing
+
+Implement comprehensive automated tests covering every requirement in this directive and all existing approved requirements.
+
+Use shared test fixtures and parameterized testing across applicable industry configurations.
+
+Automate complete business workflows rather than testing isolated calculations only.
+
+Required scenarios include:
+
+* Registration through stock receipt.
+* Estimated-to-actual cost correction.
+* Valuation policy transition.
+* Customer purchase order capture.
+* Sales order conversion.
+* Automatic reservation.
+* Partial reservation.
+* Stock shortage.
+* Fulfillment.
+* Cancellation.
+* Supplier purchase order.
+* Partial supplier receipt.
+* Multi-order purchasing consolidation.
+* Commercial document generation.
+* Customer-safe document disclosure.
+* Automatic numbering.
+* Contact integration.
+* Payment and delivery terms.
+* Billing and delivery address synchronization.
+* Currency formatting.
+* Onscreen and PDF report parity.
+* All six paper formats.
+* Offline transaction creation.
+* Offline reload and persistence.
+* Reconnection.
+* Backup and restoration.
+* Recovery snapshots.
+* Migration.
+* Accessibility.
+* Responsive layouts.
+* Cross-module synchronization.
+* Duplicate transaction prevention.
+* Historical integrity.
+
+Include the exact Founder test scenario:
+
+1. Register Botanical Oil, SKU Test-001.
+2. Receive two units at estimated USD 3.00.
+3. Receive two units at estimated USD 5.00.
+4. Correct the first receipt to actual USD 4.00.
+5. Confirm the second receipt at actual USD 5.00.
+6. Verify four units valued at USD 18.00.
+7. Change valuation policy from weighted average to FIFO without changing carrying value.
+8. Reserve one unit.
+9. Fulfill one unit.
+10. Verify three units valued at USD 13.50.
+11. Capture a customer purchase order for two units at USD 10.00 each.
+12. Convert it to a sales order.
+13. Verify automatic reservation under the configured automatic reservation policy.
+14. Verify three units on hand, two reserved, one available and USD 13.50 carrying value.
+15. Generate a USD 20.00 invoice.
+16. Generate a price-free packing slip.
+17. Verify onscreen and downloaded report parity.
+18. Verify backup, historical recovery and restoration of the latest business state.
+
+Every identified defect must receive a permanent regression test.
+
+Run applicable tests in Chromium, Firefox and WebKit.
+
+Do not equate browser emulation with completed physical-device acceptance.
+
+25. Application-Wide Applicability
+
+Do not implement these improvements exclusively within Inventory.
+
+Apply shared standards, components, validation, formatting, workflow automation, report architecture, accessibility and testing infrastructure throughout all applicable business modules and industry configurations.
+
+Preserve the approved distinction between The Business Numbers Toolkit and FyscalOS.
+
+Do not introduce unnecessary dependencies, mandatory cloud services or advanced functionality outside the approved Toolkit scope.
+
+26. Governance and Release Controls
+
+* Continue on the existing authorized development branch and draft pull request.
+* Do not modify main or v1-development.
+* Do not merge or release to production.
+* Preserve existing approved functionality.
+* Reconcile all changes against the Master Development Specification and Northstar governance requirements.
+* Identify and resolve regressions.
+* Consolidate implementation and testing to conserve GitHub Actions minutes.
+* Update the remediation register, standards registry, acceptance matrix and implementation documentation.
+* Do not close requirements without verified evidence.
+* Do not advance to the next module while outstanding remediation remains unresolved.
+
+27. Required Completion Report
+
+Upon completion, provide one consolidated report containing:
+
+1. Requirements reconciled.
+2. Deficiencies remediated.
+3. Standards implemented.
+4. Files and components modified.
+5. Automated tests added.
+6. Test results by browser and applicable industry configuration.
+7. Report parity verification.
+8. Commercial document verification.
+9. Data integrity and recovery verification.
+10. Remaining physical-device or human acceptance requirements.
+11. Outstanding limitations and genuine blockers.
+12. Reviewed commit SHA.
+13. Pull request status.
+14. Working Cloudflare staging preview URL.
+15. Explicit recommendation regarding readiness for Founder retesting.
+
+Provide a concise Founder retest procedure limited to matters that cannot reasonably be verified through automation.
+
+FINAL EXECUTION INSTRUCTION
+
+Proceed autonomously with routine implementation, integration, remediation and testing.
+
+Do not stop after completing individual requirements.
+
+Do not substitute plans, documentation, prototypes or isolated passing tests for completed application integration.
+
+Remediate every outstanding limitation that can be resolved without additional credentials or Founder authorization.
+
+Report only substantive milestones, verified results, genuine blockers and decisions requiring Founder authorization.
+
+Commercial acceptance remains on HOLD until all applicable remediation and acceptance requirements have been satisfied.

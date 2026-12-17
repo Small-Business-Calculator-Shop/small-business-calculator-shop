@@ -1,0 +1,219 @@
+{
+  "format": "bnt-migration-source",
+  "schemaVersion": 1,
+  "source": {
+    "businessId": "fe47dad4-f333-4647-8ec7-e79c7576f58d",
+    "revision": "fixture-v1",
+    "savedAt": "2026-12-01T01:00:00Z",
+    "workspace": {
+      "profile": {
+        "businessId": "fe47dad4-f333-4647-8ec7-e79c7576f58d",
+        "name": "Synthetic Toolkit",
+        "currency": "USD"
+      },
+      "inventory": {
+        "version": 1,
+        "transactions": [
+          {
+            "type": "item",
+            "id": "test-1",
+            "actorId": "Synthetic operator",
+            "confirmed": true,
+            "sku": "USD-item",
+            "name": "Synthetic USD inventory",
+            "kind": "merchandise",
+            "unit": "each",
+            "currency": "USD",
+            "policy": "FIFO",
+            "effectiveAt": "2026-12-01T00:00:01Z",
+            "recordedAt": "2026-12-01T00:00:01Z"
+          },
+          {
+            "type": "item",
+            "id": "test-2",
+            "actorId": "Synthetic operator",
+            "confirmed": true,
+            "sku": "EUR-item",
+            "name": "Synthetic EUR inventory",
+            "kind": "merchandise",
+            "unit": "each",
+            "currency": "EUR",
+            "policy": "weightedAverage",
+            "effectiveAt": "2026-12-01T00:00:02Z",
+            "recordedAt": "2026-12-01T00:00:02Z"
+          },
+          {
+            "type": "receive",
+            "id": "test-3",
+            "actorId": "Synthetic operator",
+            "confirmed": true,
+            "sku": "USD-item",
+            "location": "Main",
+            "quantity": "2.5",
+            "unitCost": "4",
+            "status": "actual",
+            "effectiveAt": "2026-12-01T00:00:03Z",
+            "recordedAt": "2026-12-01T00:00:03Z"
+          },
+          {
+            "type": "receive",
+            "id": "test-4",
+            "actorId": "Synthetic operator",
+            "confirmed": true,
+            "sku": "EUR-item",
+            "location": "Main",
+            "quantity": "1.5",
+            "unitCost": "2",
+            "status": "actual",
+            "effectiveAt": "2026-12-01T00:00:04Z",
+            "recordedAt": "2026-12-01T00:00:04Z"
+          },
+          {
+            "type": "adjustOut",
+            "id": "test-5",
+            "actorId": "Synthetic operator",
+            "confirmed": true,
+            "sku": "EUR-item",
+            "location": "Main",
+            "quantity": "0.5",
+            "reason": "Synthetic count correction",
+            "effectiveAt": "2026-12-01T00:00:05Z",
+            "recordedAt": "2026-12-01T00:00:05Z"
+          },
+          {
+            "type": "reverse",
+            "id": "test-6",
+            "actorId": "Synthetic operator",
+            "confirmed": true,
+            "reverses": "test-5",
+            "reason": "Synthetic correcting count",
+            "effectiveAt": "2026-12-01T00:00:06Z",
+            "recordedAt": "2026-12-01T00:00:06Z"
+          },
+          {
+            "type": "customerPO",
+            "id": "test-7",
+            "actorId": "Synthetic operator",
+            "confirmed": true,
+            "party": "synthetic-buyer",
+            "reference": "SOURCE-PO",
+            "currency": "USD",
+            "issuedOn": "2026-12-01",
+            "expectedTotal": "8",
+            "deliveryMethod": "Not applicable",
+            "lines": [
+              {
+                "sku": "USD-item",
+                "quantity": "1",
+                "price": "8"
+              }
+            ],
+            "effectiveAt": "2026-12-01T00:00:07Z",
+            "recordedAt": "2026-12-01T00:00:07Z"
+          },
+          {
+            "type": "convertCustomerPO",
+            "id": "test-8",
+            "actorId": "Synthetic operator",
+            "confirmed": true,
+            "poId": "test-7",
+            "salesRef": "SOURCE-SO",
+            "effectiveAt": "2026-12-01T00:00:08Z",
+            "recordedAt": "2026-12-01T00:00:08Z"
+          },
+          {
+            "type": "reserve",
+            "id": "test-9",
+            "actorId": "Synthetic operator",
+            "confirmed": true,
+            "sku": "USD-item",
+            "location": "Main",
+            "customer": "synthetic-buyer",
+            "order": "SOURCE-SO",
+            "quantity": "1",
+            "effectiveAt": "2026-12-01T00:00:09Z",
+            "recordedAt": "2026-12-01T00:00:09Z"
+          },
+          {
+            "type": "fulfill",
+            "id": "test-10",
+            "actorId": "Synthetic operator",
+            "confirmed": true,
+            "sku": "USD-item",
+            "location": "Main",
+            "customer": "synthetic-buyer",
+            "order": "SOURCE-SO",
+            "quantity": "1",
+            "effectiveAt": "2026-12-01T00:00:10Z",
+            "recordedAt": "2026-12-01T00:00:10Z"
+          },
+          {
+            "type": "issueCustomerDocument",
+            "id": "test-11",
+            "actorId": "Synthetic operator",
+            "confirmed": true,
+            "poId": "test-7",
+            "documentKind": "invoice",
+            "documentNumber": "SOURCE-INV-00001",
+            "businessName": "Synthetic Toolkit",
+            "numberingVersion": 1,
+            "effectiveAt": "2026-12-01T00:00:11Z",
+            "recordedAt": "2026-12-01T00:00:11Z",
+            "issuedSnapshot": {
+              "id": "SOURCE-INV-00001",
+              "kind": "invoice",
+              "issuedAt": "2026-12-01T00:00:11Z",
+              "businessName": "Synthetic Toolkit",
+              "reference": "SOURCE-SO",
+              "party": "synthetic-buyer",
+              "billing": "",
+              "shippingAddress": "",
+              "terms": "",
+              "deliveryMethod": "Not applicable",
+              "currency": "USD",
+              "lines": [
+                {
+                  "lineId": "1",
+                  "sku": "USD-item",
+                  "description": "Synthetic USD inventory",
+                  "unit": "each",
+                  "quantity": {
+                    "numerator": "1",
+                    "denominator": "1"
+                  },
+                  "unitPrice": {
+                    "numerator": "8",
+                    "denominator": "1"
+                  },
+                  "total": {
+                    "numerator": "8",
+                    "denominator": "1"
+                  }
+                }
+              ],
+              "shipping": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "duties": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          }
+        ]
+      },
+      "numberingRegistry": {
+        "documents": [
+          "SOURCE-INV-00001",
+          "RETIRED-00009"
+        ],
+        "sales": [
+          "SOURCE-SO"
+        ],
+        "supplier": []
+      }
+    }
+  },
+  "sha256": "f2e93617413a2854323099d4209933197d316047765d361d8093dd3e9598725d"
+}

@@ -1,0 +1,25 @@
+# FD-08.18 licensing and replacement architecture
+
+Founder approved December 1, 2026. This mandatory disposition supersedes concurrent Toolkit installations in FD-08.17 and any proposed three-device allowance. The Toolkit has one business, one user, one authorized device at a time and one authoritative database. A replacement is a transfer of the same license and entitlements at no additional fee. The limit is one. Architectural policy can be represented as a product setting with a different Northstar-governed value for FyscalOS. The Toolkit provides perpetual offline access after activation, without periodic online verification or inter-device synchronization. Retain approved offline Bluetooth and QR-passkey authentication, backup and recovery within their intended authorization scope.
+
+## Local controls and external dependencies
+
+- Separate business records from issuing authority. A complete backup includes all data and historical numbers but carries no installation key or active license authority. The Toolkit signs its own backups with a non-exportable origin key stored outside financial snapshots. A backup can prove that it came from the current browser database. Restoration uses the current trusted local numbering history, including numbers retired since the backup was taken.
+- An unverifiable backup, including a backup opened on a replacement, restores business data with an issuance hold. Keep the hold across ordinary saves and historical recovery. Historical documents, reports, planning, inventory, supplier draft capture with an explicit reference and other unrelated operations remain available. The current Toolkit scope holds all commercial numbering families on an unverified import because no family-specific high-water attestations are available.
+- Verify signed installation and entitlement claims, device key possession, identity and replacement ownership with Northstar once the production contract exists. Use one-time activation receipts, atomic retirement/replacement and an auditable transition. Bind replacements to the original Business ID and complete entitlement set. Keep receiver and Store IDs separate from issuer scope and public numbers.
+- For a reachable former device, require cryptographically authenticated relinquishment of issuance and activation and reconcile its trusted issuance state. For a lost device, require controlled verified recovery under FD-04 and FD-05. Allow issuance only for series supported by trusted prior history or a separately authorized legal cutover. Keep the hold for unresolved series.
+- A permanently disconnected device may still possess an earlier valid offline grant. Issuer-side revocation cannot guarantee its immediate local enforcement. A copied whole environment can also copy more than a portable backup contains. Resolve replacement using local relinquishment where possible, server-side fencing for future activation, trusted issuance high-water evidence and a lawful new series if applicable. Periodic online verification is outside Toolkit scope.
+- Secure local authentication, encrypted storage, protected key handling, entitlement verification and end-to-end replacement are engineering acceptance gates. The current backup origin proof authenticates local provenance and does not encrypt the financial payload or establish entitlement. FyscalOS owns multi-device and team workflows, secure online synchronization, coordinated numbering and transactions, cross-device consistency, collision and inventory conflict prevention, enterprise licensing and synchronized recovery and audit.
+
+## Acceptance matrix
+
+| Scenario | Expected result | Evidence |
+|---|---|---|
+| Same browser, restore earlier authentic backup | Preserve identity and later retired numbers, reject reuse | Automated sealed restore and journal replay |
+| Copied, altered, legacy or replacement backup | Restore validated data with issuing sequence held, preserve original documents | Automated invalid-origin restore and placement of issuance hold |
+| Attempt to re-enable issuance by saving old data | Retain hold and reject issuance without changing the revision | Automated persistence and rejection fixture |
+| Replacement on actual separate devices, upgrade, failure, loss, OS or app reinstall and deletion | Verify owner, preserve license and data, leave unrelated Toolkit functions available, audit the replacement | Physical-device and signed service validation pending |
+| Malicious stale backup, cloned environment, reused activation, discontinued device and cross-business transfer | Reject unauthorized authority, prevent duplicate activation and issuance, isolate the business | Local guards verified in fixtures; live service, clone and physical acceptance pending |
+| Offline passkey or approved Bluetooth authentication and encrypted storage under recovery | Preserve access to approved local capabilities without periodic checks | Northstar contracts and device verification pending |
+
+Prepare physical-device tests with synthetic records and separate lab installations. Execute only after engineering closure and authorization.

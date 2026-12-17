@@ -1,6 +1,8 @@
-# BNT report registry — initial ID allocation
+# BNT report registry — controlled identity and scope
 
-Draft; source inventory: BNT-INDUSTRY-REGISTRY. IDs are proposed stable identifiers, not evidence of implementation. Universal IDs preserve original RPT-001–024 via a separate legacy crosswalk still required; new namespace RPT-U and RPT-I avoids collisions. Each row inherits mandatory sections: scope, snapshot/date/currency, applicable results, assumptions/completeness, action summary. External quote uses customer-safe allowlist (scope, quantities, charges, terms, relevant caveats) instead of internal financial sections. Group contract candidates and section families below are not final per-report dependency bindings. Acceptance for every ID: snapshot parity, missing-data warning, no unrelated fields, six paper formats, privacy and historical reproducibility. No report is release-ready until exact field bindings and executable tests exist.
+The 275 current registry IDs are stable references drawn from the industry registry. Each ID is subject to BNT-STD-032 throughout specification, implementation, verification and acceptance. Inclusion identifies the report scope. Use the individual acceptance register for its implemented and verified stages. Legacy RPT-001–024 are reserved in a separate crosswalk. Universal IDs have no inferred historical mapping; new namespace RPT-U and RPT-I avoids collisions. Each row inherits mandatory sections: scope, snapshot/date/currency, applicable results, assumptions/completeness, action summary. External quote uses customer-safe allowlist (scope, quantities, charges, terms, relevant caveats) instead of internal financial sections. Group contract candidates and section families below are not final per-report dependency bindings. Acceptance for every ID: snapshot parity, missing-data warning, no unrelated fields, six paper formats, privacy and historical reproducibility. Engineering and release gates require every applicable acceptance stage in BNT-STD-032 and BNT-STD-031.
+
+See the [individual report reconciliation](BNT-REPORT-BINDINGS.md) for runtime bindings and outstanding specification or evidence gaps and the [individual acceptance register](BNT-REPORT-ACCEPTANCE-REGISTER.md) for verified stages.
 
 ## Universal
 | ID | Report |
@@ -397,3 +399,9 @@ Candidate calculation contracts: 021–025,032,036,040. Section families: baseli
 
 ## Coverage
 24 universal and 251 specialized entries from the current registry. This is a minimum inventory, not exhaustive market research. Outstanding: legacy crosswalk, individual calculation dependencies, field/section contracts, report implementation, tests, jurisdictional review and Northstar reconciliation.
+
+Use the [individual acceptance register](BNT-REPORT-ACCEPTANCE-REGISTER.md) for stage and evidence. Binding and report acceptance are recorded separately.
+
+[Legacy report crosswalk and disposition](BNT-LEGACY-REPORT-CROSSWALK.md).
+
+The [coordinated implementation batches](BNT-REPORT-IMPLEMENTATION-BATCHES.md) track the 238 reports unbound at baseline fb1a0d8, with shared source and engine candidates and current status.

@@ -1,0 +1,17 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const source=fs.readFileSync('js/app.js','utf8');
+const start=source.indexOf('const units='),end=source.indexOf('function baseCalculate',start);
+assert.ok(start>=0&&end>start);
+const context={number:Number};vm.createContext(context);
+vm.runInContext(source.slice(start,end)+'\nthis.cost=costLine;this.disclosure=dropDisclosure;',context);
+const base={buyUnit:'ml',useUnit:'drop',buyQty:30,paid:15,used:10};
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10);
+test('drop costing defaults to estimated 20 drops per mL',()=>{near(context.cost(base),.25);assert.match(context.disclosure(base),/20 drops per mL/);});
+test('optional factor and scaled quantity retain unrounded cost',()=>{near(context.cost({...base,dropsPerMl:25}),.2);near(context.cost({...base,used:100}),2.5);});
+test('reverse drop conversions and same-unit purchases',()=>{near(context.cost({buyUnit:'drop',useUnit:'ml',buyQty:600,paid:15,used:.5}),.25);near(context.cost({...base,buyUnit:'drop',buyQty:600}),.25);});
+test('invalid factor and incompatible weights rejected',()=>{for(const dropsPerMl of [0,-1,'Infinity','x'])assert.throws(()=>context.cost({...base,dropsPerMl}));assert.throws(()=>context.cost({...base,buyUnit:'g'}),/Incompatible/);});
+test('legacy volume and weight costing preserved',()=>{near(context.cost({...base,useUnit:'ml',used:10}),5);near(context.cost({...base,buyUnit:'kg',useUnit:'g',buyQty:1,used:100}),1.5);});
